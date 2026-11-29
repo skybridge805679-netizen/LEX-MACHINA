@@ -1,4 +1,0 @@
-{
- "_설명": "NAI 그림 주문서. main에 푸시되면 .github/workflows/nai-assets.yml 이 assets/<id>.webp 가 없는 항목만 생성한다. 항목: id, size(bg|stand|square), cast(인물 id), outfit, prompt, negative, seed, init, strength, chars, transparent, silhouette, model, style",
- "items": []
-}
