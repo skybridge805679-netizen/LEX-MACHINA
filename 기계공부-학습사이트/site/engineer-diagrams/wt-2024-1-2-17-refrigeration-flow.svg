@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 440" role="img" aria-label="증기압축 냉동 사이클. 증발기 정압 흡열, 압축기 등엔트로피 압축, 응축기 정압 방열, 팽창밸브 등엔탈피 팽창의 순서.">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#2858c7"/></marker></defs><rect width="660" height="440" fill="white"/>
+<g font-family="Arial,sans-serif" font-size="22" fill="#26354d" text-anchor="middle" stroke-linejoin="round">
+<rect x="40" y="75" width="215" height="100" rx="14" fill="#e9f4ff" stroke="#2858c7" stroke-width="2"/>
+<rect x="405" y="75" width="215" height="100" rx="14" fill="#f1f4fa" stroke="#63758b" stroke-width="2"/>
+<rect x="405" y="290" width="215" height="100" rx="14" fill="#fff1e6" stroke="#c45b2e" stroke-width="2"/>
+<rect x="40" y="290" width="215" height="100" rx="14" fill="#f1f4fa" stroke="#63758b" stroke-width="2"/>
+<text x="147" y="111" font-weight="bold">1. 증발기</text><text x="147" y="148">정압 흡열</text>
+<text x="512" y="111" font-weight="bold">2. 압축기</text><text x="512" y="148">등엔트로피 압축</text>
+<text x="512" y="326" font-weight="bold">3. 응축기</text><text x="512" y="363">정압 방열</text>
+<text x="147" y="326" font-weight="bold">4. 팽창밸브</text><text x="147" y="363">등엔탈피 팽창</text>
+<g fill="none" stroke="#2858c7" stroke-width="4" marker-end="url(#arrow)"><path d="M259 125H397"/><path d="M512 181V282"/><path d="M399 340H263"/><path d="M147 284V183"/></g>
+<text x="330" y="106" font-size="18">저압 증기</text><text x="568" y="227" font-size="18">고압 증기</text><text x="330" y="374" font-size="18">고압 액체</text><text x="89" y="228" font-size="18">저압 혼합물</text>
+<text x="330" y="239" font-weight="bold">냉매의 순환 방향</text><text x="330" y="34" font-size="18">이상 모델: 압력 손실과 운동·위치에너지 변화 무시</text>
+</g></svg>
