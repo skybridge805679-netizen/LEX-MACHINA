@@ -844,3 +844,15 @@ dialog#vnLog.mgx-dlg h3{color:#f4ecdb}
 .mgx-sh-panel .sp-bar u{display:block;height:100%;background:#4fd1c5;transition:width .15s}.mgx-sh-panel .sp-bar u.boss{background:#ff4d6d}
 .mgx-sh-panel .sp-keys{margin-top:auto;padding-top:10px;border-top:1px solid #ffffff14;font-size:11.5px;color:#a9a090}.mgx-sh-panel .sp-keys p{margin:3px 0}
 .mgx-sh-panel kbd{font-size:10.5px;padding:0 5px;border:1px solid #fff3;border-radius:4px;margin-right:3px;color:#e9e1cf}
+/* ── 기계공학판 문제 화면(단서 노트의 주어진 값, 풀이 단계, 실수, 확인 문제) */
+.qz-given{margin:4px 0 8px;padding-left:18px}.qz-given li{margin:3px 0}
+.qz-given code,.qz-steps code{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#eef4f1;color:#1d4d3c;padding:1px 6px;border-radius:3px}
+.qz-steps{counter-reset:st;list-style:none;padding:0;margin:10px 0}
+.qz-steps li{counter-increment:st;position:relative;padding:6px 0 6px 34px;border-top:1px dashed var(--paper-edge);color:var(--ink)}
+.qz-steps li::before{content:counter(st);position:absolute;left:0;top:7px;width:24px;height:24px;border-radius:50%;background:var(--cheong);color:#fff;font:700 13px/24px var(--f-ui);text-align:center}
+.qz-steps p{margin:2px 0 4px}.qz-steps code{display:inline-block}
+.qz-mis{margin-top:8px}.qz-mis summary{cursor:pointer;color:var(--seal);font-weight:700}.qz-mis li{color:var(--ink);margin:4px 0}
+.qz-check{margin-top:10px;padding:10px 12px;border:1px solid #9fcdb6;border-radius:3px;background:#f4fbf7}
+.qz-check-ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.qz-check-ch .ok{border-color:var(--green);color:var(--green);font-weight:700}.qz-check-ch .bad{text-decoration:line-through}
+.qz-check-exp{margin:4px 0 0;font-size:14px}
+.qz-fig img[src$=".svg"]{max-height:420px;object-fit:contain}

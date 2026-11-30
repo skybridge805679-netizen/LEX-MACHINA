@@ -1,10 +1,11 @@
 'use strict';
 // 이야기 엔진: 타이틀, 대본 실행, 세이브·로드, 로그, 오토·스킵.
-// 오르페이아(Orphiey) 철도 ADV의 vn.js를 한국사 학습용으로 옮겼다. 대본 문법은 같다.
+// 오르페이아(Orphiey) 철도 ADV → 연표 오르페이아(한국사) → 기계공학판으로 옮겼다. 대본 문법은 같다.
+// 역사판에서 쓰던 장치(묵 배틀·한복·외전·히로인 표 등)는 아직 남아 있다. 기계공학판에서 쓰지 않으면 대본에서 부르지 않을 뿐 고장 나지 않는다.
 // 각 장은 story/*.js 에서 VN.chapter(id, 제목, 부제, 대본)으로 등록한다.
 // 대본에서 기출을 부르는 명령: @quiz 80-15 80-37  /  @quiz era=고려 n=3  (quiz.js)
 const VN=(()=>{
-const META_KEY='orpheia-history-vn-v1',LOG_MAX=300;
+const META_KEY='orpheia-mech-vn-v1',LOG_MAX=300;
 let meta={saves:{},read:{},flags:{},settings:{auto:1600}};
 try{const raw=JSON.parse(localStorage.getItem(META_KEY)||'null');if(raw&&typeof raw==='object')meta={...meta,...raw,settings:{...meta.settings,...raw.settings}};}catch{}
 const persist=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));}catch{toast('이 브라우저에서는 세이브가 제한됩니다.');}};
@@ -62,7 +63,7 @@ const CAST={
 // 모브: 검은 실루엣(assets/mob_*.webp). 대사 이름표가 아래 이름이면 그 실루엣이 자동으로 선다. 장마다 @mob 이름=원형 으로 덮어쓴다.
 const MOB_TYPES=['soldier_ancient','official_ancient','king_ancient','scholar','farmer','blacksmith','merchant','elder_man','woman_elder','woman','court_lady','noble_joseon','soldier_joseon','soldier_modern','man_modern','crowd','child'];
 for(const m of MOB_TYPES)CAST['mob_'+m]={name:'',cls:'c-mob',stand:{neutral:'mob_'+m}};
-const MOB_BY_NAME={'목수':'blacksmith','해설사':'woman','미군 통역':'man_modern','부여 사람':'farmer','시녀':'court_lady','원광':'scholar','화공':'scholar','노인':'elder_man','모아 엄마':'woman_elder','모아 아빠':'elder_man','모아 남동생':'man_modern','방송국 스태프':'man_modern','촌사람':'farmer','손자':'child','와공':'blacksmith','유생':'scholar','격군':'soldier_joseon','피란민':'woman_elder','신문 배달 소년':'child','해산 군인':'soldier_modern','국밥집 주인':'woman','소금 장수':'elder_man','도고 상인':'merchant','의주 상인':'merchant','여각 주인':'elder_man','전령':'soldier_ancient','젊은 병사':'soldier_ancient','석공':'farmer','귀족':'official_ancient','집사':'scholar','스님':'none','관리':'official_ancient','병사':'soldier_ancient','신라 수군':'soldier_ancient','김춘추':'official_ancient','늙은 병사':'soldier_ancient','늙은 도방 병사':'soldier_ancient','고구려 병사':'soldier_ancient','백제 병사':'soldier_ancient','감독관':'soldier_ancient',
+const MOB_BY_NAME={'길드 서기':'scholar','성문 경비병':'soldier_ancient','밧줄 상인':'merchant','구경꾼':'crowd','목수':'blacksmith','해설사':'woman','미군 통역':'man_modern','부여 사람':'farmer','시녀':'court_lady','원광':'scholar','화공':'scholar','노인':'elder_man','모아 엄마':'woman_elder','모아 아빠':'elder_man','모아 남동생':'man_modern','방송국 스태프':'man_modern','촌사람':'farmer','손자':'child','와공':'blacksmith','유생':'scholar','격군':'soldier_joseon','피란민':'woman_elder','신문 배달 소년':'child','해산 군인':'soldier_modern','국밥집 주인':'woman','소금 장수':'elder_man','도고 상인':'merchant','의주 상인':'merchant','여각 주인':'elder_man','전령':'soldier_ancient','젊은 병사':'soldier_ancient','석공':'farmer','귀족':'official_ancient','집사':'scholar','스님':'none','관리':'official_ancient','병사':'soldier_ancient','신라 수군':'soldier_ancient','김춘추':'official_ancient','늙은 병사':'soldier_ancient','늙은 도방 병사':'soldier_ancient','고구려 병사':'soldier_ancient','백제 병사':'soldier_ancient','감독관':'soldier_ancient',
  '태학 박사':'official_ancient','백제 관리':'official_ancient','고구려 관리':'official_ancient','귀족':'official_ancient','사신':'official_ancient','신라 사신':'official_ancient','시험관':'official_ancient','준왕':'king_ancient',
  '선비':'scholar','고흥':'scholar','젊은 관리':'scholar','문벌 도령':'scholar','승객':'scholar','응시생들':'crowd',
  '농부':'farmer','농민':'farmer','만적':'farmer','대장장이':'blacksmith','송나라 상인':'merchant','강 행수':'merchant','다점 주인':'merchant',
@@ -80,7 +81,7 @@ const MUK_DMG={1:{angry:'angry',lonely:'lonely',surprised:'surprised',smile:'smi
  3:{lonely:'lonely',angry:'shy',surprised:'shy',smile:'shy',smirk:'shy',neutral:'shy',shy:'shy'}};
 // 한복 오르페이아: 다이브(MV 장면 엔진) 안의 옛 시대 장면에서는 옷도 시대에 맞춘다. @outfit hanbok|maid|auto 로 덮어쓰기.
 const HANBOK_EXPR=new Set(['neutral','smile','worry','explain','surprised','pout','shy','excited','serious','teary']);
-const HANBOK_CH=new Set(['ch02','ch03','ch04','ch05','ch06','ch07','ch08','ch09','ch10','ch11','ch12','ch13','ch14','ch15']);
+const HANBOK_CH=new Set();   // 기계공학판: 시대 옷 자동 전환 없음
 function orpHanbok(){if(!S)return false;if(S.outfit==='hanbok')return true;if(S.outfit==='maid')return false;return HANBOK_CH.has(S.ch)&&/(^|\/)bg_era_/.test(String(S.bg||''));}
 const ORP_GLITCH={shy:'shy',teary:'shy',worry:'shy',surprised:'shy',pout:'pout',serious:'pout',angry:'pout'};
 // 옷을 바꿔 그린 인물: @show의 옷을 기억하고, 표정 그림은 옷별로(st_<id>_<옷>_<표정>). 검수를 통과한 표정만 COSTUME_EXPR에 넣는다.
@@ -272,9 +273,10 @@ function heritage(name){
  return near;
 }
 // 학습만화식 SD 리액션 컷인: @sd idea|warn|thumbs|cry|pout|shock|love|teach|detective|cheer|think|bow — 2.4초 뒤 사라진다(세이브에 남지 않음).
-// 판서: 기출 핵심노트(CORE_NOTES)를 이야기 속 칠판으로 띄운다. @board 노트id [노트id…]
-const NOTE_FILES=['ancient','goryeo-joseon','modern','contemporary'];
-async function coreNotes(){if(window.CORE_NOTES?.length)return window.CORE_NOTES;await Promise.all(NOTE_FILES.map(f=>loadOnce(`data/core-notes/${f}.js`).catch(()=>loadOnce(figSrc(`core-notes/${f}.js`)))));return window.CORE_NOTES||[];}
+// 판서: 핵심노트(CORE_NOTES, data/core-notes/*.js)를 이야기 속 칠판으로 띄운다. @board 노트id [노트id…]
+// 노트 match: 문항 키("2024-1-3"·"연습-2"), 개념 id("unit-prefix"), 과목("재료역학") 중 하나.
+const NOTE_FILES=['foundation'];
+async function coreNotes(){if(window.CORE_NOTES?.length)return window.CORE_NOTES;await Promise.all(NOTE_FILES.map(f=>loadOnce(`data/core-notes/${f}.js`)));return window.CORE_NOTES||[];}
 const hl=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,'<b class="bd-b">$1</b>').replace(/(\d{2}-\d{1,2})/g,'<i class="bd-q">$1</i>');
 function boardHtml(n,hide){
  const hid=x=>(hide||[]).some(k=>String(x).includes(k));
@@ -286,18 +288,17 @@ function boardHtml(n,hide){
 }
 // 문제 앞 판서: 문제 주제(시대/주제·문항 키)에 맞는 핵심노트를 이 장에서 아직 안 펼쳤으면, 풀기 전에 먼저 펼친다(먼저 배우고 푼다).
 function notesFor(keys){
- const N=window.CORE_NOTES||[],Q=window.QS||[],norm=x=>String(x).replace(/\s/g,''),out=[];
- for(const k of keys){const [r,n]=k.split('-').map(Number);const q=Q.find(x=>x.r===r&&x.n===n);if(!q)continue;
-  const t=norm(q.era+'/'+q.topic),era=norm(q.era),tp=norm(q.topic).replace(/시대$/,'');
-  let m=N.filter(x=>(x.match||[]).some(y=>norm(y)===t||y===k));
-  if(!m.length)m=N.filter(x=>(x.match||[]).some(y=>{const [e,tt='']=norm(y).split('/');return e===era&&tt&&(tt.includes(tp)||tp.includes(tt));}));
+ const N=window.CORE_NOTES||[],out=[];
+ for(const k of keys){const q=QBY[k];if(!q)continue;
+  let m=N.filter(x=>(x.match||[]).includes(k));
+  if(!m.length&&q.unit)m=N.filter(x=>(x.match||[]).includes(q.unit));
   for(const x of m.slice(0,1))if(!out.includes(x.id))out.push(x.id);}
  return out;
 }
 function board(ids,after,pre,hide){
  paint();busy=true;S.line=null;stopAuto();const c=$('#vnCard');c._tok=(c._tok||0)+1;$('#vnBox').classList.add('quiet');c.className='vn-card board';c.hidden=false;c.onclick=null;
  const sh=S.boardShown||(S.boardShown=[]);ids.forEach(id=>{if(!sh.includes(id))sh.push(id);});
- c.innerHTML=`<div class="bd-wrap"><div class="bd-head"><small><img class="bd-emblem" src="${asset('emblem_white.webp')}" alt="">${pre?'풀기 전에 · 오르페이아의 판서':'오르페이아의 판서 · 기출 핵심노트'}</small><button class="primary" data-back>${pre?'알겠어요, 풀러 가기 ▶':'정리 끝 ▶'}</button></div>${pre?'<p class="bd-pre">주인님, 문제 나오기 전에 이것부터요! 표의 「단서 → 정답」만 눈에 담고 가면 돼요♪</p>':''}<div class="bd-body"><p class="vn-sheet-wait">칠판을 펼치는 중이에요…</p></div></div>`;
+ c.innerHTML=`<div class="bd-wrap"><div class="bd-head"><small><img class="bd-emblem" src="${asset('emblem_white.webp')}" alt="">${pre?'풀기 전에 · 오르페이아의 판서':'오르페이아의 판서 · 핵심노트'}</small><button class="primary" data-back>${pre?'알겠어요, 풀러 가기 ▶':'정리 끝 ▶'}</button></div>${pre?'<p class="bd-pre">주인님, 문제 나오기 전에 이것부터요! 식의 기호마다 무엇을 뜻하는지, 단위가 무엇인지만 눈에 담고 가면 돼요♪</p>':''}<div class="bd-body"><p class="vn-sheet-wait">칠판을 펼치는 중이에요…</p></div></div>`;
  const done=e=>{e?.stopPropagation();c.hidden=true;$('#vnBox').classList.remove('quiet');busy=false;if(after)after();else{S.pc++;step();}};
  c.querySelector('[data-back]').onclick=done;
  if(skip){done();return;}
@@ -389,7 +390,8 @@ function addNote(ch,title,body){const nb=records.notebook||(records.notebook={})
  const f=$('#vnFx');if(!f)return;const el=document.createElement('div');el.className='vn-note-pop';el.innerHTML=`<small><i class="vn-seal mini">記</i>연표 기록부</small><b>${esc(title)}</b>`;f.appendChild(el);SFX.play('save');setTimeout(()=>el.remove(),2600);}
 function notesHtml(ch){const list=(records.notebook||{})[ch]||[];return list.length?`<div class="vn-notes">${list.map(n=>`<div class="vn-notecard"><b>${esc(n.t)}</b><p>${esc(n.b)}</p></div>`).join('')}</div>`:'<p>아직 모은 기록이 없어요.</p>';}
 // 정리 페이지: 손필기식 요약노트(assets/kh/summary*)를 불러와 펼친다.
-const SHEETS={ch01:['ancient-1'],ch02:['ancient-1'],ch03:['ancient-1','ancient-2'],ch04:['ancient-1'],ch05:['unified-1'],ch06:['unified-1'],
+const SHEETS={};   // 역사판 요약노트 연결(기계공학판은 아직 없음)
+const SHEETS_OLD={ch01:['ancient-1'],ch02:['ancient-1'],ch03:['ancient-1','ancient-2'],ch04:['ancient-1'],ch05:['unified-1'],ch06:['unified-1'],
  ch07:['goryeo-1'],ch08:['goryeo-1'],ch09:['goryeo-2','goryeo-1'],ch10:['joseon1-1','joseon1-2'],ch11:['joseon1-1'],ch12:['joseon2-1'],ch13:['joseon2-2','joseon2-1'],
  ch14:['gaehang-1'],ch15:['gaehang-2'],ch16:['gaehang-2'],ch17:['ilje-1'],ch18:['ilje-2'],ch19:['ilje-2'],ch20:['ilje-3'],ch21:['modern-1'],ch22:['modern-1'],ch23:['modern-2','modern-1'],ch24:['integrated-1']};
 const SHEET_FILE=id=>({'ancient-1':'ancient1','ancient-2':'ancient2','unified-1':'unified','integrated-1':'modern'})[id]||id.split('-')[0];
@@ -410,7 +412,7 @@ async function openSheets(ch){
 }
 function summary(){
  S.line=null;paint();busy=true;stopAuto();skip=false;const c=$('#vnCard');c._tok=(c._tok||0)+1;$('#vnBox').classList.add('quiet');c.className='vn-card summary';c.hidden=false;
- c.innerHTML=`<small>연표 기록부 · ${esc(curCh().title)}</small><h2>${esc(curCh().subtitle)}</h2>${notesHtml(S.ch)}<div class="vn-sum-btns">${SHEETS[S.ch]?'<button class="quiet" data-sheets>📜 정리 페이지 펼치기</button>':''}<button class="primary" data-back>이야기로 돌아가기 ▶</button></div>`;
+ c.innerHTML=`<small>공학 노트 · ${esc(curCh().title)}</small><h2>${esc(curCh().subtitle)}</h2>${notesHtml(S.ch)}<div class="vn-sum-btns">${SHEETS[S.ch]?'<button class="quiet" data-sheets>📜 정리 페이지 펼치기</button>':''}<button class="primary" data-back>이야기로 돌아가기 ▶</button></div>`;
  const sb=c.querySelector('[data-sheets]');if(sb)sb.onclick=e=>{e.stopPropagation();openSheets(S.ch);};
  c.onclick=null;c.querySelector('[data-back]').onclick=e=>{e.stopPropagation();c.hidden=true;$('#vnBox').classList.remove('quiet');busy=false;S.pc++;step();};
 }
@@ -422,9 +424,9 @@ function notebook(view='notes',sel=null,q=''){
  const all=[];for(const c of chapters)for(const n of nb[c.id]||[])all.push({...n,ch:c.id,ct:c.title});
  const hit=n=>!q||(n.t+' '+n.b).includes(q);
  const chs=chapters.filter(c=>(nb[c.id]||[]).length||bids.some(id=>bch[id]===c.id));
- const tabs=`<nav class="gl-tabs nb-tabs">${[['notes',`장별 노트 ${all.length}`],['boards',`판서 ${bids.length}`],['time','연표 순서']].map(([k,v])=>`<button data-view="${k}" class="${k===view?'on':''}">${v}</button>`).join('')}<input class="nb-q" type="search" placeholder="검색: 인물·사건·연도" value="${esc(q)}"></nav>`;
+ const tabs=`<nav class="gl-tabs nb-tabs">${[['notes',`장별 노트 ${all.length}`],['boards',`판서 ${bids.length}`],['time','연표 순서']].map(([k,v])=>`<button data-view="${k}" class="${k===view?'on':''}">${v}</button>`).join('')}<input class="nb-q" type="search" placeholder="검색: 개념·식·단위" value="${esc(q)}"></nav>`;
  let body='';
- if(!all.length&&!bids.length)body='<p class="mg-sum">이야기를 진행하면 그 시대에서 본 것이 여기에 쌓여요.</p>';
+ if(!all.length&&!bids.length)body='<p class="mg-sum">이야기를 진행하면 배운 개념과 식이 여기에 쌓여요.</p>';
  else if(view==='notes'){const cur=sel&&chs.some(c=>c.id===sel)?sel:(q?'all':chs[0]?.id);
   const list=all.filter(n=>(cur==='all'||n.ch===cur)&&hit(n));
   body=`<div class="nb-wrap"><aside class="nb-side"><button data-ch="all" class="${cur==='all'?'on':''}">전체 <small>${all.filter(hit).length}</small></button>${chs.map(c=>`<button data-ch="${c.id}" class="${c.id===cur?'on':''}">${esc(c.title)}<span>${esc(c.subtitle||'')}</span><small>${(nb[c.id]||[]).filter(hit).length}</small></button>`).join('')}</aside>
@@ -432,7 +434,7 @@ function notebook(view='notes',sel=null,q=''){
  else if(view==='boards'){body=`<div class="nb-wrap"><aside class="nb-side nb-bside"><p class="vn-sheet-wait">판서 목록을 불러오는 중…</p></aside><section class="nb-main nb-board"><p class="vn-sheet-wait">판서를 불러오는 중…</p></section></div>`;}
  else{const L=all.filter(hit).map(n=>({...n,y:yearOf(n)})).filter(n=>n.y!=null).sort((a,b)=>a.y-b.y);
   body=`<p class="mg-sum">노트 제목·내용에 나온 첫 연도로 줄을 세웠어요(연도가 없는 노트는 「장별 노트」에서 보세요).</p><ol class="nb-time">${L.map(n=>`<li><span class="nb-y">${n.y<0?'기원전 '+(-n.y):n.y}</span><div><b>${esc(n.t)}</b><small>${esc(n.ct)}</small><p>${esc(n.b)}</p></div></li>`).join('')||'<li>아직 연도가 붙은 기록이 없어요.</li>'}</ol>`;}
- d.innerHTML=`<div class="dialog-header"><div><small>NOTEBOOK</small><h2>연표 기록부</h2></div><button class="quiet" data-close>닫기 ×</button></div>${tabs}<div class="nb-body">${body}</div>`;
+ d.innerHTML=`<div class="dialog-header"><div><small>NOTEBOOK</small><h2>공학 노트</h2></div><button class="quiet" data-close>닫기 ×</button></div>${tabs}<div class="nb-body">${body}</div>`;
  d.querySelector('[data-close]').onclick=()=>{d.close();d.className='';};
  d.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>notebook(b.dataset.view,null,q));
  d.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>notebook('notes',b.dataset.ch,q));
@@ -454,8 +456,8 @@ function notebook(view='notes',sel=null,q=''){
 // ── 기출 문항. quiz.js 가 문제를 띄우고, 끝나면 결과를 플래그로 돌려준다.
 //    quizFirst: 이번 묶음에서 첫 시도에 맞힌 수, quizTotal: 이번 묶음 문항 수, quizAll: 이야기 전체 누적.
 function quiz(arg,noPre){
- if(!noPre&&!skip){const ids=notesFor(String(arg).split(/\s+/).filter(x=>/^(\d+|자작)-\d+$/.test(x))).filter(id=>!(S.boardShown||[]).includes(id));
-  if(ids.length){coreNotes().then(()=>{const ids2=notesFor(String(arg).split(/\s+/).filter(x=>/^(\d+|자작)-\d+$/.test(x))).filter(id=>!(S.boardShown||[]).includes(id));if(ids2.length)board(ids2,()=>quiz(arg,true),true,String(arg).split(/\s+/));else quiz(arg,true);}).catch(()=>quiz(arg,true));return;}
+ if(!noPre&&!skip){const ids=notesFor(String(arg).split(/\s+/).filter(isQKey)).filter(id=>!(S.boardShown||[]).includes(id));
+  if(ids.length){coreNotes().then(()=>{const ids2=notesFor(String(arg).split(/\s+/).filter(isQKey)).filter(id=>!(S.boardShown||[]).includes(id));if(ids2.length)board(ids2,()=>quiz(arg,true),true,String(arg).split(/\s+/));else quiz(arg,true);}).catch(()=>quiz(arg,true));return;}
   if(!window.CORE_NOTES?.length&&!quiz._tried){quiz._tried=1;busy=true;coreNotes().then(()=>quiz(arg,false)).catch(()=>quiz(arg,true));return;}}
  autosave('문제 직전');busy=true;stopAuto();skip=false;auto=false;S.line=null;paint();
  if(S.battle)battleHud();
@@ -613,7 +615,7 @@ function finishChapter(next){
  const i=chapters.indexOf(curCh()),nx=next?byId[next]:chapters[i+1];meta.flags={...S.flags};persist();
  if(nx){reach(nx.id);S={...fresh(nx.id),flags:S.flags,day:S.day,phone:S.phone};autosave('장 시작');paint();return step();}
  busy=true;S.line=null;paint();const c=$('#vnCard');c._tok=(c._tok||0)+1;c.onclick=null;c.className='vn-card chapter';c.hidden=false;$('#vnBox').classList.add('quiet');
- const done=curCh().id==='ep';c.innerHTML=done?`<img class="vn-crest end" src="${asset('emblem_gold.webp')}" alt=""><small>THE END${S.ending?` · ${esc(S.ending.t)}`:''}</small><h2>연표의 끝에서</h2>${S.ending?.d?`<p><b>${esc(S.ending.d)}</b></p>`:''}<p>본 엔딩 ${(records.endings||[]).length}/${endingCount()}. 선사부터 오늘까지, 주인님과 함께 걸었어요. 이야기 속에서 처음 맞힌 기출 ${S.flags.quizAll||0}문항. 틀린 문제는 오답 노트에서 묵이 기다리고 있어요. 타이틀의 「기출 풀기」에서 언제든 다시 읽어 주세요.</p><button class="primary">타이틀로</button>`:`<small>TO BE CONTINUED</small><h2>다음 시대는 준비 중이에요</h2><p>주인님, 여기까지 함께해 주셔서 고마워요. 타이틀의 「기출 풀기」에서 550문항을 언제든 다시 풀 수 있어요.</p><button class="primary">타이틀로</button>`;
+ const done=curCh().id==='ep';c.innerHTML=done?`<img class="vn-crest end" src="${asset('emblem_gold.webp')}" alt=""><small>THE END${S.ending?` · ${esc(S.ending.t)}`:''}</small><h2>설계도의 끝에서</h2>${S.ending?.d?`<p><b>${esc(S.ending.d)}</b></p>`:''}<p>본 엔딩 ${(records.endings||[]).length}/${endingCount()}. 이야기 속에서 처음 맞힌 문제 ${S.flags.quizAll||0}문항. 타이틀의 「문제 풀기」에서 언제든 다시 풀어 주세요.</p><button class="primary">타이틀로</button>`:`<small>TO BE CONTINUED</small><h2>다음 의뢰는 준비 중이에요</h2><p>주인님, 여기까지 함께해 주셔서 고마워요. 타이틀의 「문제 풀기」에서 연습 문제와 기사 기출을 언제든 다시 풀 수 있어요.</p><button class="primary">타이틀로</button>`;
  c.querySelector('button').onclick=e=>{e.stopPropagation();busy=false;title();};
 }
 
@@ -807,7 +809,7 @@ function menu(k){
 // 시작 화면: 브라우저는 사용자가 한 번 누르기 전엔 소리를 막는다. 여기서 한 번 눌러야 타이틀 BGM이 바로 나온다.
 function splash(){
  document.body.classList.add('vn-mode');
- $('#main').innerHTML=`<section class="vn-splash" tabindex="0"><img class="vn-title-bg" src="${asset('bg_timeline_dive.webp')}" alt=""><img class="vn-emblem-splash" src="${asset('emblem_gold.webp')}" alt="오르페이아의 문장"><div class="vn-splash-body"><span class="vn-seal">電脳侍女</span><h1><span class="vn-title-brush">연표</span>오르페이아</h1><p class="vn-splash-press">화면을 눌러 시작</p><small>소리가 함께 나와요 ♪</small></div></section>`;
+ $('#main').innerHTML=`<section class="vn-splash" tabindex="0"><img class="vn-title-bg" src="${asset('bg_riverside_day.webp')}" alt=""><img class="vn-emblem-splash" src="${asset('emblem_gold.webp')}" alt="오르페이아의 문장"><div class="vn-splash-body"><span class="vn-seal">電脳侍女</span><h1><span class="vn-title-brush">공학</span>오르페이아</h1><p class="vn-splash-press">화면을 눌러 시작</p><small>소리가 함께 나와요 ♪</small></div></section>`;
  const el=$('.vn-splash');el.focus();
  let gone=false;const go=e=>{if(gone)return;if(e.type==='keydown'&&['Shift','Control','Alt','Meta','Tab'].includes(e.key))return;gone=true;el.removeEventListener('pointerdown',go);document.removeEventListener('keydown',go);el.classList.add('strum');SFX.play('vb_purify');setTimeout(title,650);};
  el.addEventListener('pointerdown',go);document.addEventListener('keydown',go);
@@ -826,17 +828,17 @@ function sideOpen(id){return SIDE_MENU.filter(x=>byId[x.id]&&x.open()&&(!id||x.i
 function title(){
  BGM.play('bgm_title');stopAuto();clearTimeout(typing?.t);typing=null;busy=false;skip=false;auto=false;S=null;Quiz.close();closeDialogs();document.body.classList.add('vn-mode');
  const cont=latest(),st=Quiz.stats();backfill();
- const art=(records.endings||[]).length?'cg_title_clear':'cg_title';
- $('#main').innerHTML=`<section class="vn-title"><img class="vn-title-bg vn-title-art" src="${asset(art+'.webp')}" alt=""><img class="vn-emblem-title" src="${asset('emblem_gold.webp')}" alt=""><img class="vn-title-chr" src="${asset('st_orpheia_smile.webp')}" alt=""><div class="vn-title-body"><img class="vn-crest" src="${asset('emblem_gold.webp')}" alt="오르페이아의 문장"><small>韓國史 年表 · 한능검 심화</small><h1><span class="vn-title-brush">연표</span>오르페이아<span>얼굴 없는 작곡가와 역사덕후 보컬</span></h1><span class="vn-seal big">電脳<br>侍女</span>
- <p class="vn-title-sub">70~${Quiz.lastRound()}회 기출 ${st.total}문항 · 풀어 본 문항 ${st.seen} · 최근 정답 ${st.right}</p>
- <div class="vn-title-menu"><button class="primary" data-t="new">처음부터</button><button data-t="continue" ${cont?'':'disabled'}>이어하기</button><button data-t="load" ${cont?'':'disabled'}>💾 불러오기</button><button data-t="drill">📝 기출 풀기 · 회차·시대별</button><button data-t="notebook">📜 연표 기록부</button><button data-t="chsel">📖 장 선택</button>${sideOpen().map(x=>`<button data-t="side" data-s="${x.id}">${x.icon} 외전 · ${esc(byId[x.id].subtitle)}</button>`).join('')}<button data-t="gal">🎞 갤러리 · CG·음악·엔딩</button>${profileOpen()?'<button data-t="prof">👤 인물 프로필</button>':''}<button data-t="mini">🎮 미니게임</button><button data-t="gallery">🖋 묵 의상 도감</button><button data-t="config">설정</button></div>
- <p class="vn-title-note">이야기 속 문제는 모두 실제 한능검 심화 기출이에요.</p></div></section>`;
+ const art='cg_title_mech';   // 기계공학판 타이틀 그림이 아직 없으면 아래 onerror가 배경 + 스탠딩으로 바꾼다
+ $('#main').innerHTML=`<section class="vn-title"><img class="vn-title-bg vn-title-art" src="${asset(art+'.webp')}" alt=""><img class="vn-emblem-title" src="${asset('emblem_gold.webp')}" alt=""><img class="vn-title-chr" src="${asset('st_orpheia_smile.webp')}" alt=""><div class="vn-title-body"><img class="vn-crest" src="${asset('emblem_gold.webp')}" alt="오르페이아의 문장"><small>機械工學 · 일반기계기사 필기</small><h1><span class="vn-title-brush">공학</span>오르페이아<span>마력 0의 지구인, 공학으로 살아남기</span></h1><span class="vn-seal big">電脳<br>侍女</span>
+ <p class="vn-title-sub">기사 기출 ${st.total}문항 · 연습 문제 ${st.drills}문항 · 풀어 본 기출 ${st.seen} · 최근 정답 ${st.right}</p>
+ <div class="vn-title-menu"><button class="primary" data-t="new">처음부터</button><button data-t="continue" ${cont?'':'disabled'}>이어하기</button><button data-t="load" ${cont?'':'disabled'}>💾 불러오기</button><button data-t="drill">📝 문제 풀기 · 연습·과목·회차</button><button data-t="notebook">📐 공학 노트</button><button data-t="chsel">📖 장 선택</button>${sideOpen().map(x=>`<button data-t="side" data-s="${x.id}">${x.icon} 외전 · ${esc(byId[x.id].subtitle)}</button>`).join('')}<button data-t="gal">🎞 갤러리 · CG·음악·엔딩</button>${profileOpen()?'<button data-t="prof">👤 인물 프로필</button>':''}<button data-t="config">설정</button></div>
+ <p class="vn-title-note">기초부터 한 계단씩 — 느끼고, 말로 알고, 식을 읽고, 풀어 봐요.</p></div></section>`;
  const go={new:()=>{if(Object.keys(meta.saves).length&&!confirm('처음부터 시작할까요? 기존 세이브는 남아 있어요.'))return;reach(chapters[0].id);S=fresh(chapters[0].id);log=[];shell();paint();step();},continue:()=>loadFrom(cont),drill:()=>Quiz.lobby(title),notebook,config,gallery:mukGallery,gal:()=>gallery(),prof:()=>profiles(),mini:()=>window.MiniGame?.open(),chsel:chapterSelect,load:()=>slots('load',true),side:id=>{S=fresh(id||'sp_aunt');log=[];shell();paint();step();}};
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go[b.dataset.t](b.dataset.s));
  // 타이틀 일러스트: 있으면 그 그림을 크게 깔고 스탠딩은 숨긴다. 엔딩을 본 뒤에는 새벽 작업실 그림, 없으면 기본 그림 → 연표 터널 배경 + 스탠딩.
  const bg=$('.vn-title-art'),sec=$('.vn-title');
  bg.onload=()=>sec.classList.add('has-art');
- bg.onerror=()=>{if(bg.src.includes('cg_title_clear')){bg.src=asset('cg_title.webp');return;}bg.onerror=null;bg.onload=null;sec.classList.remove('has-art');bg.src=asset('bg_timeline_dive.webp');};
+ bg.onerror=()=>{bg.onerror=null;bg.onload=null;sec.classList.remove('has-art');bg.src=asset('bg_riverside_day.webp');};
 }
 
 // ── 키보드(이야기 화면에서만).

@@ -14,7 +14,8 @@ const BGM=(()=>{
  const ROMANCE=/kiln|drying|cinema(?!_spill)|farewell|yakgwa|dano_wink|cg_ch12_(seola_dance|seola_secret)|cg_ch13_bada_abalone|cg_ch15_ellie_organ|cg_ch19_date|cg_ch20_saebyeok_(hood_off|dawn)/;
  const COMEDY=/^cg_yeoul_(fall|father|market)$|^cg_ch01_(firespirit|noeul_pounce)$|^cg_ch02_(noeul_tackle|dallae_fall)$|^cg_ch03_(capsize|eunsil|campfire)$|^cg_ch04_(gaon|ara)$|^cg_ch05_haerang_(carry|wet)$|^cg_ch06_(seasick|sara_mask|sara)$|^cg_ch07_(maru|gwageo_caught)$|^cg_ch08_(soebyeol|fashion|fashion_fall)$|^cg_ch09_yeoul_duel$|^cg_ch10_(crossdress|hide_hug|sodam_books)$|^cg_ch11_(recoil|tsubaki)$|^cg_ch12_(hwaseon_fall|choryeon_string|seola_screen|sisters|choa)$|^cg_ch13_(catch|bada)$|^cg_ch14_garam$|^cg_ch15_ellie$|^cg_ch16_rivals_fall$|^cg_ch17_(bori_spill|chunmei)$|^cg_ch18_measure$|^cg_ch19_cinema_spill$|^cg_ch20_tangle$|^cg_ch22_bomnae$|^cg_ch23_moa$/;
  // 시대 장면(bg_era_*)은 장마다 그 시대 탐방곡을 튼다(2026.11.23). 파일이 없으면 FB로 bgm_outing.
- const eraOf=ch=>{const n=+String(ch||'').replace(/\D/g,'');if(!n||n>23)return '';return n<=6?'bgm_era_ancient':n<=9?'bgm_era_goryeo':n<=11?'bgm_era_joseon':n<=13?'bgm_era_joseon_late':n<=16?'bgm_era_modern':n<=20?'bgm_era_colonial':'bgm_era_contemporary';};
+ const eraOf=ch=>{return '';   // 기계공학판: 역사 시대 곡을 자동으로 고르지 않는다(이세계 장면은 기본 탐방곡)
+  const n=+String(ch||'').replace(/\D/g,'');if(!n||n>23)return '';return n<=6?'bgm_era_ancient':n<=9?'bgm_era_goryeo':n<=11?'bgm_era_joseon':n<=13?'bgm_era_joseon_late':n<=16?'bgm_era_modern':n<=20?'bgm_era_colonial':'bgm_era_contemporary';};
  const byRule=n=>{
   if(/^cg_mv_(ch\d\d)/.test(n))return 'song_'+n.match(/^cg_mv_(ch\d\d)/)[1];
   if(n==='cg_yunseul_recording')return 'song_ch09';

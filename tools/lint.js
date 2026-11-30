@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 대본·데이터 점검(그림을 새로 그리지 않고 지킬 수 있는 것들). node tools/lint.js  → 오류가 있으면 종료 코드 1.
 // 실행기(vn.js)의 parse 규칙을 그대로 따라 story/*.js 를 읽는다. 오류(E)는 실제로 깨지는 것, 경고(W)는 확인해 볼 것.
-// 보는 것: JS 문법 · 문항(있는지·이야기 전체 한 번만) · @bg/@cutin 그림 · @show/[이름|표정] 인물·표정 그림 · 이름표 ·
+// 보는 것: JS 문법 · 문항(있는지·이야기 전체 한 번만) · 연습 문제 정답 재계산(calc) · 개념 그래프(없는 id·순환) · 문제 그림 파일 · @bg/@cutin 그림 · @show/[이름|표정] 인물·표정 그림 · 이름표 ·
 //          라벨·점프·선택지·@if·@top 대상 · @bgm 곡 · @board 판서 · @photo 사진 · 묵/사연 의상 · 외전 @ending 금지 ·
 //          화면 글의 만드는 쪽 말 · data/stands.js 최신 · CAST 스탠딩 파일.
 'use strict';
@@ -41,7 +41,7 @@ const NAMES = new Set(Object.values(CAST).map(c => c.name));
 
 // ── 3. 데이터
 const W_ = {}; const load = f => vm.runInNewContext(fs.readFileSync(rel(f), 'utf8'), { window: W_, console });
-['data/qs.js', 'data/predicted.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/heritage.js', 'data/figures.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
+['data/qs.js', 'data/drills.js', 'data/figures.js', 'data/concepts.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
 fs.readdirSync(rel('data/core-notes')).forEach(f => load('data/core-notes/' + f));
 const QKEYS = new Set((W_.QS || []).map(q => `${q.r}-${q.n}`));
 const NOTES = new Set((W_.CORE_NOTES || []).map(n => n.id));
@@ -50,6 +50,33 @@ const NAI_PENDING = new Set(); try { const nai = JSON.parse(fs.readFileSync(rel(
 const BGMS = new Set(fs.readdirSync(rel('assets/bgm')).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)));
 const FIGNAMES = new Set(); for (const v of Object.values(W_.QUESTION_FIGURES || {})) for (const c of v.choices || []) if (c.nameStatus === 'identified') FIGNAMES.add(c.name);
 const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n)) return true; for (const k of [...FIGNAMES, ...Object.keys(H)]) if (k.includes(n) || n.includes(k)) return true; return false; };
+
+// ── 3-1. 기계공학판 데이터 점검
+{ const QS = W_.QS || [], C = W_.CONCEPTS || [], CID = new Set(C.map(c => c.id)), seen = new Set();
+  for (const q of QS) { const k = `${q.r}-${q.n}`;
+    if (seen.has(k)) E('data', `문항 키 중복 ${k}`); seen.add(k);
+    if (!Array.isArray(q.ch) || !(q.a >= 1 && q.a <= q.ch.length)) E(k, `정답 번호 ${q.a}가 보기 범위 밖`);
+    if (q.audit) W(k, `레퍼런스가 정답을 의심한 기출(${q.audit}) — 이야기에 쓰기 전에 직접 풀어 확인`);
+    if (q.r !== '연습') continue;
+    if (!q.part || !q.unit || !q.step) E(k, '연습 문제에 part·unit·step이 없다');
+    if (q.unit && !CID.has(q.unit)) E(k, `없는 개념 ${q.unit}`);
+    if (q.src && !seen.has(q.src) && !QS.some(x => `${x.r}-${x.n}` === q.src)) E(k, `분해 기출의 원래 문항 ${q.src}이(가) 없다`);
+    if (q.kind === 'calc') {
+      if (!q.calc) { E(k, '계산 문제인데 calc(정답 재계산 식)가 없다'); continue; }
+      let v; try { v = vm.runInNewContext(q.calc, { Math }); } catch (e) { E(k, `calc 식 오류: ${e.message}`); continue; }
+      const m = String(q.ch[q.a - 1] || '').replace(/,/g, '').match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/i);
+      if (!m) { E(k, `정답 보기에서 숫자를 못 읽음: ${q.ch[q.a - 1]}`); continue; }
+      const want = +m[0]; if (Math.abs(v - want) > Math.max(1e-9, Math.abs(want) * 0.005)) E(k, `정답 재계산 불일치: calc=${v}, 정답 보기=${want}`);
+      q.ch.forEach((c, i) => { if (i + 1 !== q.a) { const n = String(c).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/); if (n && Math.abs(+n[0] - v) <= Math.abs(v) * 0.005) E(k, `오답 보기 ${i + 1}도 정답 값과 같다: ${c}`); } });
+    }
+  }
+  const byId = Object.fromEntries(C.map(c => [c.id, c]));
+  for (const c of C) for (const p of c.pre || []) if (!CID.has(p)) E('data/concepts.js', `${c.id}의 선수 개념 ${p}이(가) 없다`);
+  const state = {}; const dfs = (id, path) => { if (state[id] === 2) return; if (state[id] === 1) { E('data/concepts.js', `선수 관계 순환: ${[...path, id].join(' → ')}`); return; } state[id] = 1; for (const p of byId[id]?.pre || []) dfs(p, [...path, id]); state[id] = 2; };
+  C.forEach(c => dfs(c.id, []));
+  for (const n of W_.CORE_NOTES || []) for (const m of n.match || []) if (!CID.has(m) && !seen.has(m)) W('data/core-notes', `${n.id}의 match ${m}이(가) 개념 id도 문항 키도 아니다`);
+  for (const [k, f] of Object.entries(W_.QUESTION_FIGURES || {})) for (const src of [f.src, f.exp, ...(f.choices || []).map(c => c.src)].filter(Boolean)) if (!fs.existsSync(rel(src))) E('data/figures.js', `${k} 그림 파일 없음 ${src}`);
+}
 
 // ── 4. 대본 읽기(vn.js parse와 같은 규칙)
 const chapters = [];
@@ -187,8 +214,8 @@ try {
 
 // ── 7. 결과
 const showW = process.argv.includes('-w') || process.argv.includes('--warn');
-console.log(`대본 ${chapters.length}편 · 문항 ${quizSeen.size} / 기출·자작 ${QKEYS.size} · 그림 ${ASSETS.size}`);
-const notUsed = [...QKEYS].filter(k => !k.startsWith('자작-') && !quizSeen.has(k)); if (notUsed.length) W('기출', `이야기에 안 나온 기출 ${notUsed.length}개: ${notUsed.slice(0, 12).join(' ')}`);
+console.log(`대본 ${chapters.length}편 · 이야기 속 문항 ${quizSeen.size} / 기출·연습 ${QKEYS.size} · 개념 ${(W_.CONCEPTS || []).length} · 그림 ${ASSETS.size}`);
+const notUsed = [...QKEYS].filter(k => k.startsWith('연습-') && !quizSeen.has(k)); if (notUsed.length) W('연습', `이야기에 안 나온 연습 문제 ${notUsed.length}개: ${notUsed.slice(0, 12).join(' ')}`);
 if (errs.length) { console.log(`\n오류 ${errs.length}`); errs.forEach(x => console.log('  E ' + x)); }
 const wsum = {}; warns.forEach(w => { const k = w.replace(/^.*?  /, '').replace(/[:\s].*$/, ''); wsum[k] = (wsum[k] || 0) + 1; });
 console.log(`\n경고 ${warns.length}` + (showW ? '' : '  (자세히: node tools/lint.js -w)'));
