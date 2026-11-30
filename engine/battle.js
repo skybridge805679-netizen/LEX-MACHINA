@@ -12,6 +12,8 @@
 //   ✧ 무영창(그 종족 달인): 약점 값(답)을 바로 계산해 일격 — 남은 장벽 전부. 달인 전에는 「도전」(실패 위험 ×2, 성공하면 바로 달인)
 //   ✍ 자작 영창: 장벽 하나를 골라 그 사슬을 한 식으로 적는다(engine/forge.js가 아무 값에서나 맞는지·차원을 판정) → 계산기로 발동. 두 장 이상 접은 식이면 마도서에 새겨진다
 //   합성 카드(유도 각인·자작 영창으로 새긴 것)는 같은 사슬이 있는 보스에서 패에 뜬다 — 한 장으로 사슬 전체를 깬다
+//  문자로 된 보스(bosses.js의 test가 있는 것 — 답이 식인 문제): 숫자 대신 기호식으로 영창한다.
+//   기호 자리에 식(b*h), 결과도 식(b^2*h^2/4) — 판정은 문자 값을 ±15%로 여러 번 바꿔 넣어도 늘 같은가(symCheck). 깬 장벽의 결과 이름(RB 등)도 식에 쓸 수 있다
 //   적은 턴으로 잡을수록 랭크 점수에 경로 압축 보너스(최대 ×2). 숙련도는 engine/mastery.js
 const Battle=(()=>{
 const N='①②③④⑤';
@@ -49,12 +51,32 @@ function build(k){
     if(/^[A-Za-z_]\w*$/.test(v)){const j=ph.findIndex(x=>x.as===v);if(j>=0)links[sy]=j;}}
    env[p.as]=val;ph.push({type:'spell',card:p.card,say:p.say,known,src,target,val,unit:p.unit,as:p.as,deps,links});
   }
-  ph.push({type:'choice',final:true,test:b.test});
+  let fv=NaN;try{fv=Spell.evaluate(Spell.parse(String(b.final?.value??'')),env);}catch(e){}
+  const fu=String(q.ch[q.a-1]||'').match(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*(.*)$/);
+  ph.push({type:'choice',final:true,test:b.test,ans:{val:fv,unit:b.test?'':(fu?fu[2].trim():''),expr:b.final?.value}});
  }else if(q.r==='연습'&&q.calc){let v;try{v=Function('"use strict";return ('+q.calc+')')();}catch{v=NaN;}
   const unit=String(q.ch[q.a-1]).replace(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*/,'').trim();ph.push({type:'input',val:v,unit,units:unitChoices(unit)});}
  else ph.push({type:'choice'});
  return ph;
 }
+// ── 문자 보스: 시험 값 env로 장벽 값을 모두 다시 푼다 → {known:[…], val:[…], env(결과 이름 포함), fin(답)}
+function chainAt(env){const b=bossOf(B.k),e={...env},known=[],val=[];
+ b.phases.forEach((p,i)=>{if(p.type==='ox'||!p.card)return;const c=cardBy(p.card),kn={};
+  for(const [s,v] of Object.entries(p.in||{}))kn[s]=typeof v==='number'?v:Spell.evaluate(Spell.parse(String(v)),e);
+  let x;try{x=p.solve?Spell.solve(c,p.solve,kn):Spell.evaluate(Spell.parse(c.rhs),kn);}catch(er){x=NaN;}known[i]=kn;val[i]=x;e[p.as]=x;});
+ let fin=NaN;try{fin=Spell.evaluate(Spell.parse(String(b.final?.value)),e);}catch(er){}
+ return {known,val,env:e,fin};}
+// 적은 기호식 판정: 문자 값을 흔든 여러 env에서 truth(C)와 같은가. 쓸 수 있는 기호 = 문제의 문자 + 깬 장벽의 결과 이름
+function symVars(){const t=Object.keys(bossOf(B.k).test||{}),r=[...B.broken].map(i=>B.phases[i]).filter(p=>p.type==='spell').map(p=>p.as);return [...t,...r];}
+function symCheck(expr,truth){let t;try{t=Spell.parse(String(expr));}catch(e){return {ok:false,why:'식을 읽을 수 없어요 — 곱하기는 *, 거듭제곱은 ^ 로 적어요.'};}
+ const allow=new Set(symVars()),bad=Spell.vars(t).filter(v=>!allow.has(v));if(bad.length)return {ok:false,why:`쓸 수 없는 기호 ${bad.join(', ')} — 아래 목록의 기호만 써요.`};
+ const test=bossOf(B.k).test||{};let good=0;
+ for(let n=0;n<16&&good<6;n++){const env=Object.fromEntries(Object.entries(test).map(([k,v])=>[k,v*(1+(Math.random()-.5)*.3)]));let C,a,b;
+  try{C=chainAt(env);a=truth(C);b=Spell.evaluate(t,C.env);}catch(e){continue;}if(!isFinite(a)||!isFinite(b))continue;
+  if(Math.abs(a-b)>Math.max(Math.abs(a)*1e-6,1e-12))return {ok:false,why:'문자 값을 바꿔 넣으면 어긋나요 — 대입한 자리나 정리를 다시 봐요.'};good++;}
+ return good>=3?{ok:true}:{ok:false,why:'이 식은 시험할 수 없었어요.'};}
+const isSym=()=>!!bossOf(B.k)?.test;
+function symKeys(){const t=bossOf(B.k).test||{};return `<div class="bx-keys sym">${Object.keys(t).map(k=>`<button type="button" data-key="${esc(k)}"><b>${esc(k)}</b><small>문제의 문자</small></button>`).join('')}${[...B.broken].map(i=>B.phases[i]).filter(p=>p.type==='spell').map(p=>`<button type="button" data-key="${esc(p.as)}"><b>${esc(p.as)}</b><small>깬 장벽 · ${esc(cardBy(p.card)?.sym?.[p.target]?.label||'')}</small></button>`).join('')}</div>`;}
 // 단위 고르기 후보: 정답 단위 + 접두어만 바꾼 것(접두어 착시를 걸러 낸다)
 function unitChoices(u){if(!u)return [];const m=u.match(/^(k|M|G|m|μ|c)?(N|Pa|W|J|g|m|L|s|N\/mm²|mm²|m²|mm|cm|km)(.*)$/);
  const fam={N:['N','kN','MN'],Pa:['Pa','kPa','MPa','GPa'],W:['W','kW','MW'],J:['J','kJ','MJ'],g:['g','kg'],m:['mm','cm','m','km'],mm:['mm','cm','m','km'],cm:['mm','cm','m'],km:['m','km'],'mm²':['mm²','cm²','m²'],'m²':['mm²','cm²','m²']};
@@ -77,6 +99,7 @@ function opening(){const t=B.info.tier;
  if(B.info.locked)return `술식 장벽이 너무 단단해요. 마도서에 장벽을 깰 카드가 없어요 (${missing(B.k).map(id=>cardBy(id)?.name||id).join(', ')}). 그 개념을 배운 뒤에 다시 와요.`;
  if(t==='boss'){const n=B.phases.filter(x=>x.type==='spell'||x.type==='ox').length,sp=B.phases.some(x=>x.type==='spell');
   if(!sp)return `보스 「${B.info.cname}」! 진위 장벽 ${n}겹 — 몬스터가 외는 진술을 하나씩 판별해요.`;
+  if(isSym())return `문자로 된 보스예요(답이 식). 숫자 대신 <기호식>으로 영창해요 — 기호 자리에 식을, 결과도 식으로 적으면 문자 값을 바꿔 가며 맞는지 봐요. 장벽 ${n}겹.`.replace(/[<>]/g,'');
   if(B.stage>=2)return `「${B.info.cname}」는 주인님이 달인인 종족이에요. 【무영창】으로 답을 바로 계산해 한 번에 끝낼 수도 있어요.`;
   if(B.stage===1)return `술식 장벽 ${n}겹. 이 종족은 손에 익었죠? 장벽은 순서 상관없이 깨도 돼요${Mastery.mental()?' — 【암산】으로 중간값을 바로 적으면 여러 겹이 한꺼번에 깨져요':''}.`;
   return `보스 「${B.info.cname}」! 술식 장벽 ${n}겹이에요. 처음엔 차근차근 — 【영창】으로 카드 한 장씩, 한 겹씩 깨요.`;}
@@ -134,18 +157,19 @@ function work(){const el=$('#bxWork');if(!el)return;const ph=B.phases[B.i];
  if(B.state==='attack'){el.innerHTML=head+`<p class="bx-hint">계산기로 구한 값을 넣고, 단위를 골라 공격해요.</p><form class="bx-in" data-in><input inputmode="decimal" autocomplete="off" placeholder="값" aria-label="값"><div class="bx-units">${(ph.units.length?ph.units:['—']).map((u,i)=>`<button type="button" data-u="${esc(u)}" class="${B.unit===u?'on':''}">${esc(u)}</button>`).join('')}</div><button class="bx-go">⚔ 공격</button></form><button class="bx-back" data-back>← 명령으로</button>`;}
  else if(B.state==='circle'||B.state==='charge'){el.innerHTML=head+circleHtml(B.spec);}
  else if(B.state==='write'){el.innerHTML=head+writeHtml();}
- else if(B.state==='mind'){const open=spellLeft().filter(i=>i!==finalSpell());el.innerHTML=head+`<p class="bx-hint">남은 장벽 중 하나의 값을 <b>카드 없이</b> 머릿속(과 계산기)으로 구해 적어요. 맞으면 그 장벽과, 그것만 받치던 앞 장벽이 한꺼번에 깨져요.</p><ul class="bx-walls">${open.map(i=>`<li>${esc(B.phases[i].say||'')} <em>[${esc(B.phases[i].unit||'')}]</em></li>`).join('')}</ul><form class="bx-in" data-in><input inputmode="decimal" autocomplete="off" placeholder="장벽 하나의 값" aria-label="암산 값"><button class="bx-go">✎ 암산 돌파</button></form><button class="bx-back" data-back>← 명령으로</button>`;}
- else if(B.state==='noch'){const f=B.phases[finalSpell()];el.innerHTML=head+`<p class="bx-hint">${B.stage>=2?'달인의 일격 — ':'<b class="gold">도전</b> — 틀리면 반격이 두 배예요. 성공하면 이 종족은 바로 달인. '}장벽을 거치지 않고 <b>약점 값(답)</b>을 바로 계산해 적어요.</p><form class="bx-in" data-in><span class="bx-lbl">약점 =</span><input inputmode="decimal" autocomplete="off" placeholder="답" aria-label="무영창 값"><span class="bx-unit">${esc(f?.unit||'')}</span><button class="bx-go rune">✧ 무영창</button></form><button class="bx-back" data-back>← 명령으로</button>`;}
+ else if(B.state==='mind'){const open=spellLeft().filter(i=>i!==answerWall());el.innerHTML=head+`<p class="bx-hint">남은 장벽 중 하나의 값을 <b>카드 없이</b> 머릿속(과 계산기)으로 구해 적어요. 맞으면 그 장벽과, 그것만 받치던 앞 장벽이 한꺼번에 깨져요.</p><ul class="bx-walls">${open.map(i=>`<li>${esc(B.phases[i].say||'')} <em>[${esc(B.phases[i].unit||'')}]</em></li>`).join('')}</ul>${isSym()?symKeys():''}<form class="bx-in" data-in ${isSym()?'data-sym':''}><input ${isSym()?'id="bxExpr" spellcheck="false"':'inputmode="decimal"'} autocomplete="off" placeholder="${isSym()?'장벽 하나의 식':'장벽 하나의 값'}" aria-label="암산 값"><button class="bx-go">✎ 암산 돌파</button></form><button class="bx-back" data-back>← 명령으로</button>`;}
+ else if(B.state==='noch'){const f=B.phases[B.phases.length-1].ans;el.innerHTML=head+`<p class="bx-hint">${B.stage>=2?'달인의 일격 — ':'<b class="gold">도전</b> — 틀리면 반격이 두 배예요. 성공하면 이 종족은 바로 달인. '}장벽을 거치지 않고 <b>약점 값(답)</b>을 바로 계산해 적어요.</p>${isSym()?symKeys():''}<form class="bx-in" data-in ${isSym()?'data-sym':''}><span class="bx-lbl">약점 =</span><input ${isSym()?'id="bxExpr" spellcheck="false"':'inputmode="decimal"'} autocomplete="off" placeholder="${isSym()?'답(식)':'답'}" aria-label="무영창 값"><span class="bx-unit">${esc(f?.unit||'')}</span><button class="bx-go rune">✧ 무영창</button></form><button class="bx-back" data-back>← 명령으로</button>`;}
  else if(B.state==='judge'){el.innerHTML=head+`<p class="bx-hint">몬스터가 술식을 외고 있다 — 이 진술은?</p><blockquote class="bx-chant">「${esc(ph.text)}」</blockquote><div class="bx-ox"><button data-ox="1"><b>공명</b><small>참이다 · O</small></button><button data-ox="0"><b>반박</b><small>거짓이다 · X</small></button></div><button class="bx-back" data-back>← 명령으로</button>`;}
- else if(B.state==='strike'){const q=B.q;el.innerHTML=head+`<p class="bx-hint">${ph.final?'장벽이 다 깨졌다! 원래 문제의 답 — ':''}몸에 뜬 약점을 골라 찔러요.${ph.test?` <small>(문자로 된 문제 — 앞 영창은 시험값 ${esc(Object.entries(ph.test).map(([a,b])=>a+'='+b).join(', '))}으로 확인)</small>`:''}</p><div class="bx-weaklist">${q.ch.map((c,i)=>`<button data-c="${i+1}" ${B.tried.has(i+1)||B.elim.has(i+1)?'disabled':''}><span>${N[i]}</span>${q.chh?q.chh[i]:esc(c)}</button>`).join('')}</div><button class="bx-back" data-back>← 명령으로</button>`;}
+ else if(B.state==='strike'){const q=B.q;el.innerHTML=head+`<p class="bx-hint">${ph.final?'장벽이 다 깨졌다! 원래 문제의 답 — ':''}몸에 뜬 약점을 골라 찔러요.${ph.test?` <small>(문자로 된 문제 — 장벽을 기호식으로 다 깼어요. 그 식과 같은 보기를 찔러요)</small>`:''}</p><div class="bx-weaklist">${q.ch.map((c,i)=>`<button data-c="${i+1}" ${B.tried.has(i+1)||B.elim.has(i+1)?'disabled':''}><span>${N[i]}</span>${q.chh?q.chh[i]:esc(c)}</button>`).join('')}</div><button class="bx-back" data-back>← 명령으로</button>`;}
  else el.innerHTML=head+`<p class="bx-hint">${ph.type==='spell'&&!B.info.locked?'지금 깰 수 있는 장벽: '+esc(spellLeft().filter(ready).map(i=>B.phases[i].say).join(' · ')):''}</p><div class="bx-log">${B.log.slice(-3).map(l=>`<p class="${l.c||''}">${esc(l.t)}</p>`).join('')}</div>`;
  wireWork();
 }
 // 영창 명세: 카드 한 장(기본) 또는 합성 카드 → {card, socks:[{key,label,name,unit,val}], tkey, tLabel, unit, val, chain:[장벽 번호…], say}
 function specOf(c,P,chain,socks){const ph=B.phases[P],S=c.sym||{};
- return {card:c,socks,tkey:c.compound?'T':ph.target,tLabel:S[c.compound?'T':ph.target]?.label||ph.target,unit:ph.unit||'',val:ph.val,chain,say:c.compound?`${chain.length}겹 사슬 — ${chain.map(x=>B.phases[x].say).join(' → ')}`:ph.say,inverse:!c.compound&&ph.target!==c.lhs};}
-function basicSpec(c,P){const ph=B.phases[P],S=c.sym||{};return specOf(c,P,[P],Object.entries(ph.known).map(([k,v])=>({key:k,label:S[k]?.label||k,name:S[k]?.name||'',unit:S[k]?.unit||'',val:v})));}
+ return {P,getVal:C=>C.val[P],card:c,socks,tkey:c.compound?'T':ph.target,tLabel:S[c.compound?'T':ph.target]?.label||ph.target,unit:ph.unit||'',val:ph.val,chain,say:c.compound?`${chain.length}겹 사슬 — ${chain.map(x=>B.phases[x].say).join(' → ')}`:ph.say,inverse:!c.compound&&ph.target!==c.lhs};}
+function basicSpec(c,P){const ph=B.phases[P],S=c.sym||{};return specOf(c,P,[P],Object.entries(ph.known).map(([k,v])=>({key:k,label:S[k]?.label||k,name:S[k]?.name||'',unit:S[k]?.unit||'',val:v,get:C=>C.known[P][k]})));}
 function circleHtml(sp){
+ if(isSym())return circleSym(sp);
  const c=sp.card,L=labels(c);
  const eq=(()=>{const lab={...L};for(const k of sp.socks.map(x=>x.key))if(B.fill[k]!=null)lab[k]=`(${fmt(B.fill[k].v)})`;lab[sp.tkey]='?';try{return `${lab[c.lhs]} = ${Spell.pretty(c.rhs,lab)}`;}catch{return front(c);}})();
  const socket=x=>{const f=B.fill[x.key];return `<button class="bx-sock${f?' set':''}${B.chipSel!=null&&!f?' ready':''}" data-sock="${esc(x.key)}"><b>${esc(x.label)}</b><span>${f?esc(fmt(f.v)+' '+(f.u||'')):'＿＿'}</span><small>${esc(x.name)}${x.unit?' · '+esc(x.unit):''}</small></button>`;};
@@ -157,6 +181,16 @@ function circleHtml(sp){
    :`<div class="bx-chips"><header>값 조각 <small>스캔한 값 · 앞 영창의 결과 — 골라서(또는 끌어서) 기호 자리에 끼워요</small></header>${chips}</div>`}
   <button class="bx-back" data-back>← 카드 다시 고르기</button>`;
 }
+// 문자 보스의 술식진: 기호 자리마다 식을 적고 「조립」 → 결과 식을 적어 발동
+function circleSym(sp){const c=sp.card,L=labels(c);
+ const eq=(()=>{const lab={...L};for(const x of sp.socks)if(B.fill[x.key]!=null)lab[x.key]=`(${B.fill[x.key]})`;lab[sp.tkey]='?';try{return `${lab[c.lhs]} = ${Spell.pretty(c.rhs,lab)}`;}catch{return front(c);}})();
+ const head=`<div class="bx-circle${c.compound?' compound':''}"><div class="bx-rune"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="74"/><path d="M100 8 L180 146 L20 146Z"/><path d="M100 192 L20 54 L180 54Z"/></svg></div><div class="bx-spell"><small>${esc(c.name)} — ${esc(sp.say||'')}</small><code>${esc(eq)}</code><p>구할 것 <b>${esc(sp.tLabel)}</b> <em>(기호식으로)</em>${sp.inverse?' <em>· 이 문자에 대해 정리</em>':''}</p></div></div>`;
+ if(B.state==='charge')return head+`<p class="bx-hint">이제 결과를 식으로 — 문제의 문자로 ${esc(sp.tLabel)}를 적어요.</p>${symKeys()}<form class="bx-in" data-in data-sym><span class="bx-lbl">${esc(sp.tLabel)} =</span><input id="bxExpr" autocomplete="off" spellcheck="false" placeholder="예: b^2*h^2/4"><button class="bx-go rune">✦ 발동</button></form><button class="bx-back" data-back>← 카드 다시 고르기</button>`;
+ return head+`<p class="bx-hint">기호 자리마다 무엇이 들어가는지 <b>식으로</b> 적어요(문제의 문자·숫자·깬 장벽 이름).</p>${symKeys()}<form class="bx-symsocks" data-symsock>${sp.socks.map(x=>`<label><b>${esc(x.label)}</b><small>${esc(x.name)}</small><input data-ss="${esc(x.key)}" autocomplete="off" spellcheck="false" value="${esc(B.fill[x.key]||'')}" placeholder="식"></label>`).join('')}<button class="bx-go">조립 ▶</button></form><button class="bx-back" data-back>← 카드 다시 고르기</button>`;}
+function symAssemble(form){const sp=B.spec;
+ for(const x of sp.socks){const v=form.querySelector(`[data-ss="${x.key}"]`).value.trim();if(!v){toast(`${x.label} 자리가 비었어요`);return;}B.fill[x.key]=v;}
+ for(const x of sp.socks){const r=symCheck(B.fill[x.key],x.get);if(!r.ok){delete B.fill[x.key];return hurt(.4,'오배치',`${x.label}(${x.name}) 자리의 식이 맞지 않아요. ${r.why}`);}}
+ B.state='charge';SFX.play('vb_combo');say('기호 조립 완료! 이제 결과를 식으로 적어 발동해요.');work();}
 // ── 자작 영창: 장벽 고르기 → 그 사슬의 기호로 식 적기 → 판정 → 계산기로 발동
 function chainFor(P){const ch=Forge.chainOf(B.phases,P,j=>!B.broken.has(j));const out=ch.every(x=>(B.phases[x].deps||[]).every(d=>ch.includes(d)||B.broken.has(d)));return out?ch:null;}
 function writable(){return spellLeft().filter(P=>cardBy(B.phases[P].card)?.type==='spell'&&chainFor(P));}
@@ -172,18 +206,21 @@ function writeSubmit(expr){
  if(!v.ok)return hurt(v.dim?.8:1,'술식 붕괴',v.why+' 막히면 카드로 한 장씩 깨는 기본 경로도 있어요.');
  const c={id:'write',type:'spell',compound:true,name:'자작 영창',lhs:'T',rhs:expr,sym:{T:{label:r.target.label,unit:r.target.unit,name:r.target.name},...Object.fromEntries(r.free.map(f=>[f.key,{label:f.label,unit:f.unit,name:f.name}]))}};
  B.spec=specOf(c,B.wt,B.wchain,r.free.map(f=>({key:f.key,label:f.label,name:f.name,unit:f.unit,val:B.wbase[f.key]})));B.spec.write={r,expr};
- B.fill=Object.fromEntries(B.spec.socks.map(x=>[x.key,{v:x.val,u:x.unit}]));B.state='charge';SFX.play('vb_combo');
- say(`공명! 식이 맞아요 — 값이 대입됐어요. 이제 계산기로 ${r.target.label}를 구해 발동해요.`,'hit');draw();
+ B.spec.socks.forEach(x=>{const f=r.free.find(y=>y.key===x.key);x.get=C=>C.known[B.wchain[f.step]][f.sym];});
+ B.fill=Object.fromEntries(B.spec.socks.map(x=>[x.key,isSym()?x.key:{v:x.val,u:x.unit}]));B.state='charge';SFX.play('vb_combo');
+ say(isSym()?`공명! 식이 맞아요. 이제 그 식에 문제의 문자를 넣어 ${r.target.label}를 기호식으로 적어 발동해요.`:`공명! 식이 맞아요 — 값이 대입됐어요. 이제 계산기로 ${r.target.label}를 구해 발동해요.`,'hit');draw();
 }
 function wireWork(){const el=$('#bxWork');
  el.querySelector('[data-back]')?.addEventListener('click',back);
- const f=el.querySelector('[data-in]');if(f){f.onsubmit=e=>{e.preventDefault();submit(f.querySelector('input').value);};setTimeout(()=>f.querySelector('input')?.focus(),30);}
+ const f=el.querySelector('[data-in]');if(f){f.onsubmit=e=>{e.preventDefault();f.hasAttribute('data-sym')?submitSym(f.querySelector('input').value.trim()):submit(f.querySelector('input').value);};setTimeout(()=>f.querySelector('input')?.focus(),30);}
+ const ssf=el.querySelector('[data-symsock]');if(ssf){ssf.onsubmit=e=>{e.preventDefault();symAssemble(ssf);};ssf.querySelectorAll('input').forEach(i=>i.onfocus=()=>{B.focusIn=i;});setTimeout(()=>ssf.querySelector('input')?.focus(),30);}
  el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{B.unit=b.dataset.u;el.querySelectorAll('[data-u]').forEach(x=>x.classList.toggle('on',x===b));});
  el.querySelectorAll('[data-ox]').forEach(b=>b.onclick=()=>judge(b.dataset.ox==='1'));
  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>strike(+b.dataset.c));
  el.querySelectorAll('[data-chip]').forEach(b=>{b.onclick=()=>{B.chipSel=B.chipSel===+b.dataset.chip?null:+b.dataset.chip;work();};b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.chip);});
+ el.querySelectorAll('#bxExpr').forEach(i=>i.onfocus=()=>{B.focusIn=i;});
  el.querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>pickWrite(+b.dataset.wt));
- el.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{const i=$('#bxExpr');if(!i)return;const p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+b.dataset.key+i.value.slice(p);i.focus();});
+ el.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{const i=(B.focusIn&&document.body.contains(B.focusIn))?B.focusIn:$('#bxExpr');if(!i)return;const p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+b.dataset.key+i.value.slice(p);i.focus();});
  const wf=el.querySelector('[data-wform]');if(wf)wf.onsubmit=e=>{e.preventDefault();writeSubmit($('#bxExpr').value.trim());};
  el.querySelectorAll('[data-sock]').forEach(b=>{b.onclick=()=>{if(B.state==='charge')return;if(B.fill[b.dataset.sock]){delete B.fill[b.dataset.sock];work();return;}if(B.chipSel!=null)place(b.dataset.sock,B.chipSel);};
   b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();place(b.dataset.sock,+e.dataTransfer.getData('text/plain'));};});
@@ -249,7 +286,7 @@ function compounds(){const out=[];
  for(const c of Forge.cards()){const m=Forge.match(B.phases,c.recipe,x=>!B.broken.has(x));if(!m)continue;const chain=[...m.map];
   if(!chain.every(x=>(B.phases[x].deps||[]).every(d=>chain.includes(d)||B.broken.has(d))))continue;
   const base={};c.recipe.free.forEach(f=>base[f.key]=B.phases[m.map[f.step]].known[f.sym]);if(!Forge.verify(c.recipe,c.rhs,base).ok)continue;
-  out.push({card:c,spec:specOf(c,m.P,chain,c.recipe.free.map(f=>({key:f.key,label:f.label,name:f.name,unit:f.unit,val:base[f.key]})))});}
+  out.push({card:c,spec:specOf(c,m.P,chain,c.recipe.free.map(f=>({key:f.key,label:f.label,name:f.name,unit:f.unit,val:base[f.key],get:C=>C.known[m.map[f.step]][f.sym]})))});}
  return out;}
 function submit(raw){
  const v=parseNum(raw);if(v==null){toast('숫자로 입력해 주세요 (예: 12.5, 3.2e3)');return;}
@@ -264,6 +301,18 @@ function submit(raw){
   if(okV&&!okU)return hurt(1,'접두어 착시',`숫자는 맞는데 단위가 ${B.unit}이에요. ${ph.unit}로 읽어야 해요.`);
   return hurt(1,trapName(v,ph.val),`${fmt(v)}는 아니에요. ${trapNote(v,ph.val)}`);}
  return hurt(1,trapName(v,ph.val),`${fmt(v)}는 아니에요. ${trapNote(v,ph.val)}`);
+}
+// 문자 보스의 입력(식): 발동·암산·무영창
+function submitSym(expr){if(!expr){toast('식을 적어 주세요');return;}
+ if(B.state==='charge'){const sp=B.spec,r=symCheck(expr,sp.getVal);if(!r.ok)return hurt(1,'계산 미끄러짐',r.why);
+  let msg=`발동! ${sp.tLabel} = ${expr}`;
+  if(sp.write&&sp.chain.length>=2&&!Forge.has(sp.write.r)&&!B.arena){const fc=Forge.forge({...sp.write.r,base:undefined},sp.write.expr,B.info.concept,'battle');msg+=` — 자작 영창 「${fc.name}」이(가) 마도서에 새겨졌어요!`;B.forged=fc.name;}
+  return hit(msg,sp.chain);}
+ if(B.state==='mind'){const fs=answerWall(),P=spellLeft().find(i=>i!==fs&&symCheck(expr,C=>C.val[i]).ok);
+  if(P==null){if(symCheck(expr,C=>C.fin).ok)return say('그건 약점(답) 식 자체예요 — 【무영창】으로 쳐요.');return hurt(1.2,'오산','그 식은 남은 장벽 어느 것과도 맞지 않아요.');}
+  return hit(`암산 돌파! ${B.phases[P].say} → ${expr}`,mindSet(P));}
+ if(B.state==='noch'){const r=symCheck(expr,C=>C.fin);if(r.ok){B.noch=true;return hit(`무영창! 약점 = ${expr}`,B.phases.map((p,i)=>i).filter(i=>!B.broken.has(i)));}
+  return hurt(B.stage>=2?1.5:2.5,'무영창 역류',r.why+' 막히면 장벽을 하나씩 깨는 기본 경로로 돌아가도 돼요.');}
 }
 // 발동(술식진이 다 찼을 때): 값이 맞으면 사슬 전체를 깬다. 자작 영창이 두 장 이상을 접었으면 마도서에 새긴다
 function cast(v){const sp=B.spec;
@@ -293,7 +342,7 @@ function hit(t,list){
  B.log.push({t,c:'ok'});SFX.play(last?'vb_ko':list.length>1?'vb_combo':'vb_break');
  const sp=B.phases[list[0]].type==='spell';fxBeam(sp);
  setTimeout(()=>{fxClass('#bxMon','hit');floatText((list.length>1?`${list.length}연쇄 `:first?'CRITICAL ':'')+dmg,first||list.length>1?'crit':'dmg');},sp?380:120);
- B.i=last?B.phases.length:left;B.cur=null;B.spec=null;B.wt=null;B.phaseMiss=0;B.state='busy';B.fill={};B.card=null;B.tried=new Set();B.elim=new Set();closeHand();
+ B.i=last?B.phases.length:left;B.cur=null;B.spec=null;B.wt=null;B.focusIn=null;B.phaseMiss=0;B.state='busy';B.fill={};B.card=null;B.tried=new Set();B.elim=new Set();closeHand();
  setTimeout(()=>{if(!B)return;if(last)return win();B.state='cmd';B.sel=0;draw();const nx=spellLeft().filter(ready);say(t+(nx.length?` 다음 — ${nx.map(x=>B.phases[x].say).join(' · ')}`:''),'hit');},sp?1100:800);
  draw();
 }
@@ -301,22 +350,26 @@ function hit(t,list){
 function spellLeft(){return B.phases.map((p,i)=>i).filter(i=>B.phases[i].type==='spell'&&!B.broken.has(i));}
 function ready(i){return (B.phases[i].deps||[]).every(d=>B.broken.has(d));}
 function finalSpell(){let f=-1;B.phases.forEach((p,i)=>{if(p.type==='spell')f=i;});return f;}
-function nochOK(){return B.info.tier==='boss'&&finalSpell()>=0&&!B.phases[B.phases.length-1].test;}
+// 답이 곧 장벽 하나의 값이면 그 장벽(암산 대상에서 뺀다 — 그건 무영창). 답이 식(R1+R2, P/1000 …)이면 -1
+function answerWall(){const A=B.phases[B.phases.length-1].ans;return A?B.phases.findIndex(p=>p.type==='spell'&&p.as===A.expr):-1;}
+function nochOK(){const A=B.phases[B.phases.length-1].ans;return B.info.tier==='boss'&&finalSpell()>=0&&A&&isFinite(A.val);}
 // 암산: 값 하나로 장벽 P + 그것만 받치던 앞 장벽(다른 남은 장벽이 쓰지 않는 것)
 function mind(v){
- const fs=finalSpell(),P=spellLeft().find(i=>i!==fs&&close(v,B.phases[i].val,.005));
- if(P==null){if(close(v,B.phases[fs].val,.01)){return say('그건 약점 값(답) 자체예요 — 【무영창】으로 쳐요.');}
+ const fs=answerWall(),P=spellLeft().find(i=>i!==fs&&close(v,B.phases[i].val,.005));
+ if(P==null){const A=B.phases[B.phases.length-1].ans;if(A&&close(v,A.val,.01)){return say('그건 약점 값(답) 자체예요 — 【무영창】으로 쳐요.');}
   return hurt(1.2,'오산',`${fmt(v)}는 남은 장벽 어느 값과도 맞지 않아요. 단위는 그 장벽의 단위로 적어요.`);}
- const brk=new Set([P]);let grew=true;
+ B.chips.push({v:B.phases[P].val,u:B.phases[P].unit||'',from:'mind'});
+ return hit(`암산 돌파! ${B.phases[P].say} → ${fmt(B.phases[P].val)} ${B.phases[P].unit||''}`,mindSet(P));
+}
+// 장벽 P와, P만 받치던(다른 남은 장벽이 쓰지 않는) 앞 장벽들
+function mindSet(P){const brk=new Set([P]);let grew=true;
  while(grew){grew=false;for(const a of spellLeft()){if(brk.has(a))continue;const users=B.phases.map((p,i)=>i).filter(i=>(B.phases[i].deps||[]).includes(a));
   if(users.length&&users.every(u=>brk.has(u)||B.broken.has(u))&&[...brk].some(b=>anc(b).has(a))){brk.add(a);grew=true;}}}
- B.chips.push({v:B.phases[P].val,u:B.phases[P].unit||'',from:'mind'});
- return hit(`암산 돌파! ${B.phases[P].say} → ${fmt(B.phases[P].val)} ${B.phases[P].unit||''}`,[...brk]);
-}
+ return [...brk];}
 function anc(i,acc=new Set()){for(const d of B.phases[i].deps||[])if(!acc.has(d)){acc.add(d);anc(d,acc);}return acc;}
 // 무영창: 약점 값(답) 바로 — 남은 장벽 전부(마지막 일격 포함)
 function noch(v){
- const f=B.phases[finalSpell()];
+ const f=B.phases[B.phases.length-1].ans;
  if(close(v,f.val,.01)){B.noch=true;const all=B.phases.map((p,i)=>i).filter(i=>!B.broken.has(i));return hit(`무영창! 약점 = ${fmt(f.val)} ${f.unit||''}`,all);}
  const sc=B.stage>=2?1.5:2.5;return hurt(sc,'무영창 역류',`${fmt(v)}는 약점 값이 아니에요. ${trapNote(v,f.val)} 막히면 장벽을 하나씩 깨는 기본 경로로 돌아가도 돼요.`);
 }

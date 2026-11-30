@@ -196,3 +196,9 @@
 .bx-keys button:hover,.fg-keys button:hover{border-color:var(--cyan)}
 #bxExpr,#fgExpr{font-family:var(--f-mono)}
 .bx-cmd button[data-cmd=write] b{color:#ffc4ec;text-shadow:0 0 8px #ff9ad888}
+/* 문자 보스: 기호식 자리 */
+.bx-symsocks{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:6px 0}
+.bx-symsocks label{display:flex;flex-direction:column;gap:2px;padding:6px 10px;border:1px dashed #a98bff;background:#150f36aa}
+.bx-symsocks label b{font:700 16px var(--f-mono);color:#d8ccff}.bx-symsocks label small{font-size:11px;color:var(--ink3)}
+.bx-symsocks input{width:130px;font:500 16px var(--f-mono);padding:5px 8px;border:1px solid #a98bff;background:#050b16;color:#fff;border-radius:2px}
+.bx-keys.sym b{color:#d8ccff}

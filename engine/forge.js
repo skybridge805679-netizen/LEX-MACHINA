@@ -65,7 +65,7 @@ function bossPhases(b){const ph=[],env={...(b.test||{})};for(const p of b.phases
 // 시험 값의 기준: 그 사슬이 실제 문제에서 받던 값(±15%로 흔들어 시험한다 — 정의역이 좁은 식도 시험할 수 있게)
 function baseOf(phases,chain,r){const b={};for(const f of r.free){const v=phases[chain[f.step]].known?.[f.sym];if(isFinite(v))b[f.key]=v;}return b;}
 function recipes(){if(RECIPES)return RECIPES;const out=new Map();
- for(const [k,b] of Object.entries(window.BOSSES||{})){if(!b.phases?.some(p=>p.card)||b.test)continue;const ph=bossPhases(b);
+ for(const [k,b] of Object.entries(window.BOSSES||{})){if(!b.phases?.some(p=>p.card))continue;const ph=bossPhases(b);   // 문자 보스(test)도 넣는다 — 시험 값이 기준값
   ph.forEach((p,i)=>{if(!isSpell(p.card))return;const ch=chainOf(ph,i);if(ch.length<2)return;const r=recipeOf(ph,ch);if(!out.has(r.sig))out.set(r.sig,{...r,base:baseOf(ph,ch,r),concept:b.concept,from:k});});}
  return RECIPES=[...out.values()];}
 // 새긴 카드
