@@ -22,6 +22,7 @@
 | 개념마다 5단·6단·복습 문항 배정 | `data/plan.js`·`docs/계단표.md` — **자동 생성** `python3 tools/plan_stairs.py`(map_concepts 다음에) |
 | 영창 판정 | `spell.js` — 식 파서·동치·차원(공명)·수치 풀기. 카드·보스 점검과 실행기가 함께 쓴다 |
 | 영창 카드(마도서) | `data/cards.js` — 술식·변환·진명·능력·보조. 기호는 `key=표시:물리량:단위:이름`, 물리량은 `spell.js`의 `Q`. 기호 이름으로 `e`·`pi`는 쓰지 않는다. 카드 id는 세이브에 남으니 바꾸지 않는다 |
+| 카드 누락 점검 | `python3 tools/card_audit.py` → `docs/카드-누락-점검.md`. 1,210문항의 풀이식·개념형 문항을 카드와 대조. 문항·카드를 바꾸면 다시 돌리고, 남은 것은 읽고 카드를 더하거나 `tools/card_audit_reviewed.json`에 판정(`--mark`·`--mark-tn`) |
 | 보스 페이즈(5단) | `data/bosses.js`(손) + `data/bosses-ox.js`(자동 `python3 tools/boss_ox.py`). 계산 보스는 카드 연쇄 + 대입값, 점검 도구가 다시 계산해 정답과 대조. 분해 기출을 바꾸면 보스도 다시 |
 | 판서(핵심노트) | `data/core-notes/*.js`(`CORE_NOTES`). 새 파일을 만들면 `vn.js`의 `NOTE_FILES`에 더한다 |
 | 레퍼런스 원본 | `기계공부-학습사이트/`(주인님의 기존 학습 사이트 저장본. 기초 강의 `lessons.js`·`beginner.js`, 공식·용어, 610제 `data.js` 등 앞으로 옮겨 올 재료) |
