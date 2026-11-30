@@ -122,6 +122,12 @@ const bgFile=f=>f.replace(/\.(png|webp)$/,'')+'.webp';
 const chapters=[],byId={};
 // 외전(id가 sp_로 시작): 본편 장 목록·장 선택에 넣지 않고, 끝나면 타이틀로 돌아간다. 타이틀 「외전」에서 연다.
 const sides=[];
+// RPG 엔진(engine/rpg.js)이 맵 도중에 재생하는 장면: 장 목록에 들어가지 않고 id로만 찾는다. 끝(@return·@end·대본 끝)에서 맵으로 돌아간다.
+function defScene(id,src){const ops=parse(src,id);const ch={id,title:'',subtitle:'',ops,labels:{},scene:true};ops.forEach((o,i)=>{if(o.t==='label')ch.labels[o.arg]=i;});byId[id]=ch;}
+let sceneCb=null;
+function scene(id,label,flags,cb){if(!byId[id]){toast('장면이 없어요: '+id);return cb(flags||{});}
+ closeDialogs();sceneCb=cb;S={...fresh(id),flags:{...meta.flags,...(flags||{})}};if(label)S.pc=byId[id].labels[label]??0;log=[];busy=false;skip=false;auto=false;setHidden(false);shell();paint();step();}
+function sceneEnd(){const f=S?.flags||{},cb=sceneCb;sceneCb=null;stopAuto();clearTimeout(typing?.t);typing=null;busy=false;skip=false;auto=false;S=null;Quiz.close();cb&&cb(f);}
 function chapter(id,title,subtitle,src){const ops=parse(src,id);const ch={id,title,subtitle,ops,labels:{},side:id.startsWith('sp_')};ops.forEach((o,i)=>{if(o.t==='label')ch.labels[o.arg]=i;});(ch.side?sides:chapters).push(ch);byId[id]=ch;}
 function parse(src,id){
  const ops=[];let choice=null;
@@ -165,6 +171,7 @@ function step(){
   const ch=curCh(),op=ch.ops[S.pc];
   if(S.replay&&(!op||(S.pc>S.replay.from&&(['dive','quiz','battle','end','ending'].includes(op.t)||(op.t==='bg'&&!/^cg_/.test(op.arg))))))return endReplay();
   if(!op)return finishChapter();
+  if(op.t==='return')return sceneCb?sceneEnd():finishChapter();
   switch(op.t){
    case 'label':S.pc++;break;
    case 'jump':S.pc=ch.labels[op.arg]??S.pc+1;break;
@@ -609,6 +616,7 @@ function battleHit(ok,first,hits,total){
 }
 
 function finishChapter(next){
+ if(sceneCb)return sceneEnd();
  if(curCh().side){busy=true;S.line=null;paint();const c=$('#vnCard');c._tok=(c._tok||0)+1;c.onclick=null;c.className='vn-card chapter';c.hidden=false;$('#vnBox').classList.add('quiet');
   c.innerHTML=`<img class="vn-crest end" src="${asset('emblem_gold.webp')}" alt=""><small>SIDE STORY · END</small><h2>${esc(curCh().subtitle||curCh().title)}</h2><p>본편과 상관없는 어느 하루였어요. ……아마도요.</p><button class="primary">타이틀로</button>`;
   c.querySelector('button').onclick=e=>{e.stopPropagation();busy=false;title();};return;}
@@ -621,7 +629,7 @@ function finishChapter(next){
 
 // ── 세이브·로드(오토·퀵).
 function snapshot(label){return {state:JSON.parse(JSON.stringify(S)),log:log.slice(-60),time:Date.now(),label:label||'',chapter:`${curCh().title} · ${curCh().subtitle}`};}
-function autosave(label){if(!S)return;meta.saves.auto=snapshot(label);persist();}
+function autosave(label){if(!S||sceneCb)return;meta.saves.auto=snapshot(label);persist();}
 function saveTo(slot){if(!S||!S.line){toast('대사가 보일 때 저장할 수 있어요.');return;}meta.saves[slot]=snapshot();persist();SFX.play('save');toast('퀵 세이브 완료');}
 function loadFrom(slot){const s=meta.saves[slot];if(!s||!byId[s.state.ch]){toast('불러올 기록이 없어요.');return;}
  Quiz.close();S=JSON.parse(JSON.stringify(s.state));log=s.log||[];BGM.scene(S.bg);busy=false;skip=false;auto=false;setHidden(false);closeDialogs();shell();
@@ -792,6 +800,8 @@ function viewer(list,i){const v=document.createElement('div');v.className='mg-vi
  v.onclick=done;document.addEventListener('keydown',key,true);draw();($('#vnLog').open?$('#vnLog'):document.body).appendChild(v);}
 function closeDialogs(){for(const d of document.querySelectorAll('dialog[open]'))d.close();}
 function menu(k){
+ if(sceneCb&&['save','load','qsave','qload'].includes(k))return toast('맵에서는 세이브 포인트(◆)에서만 저장해요.');
+ if(sceneCb&&k==='title'){if(confirm('타이틀로 갈까요? 마지막 세이브 포인트 뒤의 진행은 사라져요.')){sceneCb=null;title();}return;}
  if(k==='log')return openLog();
  if(k==='notebook')return notebook();
  if(k==='auto'){auto=!auto;skip=false;paint();if(auto&&!typing&&S.line)afterLine();return;}
@@ -826,14 +836,15 @@ const SIDE_MENU=[
 ];
 function sideOpen(id){return SIDE_MENU.filter(x=>byId[x.id]&&x.open()&&(!id||x.id===id));}
 function title(){
+ if(window.RPG){RPG.scene=null;RPG.handler=null;Field.stop();}
  BGM.play('bgm_title');stopAuto();clearTimeout(typing?.t);typing=null;busy=false;skip=false;auto=false;S=null;Quiz.close();closeDialogs();document.body.classList.add('vn-mode');
  const cont=latest(),st=Quiz.stats();backfill();
  const art='cg_title_mech';   // 기계공학판 타이틀 그림이 아직 없으면 아래 onerror가 배경 + 스탠딩으로 바꾼다
  $('#main').innerHTML=`<section class="vn-title"><img class="vn-title-bg vn-title-art" src="${asset(art+'.webp')}" alt=""><img class="vn-emblem-title" src="${asset('emblem_gold.webp')}" alt=""><img class="vn-title-chr" src="${asset('st_orpheia_smile.webp')}" alt=""><div class="vn-title-body"><img class="vn-crest" src="${asset('emblem_gold.webp')}" alt="오르페이아의 문장"><small>機械工學 · 일반기계기사 필기</small><h1><span class="vn-title-brush">공학</span>오르페이아<span>마력 0의 지구인, 공학으로 살아남기</span></h1><span class="vn-seal big">電脳<br>侍女</span>
  <p class="vn-title-sub">기사 기출 ${st.total}문항 · 연습 문제 ${st.drills}문항 · 풀어 본 기출 ${st.seen} · 최근 정답 ${st.right}</p>
- <div class="vn-title-menu"><button class="primary" data-t="new">처음부터</button><button data-t="continue" ${cont?'':'disabled'}>이어하기</button><button data-t="load" ${cont?'':'disabled'}>💾 불러오기</button><button data-t="drill">📝 문제 풀기 · 연습·과목·회차</button><button data-t="notebook">📐 공학 노트</button><button data-t="chsel">📖 장 선택</button>${sideOpen().map(x=>`<button data-t="side" data-s="${x.id}">${x.icon} 외전 · ${esc(byId[x.id].subtitle)}</button>`).join('')}<button data-t="gal">🎞 갤러리 · CG·음악·엔딩</button>${profileOpen()?'<button data-t="prof">👤 인물 프로필</button>':''}<button data-t="config">설정</button></div>
+ <div class="vn-title-menu"><button class="primary" data-t="new">처음부터</button><button data-t="continue" ${cont?'':'disabled'}>이어하기</button><button data-t="load" ${cont?'':'disabled'}>💾 불러오기</button><button data-t="rpg">🗺 모험 · 맵 탐험(시험장)</button><button data-t="drill">📝 문제 풀기 · 연습·과목·회차</button><button data-t="notebook">📐 공학 노트</button><button data-t="chsel">📖 장 선택</button>${sideOpen().map(x=>`<button data-t="side" data-s="${x.id}">${x.icon} 외전 · ${esc(byId[x.id].subtitle)}</button>`).join('')}<button data-t="gal">🎞 갤러리 · CG·음악·엔딩</button>${profileOpen()?'<button data-t="prof">👤 인물 프로필</button>':''}<button data-t="config">설정</button></div>
  <p class="vn-title-note">기초부터 한 계단씩 — 느끼고, 말로 알고, 식을 읽고, 풀어 봐요.</p></div></section>`;
- const go={new:()=>{if(Object.keys(meta.saves).length&&!confirm('처음부터 시작할까요? 기존 세이브는 남아 있어요.'))return;reach(chapters[0].id);S=fresh(chapters[0].id);log=[];shell();paint();step();},continue:()=>loadFrom(cont),drill:()=>Quiz.lobby(title),notebook,config,gallery:mukGallery,gal:()=>gallery(),prof:()=>profiles(),mini:()=>window.MiniGame?.open(),chsel:chapterSelect,load:()=>slots('load',true),side:id=>{S=fresh(id||'sp_aunt');log=[];shell();paint();step();}};
+ const go={new:()=>{if(Object.keys(meta.saves).length&&!confirm('처음부터 시작할까요? 기존 세이브는 남아 있어요.'))return;reach(chapters[0].id);S=fresh(chapters[0].id);log=[];shell();paint();step();},continue:()=>loadFrom(cont),drill:()=>Quiz.lobby(title),rpg:()=>{if(RPG.hasSave()&&confirm('모험을 이어서 할까요?\n(취소 = 처음부터 새로)'))RPG.continueGame();else RPG.newGame();},notebook,config,gallery:mukGallery,gal:()=>gallery(),prof:()=>profiles(),mini:()=>window.MiniGame?.open(),chsel:chapterSelect,load:()=>slots('load',true),side:id=>{S=fresh(id||'sp_aunt');log=[];shell();paint();step();}};
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go[b.dataset.t](b.dataset.s));
  // 타이틀 일러스트: 있으면 그 그림을 크게 깔고 스탠딩은 숨긴다. 엔딩을 본 뒤에는 새벽 작업실 그림, 없으면 기본 그림 → 연표 터널 배경 + 스탠딩.
  const bg=$('.vn-title-art'),sec=$('.vn-title');
@@ -854,5 +865,5 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{if(e.key==='Control'&&skip){skip=false;if($('#vn'))paint();}});
 
-return {_s:()=>S,_b:()=>({busy,typing:!!typing,hidden,auto,skip}),openSheets,flag:k=>S?.flags?.[k],chapter,title,splash,_pick:null,chapters,_dev:(id,pc)=>{S=fresh(id);if(pc!=null)S.pc=pc;log=[];shell();paint();step();}};
+return {scene,defScene,_s:()=>S,_b:()=>({busy,typing:!!typing,hidden,auto,skip}),openSheets,flag:k=>S?.flags?.[k],chapter,title,splash,_pick:null,chapters,_dev:(id,pc)=>{S=fresh(id);if(pc!=null)S.pc=pc;log=[];shell();paint();step();}};
 })();

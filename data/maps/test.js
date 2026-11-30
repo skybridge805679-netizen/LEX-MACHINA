@@ -1,0 +1,111 @@
+// 엔진 시험장 맵 — 스토리 확정 전에 엔진(필드·월드맵·전투·VN 전환·세이브 포인트)을 돌려 보는 곳. 이야기 맵이 아니다.
+// 형식(docs/엔진-설계.md §2):
+//  MAPS[id] = {name, bgm?, tiles:[한 줄 = 문자열, 길이 모두 같게], legend?:{글자:타일}, onEnter?:[명령…],
+//              events:[{id, kind:'npc'|'sign'|'save'|'chest'|'door'|'trigger', x, y, name?, color?, face?, text?, run?:[명령…], cond?, once?}],
+//              monsters:[{id, q:'문항 키', x, y, move:'wander'|'still'|'chase', r?, cond?}]}
+//  타일 글자: . 흙길 , 풀밭 ; 긴 풀 _ 돌길 w 마루 s 돌바닥 = 다리 D 문 / # 벽 H 집 벽 R 지붕 T 나무 ~ 물 F 울타리 K 책장 O 바위(막힘)
+//  명령: ['msg',이름,대사] ['choice',[[글,[명령…]]…],이름?,물음?] ['if',조건,[참…],[거짓…]] ['set',플래그,값] ['add',플래그,값]
+//        ['card',카드id|'*'] ['heal'] ['save'] ['go',맵,x,y,방향] ['world',거점] ['vn',장면id,라벨?] ['battle',문항키] ['gone'] ['wait',ms] ['sfx',이름]
+//  조건: 'flag' 'flag>=2' '!flag' 'card:id' 'beat:문항키' (공백 = 그리고)
+window.MAPS = window.MAPS || {};
+window.MAPS._start = { map: 'test-town', x: 8, y: 12, dir: 'up', node: 'town', cards: [] };
+
+window.MAPS['test-town'] = { id: 'test-town', name: '연습장 마을', bgm: 'bgm_daily',
+  tiles: [
+    'TTTTTTTTTTTTTTTTTTTTTT',
+    'T,,,,,,,,,,,,,,,,,,,,T',
+    'T,RRRRR,,,,,,,,,RRRRRT',
+    'T,HHHHH,,,,,,,,,HHHHHT',
+    'T,HHDHH,,,,,,,,,HHDHHT',
+    'T,,,_,,,,,,,,,,,,,_,,T',
+    'T,,,______________,,,T',
+    'T,,,,,,,,_,,,,,,,,,,,T',
+    'T,,,,,,,,_,,,~~~~,,,,T',
+    'T,FFFF,,,_,,,~~~~,,,,T',
+    'T,,,,,,,,_,,,,,,,,,,,T',
+    'T,,,,,,,,_,,,,,,,,F,,T',
+    'T,,,,,,,,_,,,,,,,,F,,T',
+    'T,,,,,,,,_,,,,,,,,,,,T',
+    'TTTTTTTTT_TTTTTTTTTTTT',
+  ],
+  events: [
+    { id: 'board', kind: 'sign', x: 10, y: 7, run: [['msg', '안내판', '연습장 마을. 남쪽 길로 나가면 월드맵, 왼쪽 집에는 연습용 마도서 상자.'], ['msg', '안내판', '방향키로 걷고, Shift로 달리고, Enter(또는 Z)로 조사해요. Esc는 메뉴.']] },
+    { id: 'save', kind: 'save', x: 11, y: 5 },
+    { id: 'clerk', kind: 'npc', x: 6, y: 8, name: '길드 접수원', color: '#7a4fa5', run: [
+      ['msg', '길드 접수원', '어서 오세요, 모험가님. 지금 랭크는 {rank}예요.'],
+      ['choice', [
+        ['랭크는 어떻게 올라요?', [['msg', '길드 접수원', '처음 쓰러뜨린 몬스터의 레벨만큼 점수가 쌓여요. 한 번도 안 틀리고 이기면 1.5배!']]],
+        ['게임 오버가 되면?', [['msg', '길드 접수원', '마지막 세이브 포인트로 돌아가요. 그래도 풀이 기록이랑 도감은 남으니 걱정 마세요.']]],
+        ['괜찮아요', []]], '길드 접수원', '궁금한 게 있으세요?']] },
+    { id: 'mage', kind: 'npc', x: 17, y: 8, name: '오르페이아(폰)', color: '#3aa0a0', run: [['vn', 'test-orpheia', 'start'], ['if', 'orpTalk', [['msg', '', '폰 화면이 작게 반짝였다.']]]] },
+    { id: 'door-l', kind: 'door', x: 4, y: 4, run: [['go', 'test-house', 5, 8, 'up']] },
+    { id: 'door-r', kind: 'sign', x: 18, y: 4, run: [['if', 'beat:2024-1-1', [['msg', '', '문이 열려 있다. ……안은 아직 비어 있다.']], [['msg', '', '잠겨 있다. 「들판의 보스를 쓰러뜨린 모험가만」이라고 적혀 있다.']]]] },
+    { id: 'exit', kind: 'trigger', x: 9, y: 14, run: [['world', 'town']] },
+  ],
+  monsters: [],
+};
+
+window.MAPS['test-house'] = { id: 'test-house', name: '연습장 마을 · 서고', bgm: 'bgm_daily',
+  tiles: [
+    '###########',
+    '#KKKK#KKKK#',
+    '#wwwwwwwww#',
+    '#wwwwwwwww#',
+    '#wwKwwwKww#',
+    '#wwwwwwwww#',
+    '#wwwwwwwww#',
+    '#wwwwwwwww#',
+    '#wwwwwwwww#',
+    '#####D#####',
+  ],
+  events: [
+    { id: 'chest', kind: 'chest', x: 5, y: 3, once: true, run: [['msg', '', '상자 안에 두툼한 연습용 마도서가 들어 있다.'], ['card', '*'], ['msg', '', '이제 들판의 술식 장벽도 깰 수 있다. 메뉴(Esc) → 마도서에서 볼 수 있어요.']] },
+    { id: 'shelf', kind: 'sign', x: 3, y: 4, text: '「공학은 영창이다 — 맞는 식, 맞는 값, 맞는 단위.」 책등에 그렇게 적혀 있다.' },
+    { id: 'out', kind: 'door', x: 5, y: 9, run: [['go', 'test-town', 4, 5, 'down']] },
+  ],
+  monsters: [],
+};
+
+window.MAPS['test-field'] = { id: 'test-field', name: '연습장 들판', bgm: 'bgm_outing',
+  tiles: [
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'T,,,,,,,,;;;;,,,,,,,~~,,,,,,,T',
+    'T,,,,,,,,;;;;,,,,,,,~~,,,,,,,T',
+    'T,,OO,,,,,,,,,,,,,,,~~,,,,,,,T',
+    'T,,,,,,,,,,,,,,T,,,,~~,,,;;;,T',
+    'T,,,,,,,,,,,,,TT,,,,~~,,,;;;,T',
+    'T,,,,;;;,,,,,,,,,,,,~~,,,,,,,T',
+    'T,,,,;;;,,,,,,,,,,,,~~,,,,,,,T',
+    'T,,,,,,,,,,,,,,,,,,,==,,,,,,,T',
+    'T,,,,,,,,,,,,,,,,,,,==,,,,,,,T',
+    ',,,,,,,,,,,,,O,,,,,,~~,,,,,,,T',
+    'T,,,,,,,,,,,,,,,,,,,~~,,,,,,,T',
+    'T,,,,TT,,,,,,,,,,,,,~~,,OO,,,T',
+    'T,,,,,,,,,,;;;;,,,,,~~,,,,,,,T',
+    'T,,,,,,,,,,;;;;,,,,,~~,,,,,,,T',
+    'T,,,,,,,,,,,,,,,,,,,~~,,,,,,,T',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  ],
+  events: [
+    { id: 'exit', kind: 'trigger', x: 0, y: 10, run: [['world', 'field']] },
+    { id: 'sign', kind: 'sign', x: 2, y: 9, run: [['msg', '표지판', '이 앞 몬스터 출몰. 머리 위 숫자가 레벨, 🔒는 마도서에 맞는 카드가 없다는 뜻.'], ['msg', '표지판', '삼각형은 네임드(보기 고르기), 뿔 달린 큰 놈은 보스(술식 장벽 + 결정타).']] },
+    { id: 'save', kind: 'save', x: 23, y: 9 },
+  ],
+  monsters: [
+    { id: 'm1', q: '연습-1', x: 6, y: 3, move: 'wander', r: 2 },
+    { id: 'm2', q: '연습-2', x: 9, y: 6, move: 'wander', r: 2 },
+    { id: 'm3', q: '연습-3', x: 12, y: 12, move: 'wander', r: 2 },
+    { id: 'm4', q: '연습-4', x: 7, y: 14, move: 'wander', r: 2 },
+    { id: 'm5', q: '연습-5', x: 16, y: 2, move: 'wander', r: 2 },
+    { id: 'n1', q: 'P1-1', x: 16, y: 10, move: 'chase', r: 3 },
+    { id: 'ox', q: 'P8-40', x: 26, y: 5, move: 'still' },
+    { id: 'boss', q: '2024-1-1', x: 26, y: 13, move: 'still' },
+  ],
+};
+
+// 월드맵: 거점 x·y는 0~100 × 0~62 비율 좌표
+window.WORLD = { name: '연습장 일대', bgm: 'bgm_outing', nodes: {
+  town: { name: '연습장 마을', x: 26, y: 34, map: 'test-town', at: [9, 13, 'up'], links: ['field'], note: '길드와 서고가 있는 작은 마을. 세이브 포인트가 있다.' },
+  field: { name: '연습장 들판', x: 52, y: 26, map: 'test-field', at: [1, 10, 'right'], links: ['town', 'cave'], note: '잡몹·네임드·보스가 돌아다니는 들판.' },
+  cave: { name: '깊은 동굴', x: 76, y: 40, links: ['field'], cond: 'beat:2024-1-1', note: '아직 아무것도 없는 동굴. 다음 맵을 이어 붙일 자리.', lockNote: '들판의 보스를 쓰러뜨리면 길이 열린다.' },
+} };

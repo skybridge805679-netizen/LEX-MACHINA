@@ -158,9 +158,12 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
 
 // ── 4. 대본 읽기(vn.js parse와 같은 규칙)
 const chapters = [];
-const VNstub = { chapter: (id, title, sub, src, opt) => chapters.push({ id, title, sub, src, file: cur, side: id.startsWith('sp_') }) };
+const VNstub = { chapter: (id, title, sub, src, opt) => chapters.push({ id, title, sub, src, file: cur, side: id.startsWith('sp_') }),
+  // 맵 이벤트가 부르는 VN 장면(data/maps/*-scenes.js): 장 목록에는 없지만 대본 검사는 같이 받는다
+  defScene: (id, src) => chapters.push({ id, title: '', sub: '', src, file: cur, side: true, scene: true }) };
 let cur = '';
 for (const f of fs.readdirSync(rel('story')).filter(f => f.endsWith('.js')).sort()) { cur = 'story/' + f; try { vm.runInNewContext(fs.readFileSync(rel(cur), 'utf8'), { VN: VNstub, window: {} }); } catch (e) { E(cur, '불러오기 실패 ' + e.message); } }
+for (const f of fs.readdirSync(rel('data/maps')).filter(f => f.endsWith('-scenes.js')).sort()) { cur = 'data/maps/' + f; try { vm.runInNewContext(fs.readFileSync(rel(cur), 'utf8'), { VN: VNstub, window: {} }); } catch (e) { E(cur, '불러오기 실패 ' + e.message); } }
 function parse(c) {
   const ops = []; let choice = null, styleOff = false;
   c.src.split('\n').forEach((raw, n) => {
@@ -292,6 +295,52 @@ try {
 
 // ── 7. 결과
 const showW = process.argv.includes('-w') || process.argv.includes('--warn');
+
+// ── 맵(RPG 엔진: data/maps/*.js, docs/엔진-설계.md) — 타일·이벤트·몬스터·명령·월드맵
+{
+  const M = {}; const ctxM = { window: M, VN: { defScene: () => {} }, console };
+  for (const f of fs.readdirSync(rel('data/maps')).filter(f => f.endsWith('.js') && !f.endsWith('-scenes.js')).sort()) { try { vm.runInNewContext(fs.readFileSync(rel('data/maps/' + f), 'utf8'), ctxM); } catch (e) { E('data/maps/' + f, '불러오기 실패 ' + e.message); } }
+  const FIELD = fs.readFileSync(rel('engine/field.js'), 'utf8');
+  const TILESET = new Set([...FIELD.matchAll(/'(.)':\{n:'[^']*',c:'[^']*'(,[^}]*)?\}/g)].map(m => m[1]));
+  const SOLID = new Set([...FIELD.matchAll(/'(.)':\{n:'[^']*',c:'[^']*',[^}]*solid:1/g)].map(m => m[1]));
+  const SCENES = new Set(chapters.filter(c => c.scene).map(c => c.id));
+  const CARD_IDS = new Set((W_.CARDS || []).map(c => c.id));
+  const MAPS = M.MAPS || {}, WORLD = M.WORLD || { nodes: {} };
+  const ids = Object.keys(MAPS).filter(k => !k.startsWith('_'));
+  const walk = (m, x, y) => { const mp = MAPS[m]; if (!mp) return false; const row = mp.tiles[y]; if (row == null || x < 0 || x >= row.length) return false; const ch = row[x]; const lg = (mp.legend || {})[ch]; return lg ? !lg.solid : !SOLID.has(ch); };
+  const cmds = (list, at) => { for (const c of list || []) { const [op, ...a] = c; const w = `${at} [${op}]`;
+    if (op === 'go') { if (!MAPS[a[0]]) E(w, `없는 맵 ${a[0]}`); else if (!walk(a[0], a[1], a[2])) E(w, `${a[0]} (${a[1]},${a[2]})는 걸을 수 없는 칸`); }
+    else if (op === 'world') { if (a[0] && !WORLD.nodes[a[0]]) E(w, `없는 거점 ${a[0]}`); }
+    else if (op === 'vn') { if (!SCENES.has(a[0])) E(w, `없는 VN 장면 ${a[0]} (VN.defScene)`); }
+    else if (op === 'battle') { if (!QKEYS.has(a[0])) E(w, `없는 문항 ${a[0]}`); }
+    else if (op === 'card') { if (a[0] !== '*' && !CARD_IDS.has(a[0])) E(w, `없는 카드 ${a[0]}`); }
+    else if (op === 'choice') a[0].forEach(o => cmds(o[1], w));
+    else if (op === 'if') { cmds(a[1], w); cmds(a[2], w); }
+    else if (!['msg', 'set', 'add', 'heal', 'save', 'gone', 'wait', 'sfx'].includes(op)) E(w, `모르는 명령 ${op}`); } };
+  const QX = new Set((W_.QS || []).filter(q => q.x).map(q => `${q.r}-${q.n}`));
+  const BOSS = { ...(W_.BOSSES || {}), ...(W_.BOSSES_OX || {}) };
+  for (const id of ids) { const mp = MAPS[id], at = 'data/maps ' + id;
+    if (mp.id !== id) E(at, `id가 키와 다르다 (${mp.id})`);
+    if (!mp.tiles?.length) { E(at, '타일 없음'); continue; }
+    const w = mp.tiles[0].length; mp.tiles.forEach((r, y) => { if (r.length !== w) E(at, `${y}번째 줄 길이 ${r.length} ≠ ${w}`); for (const ch of r) if (!TILESET.has(ch) && !(mp.legend || {})[ch]) E(at, `${y}번째 줄 모르는 타일 「${ch}」`); });
+    if (mp.bgm && !BGMS.has(mp.bgm)) W(at, `없는 곡 ${mp.bgm}`);
+    const seen = new Set();
+    for (const e of mp.events || []) { const ea = `${at} 이벤트 ${e.id}`; if (seen.has(e.id)) E(ea, 'id 겹침'); seen.add(e.id);
+      if (!['npc', 'sign', 'save', 'chest', 'door', 'trigger'].includes(e.kind)) E(ea, `모르는 종류 ${e.kind}`);
+      if (e.y < 0 || e.y >= mp.tiles.length || e.x < 0 || e.x >= w) E(ea, '맵 밖');
+      cmds(e.run, ea); cmds(mp.onEnter, at + ' onEnter'); }
+    for (const m of mp.monsters || []) { const ma = `${at} 몬스터 ${m.id}`; if (seen.has(m.id)) E(ma, 'id 겹침'); seen.add(m.id);
+      if (!QKEYS.has(m.q)) E(ma, `없는 문항 ${m.q}`); else if (QX.has(m.q)) E(ma, `결함 문항 ${m.q}(x:1)는 몬스터로 쓰지 않는다`);
+      if (!walk(id, m.x, m.y)) E(ma, `(${m.x},${m.y})는 걸을 수 없는 칸`);
+      if (!['wander', 'still', 'chase'].includes(m.move)) E(ma, `모르는 움직임 ${m.move}`);
+      for (const p of BOSS[m.q]?.phases || []) if (p.card && !CARD_IDS.has(p.card)) E(ma, `보스 페이즈 카드 없음 ${p.card}`); } }
+  const st = MAPS._start; if (!st || !MAPS[st.map]) E('data/maps', '_start 맵 없음'); else if (!walk(st.map, st.x, st.y)) E('data/maps', '_start 자리가 걸을 수 없는 칸');
+  for (const [id, n] of Object.entries(WORLD.nodes)) { const at = 'WORLD ' + id;
+    for (const l of n.links || []) { if (!WORLD.nodes[l]) E(at, `없는 거점으로 이어짐 ${l}`); else if (!(WORLD.nodes[l].links || []).includes(id)) W(at, `${l} 쪽에서 되돌아오는 길이 없다`); }
+    if (n.map && !MAPS[n.map]) E(at, `없는 맵 ${n.map}`); else if (n.map && !walk(n.map, ...(n.at || [1, 1]))) E(at, `들어가는 자리 (${n.at})가 걸을 수 없는 칸`); }
+  if (st?.node && !WORLD.nodes[st.node]) E('data/maps', `_start 거점 없음 ${st.node}`);
+  console.log(`맵 ${ids.length} · 거점 ${Object.keys(WORLD.nodes).length} · 몬스터 ${ids.reduce((s, k) => s + (MAPS[k].monsters || []).length, 0)} · VN 장면 ${SCENES.size}`);
+}
 console.log(`대본 ${chapters.length}편 · 이야기 속 문항 ${quizSeen.size} / 기출·연습 ${QKEYS.size} · 개념 ${(W_.CONCEPTS || []).length} · 그림 ${ASSETS.size}`);
 const notUsed = [...QKEYS].filter(k => k.startsWith('연습-') && !quizSeen.has(k)); if (notUsed.length) W('연습', `이야기에 안 나온 연습 문제 ${notUsed.length}개: ${notUsed.slice(0, 12).join(' ')}`);
 if (errs.length) { console.log(`\n오류 ${errs.length}`); errs.forEach(x => console.log('  E ' + x)); }
