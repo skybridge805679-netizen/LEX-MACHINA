@@ -114,51 +114,38 @@ const S = {
     if (await p.evaluate(() => window._r) !== 'win') throw new Error('기본 경로로 보스를 못 이김');
   },
   // 율령 결전 c09 — 부위 → 핵 → 계약
-  // 학습 장치(4단계): 응력 — 봉인된 둥지 → 문 잠김 → 판서 → 각인(타일 + 통째로 적기) → 둥지 열림 → 사냥 → 문 열림
+  // 학습 장치(4단계): 응력 — 각인 전엔 종족 없음 → 판서 → 각인(타일 + 통째로 적기) → 종족 출몰 → 사냥 → 입구 조건
   async engrave(p, shot) {
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(700);
     await p.evaluate(() => Field.go('test-yard', 14, 6, 'right')); await wait(900);
-    if (!(await p.evaluate(() => Encounter.sealed({ concepts: ['stress'] })))) throw new Error('각인 전인데 둥지가 봉인되지 않음');
-    await shot('sealed');
-    await p.evaluate(() => { Seal.show({ kind: 'nest', title: '봉인된 둥지', lore: '시험', keys: [RPG.keyInfo('engraved:stress')], say: '시험' }); }); await wait(700); await shot('nest-panel');
-    await p.evaluate(() => document.querySelector('.sg [data-x]').click()); await wait(300);
-    await p.evaluate(() => Field.enter()); await wait(500);
-    await p.evaluate(() => { window._g = null; RPG.gate('hunt:stress>=3', '2025-3-18').then(r => window._g = r); }); await wait(500); await shot('gate-locked');
-    await p.evaluate(() => document.querySelector('.sg [data-x]').click()); await wait(300);
-    if (await p.evaluate(() => window._g) !== false) throw new Error('문이 각인 전에 열림');
-    await p.evaluate(() => { window._b = null; Board.open('stress').then(() => window._b = 1); }); await wait(500); await shot('board');
+    if ((await p.evaluate(() => Encounter.candidates({ concepts: ['stress'] }).length))) throw new Error('각인 전인데 응력 종족이 나옴');
+    if (await p.evaluate(() => RPG.test('engraved:stress hunt:stress>=3'))) throw new Error('입구 조건이 처음부터 참');
+    await shot('before');
+    await p.evaluate(() => { Board.open('stress'); }); await wait(500); await shot('board');
     await p.evaluate(() => document.querySelector('.bo-full [data-x]').click()); await wait(300);
     await p.evaluate(() => { window._e = null; Engrave.open('stress').then(r => window._e = r); }); await wait(600); await shot('name');
-    // ① 기호 이름: 타일 → 칸
     await p.evaluate(() => { const E = Engrave._e(); E.rows.forEach((k, i) => { document.querySelector(`[data-tile="${k}"]`).click(); document.querySelector(`[data-slot="${i}"]`).click(); }); document.querySelector('[data-check]').click(); }); await wait(500);
     if (await p.evaluate(() => Engrave._e().step) !== 'rune') throw new Error('기호 이름 단계를 못 넘김');
-    // ② 식 새기기: 일부러 한 번 틀려 보고(깜박임·판서 밝힘), 다시 맞게
     const lv = await p.evaluate(() => { const c = Engrave._e().list[Engrave._e().i]; const L = t => t.v ? [t.v] : [...(t.a ? L(t.a) : []), ...(t.b ? L(t.b) : [])]; return [...L(Spell.parse(c.lhs)), ...L(Spell.parse(c.rhs))]; });
     const put = arr => p.evaluate(arr => { arr.forEach((k, i) => { if (Engrave._e().sel !== k) document.querySelector(`[data-tile="${k}"]`).click(); document.querySelector(`[data-slot="${i}"]`).click(); }); }, arr);
     await put([...lv].reverse()); await p.evaluate(() => document.querySelector('[data-check]').click()); await wait(400); await shot('rune-wrong');
     await put(lv); await shot('rune'); await p.evaluate(() => document.querySelector('[data-check]').click()); await wait(500);
     if (await p.evaluate(() => Engrave._e().step) !== 'res') throw new Error('식 새기기를 못 넘김');
-    await shot('resonance'); await p.evaluate(() => document.querySelector('[data-seal]').click()); await wait(900); await shot('seal'); await wait(1300);
-    // 두 번째 카드(전단응력)는 「통째로 적기」로
+    await shot('resonance'); await p.evaluate(() => document.querySelector('[data-seal]').click()); await wait(900); await shot('seal'); await wait(1600);
     await p.evaluate(() => document.querySelector('[data-whole]').click()); await wait(200);
-    await p.fill('#egWhole', 'τ = P/A'); await shot('whole'); await p.evaluate(() => document.querySelector('[data-check]').click());   // 키 입력은 스플래시를 깨우므로 버튼으로 await wait(500);
+    await p.fill('#egWhole', 'τ = P/A'); await shot('whole'); await p.evaluate(() => document.querySelector('[data-check]').click());   // 키 입력은 스플래시를 깨우므로 버튼으로
+    await wait(500);
     if (await p.evaluate(() => Engrave._e().step) !== 'res') throw new Error('통째로 적기가 인정되지 않음');
-    await p.evaluate(() => document.querySelector('[data-seal]').click()); await wait(2400); await shot('done');
+    await p.evaluate(() => document.querySelector('[data-seal]').click()); await wait(2600); await shot('done');
     await p.evaluate(() => document.querySelector('.eg-end [data-x]').click()); await wait(300);
     if (await p.evaluate(() => window._e) !== 'done' || !(await p.evaluate(() => Engrave.done('stress')))) throw new Error('각인이 끝나지 않음');
-    if (await p.evaluate(() => Encounter.sealed({ concepts: ['stress'] }))) throw new Error('각인했는데 둥지가 봉인됨');
-    await p.evaluate(() => Field.enter()); await wait(900); await shot('nests-open');
-    // 사냥: 응력 종족 무리 한 판(숫자가 바뀐 틀) → 사냥 수 → 문 열림
+    if (!(await p.evaluate(() => Encounter.candidates({ concepts: ['stress'] }).length))) throw new Error('각인했는데 종족이 안 나옴');
+    await p.evaluate(() => Field.enter()); await wait(900); await shot('after');
     await p.evaluate(() => { window._r = null; const ks = Encounter.pick({ concepts: ['stress'], n: [2, 2] }); Battle.start(ks[0], { group: ks.slice(1), random: true }).then(r => { window._r = r; if (r === 'win') ks.forEach(k => RPG.hunted(QBY[k].unit)); }); }); await wait(1800); await shot('hunt');
     await winBattle(p); await winBattle(p); await wait(500);
     if (await p.evaluate(() => window._r) !== 'win') throw new Error('응력 무리를 못 이김');
     await p.evaluate(() => RPG.hunted('stress', 1));
-    if (!(await p.evaluate(() => RPG.test('hunt:stress>=3')))) throw new Error('사냥 수가 안 셈');
-    await p.evaluate(() => Field.enter()); await wait(500);
-    await p.evaluate(() => { window._g = null; RPG.gate('hunt:stress>=3', '2025-3-18').then(r => window._g = r); }); await wait(900); await shot('gate-unlock');
-    for (let i = 0; i < 10 && (await p.evaluate(() => window._g)) === null; i++) await wait(400);
-    if (await p.evaluate(() => window._g) !== true) throw new Error('조건을 다 채웠는데 문이 안 열림');
-    await p.evaluate(() => Field.go('test-yard', 20, 7, 'up')); await wait(900); await shot('gate-open');
+    if (!(await p.evaluate(() => RPG.test('engraved:stress hunt:stress>=3')))) throw new Error('조건을 다 채웠는데 입구 조건이 거짓');
   },
   async duel(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Duel.start('c09', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('hub');

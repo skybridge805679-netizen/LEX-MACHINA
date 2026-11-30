@@ -5,16 +5,14 @@
 //  학습 기록(첫 시도)·랭크는 틀(문항 키)마다 처음 한 번만 센다.
 const Encounter=(()=>{
 const lvOf=k=>(window.LEVELS?.q||{})[k]||1;
-//  각인하기 전엔 그 종족이 나오지 않는다(학습-장치-설계 ③): 후보는 각인한 개념(Engrave.done)의 틀만. 하나도 없으면 「봉인된 둥지」(sealed).
+//  각인하기 전엔 그 종족이 나오지 않는다(학습-장치-설계 ③): 후보는 각인한 개념(Engrave.done)의 틀만 — 후보가 없으면 그 심볼은 맵에 서지 않는다.
+//  (예전 「봉인된 둥지」 오브젝트는 2026.11.30 폐기 — 아직 각인 전 종족을 필드에서 어떻게 보여 줄지는 정하는 중)
 const ok=c=>typeof Engrave==='undefined'||!!RPG.state()?.training||Engrave.done(c);   // 훈련장은 봉인 없음
 function candidates(pool,all){const P=pool||{},cs=new Set(P.concepts||[]),ps=new Set(P.parts||[]),[a,b]=P.lv||[1,99];
  return (window.QS||[]).filter(q=>q.r==='연습'&&q.step===4&&q.calc&&!q.x&&(cs.has(q.unit)||ps.has(q.part))&&(all||ok(q.unit))).map(q=>`연습-${q.n}`).filter(k=>{const l=lvOf(k);return l>=a&&l<=b;});}
-// 봉인된 둥지: 틀은 있는데 각인한 개념이 없을 때 → 풀려면 각인할 개념 목록
-function sealed(pool){if(candidates(pool).length)return null;const c=candidates(pool,true);if(!c.length)return null;
- return [...new Set(c.map(k=>QBY[k]?.unit).filter(Boolean))];}
 function pick(pool){const c=candidates(pool);if(!c.length)return [];const [lo,hi]=pool.n||[1,3],n=Math.min(c.length*2,lo+Math.floor(Math.random()*(hi-lo+1)));
  const out=[];for(let i=0;i<n;i++)out.push(c[Math.floor(Math.random()*c.length)]);return out;}
 // 필드 심볼 그림·이름표용 대표 틀(풀의 첫 후보)
-function face(pool){return candidates(pool)[0]||candidates(pool,true)[0]||null;}
-return {candidates,pick,face,sealed};
+function face(pool){return candidates(pool)[0]||null;}
+return {candidates,pick,face};
 })();

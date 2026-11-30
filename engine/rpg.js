@@ -135,7 +135,6 @@ async function run(cmds,ctx={}){
    case 'stat':{const S=G.stats||(G.stats={});S[a[0]]=(S[a[0]]||0)+(a[1]??1);break;}
    case 'note':await Board.open(a[0]);break;
    case 'engrave':{const r=await Engrave.open(a[0]);if(r==='done'){const x=await run(a[1],ctx);if(x)return x;}break;}
-   case 'gate':{const r=await gate(a[0],a[1]);const x=await run(r?a[2]:a[3],ctx);if(x)return x;break;}
    case 'quest':{(G.quests||(G.quests={}))[a[0]]=1;break;}
    case 'loot':await loot(a[0]);break;
    case 'item':{G.items[a[0]]=(G.items[a[0]]||0)+(a[1]??1);SFX.play('card');await msg('',`「${(window.EQUIP||{})[a[0]]?.name||a[0]}」를 얻었다.`);break;}
@@ -144,27 +143,6 @@ async function run(cmds,ctx={}){
   if(scene==='over')return 'over';
  }
 }
-// ── 던전 문(학습-장치-설계 ③): need = 조건 글, boss = 보스 문항 키(그 개념의 각인이 자동으로 붙는다 — 「알려 준 다음 풀게 한다」)
-//  열리면 true. 안 열리면 남은 열쇠를 체크 목록으로 보여 준다.
-function gateNeed(need,boss){const c=boss&&((window.BOSSES||{})[boss]?.concept||(window.BOSSES_OX||{})[boss]?.concept||QBY[boss]?.unit);
- return [...(c?[`engraved:${c}`]:[]),...String(need||'').trim().split(/\s+/).filter(Boolean)];}
-function keyName(k){const C=id=>(window.CONCEPTS||[]).find(x=>x.id===id)?.name||id;
- if(k.includes('|'))return k.split('|').map(keyName).join(' 또는 ');
- if(k.startsWith('engraved:'))return `「${C(k.slice(9))}」 카드 각인`;
- if(k.startsWith('hunt:')){const m=k.slice(5).match(/^([\w-]+)(?:>=(\d+))?$/);return `「${C(m?.[1])}」 종족 ${m?.[2]||1}마리 사냥 (${G.hunt?.[m?.[1]]||0}/${m?.[2]||1})`;}
- if(k.startsWith('lab:'))return `「${C(k.slice(4))}」 현장 장치 실험`;
- if(k.startsWith('quest:'))return `의뢰 「${k.slice(6)}」 완료`;
- if(k.startsWith('item:'))return `「${(window.EQUIP||{})[k.slice(5)]?.name||(window.KEY_ITEMS||{})[k.slice(5)]||k.slice(5)}」 지니기`;
- if(k.startsWith('beat:'))return `${k.slice(5)} 처치`;
- return k;}
-// 열쇠 하나 → 봉인 창의 자물쇠 {t, ok, prog}
-function keyInfo(k){const m=k.startsWith('hunt:')&&k.slice(5).match(/^([\w-]+)(?:>=(\d+))?$/);
- return {t:keyName(k).replace(/ \(\d+\/\d+\)$/,''),ok:test(k),prog:m?[Math.min(+(m[2]||1),G.hunt?.[m[1]]||0),+(m[2]||1)]:null};}
-async function gate(need,boss){const ks=gateNeed(need,boss),keys=ks.map(keyInfo),bi=boss&&typeof Battle!=='undefined'?Battle.info(boss):null,bn=bi?`Lv${bi.lv} 술식 장벽`:'';
- if(keys.every(k=>k.ok)){await Seal.unlock({kind:'gate',title:'봉인 해제',lore:bn?`자물쇠가 모두 풀렸다. 문 너머에서 ${bn}이 깨어난다.`:'',keys});return true;}
- await Seal.show({kind:'gate',title:'봉인된 문',lore:bn?`룬 틈으로 ${bn}의 기척이 새어 나온다. 자물쇠를 모두 풀어야 열린다.`:'문에 새겨진 룬이 아직 다 켜지지 않았다.',keys,
-  say:keys.find(k=>!k.ok)?.t.includes('각인')?'알고 나서 싸워야죠. 각인대부터 들러요, 주인님.':'조금만 더요! 남은 자물쇠를 풀면 열려요.'});
- return false;}
 // 잡몹 사냥 수(hunt: 조건) — 진행 상태(게임 오버면 세이브 포인트 때로 돌아간다)
 function hunted(concept,n=1){if(!concept||!G)return;const h=G.hunt||(G.hunt={});h[concept]=(h[concept]||0)+n;}
 // 던전 보스 전리품: 그 개념에서 각인대로 새기지 않는 카드(학습-장치-설계 ② 「나머지는 전리품」)
@@ -195,6 +173,6 @@ function loadSlot(id){loadSnap(id==='point'?meta.point:meta.slots[id]);}
 function lastSave(){return [meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time)[0]||null;}
 function lastPoint(){return meta.point?.label||'';}
 
-return {gate,gateNeed,keyName,keyInfo,hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
+return {hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
  get scene(){return scene;},set scene(v){scene=v;},get handler(){return handler;},set handler(v){handler=v;},held,isOk,isCancel,layer,HP_MAX,fill};
 })();

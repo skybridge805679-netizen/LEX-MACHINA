@@ -1,4 +1,4 @@
-/* 학습 장치 화면 — 판서(engine/board.js)·각인대(engine/engrave.js)·던전 문. 마법공학 청사진(style.css 토큰). PC 기준. */
+/* 학습 장치 화면 — 판서(engine/board.js)·각인대(engine/engrave.js). 마법공학 청사진(style.css 토큰). PC 기준. */
 /* ── 식(분수·근호·지수) */
 .bo-math{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px;font:500 24px var(--f-mono);color:#eaf6ff}
 .bo-math i{font-style:italic}
@@ -46,7 +46,7 @@
 .bo-head,.eg-head{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #2c538499}
 .bo-head small,.eg-head small{font:600 12px var(--f-tech);color:var(--cyan);letter-spacing:.14em}
 .bo-x{margin-left:auto;background:transparent;border:1px solid #2c5384;color:var(--ink2);padding:5px 12px;font:500 13px var(--f-ui);cursor:pointer;border-radius:2px}.bo-x:hover{border-color:var(--cyan);color:#fff}
-/* ══ 기계 제도 도면 양식(각인대·봉인 창·판서 공통) — 외형선·숨은선·중심선·해칭·치수선, 강조는 앰버 하나 ══ */
+/* ══ 기계 제도 도면 양식(각인대·판서) — 외형선·숨은선·중심선·해칭·치수선, 강조는 앰버 하나 ══ */
 .dw{--ln:#d6eaff;--ln2:#7fa6d6;--ln3:#3f6496;--amb:#ffb547;--bad:#ff5a6e;--okc:#8dffc0;color:#d6eaff}
 .dw-paper{position:absolute;inset:0;z-index:-2;background:
  linear-gradient(#4a7ab50f 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,#4a7ab50f 1px,transparent 1px) 0 0/8px 8px,
@@ -194,8 +194,6 @@
 .eg-fan>div{position:relative;animation:egFanIn .5s calc(var(--i)*.12s) backwards cubic-bezier(.2,1.2,.3,1)}@keyframes egFanIn{from{transform:translateY(60px);opacity:0}}
 .eg-whole-badge{position:absolute;top:-10px;right:-8px;font:700 11px var(--f-ui);font-style:normal;padding:2px 8px;background:var(--amb);color:#0a1428}
 .eg-done p{color:var(--ln2);font-size:14px;margin:0 0 20px}
-/* ── 던전 문(옛 목록 — 쓰이지 않음) */
-.rpg-gate ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
 /* ── 필드 판서 = 도면 한 장 */
 .bo-full{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:24px 28px;box-sizing:border-box;animation:boIn .3s ease-out}
 @keyframes boIn{from{opacity:0}}
@@ -213,42 +211,3 @@
 .bo-sheet .bo-eq{background:none;border:1px solid var(--ln3);border-radius:0;box-shadow:none}
 .bo-sheet h4{font:600 10px var(--f-mono);letter-spacing:.22em;color:var(--ln2)}
 .bo-foot{border-top:1px solid var(--ln3);padding-top:8px}
-/* ── 봉인 창(던전 문 = 철문 정면도, 둥지 = 격리 탱크 단면도) */
-.sg{position:absolute;inset:0;display:grid;place-items:center;animation:boIn .3s ease-out}
-.sg-wrap{display:grid;grid-template-columns:auto minmax(440px,560px);align-items:center;gap:60px}
-.sg-svg{width:min(58vh,440px);height:auto;overflow:visible}
-.sg-svg .o{fill:none;stroke:var(--ln);stroke-width:2}.sg-svg .o.fill{fill:#0b1d38}.sg-svg .h{fill:url(#sgH)}.sg-svg pattern line{stroke:var(--ln2);stroke-width:1}
-.sg-svg .c{stroke:var(--ln3);stroke-width:1;stroke-dasharray:22 4 3 4}.sg-svg .ext{stroke:var(--ln3)}.sg-svg .dim{stroke:var(--ln2)}.sg-svg marker path{fill:var(--ln2)}
-.sg-svg .dt{fill:var(--ln2);font:600 11px var(--f-mono);text-anchor:middle}.sg-svg .ld{fill:none;stroke:var(--ln2)}
-.sg-svg .bal{fill:#0b1d38;stroke:var(--ln2)}.sg-svg .bn{fill:var(--ln);font:700 12px var(--f-mono);text-anchor:middle}
-.sg-svg .kj{fill:var(--ln3);font:700 34px serif;text-anchor:middle}
-.sg-svg .lamp{fill:var(--bad);animation:sgBlink 1s steps(2) infinite}@keyframes sgBlink{50%{fill:#5a1020}}
-.sg-bolt .bar{transition:transform .45s cubic-bezier(.7,0,.3,1)}
-.sg-bolt.ok .bar{transform:translateX(-118px)}.sg-bolt.ok .lamp{fill:var(--okc);animation:none}.sg-bolt.ok .bal{stroke:var(--amb)}.sg-bolt.ok .bn{fill:var(--amb)}
-.sg-svg .sg-glow{fill:var(--amb);opacity:0;transition:opacity .5s .3s}
-.sg-svg .leaf{transition:transform 1.1s cubic-bezier(.6,0,.2,1)}
-.sg.break .leaf.l{transform:translateX(-130px)}.sg.break .leaf.r{transform:translateX(130px)}.sg.break .sg-glow{opacity:.85}.sg.break .sg-bolt{opacity:0;transition:opacity .2s}
-.sg-svg .fluid{fill:#2a8f7a22}
-.sg-svg .bb{fill:none;stroke:var(--ln2);animation:sgBub 4s var(--d) linear infinite}@keyframes sgBub{to{transform:translateY(-340px);opacity:0}}
-.sg-svg .sp path{fill:none;stroke:var(--ln2);stroke-width:2;stroke-dasharray:8 6;animation:sgSway 3.4s ease-in-out infinite}
-.sg-svg .sp .ey{stroke:var(--amb);stroke-dasharray:none;stroke-width:3}
-.sg-svg.known .sp path{stroke:var(--ln);stroke-dasharray:none}
-@keyframes sgSway{50%{transform:translateY(-4px)}}
-.sg-svg .scan{stroke:var(--amb);stroke-width:1.5;animation:sgScan 2.8s ease-in-out infinite}@keyframes sgScan{50%{transform:translateY(260px)}}
-.sg-svg .nt{fill:var(--ln2);font:600 11px var(--f-ui)}
-.sg-info>small{display:flex;gap:8px;font:600 10px var(--f-mono);letter-spacing:.22em;color:var(--ln2)}.sg-info>small i{font-style:normal;color:var(--ln3)}
-.sg-info h2{margin:8px 0 6px;font:400 44px/1 var(--f-title);color:#fff}
-.sg-lore{margin:0 0 18px;font-size:14px;color:var(--ln2);line-height:1.7}
-.sg-locks{width:100%;border-collapse:collapse;margin-bottom:16px;border:2px solid var(--ln2)}
-.sg-locks th{font:600 10px var(--f-mono);letter-spacing:.16em;color:var(--ln2);text-align:left;padding:6px 10px;border:1px solid var(--ln3)}
-.sg-locks td{padding:10px;border:1px solid var(--ln3);vertical-align:middle}
-.sg-locks td:first-child{width:44px;text-align:center}.sg-locks td:first-child i{display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--ln2);border-radius:50%;font:700 12px var(--f-mono);font-style:normal}
-.sg-locks td:last-child{width:58px;text-align:center}.sg-locks em{font:700 11px var(--f-mono);font-style:normal;color:var(--bad);letter-spacing:.1em}
-.sg-locks b{font:500 15px var(--f-ui);color:#fff}
-.sg-locks tr.ok em{color:var(--okc)}.sg-locks tr.ok td:first-child i{border-color:var(--amb);color:var(--amb)}
-.sg-locks u{display:flex;align-items:center;gap:10px;margin-top:6px;text-decoration:none}
-.sg-tr{flex:1;height:3px;background:var(--ln3)}.sg-tr s{display:block;height:100%;background:var(--amb)}
-.sg-locks u small{font:600 11px var(--f-mono);color:var(--ln2)}
-.sg-info .eg-say{border-top:1px solid var(--ln3);border-bottom:1px solid var(--ln3);margin-bottom:14px}
-.sg-foot{display:flex;justify-content:flex-end}
-.sg.open .sg-locks tr{transition:background .3s}.sg.open .sg-locks tr.ok{background:#8dffc00c}

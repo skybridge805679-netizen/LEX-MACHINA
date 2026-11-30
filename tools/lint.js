@@ -374,7 +374,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
   const MAPS = M.MAPS || {}, WORLD = M.WORLD || { nodes: {} };
   const ids = Object.keys(MAPS).filter(k => !k.startsWith('_'));
   const walk = (m, x, y) => { const mp = MAPS[m]; if (!mp) return false; const row = mp.tiles[y]; if (row == null || x < 0 || x >= row.length) return false; const ch = row[x]; const lg = (mp.legend || {})[ch]; return lg ? !lg.solid : !SOLID.has(ch); };
-  // 학습 장치(4단계): 새길 카드(core) · 조건 글 · 던전 문
+  // 학습 장치(4단계): 새길 카드(core) · 조건 글
   const CONCEPT_IDS = new Set((W_.CONCEPTS || []).map(c => c.id));
   const coreOf = id => { const cs = (W_.CARDS || []).filter(c => c.concept === id); const m = cs.filter(c => c.core); if (m.length) return m; const sp = cs.find(c => c.type === 'spell' || c.type === 'convert'); if (sp) return [sp]; const tn = cs.filter(c => c.type === 'truename'); return tn.length ? tn.slice(0, 3) : cs.slice(0, 1); };
   const condCheck = (cond, w) => { for (const tok of String(cond || '').trim().split(/\s+/).filter(Boolean)) for (let c of tok.split('|')) { if (c[0] === '!') c = c.slice(1);
@@ -382,11 +382,6 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     if (/^(engraved|hunt|lab):/.test(c)) E(w, `조건 글을 읽을 수 없다 ${c}`);
     if (c.startsWith('beat:') && !QKEYS.has(c.slice(5))) E(w, `조건 ${c}: 없는 문항`);
     if (c.startsWith('card:') && !CARD_IDS.has(c.slice(5))) E(w, `조건 ${c}: 없는 카드`); } };
-  // 던전 문: 보스가 있어야 하고, 보스 개념에 새길 카드가 있어야 한다(문은 그 각인을 자동으로 요구 — 「알려 준 다음 풀게 한다」)
-  const gateCheck = (need, boss, w) => { condCheck(need, w); if (!boss) { W(w, '보스 없는 문 — 개념 각인 조건이 자동으로 붙지 않는다'); return; }
-    if (!QKEYS.has(boss)) return E(w, `없는 보스 문항 ${boss}`);
-    const c = BOSS[boss]?.concept || (W_.QS || []).find(q => `${q.r}-${q.n}` === boss)?.unit || (W_.QMAP || {})[boss];
-    if (!c) E(w, `보스 ${boss}의 개념을 알 수 없다`); else if (!coreOf(c).length) E(w, `보스 ${boss}의 개념 ${c}에 새길 카드가 없다 — 문이 영영 안 열린다`); };
   const cmds = (list, at) => { for (const c of list || []) { const [op, ...a] = c; const w = `${at} [${op}]`;
     if (op === 'go') { if (!MAPS[a[0]]) E(w, `없는 맵 ${a[0]}`); else if (!walk(a[0], a[1], a[2])) E(w, `${a[0]} (${a[1]},${a[2]})는 걸을 수 없는 칸`); }
     else if (op === 'world') { if (a[0] && !WORLD.nodes[a[0]]) E(w, `없는 거점 ${a[0]}`); }
@@ -399,10 +394,9 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'card') { if (a[0] !== '*' && !CARD_IDS.has(a[0])) E(w, `없는 카드 ${a[0]}`); }
     else if (op === 'note' || op === 'loot') { if (!CONCEPT_IDS.has(a[0])) E(w, `없는 개념 ${a[0]}`); }
     else if (op === 'engrave') { if (!CONCEPT_IDS.has(a[0])) E(w, `없는 개념 ${a[0]}`); else if (!coreOf(a[0]).length) E(w, `${a[0]}에 새길 카드가 없다`); cmds(a[1], w); }
-    else if (op === 'gate') { gateCheck(a[0], a[1], w); cmds(a[2], w); cmds(a[3], w); }
     else if (op === 'quest') { if (!a[0]) E(w, '의뢰 id 없음'); }
     else if (op === 'choice') a[0].forEach(o => cmds(o[1], w));
-    else if (op === 'if') { cmds(a[1], w); cmds(a[2], w); }
+    else if (op === 'if') { condCheck(a[0], w); cmds(a[1], w); cmds(a[2], w); }
     else if (!['msg', 'set', 'add', 'heal', 'save', 'gone', 'wait', 'sfx'].includes(op)) E(w, `모르는 명령 ${op}`); } };
   const QX = new Set((W_.QS || []).filter(q => q.x).map(q => `${q.r}-${q.n}`));
   const BOSS = { ...(W_.BOSSES || {}), ...(W_.BOSSES_OX || {}) };
@@ -413,10 +407,9 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     if (mp.bgm && !BGMS.has(mp.bgm)) W(at, `없는 곡 ${mp.bgm}`);
     const seen = new Set();
     for (const e of mp.events || []) { const ea = `${at} 이벤트 ${e.id}`; if (seen.has(e.id)) E(ea, 'id 겹침'); seen.add(e.id);
-      if (!['npc', 'sign', 'save', 'chest', 'door', 'trigger', 'rune', 'gate'].includes(e.kind)) E(ea, `모르는 종류 ${e.kind}`);
+      if (!['npc', 'sign', 'save', 'chest', 'door', 'trigger', 'rune'].includes(e.kind)) E(ea, `모르는 종류 ${e.kind}`);
       condCheck(e.cond, ea);
       if (e.kind === 'rune' && !e.run) { if (!CONCEPT_IDS.has(e.concept)) E(ea, `각인대 개념이 없다 ${e.concept}`); else if (!coreOf(e.concept).length) E(ea, `${e.concept}에 새길 카드가 없다`); }
-      if (e.kind === 'gate') { gateCheck(e.need, e.boss, ea); cmds(e.locked, ea); }
       if (e.y < 0 || e.y >= mp.tiles.length || e.x < 0 || e.x >= w) E(ea, '맵 밖');
       cmds(e.run, ea); cmds(mp.onEnter, at + ' onEnter'); }
     for (const m of mp.monsters || []) { const ma = `${at} 몬스터 ${m.id}`; if (seen.has(m.id)) E(ma, 'id 겹침'); seen.add(m.id);

@@ -8,9 +8,8 @@
 //        ['card',카드id|'*'] ['heal'] ['save'] ['go',맵,x,y,방향] ['world',거점] ['vn',장면id,라벨?] ['battle',문항키] ['duel',챕터id,[이기면…],[그 밖…]] ['shop',상점id] ['item',장비id,개수?] ['stat',능력치,점수?] ['gone'] ['wait',ms] ['sfx',이름]
 //  조건: 'flag' 'flag>=2' '!flag' 'card:id' 'beat:문항키' 'stat:nerve>=3'(상철 능력치 단계) (공백 = 그리고)
 //        학습 장치(4단계): 'engraved:개념' 'hunt:개념>=n' 'lab:개념' 'quest:id' 'item:id', 「하나라도」는 | (예 'hunt:stress>=3|item:key')
-//  학습 장치 이벤트: {kind:'rune', concept}(각인대 — 판서를 곁에 두고 카드 새기기) · {kind:'gate', need:'조건 글', boss:'보스 문항 키', run:[열리면…], locked?:[안 열리면…]}
-//        (문은 보스 개념의 각인이 자동으로 붙는다) · 명령 ['note',개념](판서) ['engrave',개념,[끝나면…]] ['loot',개념](보스 전리품 카드) ['quest',id]
-//  잡몹 풀(pool)은 각인하지 않은 개념이면 「봉인된 둥지」로 서 있다(engine/encounter.js).
+//  학습 장치 이벤트: {kind:'rune', concept}(각인대 — 판서를 곁에 두고 카드 새기기) · 명령 ['note',개념](판서) ['engrave',개념,[끝나면…]] ['loot',개념](보스 전리품 카드) ['quest',id]
+//  잡몹 풀(pool)은 각인한 개념의 문제 틀만 낸다 — 후보가 없으면 맵에 서지 않는다(engine/encounter.js).
 window.MAPS = window.MAPS || {};
 window.MAPS._start = { map: 'test-town', x: 8, y: 12, dir: 'up', node: 'town', cards: ['*'], lv: 30, engrave: ['0-1'] };   // 엔진 시험장: 처음부터 연습용 마도서(모든 카드)·파티 Lv 30 — 전투를 바로 시험할 수 있게
 
@@ -109,7 +108,7 @@ window.MAPS['test-field'] = { id: 'test-field', name: '연습장 들판', bgm: '
   ],
 };
 
-// 응력 수련장 — 4단계(학습 장치) 끝 조건: 개념 하나(응력)를 판서 → 각인 → 사냥 → 던전 문까지(LAB은 4-3에서 더한다).
+// 응력 수련장 — 4단계(학습 장치) 시험: 개념 하나(응력)를 판서 → 각인 → 사냥 → 던전 입구까지(LAB은 4-3에서 더한다).
 window.MAPS['test-yard'] = { id: 'test-yard', name: '응력 수련장', bgm: 'bgm_outing',
   tiles: [
     'TTTTTTTTTTTTTTTTTTTTTTTT',
@@ -130,8 +129,8 @@ window.MAPS['test-yard'] = { id: 'test-yard', name: '응력 수련장', bgm: 'bg
     { id: 'board', kind: 'sign', x: 3, y: 1, name: '칠판', run: [['note', 'stress']] },
     { id: 'rune', kind: 'rune', x: 4, y: 4, concept: 'stress' },
     { id: 'save', kind: 'save', x: 8, y: 2 },
-    { id: 'gate', kind: 'gate', x: 21, y: 5, need: 'hunt:stress>=3', boss: '2025-3-18',
-      run: [['msg', '', '룬이 모두 켜지며 문이 열렸다. 안쪽에서 무거운 숨소리가 들린다.'], ['battle', '2025-3-18', 1], ['if', 'beat:2025-3-18', [['loot', 'stress']]]] },
+    // 던전 입구 자리(시험용 — 봉인된 문 오브젝트는 폐기, 입구를 어떻게 보여 줄지는 정하는 중). 조건 글만 시험한다.
+    { id: 'gate', kind: 'sign', x: 21, y: 5, name: '던전 입구', run: [['if', 'engraved:stress hunt:stress>=3', [['msg', '', '안쪽으로 길이 이어진다.'], ['battle', '2025-3-18', 1], ['if', 'beat:2025-3-18', [['loot', 'stress']]]], [['msg', '', '아직은 들어갈 수 없다.']]]] },
   ],
   monsters: [
     { id: 'n1', pool: { concepts: ['stress'], n: [1, 2] }, x: 15, y: 2, move: 'wander', r: 2 },
