@@ -33,9 +33,13 @@ function test(cond){if(!cond)return true;return String(cond).trim().split(/\s+/)
  if(c[0]==='!')return !test(c.slice(1));
  if(c.startsWith('card:'))return G.cards.includes(c.slice(5));
  if(c.startsWith('beat:'))return !!G.defeated[c.slice(5)];
+ if(c.startsWith('stat:')){const m=c.slice(5).match(/^(\w+)(>=|>|==)(\d+)$/);if(!m)return false;const v=statLv(m[1]);return m[2]==='>='?v>=+m[3]:m[2]==='>'?v>+m[3]:v===+m[3];}
  const m=c.match(/^(\w+)(>=|<=|==|>|<)?(-?\d+)?$/);if(!m)return false;const v=flag(m[1]),n=m[3]==null?1:+m[3];
  return {'>=':v>=n,'<=':v<=n,'==':v===n,'>':v>n,'<':v<n}[m[2]||'>=']; });}
 
+// 상철 다섯 능력치(계산력 calc·정밀함 prec·배짱 nerve·손재주 craft·말솜씨 talk): 점수 5마다 1단계(재미-설계 ⑤-1)
+const STAT_NAMES={calc:'계산력',prec:'정밀함',nerve:'배짱',craft:'손재주',talk:'말솜씨'};
+function statLv(k){return Math.min(5,Math.floor((G?.stats?.[k]||0)/5));}
 // ── 모험가 랭크(docs/배틀-설계.md §2-3): 처음 쓰러뜨린 개체 레벨 합, 첫 시도면 ×1.5
 function level(key){return (window.LEVELS?.q||{})[key]||1;}
 // defeated[키] = 점수 배율(첫 시도 ×1.5 × 경로 압축 최대 ×2). 옛 기록(true/false)도 읽는다
@@ -116,6 +120,9 @@ async function run(cmds,ctx={}){
    case 'gone':if(ctx.id&&!G.gone.includes(ctx.id))G.gone.push(ctx.id);break;
    case 'wait':await new Promise(ok=>setTimeout(ok,a[0]||400));break;
    case 'sfx':SFX.play(a[0]);break;
+   case 'shop':await Shop.open(a[0]);break;
+   case 'stat':{const S=G.stats||(G.stats={});S[a[0]]=(S[a[0]]||0)+(a[1]??1);break;}
+   case 'item':{G.items[a[0]]=(G.items[a[0]]||0)+(a[1]??1);SFX.play('card');await msg('',`「${(window.EQUIP||{})[a[0]]?.name||a[0]}」를 얻었다.`);break;}
    default:console.warn('모르는 이벤트 명령',op);
   }
   if(scene==='over')return 'over';
@@ -145,6 +152,6 @@ function loadSlot(id){loadSnap(id==='point'?meta.point:meta.slots[id]);}
 function lastSave(){return [meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time)[0]||null;}
 function lastPoint(){return meta.point?.label||'';}
 
-return {mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
+return {STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
  get scene(){return scene;},set scene(v){scene=v;},get handler(){return handler;},set handler(v){handler=v;},held,isOk,isCancel,layer,HP_MAX,fill};
 })();

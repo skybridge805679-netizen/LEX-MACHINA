@@ -5,8 +5,8 @@
 //              monsters:[{id, q:'문항 키' | pool:{concepts|parts, lv?, n?}(종족 풀 — engine/encounter.js), x, y, move:'wander'|'still'|'chase', r?, cond?}]}
 //  타일 글자: . 흙길 , 풀밭 ; 긴 풀 _ 돌길 w 마루 s 돌바닥 = 다리 D 문 / # 벽 H 집 벽 R 지붕 T 나무 ~ 물 F 울타리 K 책장 O 바위(막힘)
 //  명령: ['msg',이름,대사] ['choice',[[글,[명령…]]…],이름?,물음?] ['if',조건,[참…],[거짓…]] ['set',플래그,값] ['add',플래그,값]
-//        ['card',카드id|'*'] ['heal'] ['save'] ['go',맵,x,y,방향] ['world',거점] ['vn',장면id,라벨?] ['battle',문항키] ['duel',챕터id,[이기면…],[그 밖…]] ['gone'] ['wait',ms] ['sfx',이름]
-//  조건: 'flag' 'flag>=2' '!flag' 'card:id' 'beat:문항키' (공백 = 그리고)
+//        ['card',카드id|'*'] ['heal'] ['save'] ['go',맵,x,y,방향] ['world',거점] ['vn',장면id,라벨?] ['battle',문항키] ['duel',챕터id,[이기면…],[그 밖…]] ['shop',상점id] ['item',장비id,개수?] ['stat',능력치,점수?] ['gone'] ['wait',ms] ['sfx',이름]
+//  조건: 'flag' 'flag>=2' '!flag' 'card:id' 'beat:문항키' 'stat:nerve>=3'(상철 능력치 단계) (공백 = 그리고)
 window.MAPS = window.MAPS || {};
 window.MAPS._start = { map: 'test-town', x: 8, y: 12, dir: 'up', node: 'town', cards: ['*'], lv: 30 };   // 엔진 시험장: 처음부터 연습용 마도서(모든 카드)·파티 Lv 30 — 전투를 바로 시험할 수 있게
 
@@ -41,6 +41,7 @@ window.MAPS['test-town'] = { id: 'test-town', name: '연습장 마을', bgm: 'bg
     { id: 'door-l', kind: 'door', x: 4, y: 4, run: [['go', 'test-house', 5, 8, 'up']] },
     { id: 'door-r', kind: 'sign', x: 18, y: 4, run: [['if', 'beat:2024-1-1', [['msg', '', '문이 열려 있다. ……안은 아직 비어 있다.']], [['msg', '', '잠겨 있다. 「들판의 보스를 쓰러뜨린 모험가만」이라고 적혀 있다.']]]] },
     { id: 'exit', kind: 'trigger', x: 9, y: 14, run: [['world', 'town']] },
+    { id: 'smith', kind: 'npc', x: 13, y: 9, name: '공방 주인', color: '#a8742e', run: [['msg', '공방 주인', '공구든 법구든, 전술 카드든. 돈만 있으면 뭐든 맞춰 주지.'], ['shop', 'test']] },
   ],
   monsters: [],
 };

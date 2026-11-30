@@ -61,7 +61,7 @@ function problem(k,opts={},vary=false){const q=QBY[k],inf=info(k),phases=build(k
 function mkFoe(k,opts){const pb=problem(k,opts,!!opts.random&&!!QBY[k]?.vary),s=foeStats(k,pb),f={k,pb,info:pb.info,...s,maxHp:s.hp,ct:0,down:false,dead:false,gauge:0,gaugeMax:0,defMul:1,guard:false,lastElem:null,intent:null,solvedOnce:false,weakN:0};
  f.gaugeMax=f.gauge=pb.info.tier==='boss'?Math.max(2,Math.min(4,pb.phases.length-1)):1;pb.foe=f;return f;}
 function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st=Party.stats({...m,lv}),d=Party.def(m.id);
- return {id:m.id,m,name:d.name,elem:d.elem||null,lv,...st,maxHp:st.hp,hp:arenaLv?st.hp:Math.min(st.hp,m.hp||st.hp),ct:0,guard:false,ko:false};}
+ return {id:m.id,m,name:d.name,elem:d.elem||null,lv,...st,maxHp:st.hp,hp:arenaLv?st.hp:Math.min(st.hp,m.hp||st.hp),ct:0,guard:false,ko:false,fx:Party.fx(m),first:true};}
 
 // ── 시작 → Promise('win'|'lose'|'flee')
 //  opts: arena(훈련장) · duel(율령 결전 부위) · group:[다른 문항 키…](잡몹 무리) · first(필드에서 먼저 닿음)
@@ -359,7 +359,7 @@ function act(k){
  if(k==='flee'){for(const f of W.foes)if(f.pb.mistakes&&!f.solvedOnce)logAnswer(f.k,false,false);return finish('flee');}
  if(k==='scan')return scan();
  if(k==='burst')return burst();
- if(k==='guard'){a.guard=true;W.log.push({t:`${a.name}: 가드`});floatParty(a,'GUARD');return endAction('guard');}
+ if(k==='guard'){a.guard=true;if(a.fx.guardHeal){const h=Math.round(a.maxHp*a.fx.guardHeal);a.hp=Math.min(a.maxHp,a.hp+h);floatParty(a,'+'+h);}W.log.push({t:`${a.name}: 가드`});floatParty(a,'GUARD');return endAction('guard');}
  if(k==='pass')return passTo();
  if(k==='allout')return allOut();
  if(k==='attack'){if(ph.type==='spell'){return bounce();}B.state='attack';B.unit=ph.units?.length===1?ph.units[0]:null;return draw();}
@@ -397,7 +397,7 @@ function hit(t,list){
  const crit=first||W.nextCrit;if(W.nextCrit)W.nextCrit=false;
  if(react&&W.reactMul){rmul*=W.reactMul;W.reactMul=0;}if(react&&hasRelic('r_catalyst'))rmul*=1.25;
  const use=B.spec?.card?.id?cardUse(B.spec.card.id):1;   // 같은 공식을 많이 쓸수록 숙달(최대 +30%)
- const pow=list.length*(B.noch?1.2:1),dmg=Math.max(1,Math.round(K.pow*pow*(a.atk*(a.buff?.mul||1)/(f.def*f.defMul*(f.guard?1.5:1)))*(weak?K.weak:1)*(crit?K.crit*(hasRelic('r_vernier')?1.15:1):1)*(1+(K.chain+(hasRelic('r_flywheel')?.05:0))*W.chain)*rmul*(W.nextPow||1)*use*(.95+Math.random()*.1)));
+ const pow=list.length*(B.noch?1.2:1),dmg=Math.max(1,Math.round(K.pow*pow*(a.atk*(a.buff?.mul||1)/(f.def*f.defMul*(f.guard?1.5:1)))*(weak?K.weak:1)*(crit?K.crit*(hasRelic('r_vernier')?1.15:1):1)*(1+(K.chain+(hasRelic('r_flywheel')?.05:0))*W.chain)*rmul*(W.nextPow||1)*use*(a.fx?.elem&&a.fx.elem===ce?1.15:1)*(.95+Math.random()*.1)));
  W.nextPow=1;f.hp=isBoss&&!last?Math.max(1,f.hp-dmg):f.hp-dmg;
  // WEAK → 넉다운(잡몹·네임드) / 흔들림 게이지(보스)
  let downNow=false;
@@ -600,11 +600,12 @@ const hasRelic=id=>(RPG.state()?.relics||[]).includes(id);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function tacInit(G){const deck=(G.deck&&G.deck.length?G.deck:window.TACTICS_START||[]).filter(id=>TD()[id]);
  W.draw=shuffle([...deck]);W.disc=[];W.hand=[];W.exh=[];W.focus=0;W.firstTurn=true;W.reactMul=0;
- if(hasRelic('r_gear'))W.sync=Math.min(100,W.sync+20);}
+ if(hasRelic('r_gear'))W.sync=Math.min(100,W.sync+20);
+ W.sync=Math.min(100,W.sync+W.allies.reduce((s,a)=>s+(a.fx.sync||0),0));}
 function drawN(n){for(let i=0;i<n;i++){if(!W.draw.length){if(!W.disc.length)return;W.draw=shuffle(W.disc);W.disc=[];}if(W.hand.length>=8)return;W.hand.push(W.draw.pop());}}
 function tacTurn(u){if(u.buff&&--u.buff.turns<0)delete u.buff;
  const keep=W.hand.filter(id=>(TD()[id]?.kw||[]).includes('retain'));W.disc.push(...W.hand.filter(id=>!keep.includes(id)));W.hand=keep;
- drawN(5-keep.length+(hasRelic('r_blueprint')?1:0));W.focus=3+(W.firstTurn&&hasRelic('r_feather')?1:0);W.firstTurn=false;W.lastReact=false;}
+ drawN(5-keep.length+(hasRelic('r_blueprint')?1:0));W.focus=3+(W.firstTurn&&hasRelic('r_feather')?1:0)+(u.first?(u.fx.focus||0):0);W.firstTurn=false;u.first=false;W.lastReact=false;}
 // 한 장 쓰기: i = 손패 번호
 function tacPlay(i){if(!W||B.state!=='cmd')return;const id=W.hand[i],c=TD()[id],a=W.actor;if(!c||!a)return;
  const kw=c.kw||[],cost=kw.includes('react')&&W.lastReact?0:c.cost;if(cost>W.focus){SFX.play('thud');return say(`집중이 모자라요(필요 ${cost}).`,'hurt');}
@@ -663,6 +664,7 @@ function victory(){
  const exp=Math.round(W.exp*(hasRelic('r_journal')?1.1:1)),money=Math.round(W.money*(hasRelic('r_ledger')?1.2:1));
  if(hasRelic('r_coolant'))for(const a of W.allies)if(!a.ko)a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.1));
  const reward=W.arena?null:tacReward();
+ if(!W.arena){const S=g.stats||(g.stats={});const up=(k,n=1)=>S[k]=(S[k]||0)+n;if(W.foes.every(f=>f.first))up('calc');if(W.allies.every(a=>a.hp===a.maxHp))up('prec');if(W.foes.some(f=>f.info.tier==='boss')||W.duel)up('nerve');}
  if(!W.arena){g.money=(g.money||0)+money;
   for(const id of Object.keys(g.party.members)){const m=g.party.members[id],inBattle=W.allies.find(a=>a.id===id);
    if(inBattle)m.hp=inBattle.ko?1:inBattle.hp;const up=Party.gain(m,inBattle&&!inBattle.ko?exp:Math.round(exp/2));if(up)lvUps.push(`${Party.def(id).name} Lv ${m.lv}`);}}

@@ -2,23 +2,24 @@
 // 일시정지 메뉴(필드·월드맵에서 Esc) — 왼쪽 명령 · 가운데 내용 · 오른쪽 파티 카드.
 //  상태 · 마도서(카드 앞뒷면) · 도감 · 학습 기록(과목별 풀이 기록) · 설정 · 타이틀로
 const PauseMenu=(()=>{
-const TABS=[['status','상태'],['book','마도서'],['bench','작업대'],['dex','도감'],['study','학습 기록'],['cfg','설정'],['title','타이틀로'],['close','닫기']];
+const TABS=[['status','상태'],['party','파티'],['deck','덱·유물'],['book','마도서'],['bench','작업대'],['dex','도감'],['study','학습 기록'],['cfg','설정'],['title','타이틀로'],['close','닫기']];
 const CT={spell:'술식',compound:'합성',convert:'변환',truename:'진명',ability:'능력',support:'보조'};
 const ctype_=c=>c.compound?'compound':c.type;
-let tab='status',sel=0,ctype='spell',card=null;
+let tab='status',sel=0,ctype='spell',card=null,pmem=null;
 function open(){return new Promise(ok=>{const prev=RPG.handler;const box=RPG.layer();tab='status';sel=0;
  const done=()=>{box.innerHTML='';RPG.handler=prev;ok();};
  const draw=()=>{const g=RPG.state(),r=RPG.rank(),pct=r.next?Math.round((r.pts-r.floor)/(r.next-r.floor)*100):100;
   box.innerHTML=`<div class="pm"><nav class="pm-cmd"><header>MENU</header>${TABS.map(([k,t],i)=>`<button data-t="${k}" class="${tab===k?'on':''}${i===sel?' cur':''}">${t}</button>`).join('')}<footer>${esc((window.MAPS||{})[g.map]?.name||(window.WORLD||{}).name||'')}<br><span>${playTime(g.playTime)}</span></footer></nav>
    <main class="pm-body">${body()}</main>
    <aside class="pm-party"><div class="pm-rank"><small>ADVENTURER RANK</small><b>${r.name}</b><div class="pm-rbar"><i style="width:${pct}%"></i></div><span>${r.pts}점${r.next?` · ${r.nextName}까지 ${r.next-r.pts}`:' · 최고 랭크'}</span></div>
-    <div class="pm-pc"><div class="pm-face me">상</div><div><b>상철</b><small>${esc(Elements.job().name)} · MP 0</small><div class="pm-bar hp"><i style="width:${g.hp/g.hpMax*100}%"></i></div><span>HP ${g.hp} / ${g.hpMax}</span></div></div>
+    ${Party.members(g).map(m=>{const d=Party.def(m.id),st=Party.stats(m);return `<div class="pm-pc"><div class="pm-face me" style="${d.elem?Elements.vars(d.elem):''}">${d.elem?Elements.get(d.elem).hanja:'無'}</div><div><b>${esc(d.name)} <em style="font-style:normal;color:var(--gold);font-size:12px">Lv ${m.lv}</em></b><small>${m.id==='sangcheol'?esc(Elements.job().name)+' · MP 0':esc(d.title||'')}</small><div class="pm-bar hp"><i style="width:${m.hp/st.hp*100}%"></i></div><span>HP ${m.hp} / ${st.hp}</span></div></div>`;}).join('')}
     <div class="pm-pc"><div class="pm-face orp"><span class="pm-phone"><i></i></span></div><div><b>오르페이아</b><small>폰 속 전뇌시녀</small><div class="pm-bar sync"><i style="width:${g.sync||0}%"></i></div><span>SYNC ${g.sync||0}%</span></div></div></aside></div>`;
   box.querySelectorAll('[data-t]').forEach((b,i)=>b.onclick=()=>pick(TABS[i][0],i));
   box.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{ctype=b.dataset.ct;card=null;draw();});
   box.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{card=b.dataset.card;draw();});
   if(tab==='cfg')Title.wireSettings(box);
   if(tab==='bench')Forge.benchWire(box,draw);
+  if(tab==='party')partyWire(box,draw);
  };
  const pick=(k,i)=>{sel=i;if(k==='close')return done();if(k==='title'){if(confirm('타이틀로 갈까요? 마지막 세이브 포인트 뒤의 진행은 사라져요.')){done();RPG.toTitle();}return;}tab=k;card=null;SFX.play('select');draw();};
  RPG.handler=e=>{e.preventDefault();if(RPG.isCancel(e))return done();
@@ -39,6 +40,11 @@ function body(){
   return `<h2>마도서 <small>${all.length}장</small></h2><div class="pm-tabs">${Object.entries(CT).map(([k,t])=>`<button data-ct="${k}" class="${ctype===k?'on':''}">${t} ${all.filter(x=>ctype_(x)===k).length}</button>`).join('')}</div>
    <div class="pm-book"><div class="pm-cards">${list.slice(0,120).map(x=>`<button class="pm-card${card===x.id?' on':''}" data-card="${x.id}"><b>${esc(x.name)}</b><code>${esc(x.lhs?Battle.front(x):x.type==='truename'?(x.keys||[]).join(' · '):x.effect||'')}</code></button>`).join('')||'<p class="pm-note">아직 이 종류의 카드가 없어요.</p>'}${list.length>120?`<p class="pm-note">…외 ${list.length-120}장</p>`:''}</div>
    <div class="pm-detail">${c?detail(c):'<p class="pm-note">카드를 고르면 뒷면(기호·단위·함정)이 보여요.</p>'}</div></div>`;}
+ if(tab==='party')return partyHtml();
+ if(tab==='deck'){const T=window.TACTICS||{},R=window.RELICS||{},cnt={};for(const id of g.deck)cnt[id]=(cnt[id]||0)+1;
+  return `<h2>덱 <small>전술 카드 ${g.deck.length}장 · 전투에서 아군 차례마다 5장, 집중 3</small></h2><div class="pm-deck">${Object.entries(cnt).map(([id,n])=>{const c=T[id]||{};return `<div class="pm-tcard r${c.rare||1}" style="${c.elem?Elements.vars(c.elem):''}"><i>${c.cost}</i><b>${esc(c.name||id)}${n>1?` ×${n}`:''}</b><small>${esc(c.note||'')}</small>${(c.kw||[]).length?`<em>${(c.kw||[]).map(k=>({exhaust:'소멸',retain:'유지',chain:'연쇄',react:'반응'})[k]).join(' · ')}</em>`:''}</div>`;}).join('')}</div>
+   <h3 class="pm-h3">공학 유물 <small>지니고 있으면 늘 켜져 있어요 — 보스·결전 보상</small></h3>${(g.relics||[]).length?`<div class="pm-relics">${g.relics.map(id=>`<div><b>${esc(R[id]?.name||id)}</b><small>${esc(R[id]?.note||'')}</small></div>`).join('')}</div>`:'<p class="pm-note">아직 없어요.</p>'}
+   <p class="pm-note">카드를 빼려면 상점의 「카드 빼기」에서. 돈 ${g.money||0} 냥.</p>`;}
  if(tab==='dex')return `<h2>도감</h2>${Title.dexHtml()}`;
  if(tab==='study'){const rec=records.quiz||{},S=['재료역학','기계열역학','기계유체역학','기계재료 및 유압기기','기계제작법 및 기계동력학','기계설계'];
   const sk=records.skill||{},ms=Mastery.summary(),rows=Object.entries(sk).sort((a,b)=>(b[1].st||0)-(a[1].st||0)||b[1].w-a[1].w);
@@ -50,6 +56,23 @@ function body(){
  if(tab==='bench')return Forge.benchHtml();
  return '';
 }
+// ── 파티: 전열(상철 + 율령 3)·대기, 장비
+function partyHtml(){const g=RPG.state(),P=g.party,E=window.EQUIP||{},ids=[...P.front,...P.bench];pmem=pmem&&P.members[pmem]?pmem:ids[0];
+ const m=P.members[pmem],d=Party.def(pmem),st=Party.stats(m),inv=Object.entries(g.items||{}).filter(([,n])=>n>0);
+ const S=g.stats||{},sl=k=>RPG.statLv(k);
+ return `<h2>파티 <small>전열 ${P.front.length}/4 · 돈 ${g.money||0} 냥</small></h2>
+  <div class="pm-party-list">${ids.map(id=>{const x=P.members[id],dd=Party.def(id),xs=Party.stats(x),front=P.front.includes(id);return `<button class="pm-mem${id===pmem?' on':''}" data-mem="${id}" style="${dd.elem?Elements.vars(dd.elem):''}"><i>${dd.elem?Elements.get(dd.elem).hanja:'無'}</i><b>${esc(dd.name)}</b><small>Lv ${x.lv} · ${front?'전열':'대기'}</small><span>HP ${x.hp}/${xs.hp}</span></button>`;}).join('')}</div>
+  <div class="pm-mem-detail"><h3>${esc(d.name)} <small>${esc(d.title||'')} · Lv ${m.lv} · 다음 레벨까지 ${Party.need(m.lv)-m.exp}</small></h3>
+   <div class="pm-stats">${[['HP',st.hp],['공격',st.atk],['방어',st.def],['속도',st.spd]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+   ${pmem!=='sangcheol'?`<button class="pm-btn" data-swap>${P.front.includes(pmem)?'대기로 빼기':'전열로 넣기'}</button>`:'<p class="pm-note">상철은 늘 전열 — 식을 세우는 지휘예요.</p>'}
+   <h4>장비</h4><div class="pm-slots">${['weapon','armor','charm'].map(sl=>{const id=m.equip?.[sl],e=E[id];return `<div class="pm-slot"><small>${Shop.slotName(sl)}</small><b>${e?esc(e.name):'—'}</b><em>${e?esc(Shop.statTxt(e)):''}</em>${e?`<button data-unequip="${sl}">빼기</button>`:''}</div>`;}).join('')}</div>
+   <h4>가방 <small>누르면 장착</small></h4><div class="pm-bag">${inv.filter(([id])=>Party.canWear(pmem,id)).map(([id,n])=>`<button data-equip="${id}"><b>${esc(E[id]?.name||id)}</b><small>${esc(Shop.slotName(E[id]?.slot))} · ${esc(Shop.statTxt(E[id]||{}))}</small><em>${n}</em></button>`).join('')||'<p class="pm-note">장착할 수 있는 장비가 없어요 — 상점에서.</p>'}</div>
+   ${pmem==='sangcheol'?`<h4>상철의 능력치 <small>활동으로 오른다 — 커뮤·의뢰·공방·지역 진입의 조건(전투 판정에는 쓰지 않음)</small></h4><div class="pm-stats">${Object.entries(RPG.STAT_NAMES).map(([k,t])=>`<div><small>${t}</small><b>${'◆'.repeat(sl(k))}${'◇'.repeat(5-sl(k))}</b><em>${S[k]||0}</em></div>`).join('')}</div>`:''}</div>`;}
+function partyWire(box,draw){const g=RPG.state(),P=g.party;
+ box.querySelectorAll('[data-mem]').forEach(b=>b.onclick=()=>{pmem=b.dataset.mem;SFX.play('select');draw();});
+ box.querySelector('[data-swap]')?.addEventListener('click',()=>{if(P.front.includes(pmem)){P.front=P.front.filter(x=>x!==pmem);P.bench.push(pmem);}else{if(P.front.length>=4)return toast('전열은 4명까지예요');P.bench=P.bench.filter(x=>x!==pmem);P.front.push(pmem);}SFX.play('select');draw();});
+ box.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>{const id=b.dataset.equip,e=(window.EQUIP||{})[id],m=P.members[pmem];const old=m.equip[e.slot];if(old)g.items[old]=(g.items[old]||0)+1;m.equip[e.slot]=id;g.items[id]--;m.hp=Math.min(m.hp,Party.stats(m).hp);SFX.play('stamp');draw();});
+ box.querySelectorAll('[data-unequip]').forEach(b=>b.onclick=()=>{const m=P.members[pmem],sl=b.dataset.unequip,id=m.equip[sl];if(!id)return;g.items[id]=(g.items[id]||0)+1;delete m.equip[sl];m.hp=Math.min(m.hp,Party.stats(m).hp);SFX.play('select');draw();});}
 function detail(c){
  const S=c.sym||{};
  return `<div class="pm-face-card"><small>${CT[ctype_(c)]} 카드</small><b>${esc(c.name)}</b>${c.lhs?`<code>${esc(Battle.front(c))}</code>`:''}${c.type==='truename'?`<p>핵심 낱말: ${esc((c.keys||[]).join(' · '))}</p><p>헷갈리는 이름: ${esc((c.fake||[]).join(' · '))}</p>`:''}${c.effect?`<p>${esc(c.effect)}</p>`:''}</div>

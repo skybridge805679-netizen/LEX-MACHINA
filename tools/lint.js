@@ -41,7 +41,7 @@ const NAMES = new Set(Object.values(CAST).map(c => c.name));
 
 // ── 3. 데이터
 const W_ = {}; const load = f => vm.runInNewContext(fs.readFileSync(rel(f), 'utf8'), { window: W_, console });
-['data/qs.js', 'data/qs-public.js', 'data/drills.js', 'data/figures.js', 'data/figures-public.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/cards.js', 'data/bosses.js', 'data/bosses-ox.js', 'data/chapters.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
+['data/qs.js', 'data/qs-public.js', 'data/drills.js', 'data/figures.js', 'data/figures-public.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/cards.js', 'data/bosses.js', 'data/bosses-ox.js', 'data/chapters.js', 'data/equip.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
 fs.readdirSync(rel('data/core-notes')).forEach(f => load('data/core-notes/' + f));
 const QKEYS = new Set((W_.QS || []).map(q => `${q.r}-${q.n}`));
 const NOTES = new Set((W_.CORE_NOTES || []).map(n => n.id));
@@ -347,6 +347,9 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
       for (const k of Object.keys(c.fx || {})) if (!FX.has(k)) E(at, `모르는 효과 ${k}`); for (const k of c.kw || []) if (!KW.has(k)) E(at, `모르는 키워드 ${k}`);
       if (c.elem && !(W_.ELEMENTS || {})[c.elem]) E(at, `없는 속성 ${c.elem}`); }
     for (const id of W_.TACTICS_START || []) if (!T[id]) E('data/tactics.js', `시작 덱에 없는 카드 ${id}`);
+    const EQ = W_.EQUIP || {}; for (const [id, e] of Object.entries(EQ)) { if (!['weapon','armor','charm'].includes(e.slot)) E('data/equip.js ' + id, `모르는 슬롯 ${e.slot}`); if (!['sangcheol','law','any'].includes(e.who)) E('data/equip.js ' + id, `모르는 착용자 ${e.who}`); if (e.fx?.elem && !(W_.ELEMENTS || {})[e.fx.elem]) E('data/equip.js ' + id, `없는 속성 ${e.fx.elem}`); }
+    for (const [who, sl] of Object.entries(W_.EQUIP_START || {})) for (const id of Object.values(sl)) if (!EQ[id]) E('data/equip.js', `시작 장비에 없는 장비 ${id}(${who})`);
+    for (const [sid, S] of Object.entries(W_.SHOPS || {})) { for (const id of S.equip || []) if (!EQ[id]) E('상점 ' + sid, `없는 장비 ${id}`); for (const id of S.tactics || []) if (!T[id]) E('상점 ' + sid, `없는 전술 카드 ${id}`); }
   } catch (e) { E('data/tactics.js', '읽기 실패 ' + e.message); }
 }
 // ── 합성 술식 레시피(engine/forge.js): 보스 데이터에서 뽑은 사슬이 그 문제 값에서 풀리는지
@@ -377,6 +380,9 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'vn') { if (!SCENES.has(a[0])) E(w, `없는 VN 장면 ${a[0]} (VN.defScene)`); }
     else if (op === 'battle') { if (!QKEYS.has(a[0])) E(w, `없는 문항 ${a[0]}`); }
     else if (op === 'duel') { if (!(W_.CHAPTERS || []).some(c => c.id === a[0] && c.duel)) E(w, `없는 율령 결전 ${a[0]}`); cmds(a[1], w); cmds(a[2], w); }
+    else if (op === 'shop') { if (!(W_.SHOPS || {})[a[0]]) E(w, `없는 상점 ${a[0]}`); }
+    else if (op === 'item') { if (!(W_.EQUIP || {})[a[0]]) E(w, `없는 장비 ${a[0]}`); }
+    else if (op === 'stat') { if (!['calc','prec','nerve','craft','talk'].includes(a[0])) E(w, `없는 능력치 ${a[0]}`); }
     else if (op === 'card') { if (a[0] !== '*' && !CARD_IDS.has(a[0])) E(w, `없는 카드 ${a[0]}`); }
     else if (op === 'choice') a[0].forEach(o => cmds(o[1], w));
     else if (op === 'if') { cmds(a[1], w); cmds(a[2], w); }
