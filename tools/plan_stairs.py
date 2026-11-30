@@ -22,6 +22,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = os.path.join(ROOT, '기계공부-학습사이트', 'site')
 RESERVED_ROUND = '2026-2'
 RESERVED_SETS = {'13', '14'}
+# 5단 분해 기출을 손으로 정한 개념(카드로 쪼갤 수 없는 문항 대신): 개념 → 문항 키
+SPLIT_OVERRIDE = {
+    'strain-energy': '2025-2-16',   # 2024-1-14(원추 자중 에너지)는 적분이 필요해 카드로 쪼갤 수 없다
+}
 
 
 def concepts():
@@ -77,7 +81,9 @@ def main():
         eng = [k for k in ks if k[0] != 'P']; pub = [k for k in ks if k[0] == 'P']
         used = set()
         split = None
-        if c['kind'] == 'concept':
+        if c['id'] in SPLIT_OVERRIDE and SPLIT_OVERRIDE[c['id']] in ks: split = SPLIT_OVERRIDE[c['id']]
+        if split: pass
+        elif c['kind'] == 'concept':
             cand = [k for k in pub if diff.get(k, (0, '', False))[2]] or pub or eng
             if cand: split = max(cand, key=lambda k: (diff[k][0], round_key(k)))
         else:

@@ -41,7 +41,7 @@ const NAMES = new Set(Object.values(CAST).map(c => c.name));
 
 // ── 3. 데이터
 const W_ = {}; const load = f => vm.runInNewContext(fs.readFileSync(rel(f), 'utf8'), { window: W_, console });
-['data/qs.js', 'data/drills.js', 'data/figures.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/cards.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
+['data/qs.js', 'data/drills.js', 'data/figures.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/cards.js', 'data/bosses.js', 'data/bosses-ox.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
 fs.readdirSync(rel('data/core-notes')).forEach(f => load('data/core-notes/' + f));
 const QKEYS = new Set((W_.QS || []).map(q => `${q.r}-${q.n}`));
 const NOTES = new Set((W_.CORE_NOTES || []).map(n => n.id));
@@ -112,6 +112,43 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
     }
     for (const c of CARDS) for (const d of c.decoy || []) if (!cid.has(d)) E(`data/cards.js ${c.id}`, `없는 미끼 카드 ${d}`);
     const got = new Set(CARDS.map(c => c.concept)); for (const c of C) if (!got.has(c.id)) W('data/cards.js', `카드·능력이 없는 개념 ${c.id}`);
+  }
+  // 보스 페이즈(계단 5단): 모든 분해 기출에 보스가 있는지, 카드로 다시 계산해 정답 보기와 맞는지, 쓰는 카드를 그때 이미 가졌는지
+  { const SP = require(rel('spell.js')), CK = Object.fromEntries((W_.CARDS || []).map(c => [c.id, c]));
+    const pk = p => p.split('-').map(Number), le = (a, b) => { const [x, y] = pk(a), [u, v] = pk(b); return x < u || (x === u && y <= v); };
+    const SUPN = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+    const nums = t => { const s = String(t).replace(/,/g, '').replace(/[⁰-⁹⁻¹²³]/g, c => SUPN[c] ?? c); const out = [];
+      for (const m of s.matchAll(/(-?\d+(?:\.\d+)?)\s*×\s*10(-?\d+)|(?<![\d.])10(-\d+)(?![\d.])|(-?\d+(?:\.\d+)?)/g)) {
+        if (m[1]) out.push([+m[1] * 10 ** +m[2], null]); else if (m[3]) out.push([10 ** +m[3], null]); else out.push([+m[4], (m[4].split('.')[1] || '').length]); }
+      return out; };
+    const matches = (v, list) => list.some(([n, dec]) => Math.abs(v - n) <= Math.abs(n) * 0.01 + 1e-15 || (dec != null && Math.abs(v - n) <= 0.5 * 10 ** -dec + 1e-12));
+    const ALL = { ...(W_.BOSSES_OX || {}), ...(W_.BOSSES || {}) }, QBYK = Object.fromEntries(QS.map(q => [`${q.r}-${q.n}`, q]));
+    for (const [c, p] of Object.entries((W_.PLAN || {}).concepts || {})) if (p.split && !ALL[p.split]) W('data/bosses.js', `보스가 아직 없는 분해 기출 ${p.split}(${c})`);
+    for (const [k, b] of Object.entries(W_.BOSSES || {})) {
+      const at = `data/bosses.js ${k}`, part = byId[b.concept]?.part;
+      if (!part) { E(at, `없는 개념 ${b.concept}`); continue; }
+      if ((W_.PLAN?.concepts?.[b.concept] || {}).split !== k) W(at, `plan.js의 ${b.concept} 분해 기출이 아니다`);
+      if ((b.phases || []).every(ph => ph.type === 'ox')) { if (!b.final?.answer) E(at, '결정타 정답 번호가 없다'); continue; }
+      const env = { ...(b.test || {}) };
+      try {
+        for (const [i, ph] of b.phases.entries()) {
+          const card = CK[ph.card]; if (!card) { E(at, `페이즈 ${i + 1}: 없는 카드 ${ph.card}`); break; }
+          if (card.concept && byId[card.concept] && !le(byId[card.concept].part, part)) E(at, `페이즈 ${i + 1}: 카드 ${ph.card}(${byId[card.concept].part})를 아직 못 얻은 마디(${part})`);
+          const target = ph.solve || card.lhs, need = new Set([...SP.vars(card.lhs), ...SP.vars(card.rhs)]); need.delete(target);
+          const known = {}; for (const [sym, ex] of Object.entries(ph.in || {})) known[sym] = SP.evaluate(SP.parse(String(ex)), env);
+          for (const v of need) if (!(v in known)) E(at, `페이즈 ${i + 1}: ${ph.card}의 ${v} 값이 없다`);
+          if (ph.solve && !(card.solve || []).includes(ph.solve) && ph.solve !== card.lhs) W(at, `페이즈 ${i + 1}: ${ph.card}를 ${ph.solve}로 뒤집는데 카드의 solve에 없다`);
+          env[ph.as] = SP.solve(card, target, known);
+        }
+        const v = SP.evaluate(SP.parse(b.final.value), env), q = QBYK[k];
+        if (b.final.choiceExpr) { const w = SP.evaluate(SP.parse(b.final.choiceExpr), env); if (Math.abs(v - w) > 1e-6 * Math.max(1, Math.abs(w))) E(at, `결정타 값 ${v} ≠ 정답 보기 식 ${w}`); }
+        else if (b.final.expect) { const w = SP.evaluate(SP.parse(b.final.expect), env); if (Math.abs(v - w) > Math.abs(w) * 0.01) E(at, `결정타 값 ${v} ≠ 기대 ${w}`); }
+        else if (q) { const firsts = q.ch.map(c => (nums(c)[0] || [NaN])[0]), rel = n => Math.abs(v - n) / Math.abs(n), mine = rel(firsts[b.final.answer - 1]);
+          const closest = firsts.every((n, i) => i === b.final.answer - 1 || !(rel(n) <= mine)) && mine <= 0.05;   // 시험의 「약」: 보기 중 가장 가깝고 5% 안
+          if (!matches(v, nums(q.ch[b.final.answer - 1])) && !closest) E(at, `결정타 값 ${+v.toPrecision(5)}가 정답 보기 「${q.ch[b.final.answer - 1]}」와 안 맞는다`); }
+        if (q && q.a !== b.final.answer) E(at, `정답 번호 ${b.final.answer} ≠ 문항 정답 ${q.a}`);
+      } catch (e) { E(at, `계산 실패: ${e.message}`); }
+    }
   }
   // 몬스터 레벨: 모든 문항·연습 문제에 1~99 레벨이 있는지
   if (W_.LEVELS) { for (const k of [...Object.keys(W_.QMAP || {}), ...QS.filter(q => q.r === '연습').map(q => `연습-${q.n}`)]) { const v = W_.LEVELS.q[k]; if (!(v >= 1 && v <= 99)) W('data/levels.js', `${k}의 몬스터 레벨이 없다 → python3 tools/monster_levels.py`); } }

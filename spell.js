@@ -124,6 +124,27 @@
     };
     return go(typeof t === 'string' ? parse(t) : t, null);
   }
-  const api = { pretty, Q, parse, evaluate, vars: t => [...vars(typeof t === 'string' ? parse(t) : t)], same, dim, fmt, resonates };
+  // 카드를 풀어 값 하나를 구한다(역상 영창). known: 나머지 기호의 값. target이 좌변이면 그냥 계산, 아니면 수치로 푼다.
+  function solve(card, target, known) {
+    const L = typeof card.lhs === 'string' ? parse(card.lhs) : card.lhs, R = typeof card.rhs === 'string' ? parse(card.rhs) : card.rhs;
+    const lv = vars(L), rv = vars(R);
+    if (lv.has(target) && lv.size === 1 && card.lhs === target) return evaluate(R, known);
+    const f = x => { const env = { ...known, [target]: x }; return evaluate(L, env) - evaluate(R, env); };
+    // 양수 쪽부터 로그 눈금으로 부호가 바뀌는 구간을 찾고 이분법
+    for (const sign of [1, -1]) {
+      let px = sign * 1e-12, pf = f(px);
+      for (let e = -11.9; e <= 13; e += 0.1) {
+        const x = sign * Math.pow(10, e), fx = f(x);
+        if (isFinite(pf) && isFinite(fx) && (pf === 0 || pf * fx < 0)) {
+          let a = px, b = x, fa = pf;
+          for (let i = 0; i < 200; i++) { const m = (a + b) / 2, fm = f(m); if (fa * fm <= 0) b = m; else { a = m; fa = fm; } }
+          return (a + b) / 2;
+        }
+        px = x; pf = fx;
+      }
+    }
+    throw new Error(`${target}에 대해 풀 수 없다`);
+  }
+  const api = { solve, pretty, Q, parse, evaluate, vars: t => [...vars(typeof t === 'string' ? parse(t) : t)], same, dim, fmt, resonates };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Spell = api;
 })(typeof window !== 'undefined' ? window : globalThis);
