@@ -52,10 +52,15 @@ function html(id,o={}){const C=CONCEPT(id)||{name:id},S=(window.STAIRS||{})[id]|
   ${notes.map(noteHtml).join('')}
   ${miss.length?`<section class="bo-miss"><h4>대표 실수</h4><ul>${miss.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></section>`:''}
  </div>`;}
-// 필드 위에 판서를 펼친다(Enter·Esc로 닫기)
+// 필드 위에 판서를 펼친다(Enter·Esc로 닫기) — 화면 가득 홀로그램 칠판, 내용은 두 단
 function open(id){return new Promise(ok=>{const box=RPG.layer(),prev=RPG.handler;
- const seen=records.boards||(records.boards={});seen[id]=(seen[id]||0)+1;save();
- box.innerHTML=`<div class="bo-win"><div class="bo-head"><small>BLACKBOARD · 오르페이아의 판서</small><button class="bo-x" data-x>닫기 ✕</button></div>${html(id)}</div>`;
+ const seen=records.boards||(records.boards={});seen[id]=(seen[id]||0)+1;save();SFX.play('phone');
+ const C=CONCEPT(id)||{name:id},n=cardsOf(id).length;
+ box.innerHTML=`<div class="bo-full"><div class="eg-veil"></div>
+  <header class="bo-top"><div><small>BLACKBOARD<i>◆</i>오르페이아의 판서</small><h2>${esc(C.name)}</h2><span class="eg-type">${esc(C.subj||'')}${C.part?` · ${esc(C.part)}`:''} · 술식 ${n}장</span></div>
+   <div class="bo-scan"><i></i><i></i><i></i></div><button class="eg-tool" data-x>닫기 <kbd>Esc</kbd></button></header>
+  <div class="bo-sheet">${html(id)}</div>
+  <footer class="bo-foot"><div class="eg-say"><i>◈</i><b>ORPHEIA</b><span>${seen[id]>1?'다시 보러 오셨네요. 복습은 언제든 환영이에요♪':'먼저 읽어 두세요. 알고 나서 새기고, 새기고 나서 싸우는 거예요.'}</span></div></footer></div>`;
  const done=()=>{box.innerHTML='';RPG.handler=prev;ok();};
  box.querySelector('[data-x]').onclick=done;
  RPG.handler=e=>{if(RPG.isCancel(e)||e.key==='Enter'){e.preventDefault();done();}};});}

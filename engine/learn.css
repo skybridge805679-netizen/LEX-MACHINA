@@ -184,3 +184,65 @@ kbd{font:600 10px var(--f-tech);padding:1px 5px;margin-left:6px;border:1px solid
 /* ── 던전 문(남은 열쇠 목록) */
 .rpg-gate ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
 .rpg-gate li{font-size:15px;color:var(--ink2)}.rpg-gate li.ok{color:var(--gold)}
+
+/* ── 필드 판서(홀로그램 칠판) */
+.bo-full{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;color:var(--ink);animation:boIn .35s ease-out}
+@keyframes boIn{from{opacity:0;transform:scale(1.02);filter:blur(4px)}}
+.bo-top{display:flex;align-items:flex-start;gap:24px;padding:24px 40px 10px}
+.bo-top small{display:flex;align-items:center;gap:10px;font:600 11px var(--f-tech);letter-spacing:.32em;color:var(--cyan);text-shadow:0 0 10px #4fd8ff88}.bo-top small i{font-style:normal;color:var(--gold);font-size:8px}
+.bo-top h2{margin:6px 0;font:400 46px/1 var(--f-title);color:#fff;text-shadow:0 0 24px #4fd8ff66}
+.bo-top .eg-tool{margin-left:auto}
+.bo-scan{flex:1;align-self:center;height:2px;background:linear-gradient(90deg,#4fd8ff00,#4fd8ff88,#4fd8ff00);position:relative;overflow:hidden}
+.bo-scan i{position:absolute;top:0;width:60px;height:2px;background:#fff;box-shadow:0 0 10px #fff;animation:boScan 2.4s linear infinite}.bo-scan i:nth-child(2){animation-delay:.8s}.bo-scan i:nth-child(3){animation-delay:1.6s}
+@keyframes boScan{from{left:-60px}to{left:100%}}
+.bo-sheet{overflow:auto;margin:6px 40px;padding:24px 30px;border:1px solid #4fd8ff44;background:linear-gradient(180deg,#06162dd8,#030b18e8);box-shadow:inset 0 0 60px #4fd8ff14,0 0 40px #0008;position:relative;
+ clip-path:polygon(0 18px,18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px))}
+.bo-sheet .bo-body{display:block;columns:2 440px;column-gap:44px;column-rule:1px solid #4fd8ff22}
+.bo-sheet .bo-body>*{break-inside:avoid;margin-bottom:16px}
+.bo-sheet .bo-body>header{column-span:all}.bo-sheet .bo-body>header h3{display:none}.bo-sheet .bo-body>header small{display:none}
+.bo-sheet .bo-can{font-size:16px;color:#e6f4ff}
+.bo-sheet .bo-math{font-size:30px}
+.bo-sheet .bo-eq{border-color:#4fd8ff44;background:linear-gradient(160deg,#0d2546e8,#06142ae8);box-shadow:inset 0 0 24px #4fd8ff12}
+.bo-sheet h4{font-family:var(--f-tech);letter-spacing:.24em;font-size:11px}
+.bo-foot{padding:10px 40px 24px}.bo-foot .eg-say{max-width:720px}
+
+/* ── 봉인 창(던전 문·봉인된 둥지) */
+.sg{position:absolute;inset:0;display:grid;place-items:center;animation:boIn .35s ease-out}
+.sg-veil{position:absolute;inset:0;background:radial-gradient(ellipse at 35% 50%,#0b2a48ee,#030a16f6 60%,#01040bfb),repeating-linear-gradient(0deg,#4fd8ff07 0 1px,transparent 1px 32px),repeating-linear-gradient(90deg,#4fd8ff07 0 1px,transparent 1px 32px)}
+.sg-wrap{position:relative;display:grid;grid-template-columns:auto minmax(420px,560px);align-items:center;gap:56px}
+.sg-emblem{width:min(56vh,440px);aspect-ratio:1}
+.sg-svg{width:100%;height:100%;fill:none;stroke:#4fd8ff;stroke-width:1.4;filter:drop-shadow(0 0 6px #4fd8ffaa);overflow:visible}
+.sg-svg g{transform-box:view-box;transform-origin:50% 50%}
+.sg-svg .o1{animation:spin 80s linear infinite;opacity:.7}.sg-svg .o2{animation:spin 40s linear infinite reverse;stroke:#d9a441;opacity:.6}
+.sg-svg .core circle{fill:#04101fee;stroke-width:2}.sg-svg .core text{fill:#4fd8ff;stroke:none;font:700 44px serif;text-anchor:middle;filter:drop-shadow(0 0 8px #4fd8ff)}
+.sg-node line{stroke:#4fd8ff44;stroke-dasharray:4 4}.sg-node rect{fill:#04101f;stroke:#4fd8ff;stroke-width:2}.sg-node text{fill:#4fd8ff;stroke:none;font:700 11px var(--f-tech);text-anchor:middle}
+.sg-node.ok line{stroke:var(--gold);stroke-dasharray:none;stroke-width:2}.sg-node.ok rect{fill:#3a2a10;stroke:#ffd678;filter:drop-shadow(0 0 8px #ffd678)}.sg-node.ok text{fill:#ffd678}
+.sg-node:not(.ok) rect{animation:slPulse 1.6s ease-in-out infinite}
+@keyframes slPulse{50%{stroke-opacity:.35}}
+.sg-info>small{display:flex;align-items:center;gap:10px;font:600 11px var(--f-tech);letter-spacing:.3em;color:var(--cyan)}.sg-info>small i{font-style:normal;color:var(--gold);font-size:8px}
+.sg-info h2{margin:8px 0 6px;font:400 48px/1 var(--f-title);color:#fff;text-shadow:0 0 24px #4fd8ff77}
+.sg-lore{margin:0 0 18px;font-size:15px;color:var(--ink2);line-height:1.7}
+.sg-locks{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+.sg-locks li{display:grid;grid-template-columns:22px 74px 1fr auto;align-items:center;gap:6px 12px;padding:12px 16px;background:linear-gradient(90deg,#0a1c33ee,#06142a88);border:1px solid #2c5384;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.sg-locks li i{width:12px;height:12px;transform:rotate(45deg);border:2px solid var(--cyan)}
+.sg-locks li span{font:600 11px var(--f-tech);letter-spacing:.16em;color:var(--muted)}.sg-locks li b{font:500 16px var(--f-ui);color:#e6f4ff}
+.sg-locks li em{font:700 11px var(--f-tech);font-style:normal;letter-spacing:.2em;color:var(--cyan)}
+.sg-locks li.ok{border-color:#d9a44188;background:linear-gradient(90deg,#2a1e0aee,#14100688)}.sg-locks li.ok i{background:var(--gold);border-color:#ffe7a8;box-shadow:0 0 10px var(--gold)}.sg-locks li.ok em{color:var(--gold)}.sg-locks li.ok b{color:#fff}
+.sg-locks u{grid-column:2/5;display:flex;align-items:center;gap:12px;text-decoration:none}
+.sg-tr{flex:1;height:4px;background:#050b16;border:1px solid #2c5384}.sg-tr s{display:block;height:100%;background:linear-gradient(90deg,#4fd8ff,#9ee9ff);box-shadow:0 0 8px var(--cyan)}
+.sg-locks li.ok .sg-tr s{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.sg-locks u small{font:600 11px var(--f-tech);color:var(--ink2)}
+.sg-say{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;padding:10px 14px;background:#04101fcc;border-left:2px solid var(--cyan);margin-bottom:16px}
+.sg-say i{grid-row:1/3;font-style:normal;font-size:22px;color:var(--cyan);text-shadow:0 0 12px var(--cyan)}.sg-say b{font:700 10px var(--f-tech);letter-spacing:.3em;color:var(--cyan)}.sg-say span{font-size:14.5px;color:#e6f4ff}
+.sg-foot{display:flex;justify-content:flex-end}
+/* 풀림: 자물쇠가 차례로 금빛 → 봉인진이 깨짐 */
+.sg.open .sg-node rect{animation:slLit .4s var(--d) both}.sg.open .sg-node line{animation:slLine .4s var(--d) both}
+@keyframes slLit{from{fill:#04101f;stroke:#4fd8ff;filter:none}to{fill:#3a2a10;stroke:#ffd678;filter:drop-shadow(0 0 10px #ffd678)}}
+@keyframes slLine{from{stroke:#4fd8ff44}to{stroke:#ffd678}}
+.sg.open .sg-locks li{animation:slRow .4s var(--d) both}@keyframes slRow{from{border-color:#2c5384}to{border-color:#ffd678;box-shadow:inset 0 0 20px #ffd67844}}
+.sg.open .sg-svg .o1,.sg.open .sg-svg .o2{animation-duration:3s}
+.sg.open .sg-svg .core text{fill:#ffd678;filter:drop-shadow(0 0 12px #ffd678)}
+.sg.break .sg-emblem{animation:slBreak 1s ease-in forwards}
+@keyframes slBreak{30%{transform:scale(1.08);filter:brightness(3)}100%{transform:scale(1.6);opacity:0;filter:brightness(4) blur(8px)}}
+.sg.break .sg-veil{animation:slFlash 1s ease-out}
+@keyframes slFlash{20%{background:radial-gradient(circle at 35% 50%,#fff8e0,#ffd678 20%,#030a16f6 60%)}}

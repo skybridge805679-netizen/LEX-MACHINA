@@ -58,9 +58,9 @@ async function interact(){
  const e=evAt(tx,ty);if(e&&e.kind!=='door'&&e.kind!=='trigger')return fire(e);
 }
 // 봉인된 둥지(학습-장치-설계 ③): 그 종족 카드를 각인하면 열린다
-async function nest(m){busy=true;const n=m.sealed.map(id=>`「${(window.CONCEPTS||[]).find(c=>c.id===id)?.name||id}」`).join(' ');
- await RPG.msg('','룬으로 봉인된 둥지다. 안에서 무언가 꿈틀거린다.');
- await RPG.msg('오르페이아',`${n} 카드를 각인대에서 새기면 봉인이 풀려요. 알고 나서 싸워야죠, 주인님.`);busy=false;}
+async function nest(m){busy=true;
+ await Seal.show({kind:'nest',title:'봉인된 둥지',lore:'룬으로 봉한 둥지 깊은 곳에서 무언가 꿈틀거린다. 아직 이름을 모르는 것은 사냥할 수 없다.',keys:m.sealed.map(c=>RPG.keyInfo('engraved:'+c)),
+  say:'이 종족의 술식을 각인대에서 새기면 봉인이 풀려요. 알고 나서 싸워야죠, 주인님.'});busy=false;}
 async function fire(e){
  busy=true;
  // 말을 걸면 NPC가 이쪽을 본다
@@ -160,20 +160,62 @@ function person(x,y,color,face,label,now,bob){
  if(label){ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(label,x+24,y+31+b);}
 }
 function drawHero(now){person(P.px,P.py,'#d0603a',G().dir,'',now,!!P.mv);}
-// 봉인된 둥지: 돌무더기 위 룬 고리
-function drawNest(m,now){const x=m.px,y=m.py,p=.5+.5*Math.sin(now/500);
- ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+24,y+38,19,7,0,0,7);ctx.fill();
- ctx.fillStyle='#4a4038';ctx.beginPath();ctx.ellipse(x+24,y+32,17,10,0,0,7);ctx.fill();ctx.fillStyle='#2a221c';ctx.beginPath();ctx.ellipse(x+24,y+30,10,5,0,0,7);ctx.fill();
- ctx.strokeStyle=`rgba(79,216,255,${.35+.5*p})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x+24,y+28,21,9,0,0,7);ctx.stroke();
- ctx.fillStyle=`rgba(79,216,255,${.6+.4*p})`;ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('封',x+24,y+12);}
+// ── 학습 장치 그림(봉인된 둥지 · 각인대 · 던전 문) — 캔버스로 그린다. 시안 = 봉인 룬, 금 = 풀림
+const glow=(c,b)=>{ctx.shadowColor=c;ctx.shadowBlur=b;};
+const noGlow=()=>{ctx.shadowBlur=0;};
+// 원근 고리: 중심 (cx,cy), 반지름 rx·ry, 끊긴 마디 n개가 돈다
+function runeRing(cx,cy,rx,ry,n,rot,col,w){ctx.strokeStyle=col;ctx.lineWidth=w;for(let i=0;i<n;i++){const a0=rot+i*2*Math.PI/n,a1=a0+Math.PI/n*1.2;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,a0,a1);ctx.stroke();}}
+function sigil(cx,cy,r,txt,col,now){ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);glow(col,14);ctx.fillStyle='rgba(4,12,24,.92)';ctx.fillRect(-r,-r,2*r,2*r);
+ ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.strokeRect(-r,-r,2*r,2*r);ctx.strokeRect(-r+3,-r+3,2*r-6,2*r-6);ctx.restore();
+ glow(col,10);ctx.fillStyle=col;ctx.font=`bold ${Math.round(r*1.15)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,cx,cy+1);ctx.textBaseline='alphabetic';noGlow();}
+function motes(cx,cy,w,h,n,now,col){for(let i=0;i<n;i++){const t=((now/1600+i/n)%1),x=cx+Math.sin(i*2.4+now/700)*w*(.4+.6*((i*37)%10)/10),y=cy-t*h;ctx.globalAlpha=(1-t)*.9;ctx.fillStyle=col;ctx.fillRect(x-1,y-1,2,2);}ctx.globalAlpha=1;}
+function drawNest(m,now){const cx=m.px+24,cy=m.py+34,p=.5+.5*Math.sin(now/420);
+ // 갈라진 땅과 그 아래 어둠
+ ctx.strokeStyle='rgba(20,14,10,.55)';ctx.lineWidth=1.5;[[-26,-2,-14,1],[24,-3,13,2],[-6,10,-2,5],[10,-10,4,-6]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(cx+x1,cy+y1);ctx.lineTo(cx+x2,cy+y2);ctx.stroke();});
+ let g=ctx.createRadialGradient(cx,cy,2,cx,cy,22);g.addColorStop(0,'#000');g.addColorStop(.55,'#160c26');g.addColorStop(1,'rgba(22,12,38,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,23,10,0,0,7);ctx.fill();
+ // 안에서 꿈틀대는 것(보라 눈 두 개가 가끔 깜박)
+ if(Math.sin(now/900+m.hx)>.2){glow('#b45cff',8);ctx.fillStyle=`rgba(200,120,255,${.5+.4*p})`;ctx.fillRect(cx-6,cy-1,3,2);ctx.fillRect(cx+3,cy-1,3,2);noGlow();}
+ // 봉인 고리 두 겹(서로 반대로)
+ glow('#4fd8ff',10);runeRing(cx,cy,25,10,6,now/900,`rgba(79,216,255,${.55+.35*p})`,2);runeRing(cx,cy,18,7,4,-now/600,'rgba(158,233,255,.6)',1.2);noGlow();
+ // 고리에서 공중 인장으로 빛줄
+ const sy=m.py+2+Math.sin(now/500)*2;ctx.strokeStyle='rgba(79,216,255,.35)';ctx.lineWidth=1;[0,2.1,4.2].forEach(o=>{const a=now/900+o;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*25,cy+Math.sin(a)*10);ctx.lineTo(cx,sy);ctx.stroke();});
+ sigil(cx,sy,8,'封','#4fd8ff',now);motes(cx,cy,18,40,5,now,'#9ee9ff');}
+function drawRune(e,now){const x=e.x*T,y=e.y*T,cx=x+24,p=.5+.5*Math.sin(now/400);
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,y+42,20,6,0,0,7);ctx.fill();
+ // 받침돌 + 기운 룬판
+ ctx.fillStyle='#2a2f3a';ctx.fillRect(x+14,y+26,20,16);ctx.fillStyle='#3a4150';ctx.fillRect(x+12,y+24,24,4);ctx.fillRect(x+12,y+40,24,4);
+ ctx.fillStyle='#1b2433';ctx.beginPath();ctx.moveTo(x+6,y+24);ctx.lineTo(x+42,y+24);ctx.lineTo(x+38,y+14);ctx.lineTo(x+10,y+14);ctx.closePath();ctx.fill();
+ glow('#4fd8ff',8);ctx.strokeStyle=`rgba(79,216,255,${.55+.45*p})`;ctx.lineWidth=1.2;ctx.stroke();ctx.beginPath();ctx.moveTo(x+14,y+20);ctx.lineTo(x+34,y+20);ctx.moveTo(x+18,y+17);ctx.lineTo(x+28,y+17);ctx.stroke();noGlow();
+ // 위에 떠서 도는 작은 마법진
+ const cy=y+2+Math.sin(now/600)*2;ctx.save();ctx.translate(cx,cy);ctx.scale(1,.42);ctx.rotate(now/1400);glow('#4fd8ff',10);ctx.strokeStyle='rgba(79,216,255,.85)';ctx.lineWidth=1.6;
+ ctx.beginPath();ctx.arc(0,0,15,0,7);ctx.stroke();ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.stroke();ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.lineTo(Math.cos(a)*15,Math.sin(a)*15);}ctx.closePath();ctx.stroke();ctx.restore();noGlow();
+ ctx.strokeStyle='rgba(79,216,255,.25)';ctx.beginPath();ctx.moveTo(cx,cy+4);ctx.lineTo(cx,y+16);ctx.stroke();motes(cx,y+18,10,26,3,now,'#ffd678');}
+function drawGate(e,now){const x=e.x*T,y=e.y*T,cx=x+24,ks=RPG.gateNeed(e.need,e.boss),ok=ks.map(k=>RPG.test(k)),open=ok.every(Boolean),p=.5+.5*Math.sin(now/600),top=y-34;
+ // 열린 문에서 쏟아지는 빛(땅 위)
+ if(open){const g=ctx.createLinearGradient(0,y+46,0,y+90);g.addColorStop(0,'rgba(255,214,120,.45)');g.addColorStop(1,'rgba(255,214,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x+10,y+46);ctx.lineTo(x+38,y+46);ctx.lineTo(x+50,y+92);ctx.lineTo(x-2,y+92);ctx.closePath();ctx.fill();}
+ // 돌기둥과 아치
+ ctx.fillStyle='#262b36';ctx.fillRect(x,top+8,10,y+46-top-8);ctx.fillRect(x+38,top+8,10,y+46-top-8);
+ ctx.beginPath();ctx.moveTo(x,top+10);ctx.quadraticCurveTo(cx,top-10,x+48,top+10);ctx.lineTo(x+48,top+18);ctx.quadraticCurveTo(cx,top,x,top+18);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#3a4150';[0,38].forEach(o=>{for(let j=0;j<5;j++)ctx.fillRect(x+o+1,top+16+j*15,8,1);});
+ // 안쪽: 닫힌 문짝 / 열린 빛
+ const iy=top+16,ih=y+46-iy;
+ if(open){const g=ctx.createRadialGradient(cx,y+10,2,cx,y+10,30);g.addColorStop(0,'#fff6d8');g.addColorStop(.4,'#ffd678');g.addColorStop(1,'#5a3a10');ctx.fillStyle=g;ctx.fillRect(x+10,iy,28,ih);
+  ctx.fillStyle='#4a3a26';ctx.fillRect(x+10,iy,4,ih);ctx.fillRect(x+34,iy,4,ih);motes(cx,y+40,10,60,6,now,'#fff2c0');}
+ else{ctx.fillStyle='#352b22';ctx.fillRect(x+10,iy,28,ih);ctx.fillStyle='#2a221b';ctx.fillRect(x+23,iy,2,ih);
+  ctx.fillStyle='#8a6a3a';for(let j=0;j<4;j++){ctx.fillRect(x+13,iy+6+j*17,2,2);ctx.fillRect(x+33,iy+6+j*17,2,2);}
+  // 엇갈린 사슬
+  ctx.strokeStyle='#6a7486';ctx.lineWidth=2;[[x+10,iy+8,x+38,y+40],[x+38,iy+8,x+10,y+40]].forEach(([a,b,c,d])=>{for(let t=0;t<=1;t+=.12){const px=a+(c-a)*t,py=b+(d-b)*t;ctx.beginPath();ctx.ellipse(px,py,2.6,1.6,Math.atan2(d-b,c-a),0,7);ctx.stroke();}});
+  // 문 한가운데 봉인진(돈다)
+  const my=iy+ih*.45;ctx.save();ctx.translate(cx,my);ctx.rotate(now/2000);glow('#4fd8ff',14);ctx.strokeStyle=`rgba(79,216,255,${.6+.4*p})`;ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.stroke();ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();for(let i=0;i<3;i++){const a=i*2*Math.PI/3-Math.PI/2;ctx.lineTo(Math.cos(a)*13,Math.sin(a)*13);}ctx.closePath();ctx.stroke();
+  ctx.beginPath();for(let i=0;i<3;i++){const a=i*2*Math.PI/3+Math.PI/2;ctx.lineTo(Math.cos(a)*13,Math.sin(a)*13);}ctx.closePath();ctx.stroke();ctx.restore();noGlow();}
+ // 아치 위 자물쇠 룬(열쇠마다 하나 — 켜진 것은 금빛)
+ const n=ks.length,sx=cx-(n-1)*6;ok.forEach((v,i)=>{ctx.save();ctx.translate(sx+i*12,top+7);ctx.rotate(Math.PI/4);glow(v?'#ffd678':'#4fd8ff',v?10:4);ctx.fillStyle=v?'#ffd678':'rgba(79,216,255,.25)';ctx.strokeStyle=v?'#fff2c0':'#4fd8ff';ctx.lineWidth=1;ctx.fillRect(-3.5,-3.5,7,7);ctx.strokeRect(-3.5,-3.5,7,7);ctx.restore();});noGlow();}
 function drawEvent(e,now){
  const x=e.x*T,y=e.y*T;
- if(e.kind==='rune'){const p=.5+.5*Math.sin(now/400);ctx.fillStyle='#3a3226';ctx.fillRect(x+6,y+18,36,22);ctx.fillStyle='#5e4e38';ctx.fillRect(x+4,y+14,40,8);
-  ctx.strokeStyle=`rgba(79,216,255,${.5+.5*p})`;ctx.lineWidth=2;ctx.strokeRect(x+10,y+15,28,5);ctx.fillStyle=`rgba(79,216,255,${.4+.5*p})`;ctx.fillRect(x+15,y+26,18,2);ctx.fillRect(x+15,y+31,12,2);return;}
- if(e.kind==='gate'){const open=RPG.gateNeed(e.need,e.boss).every(k=>RPG.test(k)),p=.5+.5*Math.sin(now/600);
-  ctx.fillStyle='#2b3140';ctx.fillRect(x+4,y+2,40,44);ctx.fillStyle=open?'#0d1a2a':'#3c4456';ctx.fillRect(x+10,y+8,28,38);
-  ctx.strokeStyle=open?`rgba(255,214,120,${.6+.4*p})`:`rgba(79,216,255,${.3+.4*p})`;ctx.lineWidth=2;ctx.strokeRect(x+10,y+8,28,38);
-  ctx.fillStyle=open?'#ffd678':'#4fd8ff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText(open?'◆':'封',x+24,y+31);return;}
+ if(e.kind==='rune')return drawRune(e,now);
+ if(e.kind==='gate')return drawGate(e,now);
  if(e.kind==='npc')return person(x,y,e.color||'#4a6fa5',e.face||'down',(e.name||'?')[0],now,false);
  if(e.kind==='save'){const b=Math.sin(now/300)*3;ctx.fillStyle='rgba(80,200,255,.25)';ctx.beginPath();ctx.ellipse(x+24,y+40,15,5,0,0,7);ctx.fill();ctx.fillStyle='#5fd0ff';ctx.beginPath();ctx.moveTo(x+24,y+6+b);ctx.lineTo(x+36,y+22+b);ctx.lineTo(x+24,y+38+b);ctx.lineTo(x+12,y+22+b);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(x+21,y+14+b,4,10);return;}
  if(e.kind==='sign'){ctx.fillStyle='#7a5532';ctx.fillRect(x+21,y+22,6,22);ctx.fillStyle='#b48a56';ctx.fillRect(x+8,y+8,32,18);ctx.fillStyle='#5a3d22';ctx.fillRect(x+12,y+13,24,2);ctx.fillRect(x+12,y+18,18,2);return;}
@@ -199,6 +241,7 @@ function drawMon(m,now){
  if(performance.now()<m.stun){ctx.fillStyle='#ffe066';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('✦ ✦',x+24,y+4);}
 }
 function drawTag(m){
+ if(m.sealed){const x=m.px+24,y=m.py-16;ctx.font='bold 11px sans-serif';ctx.textAlign='center';const w=ctx.measureText('封印 · 각인 필요').width+12;ctx.fillStyle='rgba(4,12,24,.85)';ctx.fillRect(x-w/2,y-12,w,15);ctx.strokeStyle='rgba(79,216,255,.6)';ctx.strokeRect(x-w/2+.5,y-11.5,w-1,14);ctx.fillStyle='#9ee9ff';ctx.fillText('封印 · 각인 필요',x,y);return;}
  const info=Battle.info(m.q),x=m.px+24,y=m.py-6,t=`Lv${info.lv}${info.locked?' 🔒':''}`;
  ctx.font='bold 12px sans-serif';ctx.textAlign='center';const w=ctx.measureText(t).width+10;
  ctx.fillStyle='rgba(20,16,12,.78)';ctx.fillRect(x-w/2,y-13,w,16);ctx.fillStyle=lvColor(info.lv);ctx.fillText(t,x,y-1);

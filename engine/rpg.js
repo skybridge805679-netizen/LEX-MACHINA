@@ -157,11 +157,13 @@ function keyName(k){const C=id=>(window.CONCEPTS||[]).find(x=>x.id===id)?.name||
  if(k.startsWith('item:'))return `「${(window.EQUIP||{})[k.slice(5)]?.name||(window.KEY_ITEMS||{})[k.slice(5)]||k.slice(5)}」 지니기`;
  if(k.startsWith('beat:'))return `${k.slice(5)} 처치`;
  return k;}
-async function gate(need,boss){const ks=gateNeed(need,boss),left=ks.filter(k=>!test(k));
- if(!left.length){SFX.play('clear');return true;}
- await new Promise(ok=>{const box=layer(),prev=handler;
-  box.innerHTML=`<div class="rpg-msg rpg-gate"><b>봉인된 문</b><p>문에 새겨진 룬이 아직 다 켜지지 않았다.</p><ul>${ks.map(k=>`<li class="${test(k)?'ok':''}">${test(k)?'◆':'◇'} ${esc(keyName(k))}</li>`).join('')}</ul><span class="rpg-caret">▼</span></div>`;
-  const done=()=>{box.innerHTML='';handler=prev;ok();};box.querySelector('.rpg-msg').onclick=done;handler=e=>{if(isOk(e)||isCancel(e)){e.preventDefault();if(!e.repeat)done();}};});
+// 열쇠 하나 → 봉인 창의 자물쇠 {t, ok, prog}
+function keyInfo(k){const m=k.startsWith('hunt:')&&k.slice(5).match(/^([\w-]+)(?:>=(\d+))?$/);
+ return {t:keyName(k).replace(/ \(\d+\/\d+\)$/,''),ok:test(k),prog:m?[Math.min(+(m[2]||1),G.hunt?.[m[1]]||0),+(m[2]||1)]:null};}
+async function gate(need,boss){const ks=gateNeed(need,boss),keys=ks.map(keyInfo),bi=boss&&typeof Battle!=='undefined'?Battle.info(boss):null,bn=bi?`Lv${bi.lv} 술식 장벽`:'';
+ if(keys.every(k=>k.ok)){await Seal.unlock({kind:'gate',title:'봉인 해제',lore:bn?`자물쇠가 모두 풀렸다. 문 너머에서 ${bn}이 깨어난다.`:'',keys});return true;}
+ await Seal.show({kind:'gate',title:'봉인된 문',lore:bn?`룬 틈으로 ${bn}의 기척이 새어 나온다. 자물쇠를 모두 풀어야 열린다.`:'문에 새겨진 룬이 아직 다 켜지지 않았다.',keys,
+  say:keys.find(k=>!k.ok)?.t.includes('각인')?'알고 나서 싸워야죠. 각인대부터 들러요, 주인님.':'조금만 더요! 남은 자물쇠를 풀면 열려요.'});
  return false;}
 // 잡몹 사냥 수(hunt: 조건) — 진행 상태(게임 오버면 세이브 포인트 때로 돌아간다)
 function hunted(concept,n=1){if(!concept||!G)return;const h=G.hunt||(G.hunt={});h[concept]=(h[concept]||0)+n;}
@@ -193,6 +195,6 @@ function loadSlot(id){loadSnap(id==='point'?meta.point:meta.slots[id]);}
 function lastSave(){return [meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time)[0]||null;}
 function lastPoint(){return meta.point?.label||'';}
 
-return {gate,gateNeed,keyName,hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
+return {gate,gateNeed,keyName,keyInfo,hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
  get scene(){return scene;},set scene(v){scene=v;},get handler(){return handler;},set handler(v){handler=v;},held,isOk,isCancel,layer,HP_MAX,fill};
 })();
