@@ -22,39 +22,53 @@
 @keyframes dxpulse{50%{transform:scale(1.08);opacity:.75}}
 .dx-fig{position:absolute;left:50%;top:50%;height:min(78vh,640px);aspect-ratio:300/520;transform:translate(-50%,-48%);animation:dxfloat 4s ease-in-out infinite}
 @keyframes dxfloat{50%{transform:translate(-50%,-50%)}}
-.dx-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.dx-fig.has-art .dx-svg{opacity:0}
-.dx-svg{width:100%;height:100%;overflow:visible}
-.dx-hair{fill:color-mix(in srgb,var(--elg) 14%,#0a1426);stroke:color-mix(in srgb,var(--el) 60%,transparent);stroke-width:1.2}
-.dx-body{fill:#0a1730d0;stroke:var(--el);stroke-width:1.6;filter:drop-shadow(0 0 6px var(--elg))}
-.dx-rip{fill:none;stroke:#ffffffcc;stroke-width:1.6;opacity:0;transition:opacity .6s}
-.dx.t1 .r1,.dx.t2 .r1,.dx.t2 .r2,.dx.t3 .dx-rip{opacity:.9}
-.dx-pl path{fill:color-mix(in srgb,var(--elg) 55%,#1a2a48);stroke:#fff;stroke-width:1.4;stroke-linejoin:round;filter:drop-shadow(0 0 8px var(--elg))}
-.dx-pl .crack{fill:none;stroke-dasharray:3 4;opacity:0}
-.dx-pl.live path:first-child{animation:dxplate 2.4s ease-in-out infinite}
+.dx-fig .la{position:absolute;inset:0;width:100%;height:100%}
+/* 율령 그림(engine/lawart.js) — 차분 층 또는 실루엣. 결전 화면과 부위 전투가 같이 쓴다 */
+.la{position:relative;height:100%;margin:0 auto}
+.la>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .4s}
+.la-svg{width:100%;height:100%;overflow:visible}
+.la-hair{fill:color-mix(in srgb,var(--elg) 14%,#0a1426);stroke:color-mix(in srgb,var(--el) 60%,transparent);stroke-width:1.2}
+.la-skin{fill:#0a1730d0;stroke:var(--el);stroke-width:1.6;filter:drop-shadow(0 0 6px var(--elg))}
+.la-eyes path,.la-mouth path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;display:none}
+.la[data-face=normal] .f-normal,.la[data-face=smug] .f-smug,.la[data-face=angry] .f-angry,.la[data-face=hurt] .f-hurt,.la[data-face=shy] .f-shy,.la[data-face=calm] .f-calm{display:inline}
+.la-rip{fill:none;stroke:#ffffffcc;stroke-width:1.6;opacity:0;transition:opacity .6s}
+.la[data-tear="1"] .r1,.la[data-tear="2"] .r1,.la[data-tear="2"] .r2,.la[data-tear="3"] .la-rip{opacity:.9}
+.la-pl path{fill:color-mix(in srgb,var(--elg) 55%,#1a2a48);stroke:#fff;stroke-width:1.4;stroke-linejoin:round;filter:drop-shadow(0 0 8px var(--elg))}
+.la-pl .crack{fill:none;stroke-dasharray:3 4;opacity:0}
+.la-pl.live path:first-child{animation:dxplate 2.4s ease-in-out infinite}
 @keyframes dxplate{50%{fill:color-mix(in srgb,var(--elg) 75%,#1a2a48)}}
-.dx-pl.broken path:first-child{fill:none;stroke:#ffffff44;stroke-dasharray:2 5;filter:none}
-.dx-pl.broken .crack{opacity:.5;stroke:var(--red)}
-.dx-core path{fill:#1a2a48;stroke:var(--gold);stroke-width:1.6}
-.dx-core circle{fill:none;stroke:var(--gold);stroke-width:1;stroke-dasharray:4 6;opacity:.6}
-.dx-core.open path{fill:var(--gold);filter:drop-shadow(0 0 14px var(--gold));animation:dxcore 1.2s ease-in-out infinite}
-.dx-core.open circle{opacity:1;animation:dxspin 6s linear infinite;transform-origin:150px 188px}
-.dx-core.done path{fill:#fff8;filter:none;animation:none}
+.la-pl.broken path:first-child{fill:none;stroke:#ffffff44;stroke-dasharray:2 5;filter:none}
+.la-pl.broken .crack{opacity:.5;stroke:var(--red)}
+.la-core path{fill:#1a2a48;stroke:var(--gold);stroke-width:1.6}
+.la-core circle{fill:none;stroke:var(--gold);stroke-width:1;stroke-dasharray:4 6;opacity:.6}
+.la-core.open path{fill:var(--gold);filter:drop-shadow(0 0 14px var(--gold));animation:dxcore 1.2s ease-in-out infinite}
+.la-core.open circle{opacity:1;animation:dxspin 6s linear infinite;transform-origin:150px 188px}
+.la-core.done path{fill:#fff8;filter:none;animation:none}
 @keyframes dxcore{50%{filter:drop-shadow(0 0 26px var(--gold))}}
 @keyframes dxspin{to{transform:rotate(360deg)}}
+/* 부위 전투: 노리는 부위만 깜박인다 */
+.la[class*=aim-] .la-pl.live path:first-child{animation:none;opacity:.55}
+.la.aim-head [data-slot=head] path:first-child,.la.aim-shoulder [data-slot=shoulder] path:first-child,.la.aim-armL [data-slot=armL] path:first-child,.la.aim-armR [data-slot=armR] path:first-child,.la.aim-waist [data-slot=waist] path:first-child,.la.aim-legs [data-slot=legs] path:first-child{opacity:1;stroke:var(--gold);stroke-width:2.4;animation:dxaim .9s ease-in-out infinite}
+.la.aim-core .la-core path{stroke-width:3}
+@keyframes dxaim{50%{filter:drop-shadow(0 0 16px var(--gold))}}
+.la>img.la-armor{transition:opacity .4s}
+.bx-mon.law{width:auto;height:min(64vh,540px);aspect-ratio:auto}
+.bx-mon.law .la{height:100%}
 
 /* 부위 표식(무대 위) */
 .dx-tags{position:absolute;inset:0;pointer-events:none}
-.dx-tag{position:absolute;pointer-events:auto;display:grid;gap:2px;min-width:120px;max-width:200px;padding:6px 10px;text-align:left;background:#050b16d8;border:1px solid #2c5384;border-left:3px solid var(--elg);color:#fff;font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+.dx-tag{position:absolute;top:var(--hy);pointer-events:auto;display:grid;gap:2px;width:max-content;max-width:210px;padding:6px 10px;text-align:left;background:#050b16d8;border:1px solid #2c5384;color:#fff;font:inherit;cursor:pointer;transform:translateY(-50%);transition:border-color .15s,box-shadow .15s}
+.dx-tag.r{left:calc(var(--hx) + 18%);border-left:3px solid var(--elg)}
+.dx-tag.l{right:calc(100% - var(--hx) + 18%);border-right:3px solid var(--elg);text-align:right}
+.dx-tag::after{content:'';position:absolute;top:50%;width:calc(18% + 0px);min-width:30px;height:1px;background:linear-gradient(90deg,var(--elg),transparent)}
+.dx-tag.r::after{right:100%;background:linear-gradient(270deg,var(--elg),transparent 90%)}
+.dx-tag.l::after{left:100%}
 .dx-tag b{font-size:14px}.dx-tag small{font-size:11.5px;color:var(--muted);line-height:1.35}
-.dx-tag span{display:flex;gap:3px}.dx-tag span i{width:14px;height:5px;background:#1a2a48;border:1px solid #2c5384}.dx-tag span i.on{background:var(--elg)}
-.dx-tag.on{border-color:var(--gold);transform:scale(1.06);box-shadow:0 0 16px #f0c76a55}
-.dx-tag.done{opacity:.45;border-left-color:var(--red)}.dx-tag.done b{text-decoration:line-through}
+.dx-tag span{display:flex;gap:3px}.dx-tag.l span{justify-content:flex-end}.dx-tag span i{width:14px;height:5px;background:#1a2a48;border:1px solid #2c5384}.dx-tag span i.on{background:var(--elg)}
+.dx-tag.on{border-color:var(--gold);box-shadow:0 0 16px #f0c76a55}
+.dx-tag.done{opacity:.45}.dx-tag.done b{text-decoration:line-through}
 .dx-tag.locked{opacity:.5}
-.dx-tag.s-head{left:calc(50% + 90px);top:12%}.dx-tag.s-shoulder{right:calc(50% + 100px);top:22%}
-.dx-tag.s-armL{right:calc(50% + 130px);top:42%}.dx-tag.s-armR{left:calc(50% + 130px);top:42%}
-.dx-tag.s-waist{right:calc(50% + 110px);top:58%}.dx-tag.s-legs{left:calc(50% + 100px);top:76%}
-.dx-tag.s-core{left:calc(50% + 60px);top:31%;min-width:0;padding:6px 12px;border-left-color:var(--gold)}.dx-tag.s-core b{font:400 20px var(--f-title);color:var(--gold)}
+.dx-tag.s-core{padding:4px 12px}.dx-tag.s-core b{font:400 20px var(--f-title);color:var(--gold)}
 
 /* 오른쪽: 부위 목록 · 설명 */
 .dx-side{position:absolute;right:0;top:0;bottom:0;width:min(420px,32vw);z-index:5;display:flex;flex-direction:column;gap:12px;padding:24px 24px 120px;background:linear-gradient(270deg,#050b16f0,#050b16b0 70%,#050b1600)}
@@ -92,6 +106,9 @@
 .dx-banner div{text-align:center;padding:14px 80px;background:linear-gradient(90deg,transparent,#050b16e6 20%,#050b16e6 80%,transparent);border-top:1px solid var(--elg);border-bottom:1px solid var(--elg);animation:bannerin .35s ease-out}
 .dx-banner small{display:block;font:700 15px var(--f-tech);letter-spacing:.5em;color:var(--elg);text-shadow:0 0 10px var(--elg)}
 .dx-banner b{display:block;font:400 40px var(--f-title);color:#fff}
+.dx-cut{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#000c;cursor:pointer}
+.dx-cut img{max-width:100%;max-height:100%;object-fit:contain;animation:sayin .4s ease-out}
+.dx-cut span{position:absolute;right:28px;bottom:22px;font-size:13px;color:#fffc}
 .dx-win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;width:min(560px,90vw);padding:26px 30px;background:var(--win,#0b1a33);border:1px solid var(--gold);box-shadow:0 0 40px #f0c76a33;text-align:center}
 .dx-win small{font:700 13px var(--f-tech);letter-spacing:.5em;color:var(--gold)}
 .dx-win h3{margin:6px 0 10px;font:400 30px var(--f-title);color:#fff}

@@ -5,7 +5,8 @@
 //  모든 부위를 깨면 핵이 드러난다 — 핵 = 챕터 개념을 엮은 실전 기출 1문항(남은 real 가운데 레벨이 가장 높은 것).
 //  깬 부위·맞힌 문항은 학습 기록 records.duel[챕터]에 남는다(게임 오버·후퇴에도) → 막히면 그 개념 던전에서 복습하고 다시 온다.
 //  결전 방은 그 챕터의 5단 보스(plan.split 가운데 보스 데이터가 있는 것)를 모두 쓰러뜨려야 열린다(레벨이 아니라 이해로).
-//  그림: assets/named/<챕터>/t0~t3.webp(찢어짐 단계)가 생기면 그것을, 없으면 청사진 실루엣을 그린다.
+//  그림: 차분(몸 찢어짐 t0~t3 · 갑주 부위 · 핵 · 표정)을 engine/lawart.js가 겹쳐 쌓는다 — 목록 data/named-art.js, 없으면 청사진 실루엣.
+//        부위 전투에도 같은 율령이 서고(지금 상태 그대로), 맞으면 아파하고 주인님이 틀리면 우쭐한다.
 const Duel=(()=>{
 const SLOTS={head:'투구',armL:'왼팔 건틀릿',armR:'오른팔 건틀릿',waist:'허리 갑주',legs:'다리 그리브',shoulder:'어깨 견갑'};
 const PICK={1:['waist'],2:['head','waist'],3:['head','waist','legs'],4:['head','armL','armR','legs'],5:['head','armL','armR','waist','legs'],6:['head','shoulder','armL','armR','waist','legs']};
@@ -20,7 +21,8 @@ const traps=cs=>[...new Set(cs.flatMap(c=>(W().STAIRS?.[c]?.miss)||[]))].map(m=>
 // ── 결전 구성: 챕터 → {parts:[{slot,name,concepts,qs,traps}], core, coreConcepts, uncovered, bosses}
 function plan(id){const ch=chapter(id);if(!ch)return null;
  const P=W().PLAN?.concepts||{},cons=(W().CONCEPTS||[]).filter(c=>ch.parts.includes(c.part)).map(c=>c.id);
- const real=c=>(P[c]?.real||[]).filter(okQ);
+ // 실전 기출이 없는 개념은 실전 수준으로 만든 연습 문제(step 6, data/drills.js)로 채운다
+ const real=c=>{const r=(P[c]?.real||[]).filter(okQ);return r.length?r:(W().QS||[]).filter(q=>q.r==='연습'&&q.step===6&&q.unit===c).map(q=>`연습-${q.n}`);};
  const bosses=cons.map(c=>P[c]?.split).filter(k=>k&&okQ(k)&&((W().BOSSES||{})[k]||(W().BOSSES_OX||{})[k]));
  if(ch.duelFix){const f=ch.duelFix,parts=f.parts.map((p,i)=>({slot:PICK[f.parts.length]?.[i]||'waist',name:p.name||SLOTS[PICK[f.parts.length]?.[i]],concepts:p.concepts,qs:p.qs,traps:traps(p.concepts)}));
   return {ch,parts,core:f.core,coreConcepts:cons,uncovered:cons.filter(c=>!parts.some(p=>p.concepts.includes(c))),bosses};}
@@ -45,7 +47,7 @@ function status(id){const pl=plan(id),r=rec(id);const broken=pl.parts.filter(p=>
 const tear=(b,n)=>n?Math.min(3,Math.floor(b/n*3+1e-9)):0;
 // 결전 방이 열렸나: 그 챕터 5단 보스를 다 쓰러뜨렸는가 → 아직 남은 보스 목록
 function locked(id){const pl=plan(id),g=RPG.state();return pl.bosses.filter(k=>!g?.defeated?.[k]);}
-const lawName=ch=>`${ch.name}의 율령`;
+const lawName=ch=>(typeof LawArt!=='undefined'&&LawArt.name(ch.id))||`${ch.name}의 율령`;
 
 // ── 시작 → Promise('win'|'lose'|'flee'|'locked')
 async function start(id,opts={}){const pl=plan(id);if(!pl){toast('없는 율령: '+id);return 'flee';}
@@ -66,8 +68,7 @@ function render(first){const ch=D.ch,el=Elements.get(ch.elem),r=R(),its=items(),
   <header class="dx-plate"><small>律靈 決戰 · 제${ch.no}율령</small><b>${esc(lawName(ch))}</b><div class="dx-plate-el">${Elements.badge(ch.elem)}<span>${esc(ch.region)}</span></div>
    <div class="dx-tear"><span>갑주 파괴</span><div class="dx-tear-bar">${D.pl.parts.map(p=>`<i class="${partDone(p,r)?'on':''}"></i>`).join('')}<i class="core${its[its.length-1].done?' on':''}"></i></div><em>찢어짐 ${t} / 3</em></div></header>
   <div class="dx-stage"><div class="dx-aura"></div>
-   <div class="dx-fig" id="dxFig"><img class="dx-art" src="assets/named/${esc(ch.id)}/t${t}.webp" alt="" onload="this.parentNode.classList.add('has-art')" onerror="this.remove()">${figure(its)}</div>
-   <div class="dx-tags">${its.map((x,i)=>tag(x,i)).join('')}</div><div class="dx-fx" id="dxFx"></div><div class="dx-banner" id="dxBanner"></div></div>
+   <div class="dx-fig" id="dxFig" style="aspect-ratio:${LawArt.ratio(D.id)}">${figure(its,t)}<div class="dx-tags">${its.map((x,i)=>tag(x,i)).join('')}</div></div><div class="dx-fx" id="dxFx"></div><div class="dx-banner" id="dxBanner"></div></div>
   <aside class="dx-side"><header>${r.done?'CONTRACT':'TARGET'}</header><div class="dx-list">${its.map((x,i)=>row(x,i)).join('')}</div>
    <div class="dx-detail">${detail(cur)}</div>
    <div class="dx-btns"><button class="bx-go" data-go ${cur.done||cur.locked||r.done?'disabled':''}>⚔ ${cur.core?'핵을 친다':'이 부위를 친다'} <kbd>Enter</kbd></button><button class="dx-flee" data-flee>↩ 물러나기 <kbd>Esc</kbd></button></div></aside>
@@ -82,7 +83,8 @@ function line(its){const r=R(),c=its[its.length-1];
  if(!c.locked)return '갑주가 전부 떨어져 나갔어요! 가슴의 핵 — 이 일대에서 배운 걸 한데 엮은 마지막 술식이에요.';
  const b=brokenN();if(!b)return `갑주 ${D.pl.parts.length}부위 + 핵. 어느 부위부터 칠지는 주인님 마음이에요 — 부위마다 이 일대 개념의 실전 술식이에요.`;
  return `${b}부위 파괴! 깬 부위는 물러나도 그대로 남아요. 막히면 그 개념으로 돌아가 다시 익히고 와도 돼요.`;}
-function tag(x,i){const pos=x.core?'core':x.p.slot;return `<button class="dx-tag s-${pos}${x.done?' done':''}${x.locked?' locked':''}${i===D.sel?' on':''}" data-it="${i}">${x.core?'<b>核</b>':`<b>${esc(x.p.name)}</b><small>${esc(x.p.concepts.map(cname).join(' · '))}</small><span>${x.p.qs.map(q=>`<i class="${R().hit[q]?'on':''}"></i>`).join('')}</span>`}</button>`;}
+function tag(x,i){const pos=x.core?'core':x.p.slot,[hx,hy]=LawArt.hot(D.id,pos),side=hx<50||(hx===50&&['waist','shoulder'].includes(pos))?'l':'r';
+ return `<button style="--hx:${hx}%;--hy:${hy}%" class="dx-tag ${side} s-${pos}${x.done?' done':''}${x.locked?' locked':''}${i===D.sel?' on':''}" data-it="${i}">${x.core?'<b>核</b>':`<b>${esc(x.p.name)}</b><small>${esc(x.p.concepts.map(cname).join(' · '))}</small><span>${x.p.qs.map(q=>`<i class="${R().hit[q]?'on':''}"></i>`).join('')}</span>`}</button>`;}
 function row(x,i){const on=i===D.sel;
  if(x.core)return `<button class="dx-row core${on?' on':''}${x.locked?' locked':''}${x.done?' done':''}" data-it="${i}"><span class="dx-cur">${on?'▶':''}</span><b>核 · 율령의 핵</b><em>${x.done?'정화':x.locked?'🔒 갑주를 모두 깨면':'Lv '+lv(D.pl.core)}</em></button>`;
  return `<button class="dx-row${on?' on':''}${x.done?' done':''}" data-it="${i}"><span class="dx-cur">${on?'▶':''}</span><b>${esc(x.p.name)}</b><em>${x.done?'파괴':`${x.p.qs.length-x.left}/${x.p.qs.length}`}</em></button>`;}
@@ -92,29 +94,16 @@ function detail(x){
   <dl><dt>개념</dt><dd>${p.concepts.map((c,j)=>`<span class="dx-con${r.hit[p.qs[j]]?' on':''}">${esc(cname(c))} <small class="bx-stage-badge s${Mastery.stage(c)}">${Mastery.NAMES[Mastery.stage(c)]}</small></span>`).join('')}</dd>
   <dt>반격 기술</dt><dd>${esc(p.traps.join(' · ')||'—')}</dd><dt>가장 센 술식</dt><dd>Lv ${Math.max(...p.qs.map(lv))}</dd></dl>`;}
 
-// 청사진 실루엣(그림이 생기기 전 자리) — 갑주 판은 부위마다, 깨지면 떨어져 나간다
-function figure(its){const r=R(),on=s=>{const x=its.find(y=>y.p?.slot===s);return x?(x.done?'broken':'live'):'none';};
- const plate=(s,d)=>on(s)==='none'?'':`<g class="dx-pl ${on(s)}" data-slot="${s}"><path d="${d}"/><path class="crack" d="${d}"/></g>`;
- const coreOpen=!its[its.length-1].locked,coreDone=its[its.length-1].done;
- return `<svg class="dx-svg" viewBox="0 0 300 520" aria-hidden="true">
-  <path class="dx-hair" d="M150 34 C96 34 92 92 98 150 C102 220 84 300 70 340 C110 330 128 300 132 250 L168 250 C172 300 190 330 230 340 C216 300 198 220 202 150 C208 92 204 34 150 34Z"/>
-  <path class="dx-body" d="M136 112 L164 112 L166 128 C188 132 196 138 198 150 L226 300 L212 304 L186 186 L178 250 C200 300 214 340 220 372 L178 372 L172 504 L156 504 L152 380 L148 380 L144 504 L128 504 L122 372 L80 372 C86 340 100 300 122 250 L114 186 L88 304 L74 300 L102 150 C104 138 112 132 134 128Z"/>
-  <circle class="dx-body" cx="150" cy="84" r="32"/>
-  <path class="dx-rip r1" d="M90 360 l10 -14 l6 16 l9 -12 M196 352 l8 14 l7 -12"/><path class="dx-rip r2" d="M104 168 l-6 12 l10 2 l-4 12 M196 168 l6 12 l-10 2 l4 12"/><path class="dx-rip r3" d="M128 232 l10 10 l8 -8 l10 10 l10 -8"/>
-  ${plate('head','M114 74 C114 42 186 42 186 74 L178 70 C170 56 130 56 122 70Z M118 70 L104 52 L126 60Z M182 70 L196 52 L174 60Z')}
-  ${plate('shoulder','M104 132 L136 126 L132 146 L100 154Z M196 132 L164 126 L168 146 L200 154Z')}
-  ${plate('armL','M100 170 L116 176 L96 268 L80 262Z')}
-  ${plate('armR','M200 170 L184 176 L204 268 L220 262Z')}
-  ${plate('waist','M118 236 L182 236 L190 268 L110 268Z')}
-  ${plate('legs','M124 400 L148 400 L146 470 L128 470Z M152 400 L176 400 L172 470 L154 470Z')}
-  <g class="dx-core${coreOpen?' open':''}${coreDone?' done':''}"><path d="M150 166 L166 188 L150 210 L134 188Z"/><circle cx="150" cy="188" r="26"/></g></svg>`;}
+function artState(){const its=items(),c=its[its.length-1];return {tear:tear(brokenN(),D.pl.parts.length),live:its.filter(x=>x.p&&!x.done).map(x=>x.p.slot),broken:its.filter(x=>x.p&&x.done).map(x=>x.p.slot),core:c.done?'done':c.locked?'locked':'open'};}
+// 율령 그림: 차분(engine/lawart.js) — 살아 있는 갑주·깨진 갑주·핵·찢어짐 단계·표정
+function figure(its,t){return LawArt.html(D.id,{...artState(),calm:!!R().done});}
 
 // ── 공격: 고른 부위(또는 핵)의 남은 문항을 하나씩 전투로
 async function go(){if(!D||D.busy)return;const its=items(),x=its[D.sel];if(x.done||x.locked||R().done)return;
  D.busy=true;SFX.play('vb_go');
  const qs=x.core?[D.pl.core]:x.p.qs.filter(q=>!R().hit[q]);
  for(const k of qs){const part=x.core?'핵':x.p.name,cons=x.core?D.pl.coreConcepts:x.p.concepts;
-  const res=await Battle.start(k,{arena:D.arena,duel:{name:lawName(D.ch),part,traps:x.core?traps(cons):x.p.traps,core:!!x.core,left:qs.length-qs.indexOf(k)}});
+  const res=await Battle.start(k,{arena:D.arena,duel:{id:D.id,art:artState(),slot:x.core?'core':x.p.slot,name:lawName(D.ch),part,traps:x.core?traps(cons):x.p.traps,core:!!x.core,left:qs.length-qs.indexOf(k)}});
   if(res==='lose'){const d=D.done;D=null;return d('lose');}   // 전투가 게임 오버(또는 훈련 종료)를 맡는다 — 맞힌 문항은 기록에 남아 있다
   if(res!=='win')break;
   R().hit[k]=1;if(!D.arena)save();}
@@ -122,11 +111,14 @@ async function go(){if(!D||D.busy)return;const its=items(),x=its[D.sel];if(x.don
  const nowDone=x.core?!!R().hit[D.pl.core]:partDone(x.p,R());
  render();
  if(nowDone&&x.core)return calm();
- if(nowDone){fxBreak(x.p.slot);await banner('BREAK',`${x.p.name} 파괴!`,1300);const t=tear(brokenN(),D.pl.parts.length);if(t>tear(brokenN()-1,D.pl.parts.length))await banner('찢어짐',`${t} 단계`,900);
+ if(nowDone){fxBreak(x.p.slot);LawArt.face($('#dxFig'),'hurt',1600);await banner('BREAK',`${x.p.name} 파괴!`,1300);const t=tear(brokenN(),D.pl.parts.length);if(t>tear(brokenN()-1,D.pl.parts.length)){await banner('찢어짐',`${t} 단계`,900);await cut(LawArt.cg(D.id,'tear',t));}
   const its=items(),nx=its.findIndex(y=>!y.done&&!y.locked);if(nx>=0){D.sel=nx;render();}}
 }
-function calm(){const r=R();r.done=1;if(!D.arena){save();RPG.setFlag('duel_'+D.id,1);}SFX.play('vb_purify');
- render();banner('律靈 鎭靜',`${lawName(D.ch)} — 이해의 계약`,1800).then(()=>{if(!D)return;
+// 컷(선택): 그림 목록에 cg가 있을 때만 — 눌러서 넘긴다
+function cut(src){if(!src)return Promise.resolve();return new Promise(ok=>{const box=RPG.layer(),prev=RPG.handler;box.innerHTML=`<div class="dx-cut"><img src="${esc(src)}" alt=""><span>눌러서 계속 ▶</span></div>`;
+ const done=()=>{box.innerHTML='';RPG.handler=prev;ok();};box.querySelector('.dx-cut').onclick=done;RPG.handler=e=>{if(RPG.isOk(e)||RPG.isCancel(e)){e.preventDefault();done();}};});}
+async function calm(){const r=R();r.done=1;if(!D.arena){save();RPG.setFlag('duel_'+D.id,1);}SFX.play('vb_purify');
+ render();await cut(LawArt.cg(D.id,'calm'));if(!D)return;banner('律靈 鎭靜',`${lawName(D.ch)} — 이해의 계약`,1800).then(()=>{if(!D)return;
   const box=RPG.layer();box.innerHTML=`<div class="dx-win"><small>CONTRACT</small><h3>${esc(lawName(D.ch))}</h3><p>억눌려 있던 법칙이 제자리로 돌아갔다. 갑주를 벗은 율령이 처음으로 고개를 들었다.</p>
    <ul><li>이 일대의 개념 ${D.pl.coreConcepts.length}개 · 실전 술식 ${D.pl.parts.reduce((s,p)=>s+p.qs.length,0)+1}문제를 모두 깼어요.</li>${D.ch.body?`<li>오르페이아 몸 설계도 — 「${esc(D.ch.body)}」</li>`:''}</ul><button class="bx-go" data-ok>계속 ▶</button></div>`;
   const ok=()=>{box.innerHTML='';end('win');};box.querySelector('[data-ok]').onclick=ok;RPG.handler=e=>{if(RPG.isOk(e)){e.preventDefault();ok();}};});}
@@ -140,7 +132,7 @@ function keys(e){if(!D||D.busy)return;const n=items().length;
 
 // ── 연출
 function banner(a,b,ms){return new Promise(ok=>{const el=$('#dxBanner');if(!el)return ok();el.innerHTML=`<div><small>${esc(a)}</small><b>${esc(b)}</b></div>`;el.className='dx-banner show';setTimeout(()=>{if(el)el.className='dx-banner';ok();},ms);});}
-function fxBreak(slot){const f=$('#dxFx'),pl=$(`.dx-pl[data-slot="${slot}"]`);if(!f)return;const fig=$('#dxFig')?.getBoundingClientRect(),st=f.getBoundingClientRect();
+function fxBreak(slot){const f=$('#dxFx'),pl=$(`#dxFig [data-slot="${slot}"]`);if(!f)return;const fig=$('#dxFig')?.getBoundingClientRect(),st=f.getBoundingClientRect();
  let cx=50,cy=45;if(pl&&fig){const b=pl.getBoundingClientRect();cx=(b.left+b.width/2-st.left)/st.width*100;cy=(b.top+b.height/2-st.top)/st.height*100;}
  for(let i=0;i<14;i++){const s=document.createElement('i');s.className='dx-shard';s.style.left=cx+'%';s.style.top=cy+'%';s.style.setProperty('--dx',(Math.random()-.5)*260+'px');s.style.setProperty('--dy',(Math.random()*-.6-.2)*220+'px');s.style.setProperty('--r',(Math.random()*720-360)+'deg');f.appendChild(s);setTimeout(()=>s.remove(),1200);}
  const fl=document.createElement('div');fl.className='dx-flash';f.appendChild(fl);setTimeout(()=>fl.remove(),600);SFX.play('vb_break');}

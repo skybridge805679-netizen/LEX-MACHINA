@@ -316,7 +316,20 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
       if (pl.parts.length < 3 || pl.parts.length > 6) W(at, `갑주 ${pl.parts.length}부위(3~6이어야)`);
       if (!pl.core) W(at, '핵 문항이 없다');
       for (const k of [...pl.parts.flatMap(p => p.qs), pl.core].filter(Boolean)) { if (!QKEYS.has(k)) E(at, `없는 문항 ${k}`); else if (QX2.has(k)) E(at, `결함 문항 ${k}`); if (used.has(k)) E(at, `문항 ${k}가 ${used.get(k)}에도 나온다`); used.set(k, pl.ch.id); }
+      for (const k of [...pl.parts.flatMap(p => p.qs), pl.core].filter(Boolean)) { if (quizSeen.has(k)) E(at, `문항 ${k}가 이야기에도 나온다(${quizSeen.get(k)})`); else quizSeen.set(k, at); }
       if (pl.uncovered.some(c => [...(W_.PLAN.concepts[c]?.real || []), ...(W_.PLAN.concepts[c]?.spare || [])].length)) W(at, `실전 문항이 없어 부위에 못 넣은 개념: ${pl.uncovered.join(', ')}`); }
+    // 율령 그림 목록(data/named-art.js): 적은 차분 파일이 실제로 있는지
+    load('data/named-art.js');
+    for (const [id, m] of Object.entries(W_.NAMED_ART || {})) { const at = `data/named-art.js ${id}`, dir = rel('assets/named/' + id);
+      if (!CH.some(c => c.id === id)) E(at, '없는 챕터'); if (!m.body) { E(at, 'body(몸 차분)가 없다'); continue; }
+      const ex = f => fs.existsSync(dir + '/' + f), sub = (p, o) => String(p).replace(/\{(\w)\}/g, (_, k) => o[k] ?? '');
+      for (let t = 0; t < 4; t++) if (!ex(sub(m.body, { t }))) E(at, `없는 그림 ${sub(m.body, { t })}`);
+      if (m.face) for (const f of m.faces || []) { const ts = /\{t\}/.test(m.face) ? [0, 1, 2, 3] : [0]; for (const t of ts) if (!ex(sub(m.face, { f, t }))) E(at, `없는 그림 ${sub(m.face, { f, t })}`); }
+      const slots = new Set(ctx.Duel.plan(id)?.parts.map(p => p.slot) || []);
+      for (const s of slots) { if (m.armor && !ex(sub(m.armor, { s }))) E(at, `없는 그림 ${sub(m.armor, { s })}`); if (m.armorBroken && !ex(sub(m.armorBroken, { s }))) E(at, `없는 그림 ${sub(m.armorBroken, { s })}`); if (m.hot && !m.hot[s]) W(at, `부위 ${s}의 위치(hot)가 없다 — 실루엣 좌표를 쓴다`); }
+      if (m.core) for (const c of ['locked', 'open', 'done']) if (!ex(sub(m.core, { c }))) E(at, `없는 그림 ${sub(m.core, { c })}`);
+      if (m.cg?.tear) for (let t = 1; t < 4; t++) if (!ex(sub(m.cg.tear, { t }))) E(at, `없는 그림 ${sub(m.cg.tear, { t })}`);
+      if (m.cg?.calm && !ex(m.cg.calm)) E(at, `없는 그림 ${m.cg.calm}`); }
   } catch (e) { E('engine/duel.js', '결전 점검 실패 ' + e.message); }
 }
 // ── 합성 술식 레시피(engine/forge.js): 보스 데이터에서 뽑은 사슬이 그 문제 값에서 풀리는지

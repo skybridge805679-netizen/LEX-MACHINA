@@ -108,6 +108,7 @@ function opening(){const t=B.info.tier;
   if(B.stage>=2)return `「${B.info.cname}」는 주인님이 달인인 종족이에요. 【무영창】으로 답을 바로 계산해 한 번에 끝낼 수도 있어요.`;
   if(B.stage===1)return `술식 장벽 ${n}겹. 이 종족은 손에 익었죠? 장벽은 순서 상관없이 깨도 돼요${Mastery.mental()?' — 【암산】으로 중간값을 바로 적으면 여러 겹이 한꺼번에 깨져요':''}.`;
   return `보스 「${B.info.cname}」! 술식 장벽 ${n}겹이에요. 처음엔 차근차근 — 【영창】으로 카드 한 장씩, 한 겹씩 깨요.`;}
+ if(B.duel&&B.phases[0]?.type==='input')return `${B.duel.core?'핵':B.duel.part} — 「${B.info.cname}」 실전 술식. 보기는 없어요 — 계산기로 구한 값을 【공격】으로 바로 넣어요. 반격 기술은 「${(B.duel.traps||[]).slice(0,2).join('」·「')||'—'}」예요.`;
  if(t==='mob')return '잡몹이에요. 적 정보를 읽고 계산기로 값을 구해 【공격】 — 숫자와 단위를 같이 맞혀야 들어가요.';
  const A=B.phases[0]?.ans;
  if(B.duel)return `${B.duel.core?'핵':B.duel.part} — 「${B.info.cname}」 실전 술식${B.duel.left>1?` (이 부위 남은 ${B.duel.left}겹)`:''}. 약점 ${B.q.ch.length}곳 중 진짜를 【일격】${A?', 아니면 계산한 값으로 바로 【직격】':''}. 반격 기술은 「${(B.duel.traps||[]).slice(0,2).join('」·「')||'—'}」예요.`;
@@ -121,7 +122,7 @@ function layout(){
  const q=B.q,fig=(window.QUESTION_FIGURES||{})[B.k],inf=B.info,st=Mastery.stage(inf.concept);
  $('#main').innerHTML=`<section class="bx ${inf.tier}${B.arena?' arena':''} el-${inf.elem}" style="${Elements.vars(inf.elem)}" data-st="intro" aria-label="전투">
   <div class="bx-stage"><div class="bx-sky"></div><div class="bx-floor"></div><div class="bx-aura"></div>
-   <div class="bx-mon" id="bxMon">${MonsterArt.svg(B.k,{subj:inf.subj,elem:inf.elem,tier:inf.tier,glyph:glyph(B.k)})}<div class="bx-weak" id="bxWeak"></div></div>
+   <div class="bx-mon${B.duel?' law':''}" id="bxMon">${B.duel&&typeof LawArt!=='undefined'?LawArt.html(B.duel.id,{...B.duel.art,cls:'aim-'+B.duel.slot}):MonsterArt.svg(B.k,{subj:inf.subj,elem:inf.elem,tier:inf.tier,glyph:glyph(B.k)})}<div class="bx-weak" id="bxWeak"></div></div>
    <div class="bx-fx" id="bxFx"></div><div class="bx-banner" id="bxBanner"></div></div>
   <div class="bx-plate"><div class="bx-plate-top"><span class="bx-badge ${inf.tier}${B.duel?' duel':''}">${B.duel?'율령 · '+esc(B.duel.part):TIER[inf.tier]}</span><b>${esc(inf.cname)}</b><em>Lv ${inf.lv}</em><span class="bx-stage-badge s${st}" title="이 종족에 대한 주인님의 숙련도">${Mastery.NAMES[st]}</span></div>
    <div class="bx-plate-el">${Elements.badge(inf.elem)}<span class="bx-form">${esc((window.ATTACK_FORMS||{})[inf.form]?.name||'')}</span><small>${esc(Elements.get(inf.elem).foe)}</small></div>
@@ -322,6 +323,8 @@ function submit(raw){
   const okV=close(v,ph.val,.01),okU=!ph.units.length||B.unit===ph.unit;
   if(okV&&okU)return hit(`명중! ${fmt(ph.val)} ${ph.unit}`);
   if(okV&&!okU)return hurt(1,'접두어 착시',`숫자는 맞는데 단위가 ${B.unit}이에요. ${ph.unit}로 읽어야 해요.`);
+  const wi=B.q.ch.findIndex((c,i)=>{const x=choiceNum(c);return i!==B.q.a-1&&x&&Math.abs(x.v-v)<=Math.abs(x.v)*.01;}),wn=wi>=0&&(B.ex.wrong||{})[wi+1];   // 이 값이 나오는 실수를 문제가 알고 있으면 그 설명으로
+  if(wn)return hurt(1,B.duel?.traps?.length?B.duel.traps[B.mistakes%B.duel.traps.length]:trapName(v,ph.val),`${fmt(v)}는 아니에요. ${wn}`);
   return hurt(1,trapName(v,ph.val),`${fmt(v)}는 아니에요. ${trapNote(v,ph.val)}`);}
  return hurt(1,trapName(v,ph.val),`${fmt(v)}는 아니에요. ${trapNote(v,ph.val)}`);
 }
@@ -368,6 +371,7 @@ function hit(t,list){
  B.hp-=dmg;if(first)B.sync=Math.min(100,B.sync+34*list.length);
  B.log.push({t,c:'ok'});SFX.play(last?'vb_ko':list.length>1?'vb_combo':'vb_break');
  const sp=B.phases[list[0]].type==='spell';fxBeam(sp);
+ if(B.duel)LawArt.face($('#bxMon'),last?'hurt':'angry',1400);
  setTimeout(()=>{fxClass('#bxMon','hit');floatText((list.length>1?`${list.length}연쇄 `:first?'CRITICAL ':'')+dmg,first||list.length>1?'crit':'dmg');},sp?380:120);
  B.i=last?B.phases.length:left;B.cur=null;B.spec=null;B.wt=null;B.focusIn=null;B.phaseMiss=0;B.state='busy';B.fill={};B.card=null;B.tried=new Set();B.elim=new Set();closeHand();
  setTimeout(()=>{if(!B)return;if(last)return win();B.state='cmd';B.sel=0;draw();const nx=spellLeft().filter(ready);say(t+(nx.length?` 다음 — ${nx.map(x=>B.phases[x].say).join(' · ')}`:''),'hit');},sp?1100:800);
@@ -406,7 +410,7 @@ function noch(v){
 function hurt(scale,name,t){
  B.mistakes++;B.phaseMiss++;const g=RPG.state(),dmg=Math.max(1,Math.round(B.atk*scale));g.hp=Math.max(0,g.hp-dmg);
  B.log.push({t:`함정 기술 「${name}」 −${dmg}`,c:'bad'});
- const prev=B.state;B.state='busy';SFX.play('wrong');fxClass('#bxMon','lunge');
+ const prev=B.state;B.state='busy';SFX.play('wrong');if(B.duel)LawArt.face($('#bxMon'),'smug',1600);fxClass('#bxMon','lunge');
  setTimeout(()=>{fxClass('.bx','hurt');floatText('-'+dmg,'me');},260);
  banner('함정 기술',name,1000).then(()=>{if(!B)return;
   if(g.hp<=0){logAnswer(B.k,false,true);if(!B.arena)Mastery.lose(B.info.concept);if(B.arena)return arenaOut();const d=B.done;B=null;RPG.handler=null;d('lose');return RPG.gameOver();}

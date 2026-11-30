@@ -31,7 +31,7 @@
 | 공격 속성 | `data/elements.js`(8속성 `ELEMENTS` · 마디 → 속성·기술 이름 `PART_ELEMENT` · 형식 술식/진명/기호술) + `engine/elements.js`. 마디를 더하면 속성도 정한다(점검 도구가 확인). 배틀-설계 §2-5 |
 | 보스 페이즈(5단) | `data/bosses.js`(손) + `data/bosses-ox.js`(자동 `python3 tools/boss_ox.py`). 계산 보스는 카드 연쇄 + 대입값, 점검 도구가 다시 계산해 정답과 대조. 분해 기출을 바꾸면 보스도 다시 |
 | RPG 엔진 | `engine/rpg.js`(진행 상태·세이브 포인트·이벤트 실행기·메시지) · `field.js`(타일 탑뷰·심볼 몬스터) · `world.js`(월드맵) · `battle.js`(전투: 무대·명령 창·술식진 조립) · `mastery.js`(숙련도) · `forge.js`(합성 술식: 보스 사슬 자동 추출·식 판정·작업대) · `monster-art.js`(몬스터 생성 그림) · `title.js`(RPG 타이틀: 로고 + 상자 없는 세로 메뉴 + 일러스트 자리 `cg_title_mech`, 훈련장·도감·설정) · `menu.js`(일시정지 메뉴) · `rpg.css`·`battle.css`·`ui.css`. 저장 키 `orpheia-mech-rpg-v1` |
-| 챕터·율령 결전 | `data/chapters.js`(20챕터 = 마디 묶음, id `c01`~ 세이브에 남음, 0부는 `duel:false`) + `engine/duel.js`·`duel.css`(부위·핵을 `plan.real`에서 자동 구성, 기록 `records.duel`, 맵 명령 `duel`). 배틀-설계 §4-8 |
+| 챕터·율령 결전 | `data/chapters.js`(20챕터 = 마디 묶음, id `c01`~ 세이브에 남음, 0부는 `duel:false`) + `engine/duel.js`·`duel.css`(부위·핵을 `plan.real`에서 자동 구성 — 실전이 없는 개념은 `drills.js`의 `step: 6`, 기록 `records.duel`, 맵 명령 `duel`). 율령 그림은 **차분 층**(몸 찢어짐 t0~3 · 갑주 부위 · 핵 · 표정)을 `engine/lawart.js`가 쌓는다 — 그림이 오면 `data/named-art.js`에 적기만(파일 `assets/named/<챕터>/`). 배틀-설계 §4-8 |
 | 맵 | `data/maps/*.js`(`MAPS`·`WORLD`, 형식은 파일 머리말·`docs/엔진-설계.md` §2~4) + `data/maps/*-scenes.js`(맵이 부르는 VN 장면, `VN.defScene`). 지금은 엔진 시험장(`test.js`)만 — 이야기 맵은 스토리 확정 뒤 |
 | 판서(핵심노트) | `data/core-notes/*.js`(`CORE_NOTES`). 새 파일을 만들면 `vn.js`의 `NOTE_FILES`에 더한다 |
 | 레퍼런스 원본 | `기계공부-학습사이트/`(주인님의 기존 학습 사이트 저장본. 기초 강의 `lessons.js`·`beginner.js`, 공식·용어, 610제 `data.js` 등 앞으로 옮겨 올 재료) |
