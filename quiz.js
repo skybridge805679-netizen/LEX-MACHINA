@@ -60,11 +60,24 @@ const Quiz=(()=>{
  function say(kind,text){return `<div class="qz-orpheia ${kind}"><img src="${asset('ui/face_'+({right:'smile',wrong:'worry',open:'neutral'}[kind]||'neutral')+'.webp')}" alt=""><p><b>오르페이아</b>${esc(text)}</p></div>`;}
  const pairs=a=>(a||[]).map(x=>Array.isArray(x)?x:[String(x),'']);
  // 풀기 전 단서 노트: 주어진 값 · 구할 것 · 알고 풀기. 풀이 단계와 정답은 넣지 않는다.
- function preNote(ex){
-  const given=pairs(ex.given),find=ex.find,k=ex.key;
+ // 풀기 전에 정답이 새지 않게: 정답 보기의 글(숫자는 경계까지)이 들어 있으면 감춘다. 레퍼런스의 key는 풀이 한 줄인 경우가 많다.
+ const squash=x=>String(x||'').replace(/\s/g,'');
+ function leaks(text,q){
+  const t=squash(text),ans=squash(q.ch[q.a-1]);if(!t||!ans)return false;
+  const others=q.ch.filter((_,i)=>i!==q.a-1).map(squash).filter(o=>o.length>=2);
+  if(others.some(o=>t.includes(o)))return false;   // 보기들을 나열한 문장이면 정답만 새는 게 아니다
+  if(/^[-−]?[\d.]+$/.test(ans))return new RegExp('(^|[^\\d.])'+ans.replace(/\./g,'\\.')+'(?![\\d])').test(t);
+  return ans.length>=2&&t.includes(ans);
+ }
+ function preNote(ex,q){
+  const given=pairs(ex.given).filter(([a,b])=>!/[①②③④⑤]|정답|의도/.test(a+b)),   // 주어진 것은 문제에 이미 있는 값이라 감추지 않는다(정답 표시가 붙은 줄만 뺌)
+  find=leaks(ex.find,q)?'':ex.find;
+  // 알고 풀기: 정답이 새면 대신 「풀이 순서」(단계 제목만)를 보여 준다
+  let k=ex.key,kLabel='알고 풀기';
+  if(k&&leaks(k,q)){const order=(ex.steps||[]).map(s=>Array.isArray(s)?s[0]:'').filter(t=>t&&!leaks(t,q));k=order.length?order.join(' → '):'';kLabel='풀이 순서';}
   if(!given.length&&!find&&!k)return '';
   if(records.preNote===false&&!R.showPre)return `<div class="qz-pre-off"><button class="quiet" data-pre="show">📱 단서 노트 보기</button><button class="quiet" data-pre="on">항상 켜기</button></div>`;
-  return `<div class="qz-exp pre"><h3>📱 풀기 전에, 단서 노트<button class="qz-pre-btn" data-pre="off" title="다음 문제부터 단서 노트를 접어 둡니다">끄기</button></h3>${given.length?`<p class="qz-clue"><b>주어진 것</b></p><ul class="qz-given">${given.map(([a,b])=>`<li><span>${esc(a)}</span>${b?` <code>${esc(b)}</code>`:''}</li>`).join('')}</ul>`:''}${find?`<p class="qz-clue"><b>구할 것</b> ${esc(find)}</p>`:''}${k?`<p class="qz-take"><b>알고 풀기</b> ${esc(k)}</p>`:''}</div>`;
+  return `<div class="qz-exp pre"><h3>📱 풀기 전에, 단서 노트<button class="qz-pre-btn" data-pre="off" title="다음 문제부터 단서 노트를 접어 둡니다">끄기</button></h3>${given.length?`<p class="qz-clue"><b>주어진 것</b></p><ul class="qz-given">${given.map(([a,b])=>`<li><span>${esc(a)}</span>${b?` <code>${esc(b)}</code>`:''}</li>`).join('')}</ul>`:''}${find?`<p class="qz-clue"><b>구할 것</b> ${esc(find)}</p>`:''}${k?`<p class="qz-take"><b>${kLabel}</b> ${esc(k)}</p>`:''}</div>`;
  }
  function mistakesHtml(ex,open){
   const m=pairs(ex.mistakes);if(!m.length)return '';
@@ -89,7 +102,7 @@ const Quiz=(()=>{
   if(R.done)note=`<div class="qz-exp ok"><h3>✓ 정답 ${N[q.a-1]} ${esc(q.ch[q.a-1])}</h3>${ex.reason?`<p>${esc(ex.reason)}</p>`:''}${stepsHtml(ex)}${fig.exp?`<figure class="qz-fig"><img src="${esc(fig.exp)}" alt="${esc(fig.expAlt||'')}"><figcaption>${esc(fig.expAlt||'')}</figcaption></figure>`:''}${ex.caution?`<p class="qz-take"><b>주의</b> ${esc(ex.caution)}</p>`:''}${mistakesHtml(ex,false)}${checkHtml(ex)}</div>`;
   else if(last)note=`<div class="qz-exp bad"><h3>✕ ${N[last-1]}은(는) 아니에요</h3>${(ex.wrong||{})[last]?`<p>${esc(ex.wrong[last])}</p>`:'<p>어느 단계에서 어긋났는지 아래 실수 목록과 견주어 봐요.</p>'}${mistakesHtml(ex,true)}</div>`;
   // 그림 없는 문제는 왼쪽이 비므로 단서 노트를 문제 밑(왼쪽)에 둔다. 그림이 있으면 오른쪽 보기 밑에.
-  const pre=R.done?'':preNote(ex),left=!fig.src;
+  const pre=R.done?'':preNote(ex,q),left=!fig.src;
   if(!left)note+=pre;
   const ori=R.done?say('right',R.firstOk?pick(LINES.right):'이번엔 맞혔어요. 첫 시도 점수는 다음에 꼭 가져가요!'):last?say('wrong',R.line||(R.line=pick(LINES.wrong))):say('open',R.open||(R.open=records.preNote===false?pick(LINES.solo):real(q)?pick(LINES.open):pick(LINES.drill)));
   R.el.innerHTML=`<div class="qz-panel"><header class="qz-head"><span class="qz-no">${real(q)?q.n:'練'}.</span><span class="chip">${esc(q.subj)}</span>${R.done&&q.t?`<span class="chip gold">${esc(q.t)}</span>`:''}${q.x?'<span class="chip" title="조건 부족이나 복수 정답으로 문항에 결함이 있어요. 풀고 나서 해설의 주의를 꼭 읽어 주세요.">⚠ 결함 문항</span>':''}<span class="qz-meta">${headMeta(q)} · ${R.i+1}/${R.list.length}</span>${R.title?`<span class="qz-meta">${esc(R.title)}</span>`:''}<button class="quiet qz-exit" data-exit>그만</button></header>

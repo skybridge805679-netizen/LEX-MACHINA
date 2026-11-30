@@ -856,3 +856,4 @@ dialog#vnLog.mgx-dlg h3{color:#f4ecdb}
 .qz-check-ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.qz-check-ch .ok{border-color:var(--green);color:var(--green);font-weight:700}.qz-check-ch .bad{text-decoration:line-through}
 .qz-check-exp{margin:4px 0 0;font-size:14px}
 .qz-fig img[src$=".svg"]{max-height:420px;object-fit:contain}
+.qz-q{white-space:pre-line}

@@ -25,6 +25,76 @@ FIG_DIR = os.path.join(ROOT, 'assets', 'qfig', 'eng')
 SUBJ_SHORT = {1: '재료역학', 2: '기계열역학', 3: '기계유체역학', 4: '기계재료 및 유압기기', 5: '기계제작법 및 기계동력학'}
 
 
+SUP = str.maketrans('0123456789-', '⁰¹²³⁴⁵⁶⁷⁸⁹⁻')
+# PDF 줄바꿈이 한글 낱말 가운데를 끊은 곳은 붙이고(기본), 실제 낱말 경계였던 곳만 띄운다. 2026.11.30 107곳을 읽고 정함.
+SPACE_BREAKS = {
+ '2024-1-68': ['회로는', '관계없이'], '2026-1-2': ['반력'], '2026-1-23': ['변하는'], '2026-1-37': ['온도는'],
+ '2026-1-46': ['공기는', '탱크'], '2026-1-52': ['다음'], '2026-1-57': ['평균'], '2026-1-77': ['쪽으로'],
+ '2026-1-86': ['움직인다면'], '2026-1-90': ['특수'], '2026-1-93': ['B점에'], '2026-1-96': ['때'], '2026-1-98': ['값이'],
+ '2026-1-100': ['수직으로', '3m까지'], '2026-2-4': ['때 보'], '2026-2-9': ['상태에서의'], '2026-2-11': ['체적당'],
+ '2026-2-16': ['43mm라면'], '2026-2-20': ['A이고'], '2026-2-24': ['공기의'], '2026-2-27': ['수증기의'],
+ '2026-2-34': ['발생하고'], '2026-2-40': ['일은'], '2026-2-53': ['밑바닥에서'], '2026-2-56': ['옳은'], '2026-2-59': ['할'],
+ '2026-2-60': ['유체는 축'], '2026-2-69': ['가공성이'], '2026-2-80': ['인정되는'], '2026-2-85': ['특수'],
+ '2026-2-87': ['단위는'], '2026-2-88': ['x는'], '2026-2-94': ['K는'],
+}
+KEEP_BREAK = re.compile(r'[ⓐ-ⓩ㉠-㉻]|주어진 관계|[a-zA-Z]\(t\)=|u=0|물:')
+PARTICLE = '이로은는을를의에과와'
+
+
+PARTICLE_SPLIT = re.compile(r'(?<=[가-힣]) (은|는|을|를|의|에서|으로|이다|인가)(?=[?.,)\s])')
+TYPO = {'굽힘강성 티는': '굽힘강성 EI는', '굽힘강성 El는': '굽힘강성 EI는', '굽힘 가성': '굽힘 강성', '방출도기': '방출되기',
+        'm³kg,': 'm³/kg,', '단전자': '단진자', '약몇': '약 몇', '가 솔린': '가솔린', '소 성 충돌': '소성 충돌', '저항 력': '저항력',
+        '속 도 v': '속도 v', '유입관호의': '유입 관로의', 'dislacement': 'displacement'}
+
+
+def tidy_words(t):
+    t = PARTICLE_SPLIT.sub(lambda m: m[1], t)
+    for a, b in TYPO.items(): t = t.replace(a, b)
+    return t
+
+
+def tidy_chars(t):
+    """첨자·가운뎃점·단위 지수만 고친다(줄바꿈·띄어쓰기는 그대로). 해설에 쓴다."""
+    t = t.replace('ᆞ', '·').replace(' · ', '·') if 'ᆞ' in t else t
+    t = re.sub(r'(?<=[A-Za-z])\?(?=[A-Za-z])', '·', t)
+    t = re.sub(r'<sup>([^<]+)</sup>', lambda m: '^' + m[1], t)
+    t = re.sub(r'(?<![\d.])10-(\d{1,2})(?![\d.])', lambda m: '10' + ('-' + m[1]).translate(SUP), t)
+    t = re.sub(r'(?<![A-Za-z])(mm|cm|km|m)([234])(?![0-9.])', lambda m: m[1] + m[2].translate(SUP), t)
+    t = re.sub(r'(?<=/)s2(?![0-9])', 's²', t)
+    return t.replace('Fe3C', 'Fe₃C').replace('M3C', 'M₃C')
+
+
+def tidy_deep(x):
+    if isinstance(x, str): return tidy_chars(x)
+    if isinstance(x, list): return [tidy_deep(i) for i in x]
+    if isinstance(x, dict): return {k: tidy_deep(v) for k, v in x.items()}
+    return x
+
+
+def tidy_text(key, t):
+    """레퍼런스 문제 글의 PDF 흔적 정리. 정답·뜻은 바꾸지 않는다."""
+    t = t.replace('ᆞ', '·')
+    t = re.sub(r'(?<=[A-Za-z])\?(?=[A-Za-z])', '·', t)                       # N?m → N·m
+    t = re.sub(r'<sup>([^<]+)</sup>', lambda m: '^' + m[1], t)
+    t = re.sub(r'(?<![\d.])10-(\d{1,2})(?![\d.])', lambda m: '10' + ('-' + m[1]).translate(SUP), t)   # 10-5 → 10⁻⁵
+    t = re.sub(r'(?<![A-Za-z])(mm|cm|km|m)([234])(?![0-9.])', lambda m: m[1] + m[2].translate(SUP), t)  # m3 → m³
+    t = re.sub(r'(?<=/)s2(?![0-9])', 's²', t)                                   # m/s2, rad/s2
+    t = t.replace('Fe3C', 'Fe₃C').replace('M3C', 'M₃C')
+    out, sp = [], SPACE_BREAKS.get(key, [])
+    parts = t.split('\n')
+    for i, part in enumerate(parts):
+        if i == 0: out.append(part); continue
+        prev, nxt = out[-1], part
+        a, b = (prev.rstrip()[-1:] or ' '), (nxt.lstrip()[:1] or ' ')
+        if KEEP_BREAK.match(nxt.lstrip()): out.append('\n' + nxt.lstrip()); continue
+        han = lambda c: '가' <= c <= '힣'
+        if han(a) and han(b) and not any(prev.rstrip().endswith(w) for w in sp): out.append(nxt.lstrip())
+        elif not han(a) and a != ' ' and b in PARTICLE: out.append(nxt.lstrip())
+        else: out.append(' ' + nxt.lstrip())
+    t = ''.join(out)
+    return tidy_words(re.sub(r'[ \t]{2,}', ' ', t).strip())
+
+
 def js(name, obj, head):
     body = json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
     return f'{head}\nwindow.{name}=Object.freeze({body});\n'
@@ -41,9 +111,9 @@ def main():
         key = f'{r}-{n}'
         e = q['explanation']
         item = {'r': r, 'n': n, 'subj': q['subject'], 's': q['subjectIndex'], 'sn': q['n'],
-                't': q['title'], 'kind': e.get('kind', 'calc'), 'q': q['stem'], 'ch': q['choices'],
+                't': q['title'], 'kind': e.get('kind', 'calc'), 'q': tidy_text(key, q['stem']), 'ch': [tidy_text(key, c) for c in q['choices']],
                 'a': q['answer'], 'step': 6}
-        ex[key] = {k: e[k] for k in ('given', 'find', 'key', 'conditions', 'terms', 'reason', 'steps', 'mistakes', 'check', 'caution') if e.get(k)}
+        ex[key] = {k: (e[k] if k == 'caution' else tidy_deep(e[k])) for k in ('given', 'find', 'key', 'conditions', 'terms', 'reason', 'steps', 'mistakes', 'check', 'caution') if e.get(k)}
         # 레퍼런스의 「원문 정답 N번: X — 원문 오류·조건 한계는 주의사항 확인」 → 「→ ③ X」 (2025-2·2025-3회 마지막 단계)
         def tidy(f):
             m = re.match(r'원문 정답 (\d)번:\s*(.*?)(\s*—\s*원문 오류.*)?$', f)
