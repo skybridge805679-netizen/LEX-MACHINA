@@ -242,3 +242,15 @@
 .bx:is([data-st=circle],[data-st=charge],[data-st=strike]) .bx-say{bottom:auto;top:160px;max-width:300px}
 .bx:is([data-st=circle],[data-st=charge]) .bx-log{display:none}
 .bx-next{left:calc(min(440px,32vw) + 70px);transform:none;max-width:calc(100vw - min(440px,32vw) - 70px - 560px)}
+/* ── 공격 속성(data/elements.js): --el(글자색) · --elg(빛) */
+.el-badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 3px;font:600 13px var(--f-ui);color:var(--el);border:1px solid var(--elg);background:#050b16cc;border-radius:12px;box-shadow:0 0 10px color-mix(in srgb,var(--elg) 40%,transparent)}
+.el-badge i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 13px var(--f-title);font-style:normal;color:#050b16;background:var(--elg);box-shadow:0 0 10px var(--elg)}
+.bx-plate-el{display:flex;align-items:center;gap:8px;margin-top:6px}.bx-plate-el small{color:var(--ink3);font-size:12px}
+.bx-form{font:700 11px var(--f-tech);letter-spacing:.15em;padding:2px 8px;border:1px solid #ffffff44;color:var(--ink2)}
+.bx-aura{background:radial-gradient(circle,color-mix(in srgb,var(--elg) 22%,transparent),transparent 62%)}
+.bx-floor{background:linear-gradient(color-mix(in srgb,var(--elg) 30%,transparent) 1px,transparent 1px) 0 0/70px 70px,linear-gradient(90deg,color-mix(in srgb,var(--elg) 30%,transparent) 1px,transparent 1px) 0 0/70px 70px}
+.bx-beam{background:linear-gradient(90deg,transparent,var(--elg),#fff);box-shadow:0 0 30px var(--elg),0 0 60px var(--elg)}
+.bx-num.arte{top:24%;font:400 30px var(--f-title);color:var(--el);text-shadow:0 0 14px var(--elg),0 0 2px #000;letter-spacing:.06em}
+.bx-num.reso{top:30%;font:700 22px var(--f-tech);color:#fff;text-shadow:0 0 16px var(--elg);letter-spacing:.2em}
+.bx-card{border-top:4px solid var(--elg)}
+.bx-card-el{position:absolute;right:12px;top:10px;font:700 18px var(--f-title);font-style:normal;color:var(--el);text-shadow:0 0 10px var(--elg)}

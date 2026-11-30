@@ -29,7 +29,7 @@ const close=(a,b,tol=1e-6)=>Math.abs(a-b)<=Math.max(Math.abs(b)*tol,1e-12);
 
 // ── 몬스터 정보(필드 이름표·도감에도 쓴다)
 function tier(k){return bossOf(k)?'boss':QBY[k]?.r==='연습'?'mob':'named';}
-function info(k){const q=QBY[k],c=CON()[conceptOf(k)];return {lv:RPG.level(k),tier:tier(k),concept:c?.id||'',cname:c?.name||q?.t||k,subj:c?.subj||q?.subj||'기초',locked:missing(k).length>0};}
+function info(k){const q=QBY[k],c=CON()[conceptOf(k)];return {lv:RPG.level(k),tier:tier(k),concept:c?.id||'',cname:c?.name||q?.t||k,subj:c?.subj||q?.subj||'기초',elem:Elements.of(c?.id),form:bossOf(k)?.test?'symbol':(c?.kind==='concept'||tier(k)!=='mob'&&!bossOf(k)?.phases?.some(p=>p.card))?'truename':'spell',locked:missing(k).length>0};}
 function title(k){const i=info(k);return `${i.cname} ${TIER[i.tier]}`;}
 function missing(k){const b=bossOf(k);if(!b||!RPG.state())return [];return [...new Set((b.phases||[]).filter(p=>p.card).map(p=>p.card))].filter(id=>!RPG.hasCard(id));}
 function labels(c){return Object.fromEntries(Object.entries(c?.sym||{}).map(([k,v])=>[k,v.label]));}
@@ -112,11 +112,12 @@ function seedChips(){const seen=new Set();
 // ── 화면 뼈대
 function layout(){
  const q=B.q,fig=(window.QUESTION_FIGURES||{})[B.k],inf=B.info,st=Mastery.stage(inf.concept);
- $('#main').innerHTML=`<section class="bx ${inf.tier}${B.arena?' arena':''}" data-st="intro" aria-label="전투">
+ $('#main').innerHTML=`<section class="bx ${inf.tier}${B.arena?' arena':''} el-${inf.elem}" style="${Elements.vars(inf.elem)}" data-st="intro" aria-label="전투">
   <div class="bx-stage"><div class="bx-sky"></div><div class="bx-floor"></div><div class="bx-aura"></div>
-   <div class="bx-mon" id="bxMon">${MonsterArt.svg(B.k,{subj:inf.subj,tier:inf.tier,glyph:glyph(B.k)})}<div class="bx-weak" id="bxWeak"></div></div>
+   <div class="bx-mon" id="bxMon">${MonsterArt.svg(B.k,{subj:inf.subj,elem:inf.elem,tier:inf.tier,glyph:glyph(B.k)})}<div class="bx-weak" id="bxWeak"></div></div>
    <div class="bx-fx" id="bxFx"></div><div class="bx-banner" id="bxBanner"></div></div>
   <div class="bx-plate"><div class="bx-plate-top"><span class="bx-badge ${inf.tier}">${TIER[inf.tier]}</span><b>${esc(inf.cname)}</b><em>Lv ${inf.lv}</em><span class="bx-stage-badge s${st}" title="이 종족에 대한 주인님의 숙련도">${Mastery.NAMES[st]}</span></div>
+   <div class="bx-plate-el">${Elements.badge(inf.elem)}<span class="bx-form">${esc((window.ATTACK_FORMS||{})[inf.form]?.name||'')}</span><small>${esc(Elements.get(inf.elem).foe)}</small></div>
    <div class="bx-hpbar"><i id="bxHp"></i></div><div class="bx-pips" id="bxPips"></div></div>
   <div class="bx-hud"><div class="bx-hud-row"><b>상철</b><div class="bx-bar hp"><i id="bxMe"></i></div><em id="bxMeN"></em></div>
    <div class="bx-hud-row orp"><b>SYNC</b><div class="bx-bar sync"><i id="bxSync"></i></div><em id="bxSyncN"></em></div></div>
@@ -272,7 +273,7 @@ function openHand(){
  const rest=own.filter(c=>!pool.has(c.id));while(pool.size<5&&rest.length)pool.add(rest.splice(Math.floor(Math.random()*rest.length),1)[0].id);
  B.hand=[...pool].sort(()=>Math.random()-.5).map(id=>cardBy(id)||Forge.card(id));B.state='hand';draw();
  const h=$('#bxHand');h.hidden=false;SFX.play('card');
- h.innerHTML=`<p><b>마도서가 열렸다</b> — 깰 수 있는 장벽: ${esc(rd.map(i=>B.phases[i].say).join(' · '))} — 어느 술식으로? <small>1~${B.hand.length} · Esc 닫기</small></p><div class="bx-fan">${B.hand.map((c,i)=>`<button class="bx-card${B.hint===c.id?' hint':''}${c.compound?' compound':''}" style="--i:${i};--n:${B.hand.length}" data-h="${i}"><small>${i+1}</small><b>${esc(c.name)}</b><code>${esc(front(c))}</code><em>${esc(c.compound?'합성':c.type==='convert'?'변환':'술식')}</em></button>`).join('')}</div>`;
+ h.innerHTML=`<p><b>마도서가 열렸다</b> — 깰 수 있는 장벽: ${esc(rd.map(i=>B.phases[i].say).join(' · '))} — 어느 술식으로? <small>1~${B.hand.length} · Esc 닫기</small></p><div class="bx-fan">${B.hand.map((c,i)=>`<button class="bx-card${B.hint===c.id?' hint':''}${c.compound?' compound':''}" style="--i:${i};--n:${B.hand.length};${Elements.vars(Elements.ofCard(c))}" data-h="${i}"><small>${i+1}</small><i class="bx-card-el">${Elements.get(Elements.ofCard(c)).hanja}</i><b>${esc(c.name)}</b><code>${esc(front(c))}</code><em>${esc(c.compound?'합성':c.type==='convert'?'변환':'술식')}</em></button>`).join('')}</div>`;
  h.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>chooseCard(+b.dataset.h));
 }
 function closeHand(){const h=$('#bxHand');if(h){h.hidden=true;h.innerHTML='';}B.hand=null;}
@@ -348,6 +349,10 @@ function trapNote(v,w){return {'접두어 착시':'정확히 1000의 거듭제�
 // 깬다: list = 이번에 깨지는 장벽 번호들(기본은 지금 장벽 하나). 여러 개면 연쇄
 function hit(t,list){
  list=list||[B.state==='charge'?B.cur:B.i];const first=B.phaseMiss===0;
+ // 속성: 영창한 카드의 속성이 몬스터와 같으면 「속성 공명」(SYNC +10), 율(律) 카드는 촉매. 기술 이름은 카드(또는 몬스터) 개념 마디의 것
+ const ce=B.spec?Elements.ofCard(B.spec.card):B.info.elem,reso=!!B.spec&&ce===B.info.elem,arte=Elements.arte(B.spec?.card?.concept||B.info.concept);
+ if(reso)B.sync=Math.min(100,B.sync+10);
+ setTimeout(()=>{floatText(`${Elements.get(ce).hanja} ${arte}`,'arte');if(reso)setTimeout(()=>floatText('속성 공명','reso'),260);else if(B.spec&&ce==='rul'&&B.info.elem!=='rul')setTimeout(()=>floatText('율 촉매','reso'),260);},60);
  for(const x of list)B.broken.add(x);B.turns++;
  const left=B.phases.findIndex((_,x)=>!B.broken.has(x)),last=left<0;
  const per=B.maxHp/B.phases.length,dmg=last?B.hp:Math.min(B.hp-1,Math.round(per*list.length*(.9+Math.random()*.2)));

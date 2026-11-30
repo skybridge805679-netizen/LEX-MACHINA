@@ -133,3 +133,10 @@
 .fg-steps{padding-left:4px;list-style:none;margin:8px 0}.fg-steps li{margin:6px 0;padding:6px 10px;border:1px dashed #2c5384}.fg-steps code{font-family:var(--f-mono);color:#bff4ff;margin:0 6px}.fg-steps em{color:var(--gold);font-style:normal;font-size:12px}.fg-steps small{display:block;color:#ff9ad8;font-size:12px}
 .fg-in{display:flex;gap:8px;align-items:center;margin:8px 0}.fg-in span{font:600 18px var(--f-mono);color:var(--cyan)}.fg-in input{flex:1;font:500 18px var(--f-mono);padding:8px 12px;border:1px solid #ff9ad8;background:#050b16;color:#fff;border-radius:2px}
 .fg-msg{font-size:14px}.fg-hint{font-size:13px;color:var(--gold)}.fg-hint code,.fg-done code{font-family:var(--f-mono);color:#bff4ff}
+/* 속성 칭호(메뉴)·도감 속성 머리 */
+.pm-elems{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.pm-el{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto auto;column-gap:10px;padding:10px 12px;background:#0a1730;border:1px solid #2c5384;border-top:3px solid var(--elg)}
+.pm-el i{grid-row:1/4;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:700 18px var(--f-title);font-style:normal;color:#050b16;background:var(--elg);box-shadow:0 0 12px var(--elg)}
+.pm-el.lv0 i{background:#2c3a52;color:#7f97ba;box-shadow:none}
+.pm-el b{font:400 16px var(--f-title);color:var(--el)}.pm-el span{font-size:13px;color:#fff}.pm-el small{font-size:11px;color:var(--ink3)}
+.tt-win h4.el-h{border-left-color:var(--elg);color:var(--el)}.tt-win h4.el-h i{font-style:normal;color:#050b16;background:var(--elg);border-radius:50%;padding:0 6px;box-shadow:0 0 8px var(--elg)}

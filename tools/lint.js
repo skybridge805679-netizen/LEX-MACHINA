@@ -296,6 +296,13 @@ try {
 // ── 7. 결과
 const showW = process.argv.includes('-w') || process.argv.includes('--warn');
 
+// ── 공격 속성(data/elements.js): 모든 마디에 속성·기술 이름, 속성 id가 있는지
+{
+  try { load('data/elements.js'); const EL = W_.ELEMENTS || {}, PE = W_.PART_ELEMENT || {};
+    for (const p of Object.keys(W_.PARTS || {})) { const e = PE[p]; if (!e) E('data/elements.js', `마디 ${p}에 속성이 없다`); else if (!EL[e[0]]) E('data/elements.js', `마디 ${p}의 속성 ${e[0]}이 ELEMENTS에 없다`); else if (!e[1]) W('data/elements.js', `마디 ${p}에 기술 이름이 없다`); }
+    for (const [id, e] of Object.entries(EL)) if (!e.hanja || !e.glow || !(e.titles || []).length) E('data/elements.js', `속성 ${id}에 한자·빛·칭호가 없다`);
+  } catch (e) { E('data/elements.js', '읽기 실패 ' + e.message); }
+}
 // ── 합성 술식 레시피(engine/forge.js): 보스 데이터에서 뽑은 사슬이 그 문제 값에서 풀리는지
 {
   try {

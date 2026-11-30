@@ -32,6 +32,7 @@ function body(){
   return `<h2>상태</h2><div class="pm-grid"><div><small>집중력(HP)</small><b>${g.hp} / ${g.hpMax}</b></div><div><small>MP</small><b>0</b><em>마력 없음 — 공학으로 싸운다</em></div>
    <div><small>쓰러뜨린 몬스터</small><b>${dk.length}</b><em>잡몹 ${bt.mob} · 네임드 ${bt.named} · 보스 ${bt.boss}</em></div><div><small>첫 시도 처치</small><b>${dk.length?Math.round(first/dk.length*100):0}%</b><em>${first}마리 (랭크 ×1.5)</em></div>
    <div><small>마도서</small><b>${RPG.cards().length}장</b><em>영창 카드</em></div><div><small>마지막 세이브 포인트</small><b class="sm">${esc(RPG.lastPoint()||'—')}</b></div></div>
+   <h3 class="pm-h3">속성 칭호 <small>그 속성 종족들의 숙련도로 — 견습(하나라도 숙련) · 술사(30% 숙련) · 대술사(60% 달인)</small></h3><div class="pm-elems">${Elements.ids().map(el=>{const E=Elements.get(el),m=Elements.mastery(el);return `<div class="pm-el lv${m.lv}" style="${Elements.vars(el)}"><i>${E.hanja}</i><b>${esc(E.fantasy)}</b><span>${esc(m.title)}</span><small>숙련 ${m.s1} · 달인 ${m.s2} / ${m.total}</small></div>`;}).join('')}</div>
    <p class="pm-note">저장은 맵의 세이브 포인트(◆)에서만 해요. 쓰러지면 마지막 세이브 포인트로 돌아가지만, 풀이 기록과 도감은 남아요.</p>`;}
  if(tab==='book'){const all=RPG.cards(),list=all.filter(c=>ctype_(c)===ctype),c=card&&all.find(x=>x.id===card);
   return `<h2>마도서 <small>${all.length}장</small></h2><div class="pm-tabs">${Object.entries(CT).map(([k,t])=>`<button data-ct="${k}" class="${ctype===k?'on':''}">${t} ${all.filter(x=>ctype_(x)===k).length}</button>`).join('')}</div>

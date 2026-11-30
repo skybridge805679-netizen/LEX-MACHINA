@@ -26,6 +26,7 @@
 | 영창 판정 | `spell.js` — 식 파서·동치·차원(공명)·수치 풀기. 카드·보스 점검과 실행기가 함께 쓴다 |
 | 영창 카드(마도서) | `data/cards.js` — 술식·변환·진명·능력·보조. 기호는 `key=표시:물리량:단위:이름`, 물리량은 `spell.js`의 `Q`. 기호 이름으로 `e`·`pi`는 쓰지 않는다. 카드 id는 세이브에 남으니 바꾸지 않는다 |
 | 카드 누락 점검 | `python3 tools/card_audit.py` → `docs/카드-누락-점검.md`. 1,210문항의 풀이식·개념형 문항을 카드와 대조. 문항·카드를 바꾸면 다시 돌리고, 남은 것은 읽고 카드를 더하거나 `tools/card_audit_reviewed.json`에 판정(`--mark`·`--mark-tn`) |
+| 공격 속성 | `data/elements.js`(8속성 `ELEMENTS` · 마디 → 속성·기술 이름 `PART_ELEMENT` · 형식 술식/진명/기호술) + `engine/elements.js`. 마디를 더하면 속성도 정한다(점검 도구가 확인). 배틀-설계 §2-5 |
 | 보스 페이즈(5단) | `data/bosses.js`(손) + `data/bosses-ox.js`(자동 `python3 tools/boss_ox.py`). 계산 보스는 카드 연쇄 + 대입값, 점검 도구가 다시 계산해 정답과 대조. 분해 기출을 바꾸면 보스도 다시 |
 | RPG 엔진 | `engine/rpg.js`(진행 상태·세이브 포인트·이벤트 실행기·메시지) · `field.js`(타일 탑뷰·심볼 몬스터) · `world.js`(월드맵) · `battle.js`(전투: 무대·명령 창·술식진 조립) · `mastery.js`(숙련도) · `forge.js`(합성 술식: 보스 사슬 자동 추출·식 판정·작업대) · `monster-art.js`(몬스터 생성 그림) · `title.js`(RPG 타이틀: 로고 + 상자 없는 세로 메뉴 + 일러스트 자리 `cg_title_mech`, 훈련장·도감·설정) · `menu.js`(일시정지 메뉴) · `rpg.css`·`battle.css`·`ui.css`. 저장 키 `orpheia-mech-rpg-v1` |
 | 맵 | `data/maps/*.js`(`MAPS`·`WORLD`, 형식은 파일 머리말·`docs/엔진-설계.md` §2~4) + `data/maps/*-scenes.js`(맵이 부르는 VN 장면, `VN.defScene`). 지금은 엔진 시험장(`test.js`)만 — 이야기 맵은 스토리 확정 뒤 |

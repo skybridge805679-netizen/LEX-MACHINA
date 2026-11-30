@@ -17,8 +17,9 @@ function rnd(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.
 function kin(subj){return KIN[subj]||KIN['기초'];}
 
 // 몸통 모양 네 가지(무작위) × 등급 장식
-function svg(key,{subj,tier='mob',glyph='?',hurt=0}={}){
- const r=rnd(key),k=kin(subj),id='m'+Math.floor(r()*1e9).toString(36);
+// elem(data/elements.js의 속성 id)이 오면 그 속성 색으로 칠한다
+function svg(key,{subj,elem,tier='mob',glyph='?',hurt=0}={}){
+ const EL=elem&&window.ELEMENTS?.[elem],r=rnd(key),k=EL?{body:EL.body,glow:EL.glow,name:EL.foe}:kin(subj),id='m'+Math.floor(r()*1e9).toString(36);
  const shape=Math.floor(r()*4),big=tier==='boss',named=tier==='named';
  const w=big?1.0:named?.86:.72,cx=200,base=360;
  const eyeN=1+Math.floor(r()*3),horn=big||r()<.4,spikes=named||big;
