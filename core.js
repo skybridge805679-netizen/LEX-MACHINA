@@ -12,5 +12,5 @@ function toast(t){const n=$('#toast');n.textContent=t;n.style.display='block';cl
 // 문항별 기록: 푼 횟수, 첫 시도 정답, 최근 정답 여부.
 function logAnswer(key,ok,first){const r=records.quiz[key]||(records.quiz[key]={t:0,c:0,last:false});r.t++;if(ok&&first)r.c++;r.last=ok&&first;save();}
 // 문항 키: 기출 = 회차-시험지번호(2024-1-23), 연습 문제 = 연습-N.
-const qKey=q=>q.r+'-'+q.n, isQKey=t=>/^(\d{4}-\d|연습)-\d+$/.test(t);
+const qKey=q=>q.r+'-'+q.n, isQKey=t=>/^(\d{4}-\d|P\d+|연습)-\d+$/.test(t);
 const QBY=Object.fromEntries((window.QS||[]).map(q=>[qKey(q),q]));

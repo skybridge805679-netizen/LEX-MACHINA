@@ -857,3 +857,18 @@ dialog#vnLog.mgx-dlg h3{color:#f4ecdb}
 .qz-check-exp{margin:4px 0 0;font-size:14px}
 .qz-fig img[src$=".svg"]{max-height:420px;object-fit:contain}
 .qz-q{white-space:pre-line}
+/* 공기업 610제 문제 HTML(수식·<보기>·표) — data/qs-public.js의 qh·chh. 원본: 기계공부-학습사이트 question-text.css */
+.qz-qh{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.qz-qh .question-math,.qz-ch .question-math{font-family:inherit;letter-spacing:0;white-space:nowrap}
+.qz-qh sup,.qz-qh sub,.qz-ch sup,.qz-ch sub{font-size:.72em;line-height:0}
+.qz-qh math,.qz-ch math{font-size:1.05em;vertical-align:middle;margin:0 .15em}
+.qz-qh .question-givens{padding:10px 16px;margin:12px 0 0;background:rgba(127,140,170,.12);border:1px solid rgba(127,140,170,.35);border-radius:10px;line-height:1.9;font-size:.9em}
+.qz-qh .givens-title{margin:0 0 6px;font-weight:600}
+.qz-qh .givens-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.qz-qh .givens-list>li{display:grid;grid-template-columns:1.7em minmax(0,1fr);gap:.35em;align-items:baseline}
+.qz-qh .given-marker{font-weight:600}
+.qz-qh .question-equation-system{display:block;padding-left:.8rem;border-left:2px solid currentColor;white-space:nowrap;line-height:1.8}
+.qz-qh .question-table{border-collapse:collapse;width:100%;font-size:.85em;line-height:1.6;margin-top:10px}
+.qz-qh .question-table th,.qz-qh .question-table td{border:1px solid rgba(127,140,170,.45);padding:6px;text-align:center}
+.qz-qh .question-tolerance,.qz-ch .question-tolerance{display:inline-flex;flex-direction:column;font-size:.75em;vertical-align:middle;margin:0 .3em;line-height:1.25}
+.qz-ch .question-symbol{display:block;width:8rem;max-width:100%;height:auto}

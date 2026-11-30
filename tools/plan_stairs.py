@@ -133,7 +133,7 @@ def main():
             if pl['spare']: L.append(f"- 남은 풀 {len(pl['spare'])}")
             L.append('')
             tot['split'] += bool(pl['split']); tot['real'] += len(pl['real']); tot['review'] += len(pl['review']); tot['spare'] += len(pl['spare'])
-    L[6:6] = [f"- 배정: 5단 분해 {tot['split']} · 6단 실전 {tot['real']} · 복습 {tot['review']} · 남은 풀 {tot['spare']} (합 {sum(tot.values())} = 1,210 − 예약 180 − 결함 제외 {len(ex)}: {' '.join(sorted(ex))})", '']
+    L[6:6] = [f"- 배정: 5단 분해 {tot['split']} · 6단 실전 {tot['real']} · 복습 {tot['review']} · 남은 풀 {tot['spare']} (합 {sum(tot.values())} = 1,210 − 예약 180 − 결함 제외 {len([k for k in ex if not reserved(k)])}: {' '.join(sorted(k for k in ex if not reserved(k)))}; 예약 안의 결함 {' '.join(sorted(k for k in ex if reserved(k)))})", '']
     open(os.path.join(ROOT, 'docs', '계단표.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     print(dict(tot), '합', sum(tot.values()))
 

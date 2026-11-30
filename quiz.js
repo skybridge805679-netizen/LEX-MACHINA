@@ -4,11 +4,13 @@
 //  · 틀리면: 그 보기는 아니라고 짚고 「자주 하는 실수」를 보여 준 뒤 되감아 다시 고르게 한다(첫 시도만 점수).
 //  · 맞히면: 왜(reason) → 풀이 단계(steps: 제목·설명·식) → 자주 하는 실수 → 확인 한 문제(check).
 //  · 데이터: data/qs.js(기출, QS) + data/drills.js(연습 문제, 같은 QS에 붙음), data/explanations.js, data/figures.js.
-//    문항 키 = r-n (기출 2024-1-23, 연습 연습-7). core.js의 qKey·isQKey를 쓴다.
+//    + data/qs-public.js(공기업 610제, 키 P세트-번호).
+//    문항 키 = r-n (기출 2024-1-23, 공기업 P12-40, 연습 연습-7). core.js의 qKey·isQKey를 쓴다.
 const Quiz=(()=>{
  const N='①②③④⑤';
  const EX=()=>window.QUESTION_EXPLANATIONS||{},FIG=()=>window.QUESTION_FIGURES||{};
- const SUBJ=['재료역학','기계열역학','기계유체역학','기계재료 및 유압기기','기계제작법 및 기계동력학'];
+ const SUBJ=['재료역학','기계열역학','기계유체역학','기계재료 및 유압기기','기계제작법 및 기계동력학','기계설계'];   // 6 기계설계는 공기업 문항만
+ const rname=r=>/^P\d+$/.test(r)?((window.PUB_SETS||{})[r]||r):r.replace(/^(\d{4})-(\d)$/,'$1년 $2회');
  const STEP_NAME={1:'느끼기',2:'말로 이해',3:'식 읽기',4:'연습 문제',5:'분해 기출',6:'실전 기출'};
  const LINES={
   solo:['이번엔 노트 없이 실력으로요. 막히면 아래 단추로 단서 노트를 펼쳐도 돼요♪','주어진 값부터 동그라미 쳐 봐요. 단위까지 같이요!','주인님 실력 볼 차례예요. 저는 화면 구석에서 조용히 응원할게요!'],
@@ -21,7 +23,8 @@ const Quiz=(()=>{
  let R=null;
  const key=qKey;
  const real=q=>q.r!=='연습';
- const rounds=()=>[...new Set(QS.filter(real).map(q=>q.r))].sort().reverse();
+ const rounds=()=>[...new Set(QS.filter(real).map(q=>q.r))].filter(r=>!/^P/.test(r)).sort().reverse();
+ const pubSets=()=>[...new Set(QS.map(q=>q.r))].filter(r=>/^P\d+$/.test(r)).sort((a,b)=>a.slice(1)-b.slice(1));
  function stats(){const t=QS.filter(real).length,seen=QS.filter(q=>real(q)&&records.quiz[key(q)]).length,right=QS.filter(q=>real(q)&&records.quiz[key(q)]?.last).length;return {total:t,seen,right,drills:QS.length-t};}
  // 고르는 규칙: 안 푼 문항 → 최근에 틀린 문항 → 나머지 순으로 섞어서 뽑는다.
  function choose(pool,n){
@@ -54,7 +57,7 @@ const Quiz=(()=>{
  function choiceHtml(q){
   const pics=FIG()[key(q)]?.choices;
   return q.ch.map((c,i)=>{const n=i+1,tried=R.tried.has(n),ok=R.done&&n===q.a;
-   const body=pics?`<img src="${esc(pics[i].src)}" alt="보기 ${n}">${R.done||tried?`<span class="qz-pic-name">${esc(pics[i].name)}</span>`:''}`:esc(c);
+   const body=pics?`<img src="${esc(pics[i].src)}" alt="보기 ${n}">${R.done||tried?`<span class="qz-pic-name">${esc(pics[i].name)}</span>`:''}`:q.chh?q.chh[i]:esc(c);   // chh = 자동 생성 데이터의 수식 HTML
    return `<button class="qz-ch${tried?' tried':''}${ok?' ok':''}${pics?' pic':''}" data-c="${n}" ${tried||R.done?'disabled':''}><span class="qz-n">${N[i]}</span><span class="qz-t">${body}</span></button>`;}).join('');
  }
  function say(kind,text){return `<div class="qz-orpheia ${kind}"><img src="${asset('ui/face_'+({right:'smile',wrong:'worry',open:'neutral'}[kind]||'neutral')+'.webp')}" alt=""><p><b>오르페이아</b>${esc(text)}</p></div>`;}
@@ -94,7 +97,7 @@ const Quiz=(()=>{
  }
  function headMeta(q){
   if(!real(q))return `<b class="qz-pred">연습</b> · 계단 ${q.step}단 ${STEP_NAME[q.step]||''}`;
-  return `${esc(q.r.replace(/^(\d{4})-(\d)$/,'$1년 $2회'))} · ${esc(SUBJ[q.s-1]||q.subj)} ${q.sn}번`;
+  return /^P/.test(q.r)?`${esc(rname(q.r))} ${q.n}번 · ${esc(SUBJ[q.s-1]||q.subj)}`:`${esc(rname(q.r))} · ${esc(SUBJ[q.s-1]||q.subj)} ${q.sn}번`;
  }
  function render(){
   const q=R.list[R.i],ex=q.exp||EX()[key(q)]||{},last=R.wrongPick,fig=FIG()[key(q)]||{};
@@ -106,7 +109,7 @@ const Quiz=(()=>{
   if(!left)note+=pre;
   const ori=R.done?say('right',R.firstOk?pick(LINES.right):'이번엔 맞혔어요. 첫 시도 점수는 다음에 꼭 가져가요!'):last?say('wrong',R.line||(R.line=pick(LINES.wrong))):say('open',R.open||(R.open=records.preNote===false?pick(LINES.solo):real(q)?pick(LINES.open):pick(LINES.drill)));
   R.el.innerHTML=`<div class="qz-panel"><header class="qz-head"><span class="qz-no">${real(q)?q.n:'練'}.</span><span class="chip">${esc(q.subj)}</span>${R.done&&q.t?`<span class="chip gold">${esc(q.t)}</span>`:''}${q.x?'<span class="chip" title="조건 부족이나 복수 정답으로 문항에 결함이 있어요. 풀고 나서 해설의 주의를 꼭 읽어 주세요.">⚠ 결함 문항</span>':''}<span class="qz-meta">${headMeta(q)} · ${R.i+1}/${R.list.length}</span>${R.title?`<span class="qz-meta">${esc(R.title)}</span>`:''}<button class="quiet qz-exit" data-exit>그만</button></header>
-   <div class="qz-body"><div class="qz-left"><h2 class="qz-q">${esc(q.q)}</h2>${figure(q)}${left?pre:''}</div><div class="qz-right"><div class="qz-choices">${choiceHtml(q)}</div>${ori}${note}${R.done?`<button class="primary qz-next" data-next>${R.i+1<R.list.length?'다음 문제 ▶':'결과 보기 ▶'}</button>`:''}</div></div></div>`;
+   <div class="qz-body"><div class="qz-left">${q.qh?`<div class="qz-q qz-qh">${q.qh}</div>`:`<h2 class="qz-q">${esc(q.q)}</h2>`}${figure(q)}${left?pre:''}</div><div class="qz-right"><div class="qz-choices">${choiceHtml(q)}</div>${ori}${note}${R.done?`<button class="primary qz-next" data-next>${R.i+1<R.list.length?'다음 문제 ▶':'결과 보기 ▶'}</button>`:''}</div></div></div>`;
   R.el.querySelectorAll('[data-c]').forEach(b=>b.onclick=e=>{e.stopPropagation();answer(+b.dataset.c);});
   R.el.querySelector('[data-next]')?.addEventListener('click',e=>{e.stopPropagation();next();});
   R.el.querySelectorAll('[data-chk]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();R.check=+b.dataset.chk;const sc=R.el.querySelector('.qz-right').scrollTop;render();R.el.querySelector('.qz-right').scrollTop=sc;}));
@@ -140,7 +143,8 @@ const Quiz=(()=>{
   $('#main').innerHTML=`<section class="qz-lobby"><img class="qz-lobby-bg" src="${asset('bg_study_cafe.webp')}" alt=""><div class="qz-lobby-body"><header><small>PRACTICE · 문제 풀기</small><h2>어디부터 풀까요, 주인님?</h2><p>기출 풀어 본 문항 ${st.seen}/${st.total} · 최근 정답 ${st.right} · 연습 문제 ${st.drills}</p><button class="quiet" data-back>← 타이틀</button></header>
    <h3>연습 문제 <span>(이야기에서 배운 계단 1~5단)</span></h3><div class="qz-grid">${drillCh.map(p=>`<button data-part="${esc(p)}"><b>${esc(p)} ${esc((window.PARTS||{})[p]||'')}</b><span>최근 정답 ${acc(q=>q.part===p)}</span></button>`).join('')||'<p>아직 연습 문제가 없어요.</p>'}</div>
    <h3>과목별 10문항 <span>(안 푼 문항 → 최근에 틀린 문항 순)</span></h3><div class="qz-grid">${SUBJ.map((s,i)=>`<button data-s="${i+1}"><b>${i+1}. ${esc(s)}</b><span>최근 정답 ${acc(q=>real(q)&&q.s===i+1)}</span></button>`).join('')}</div>
-   <h3>회차 전체 100문항 <span>(일반기계기사 필기)</span></h3><div class="qz-grid">${rounds().map(r=>`<button data-round="${r}"><b>${esc(r.replace(/^(\d{4})-(\d)$/,'$1년 $2회'))}</b><span>최근 정답 ${acc(q=>q.r===r)}</span></button>`).join('')}</div>
+   <h3>회차 전체 100문항 <span>(일반기계기사 필기)</span></h3><div class="qz-grid">${rounds().map(r=>`<button data-round="${r}"><b>${esc(rname(r))}</b><span>최근 정답 ${acc(q=>q.r===r)}</span></button>`).join('')}</div>
+   <h3>공기업 세트 통째로 <span>(기계직 모의고사·서울교통공사)</span></h3><div class="qz-grid">${pubSets().map(r=>`<button data-round="${r}"><b>${esc(rname(r))}</b><span>${QS.filter(q=>q.r===r).length}문항 · 최근 정답 ${acc(q=>q.r===r)}</span></button>`).join('')}</div>
    <h3>틀린 문제만</h3><div class="qz-grid"><button data-wrong><b>최근에 틀린 문항</b><span>${QS.filter(q=>records.quiz[key(q)]&&!records.quiz[key(q)].last).length}문항</span></button></div></div></section>`;
   const host=$('.qz-lobby'),again=()=>lobby(back);
   host.querySelector('[data-back]').onclick=back;

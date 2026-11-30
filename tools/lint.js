@@ -41,7 +41,7 @@ const NAMES = new Set(Object.values(CAST).map(c => c.name));
 
 // ── 3. 데이터
 const W_ = {}; const load = f => vm.runInNewContext(fs.readFileSync(rel(f), 'utf8'), { window: W_, console });
-['data/qs.js', 'data/drills.js', 'data/figures.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/cards.js', 'data/bosses.js', 'data/bosses-ox.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
+['data/qs.js', 'data/qs-public.js', 'data/drills.js', 'data/figures.js', 'data/figures-public.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/cards.js', 'data/bosses.js', 'data/bosses-ox.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
 fs.readdirSync(rel('data/core-notes')).forEach(f => load('data/core-notes/' + f));
 const QKEYS = new Set((W_.QS || []).map(q => `${q.r}-${q.n}`));
 const NOTES = new Set((W_.CORE_NOTES || []).map(n => n.id));
@@ -91,7 +91,7 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
   for (const [c, p] of Object.entries((W_.PLAN || {}).concepts || {})) { if (!CID.has(c)) E('data/plan.js', `없는 개념 ${c}`);
     for (const k of [p.split, ...(p.real || []), ...(p.review || []).map(x => x[0]), ...(p.spare || [])].filter(Boolean)) { if (used.has(k)) E('data/plan.js', `${k}가 ${used.get(k)}와 ${c}에 두 번 배정`); used.set(k, c); if (W_.QMAP && W_.QMAP[k] !== c) E('data/plan.js', `${k}의 개념이 qmap(${W_.QMAP[k]})과 다르다(${c})`); } }
   for (const k of (W_.PLAN || {}).excluded || []) if (used.has(k)) E('data/plan.js', `결함으로 뺀 ${k}가 배정됐다`);
-  if (W_.PLAN && (W_.QMAP && Object.keys(W_.QMAP).length) && used.size + 180 + ((W_.PLAN || {}).excluded || []).length !== Object.keys(W_.QMAP).length) W('data/plan.js', `배정 ${used.size} + 예약 180 ≠ 문항 ${Object.keys(W_.QMAP).length} → python3 tools/plan_stairs.py`);
+  if (W_.PLAN && (W_.QMAP && Object.keys(W_.QMAP).length) && used.size + 180 + ((W_.PLAN || {}).excluded || []).filter(k => !/^(2026-2|P13|P14)-/.test(k)).length !== Object.keys(W_.QMAP).length) W('data/plan.js', `배정 ${used.size} + 예약 180 ≠ 문항 ${Object.keys(W_.QMAP).length} → python3 tools/plan_stairs.py`);
   // 영창 카드(docs/배틀-설계.md §4-0): id 중복, 개념, 기호 정의, 차원 공명, 변형·미끼 대상, 진명 룬
   { const SP = require(rel('spell.js')), CARDS = W_.CARDS || [], cid = new Set();
     for (const c of CARDS) {

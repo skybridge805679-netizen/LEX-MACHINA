@@ -174,7 +174,7 @@ def main():
     rounds = sorted({q['r'] for q in qs})
     from collections import Counter
     print(f'문항 {len(qs)} · 회차 {", ".join(rounds)} · 그림 {len(figs)} · 미검증 의심 {sum(1 for q in qs if "audit" in q)} · 검증 {dict(Counter(q["v"] for q in qs if "v" in q))}')
-    missing = [k for k in fix if not k.startswith('_') and k not in {f"{q['r']}-{q['n']}" for q in qs}]
+    missing = [k for k in fix if not k.startswith(('_', 'P')) and k not in {f"{q['r']}-{q['n']}" for q in qs}]
     if missing: print('qfix.json에 있는데 문항이 없음:', missing)
 
 

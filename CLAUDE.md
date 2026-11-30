@@ -15,6 +15,7 @@
 |---|---|
 | 장 하나 | `story/chNN-이름.js` → `index.html` 스크립트 목록에 등록(목록 순서 = 장 순서). 장 id는 세이브 호환 때문에 한번 정하면 바꾸지 않는다. 본보기: `story/ch01-units.js`(계단 6단 시제품) |
 | 기출 600문항 | `data/qs.js`·`data/explanations.js`·`data/figures.js`·`assets/qfig/eng/*.svg` — **자동 생성**: `python3 tools/import_engineer.py`. 손으로 고치지 않는다(원본 `기계공부-학습사이트/site/engineer-data.json`) |
+| 공기업 610제 | `data/qs-public.js`·`data/explanations-public.js`·`data/figures-public.js`·`assets/qfig/pub/` — **자동 생성**: `python3 tools/import_public.py`(원본 `기계공부-학습사이트/site/` data.js·question-text.js·claude-explanations.js). 문제 HTML(수식·<보기>·표)은 `qh`·`chh`, 과목 6 = 기계설계. 고칠 때는 `tools/qfix.json`(키 `P세트-번호`) |
 | 연습 문제(계단 4·5단) | `data/drills.js` — 오르페이아가 만든 문제. 키 `연습-N`, 새 문항은 **맨 뒤에** 붙인다 |
 | 개념 목록·선수 관계 | `data/concepts.js`(`CONCEPTS` 138, 마디 이름 `PARTS` 47). 선수 개념은 같거나 앞 마디에만 |
 | 계단표(개념마다 할 수 있게 되는 것·느끼기·비유·식·LAB·대표 실수) | `data/stairs.js`(`STAIRS`, `LABS`, `MISTAKES`) |
@@ -29,7 +30,7 @@
 
 ## 문항
 
-- 키: 기출 = `회차-시험지번호`(예 `2024-1-23`, 회차 2024-1 ~ 2026-2, 과목당 20문항 × 5과목), 연습 = `연습-N`. `core.js`의 `qKey`·`isQKey`.
+- 키: 기출 = `회차-시험지번호`(예 `2024-1-23`, 회차 2024-1 ~ 2026-2, 과목당 20문항 × 5과목), 공기업 = `P세트-번호`(예 `P12-40`, P1~P14, 5지선다), 연습 = `연습-N`. `core.js`의 `qKey`·`isQKey`.
 - 문항 필드: `r, n, subj, s(과목 번호), sn(과목 안 번호), kind('calc'|'concept'), q, ch, a(1부터), step(계단 단)`. 연습 문제는 `part`(마디), `unit`(개념 id), `calc`(정답 재계산 식), `src`(분해 기출이면 원래 기출 키), `exp`(풀이를 문항 안에 직접)도 쓴다.
 - 풀이 필드(`exp`·`QUESTION_EXPLANATIONS`): `given`(주어진 것), `find`(구할 것), `key`(알고 풀기), `reason`, `steps`([제목, 설명, 식]), `mistakes`([실수 이름, 설명]), `wrong`({보기 번호: 그 숫자가 나오는 실수}), `check`(확인 한 문제, answer는 0부터).
 - **계산 문제는 반드시 정답을 다시 계산해 검증한다.** 연습 문제에는 `calc`를 달고, 점검 도구가 다시 계산해 정답 보기 숫자와 0.5% 안으로 맞는지, 오답 보기가 정답 값과 겹치지 않는지 본다. 오답 보기는 실제로 저지르는 실수(×10 대신 ×1000, 넓이를 한 번만 바꾸기, 지름/반지름, kPa/MPa …)에서 나온 숫자로 만들고 `wrong`에 그 실수 이름을 적는다.
