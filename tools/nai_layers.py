@@ -14,7 +14,10 @@ python3 tools/nai_layers.py tools/nai-layers/<이름>.json --only faces armor   
  · 인페인트 모델은 nai-diffusion-5-full-medium-inpainting(일반 모델은 infill을 거절).
  · **마스크는 8px 격자에 맞춘다** — 격자에 걸친 칸은 반투명 초록으로 돌아온다(이 도구가 자동으로 맞춤).
  · **인페인트 프롬프트는 그림 전체의 설명**으로(부위 설명만 넣으면 그 칸 안에 작은 그림을 통째로 그린다). 부위 프롬프트는 전체 설명에 더한다.
- · 결과는 원본과 부드러운 마스크로 직접 합성한다(경계 자국 없음). 흰 배경은 테두리에서 이어진 흰 칸을 따서 투명으로.
+ · **처음부터 투명 배경으로 뽑는다**(프롬프트 맨 앞 transparent background — NAI가 진짜 알파를 준다). 인페인트에도 투명 그림을 그대로 보내면
+   마스크 안의 배경은 투명으로 남고 그린 것만 불투명하게 돌아온다 → 배경 따기 공정이 필요 없다(2026.11.30 확인).
+   흰 배경 본체(옛 방식)를 넣었을 때만 테두리에서 이어진 흰 칸을 따서 투명으로 만든다(fg).
+ · 결과는 원본과 부드러운 마스크로 직접 합성한다(경계 자국 없음).
  · 같은 캔버스·같은 원점이라 engine/lawart.js가 그대로 겹쳐 쌓는다. 끝나면 data/named-art.js에 목록을 적는다.
 """
 import argparse, base64, io, json, random, subprocess, sys, time, zipfile
@@ -38,7 +41,7 @@ def infill(img, mask, prompt, seed):
     cap = lambda t: {"caption": {"base_caption": t, "char_captions": []}, "use_coords": False, "use_order": True, "legacy_uc": False}
     p = {"params_version": 4, "width": W, "height": H, "scale": STYLE["scale"], "sampler": "k_euler_ancestral", "steps": 14, "n_samples": 1, "seed": seed,
          "ucPreset": 2, "qualityToggle": True, "noise_schedule": "karras", "negative_prompt": neg, "v4_prompt": cap(full), "v4_negative_prompt": cap(neg),
-         "image": b64(img.convert("RGB")), "mask": b64(mask.convert("L")), "strength": 1.0, "noise": 0.0, "add_original_image": False,
+         "image": b64(img), "mask": b64(mask.convert("L")), "strength": 1.0, "noise": 0.0, "add_original_image": False,
          "cfg_rescale": 0, "legacy_uc": False, "extra_noise_seed": seed}
     body = json.dumps({"input": full, "model": INPAINT, "action": "infill", "parameters": p})
     for k in range(6):
@@ -47,7 +50,7 @@ def infill(img, mask, prompt, seed):
         data, _, code = r.stdout.rpartition(b"\n")
         if code == b"200":
             with zipfile.ZipFile(io.BytesIO(data)) as z:
-                time.sleep(3); return Image.open(io.BytesIO(z.read(z.namelist()[0]))).convert("RGB")
+                time.sleep(3); return Image.open(io.BytesIO(z.read(z.namelist()[0]))).convert("RGBA")
         print("  다시:", code.decode(), data[:120]); time.sleep(10 * (k + 1))
     sys.exit("인페인트 실패")
 
@@ -76,8 +79,20 @@ def fg(img):
     return ImageChops.invert(bg.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2)))
 
 
-def save_layer(img, alpha, path):
-    im = img.convert("RGBA"); im.putalpha(ImageChops.multiply(alpha, fg(img))); im.save(path, "WEBP", quality=90)
+TRANSPARENT = True   # 본체에 진짜 알파가 있으면 True(main에서 정한다)
+
+
+def alpha_of(img):
+    """그림의 알파: 투명 배경으로 뽑았으면 그대로, 흰 배경이면 배경을 따서"""
+    return img.getchannel("A") if TRANSPARENT and img.mode == "RGBA" else fg(img)
+
+
+def save_layer(img, mask_alpha, path):
+    im = img.convert("RGBA"); im.putalpha(ImageChops.multiply(mask_alpha, alpha_of(img))); im.save(path, "WEBP", quality=90)
+
+
+def save_body(img, path):
+    im = img.convert("RGBA"); im.putalpha(alpha_of(img)); im.save(path, "WEBP", quality=90)
 
 
 def main():
@@ -86,18 +101,21 @@ def main():
     out = ROOT / S["out"]; work = ROOT / "assets/gen" / S["id"]; out.mkdir(parents=True, exist_ok=True); work.mkdir(parents=True, exist_ok=True)
     do = lambda k: not a.only or k in a.only
     seed = S.get("seed") or random.randint(1, 2**32 - 1)
-    P = lambda extra="", face=None: ", ".join(x for x in [S["prompt"], extra, face or S.get("face", ""), S.get("tail", "")] if x)
+    P = lambda extra="", face=None: ", ".join(x for x in ["transparent background" if TRANSPARENT else "", S["prompt"], extra, face or S.get("face", ""), S.get("tail", "")] if x)   # 인페인트도 투명 배경 태그를 앞에
     W, H = S.get("size", [832, 1216])
     base_p = work / "base.png"
     if S.get("baseImage"):   # 이미 뽑아 둔 본체를 쓴다(고른 그림을 고정)
-        Image.open(ROOT / S["baseImage"]).convert("RGB").save(base_p)
+        Image.open(ROOT / S["baseImage"]).convert("RGBA").save(base_p)
     elif do("base") or not base_p.exists():
-        bp = ", ".join(x for x in [S.get("baseExtra", ""), S["prompt"], S.get("face", ""), S.get("tail", "")] if x)   # 옷차림 지시는 맨 앞에(뒤에 두면 약하다)
+        bp = ", ".join(x for x in ["transparent background" if S.get("transparent", True) else "", S.get("baseExtra", ""), S["prompt"], S.get("face", ""), S.get("tail", "")] if x)   # 투명 배경·옷차림 지시는 맨 앞에(뒤에 두면 약하다)
         base_p.write_bytes(generate(bp, W, H, seed, STYLE["model"])); print("본체", seed)
-    body = Image.open(base_p).convert("RGB")
+    global TRANSPARENT
+    body = Image.open(base_p).convert("RGBA")
+    TRANSPARENT = body.getchannel("A").getextrema()[0] < 10   # 진짜 투명 배경인가(아니면 흰 배경을 따는 옛 방식)
+    print("본체:", "투명 배경" if TRANSPARENT else "흰 배경 → 배경을 따서 투명으로")
     if S.get("clean") and (do("clean") or not (work / "clean.png").exists()):
         m = mask(body.size, S["clean"]); body = Image.composite(infill(body, m, P(), seed), body, soft(m, 6)); body.save(work / "clean.png"); print("군더더기 지움")
-    elif (work / "clean.png").exists(): body = Image.open(work / "clean.png").convert("RGB")
+    elif (work / "clean.png").exists(): body = Image.open(work / "clean.png").convert("RGBA")
     if do("armor"):
         for s, (shapes, p) in S.get("armor", {}).items():
             m = mask(body.size, shapes); save_layer(infill(body, m, P(p), seed), soft(m, 5), out / f"armor_{s}.webp"); print("갑주", s)
@@ -107,10 +125,10 @@ def main():
         for f, p in S.get("faces", {}).items():
             save_layer(infill(body, fm, P("", p), seed), sm, out / f"face_{f}.webp"); print("표정", f)
     if do("tears"):
-        t = body; t.convert("RGBA").save(work / "body_t0.png"); im = t.convert("RGBA"); im.putalpha(fg(t)); im.save(out / "body_t0.webp", "WEBP", quality=90)
+        t = body; t.save(work / "body_t0.png"); save_body(t, out / "body_t0.webp")
         for n, (shapes, p) in enumerate(S.get("tears", []), 1):
             m = mask(t.size, shapes); t = Image.composite(infill(t, m, P(p), seed + n), t, soft(m, 6))
-            im = t.convert("RGBA"); im.putalpha(fg(t)); im.save(out / f"body_t{n}.webp", "WEBP", quality=90); print("찢어짐", n)
+            save_body(t, out / f"body_t{n}.webp"); print("찢어짐", n)
     print("끝 →", out, "(data/named-art.js에 목록을 적는다)")
 
 
