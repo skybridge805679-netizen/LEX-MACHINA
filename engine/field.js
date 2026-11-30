@@ -62,7 +62,7 @@ async function fire(e){
  // 말을 걸면 NPC가 이쪽을 본다
  if(e.kind==='npc'){const g=G();e.face=g.dir==='up'?'down':g.dir==='down'?'up':g.dir==='left'?'right':'left';}
  // 각인대(rune): 판서를 곁에 두고 카드를 새긴다
- const cmds=e.kind==='rune'&&!e.run?[['engrave',e.concept]]
+ const cmds=e.kind==='rune'&&!e.run?[['engrave',e.concept]]:e.kind==='lab'&&!e.run?[['lab',e.concept]]
   :e.run||(e.kind==='save'?[['save']]:e.text?[['msg',e.name||'',e.text]]:[]);
  const r=await RPG.run(e.once?[...cmds,['gone']]:cmds,{id:map.id+':'+e.id});
  if(r==='moved'||r==='over')return;
@@ -162,6 +162,18 @@ const noGlow=()=>{ctx.shadowBlur=0;};
 function motes(cx,cy,w,h,n,now,col){for(let i=0;i<n;i++){const t=((now/1600+i/n)%1),x=cx+Math.sin(i*2.4+now/700)*w*(.4+.6*((i*37)%10)/10),y=cy-t*h;ctx.globalAlpha=(1-t)*.9;ctx.fillStyle=col;ctx.fillRect(x-1,y-1,2,2);}ctx.globalAlpha=1;}
 // 노랑·검정 경고 줄무늬
 function hazard(x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle='#ffd23a';ctx.fillRect(x,y,w,h);ctx.fillStyle='#1a1a1a';for(let i=-h;i<w;i+=6){ctx.beginPath();ctx.moveTo(x+i,y+h);ctx.lineTo(x+i+3,y+h);ctx.lineTo(x+i+3+h,y);ctx.lineTo(x+i+h,y);ctx.closePath();ctx.fill();}ctx.restore();}
+// 현장 장치(LAB) = 작업대 위 장치 — 장치 종류마다 위에 놓인 것이 다르다
+function drawLab(e,now){const x=e.x*T,y=e.y*T,cx=x+24,k=(window.LAB_GOALS||{})[e.concept]?.lab,done=records.lab?.[e.concept]?.done;
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,y+43,21,6,0,0,7);ctx.fill();
+ ctx.fillStyle='#5a4028';ctx.fillRect(x+5,y+28,38,6);ctx.fillStyle='#3a2a18';ctx.fillRect(x+8,y+34,4,10);ctx.fillRect(x+36,y+34,4,10);
+ ctx.strokeStyle='#d6eaff';ctx.fillStyle='#d6eaff';ctx.lineWidth=1.6;
+ if(k==='scale'){ctx.fillRect(x+12,y+2,24,2);ctx.beginPath();ctx.moveTo(cx,y+4);for(let i=0;i<6;i++)ctx.lineTo(cx+(i%2?3:-3),y+6+i*2);ctx.stroke();ctx.strokeRect(cx-5,y+16,10,10);}
+ else if(k==='lever'){const a=Math.sin(now/700)*.15;ctx.save();ctx.translate(cx,y+20);ctx.rotate(a);ctx.fillRect(-16,-1,32,2);ctx.fillRect(-14,1,5,4);ctx.fillRect(10,1,4,3);ctx.restore();ctx.beginPath();ctx.moveTo(cx,y+20);ctx.lineTo(cx-4,y+28);ctx.lineTo(cx+4,y+28);ctx.closePath();ctx.fill();}
+ else if(k==='vector'){ctx.strokeRect(x+10,y+18,14,9);ctx.beginPath();ctx.moveTo(x+24,y+20);ctx.lineTo(x+38,y+8);ctx.stroke();ctx.beginPath();ctx.moveTo(x+38,y+8);ctx.lineTo(x+33,y+9);ctx.lineTo(x+36,y+13);ctx.closePath();ctx.fill();}
+ else if(k==='graph'){ctx.beginPath();ctx.moveTo(x+12,y+4);ctx.lineTo(x+12,y+26);ctx.lineTo(x+38,y+26);ctx.stroke();ctx.strokeStyle='#ffb547';ctx.beginPath();ctx.moveTo(x+12,y+26);ctx.lineTo(x+36,y+8);ctx.stroke();}
+ else if(k==='bar'){ctx.strokeRect(x+12,y+2,24,5);ctx.strokeRect(x+12,y+22,24,5);ctx.strokeStyle='#ffb547';ctx.strokeRect(cx-2,y+7,4,15);}
+ else if(k==='beam'){ctx.fillRect(x+8,y+18,32,3);ctx.beginPath();ctx.moveTo(x+10,y+21);ctx.lineTo(x+7,y+27);ctx.lineTo(x+13,y+27);ctx.closePath();ctx.moveTo(x+38,y+21);ctx.lineTo(x+35,y+27);ctx.lineTo(x+41,y+27);ctx.closePath();ctx.fill();ctx.strokeStyle='#ffb547';ctx.beginPath();ctx.moveTo(x+22,y+6);ctx.lineTo(x+22,y+16);ctx.stroke();}
+ if(!done){const b=Math.sin(now/300)*2;ctx.fillStyle='#ffb547';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('?',cx,y-2+b);}}
 // 각인대 = 작은 룬 프레스: 두 기둥 + 유압 머리 + 황동판, 압력등
 function drawRune(e,now){const x=e.x*T,y=e.y*T,cx=x+24,b=Math.max(0,Math.sin(now/700))*3,on=Math.floor(now/600)%2;
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,y+43,21,6,0,0,7);ctx.fill();
@@ -174,6 +186,7 @@ function drawRune(e,now){const x=e.x*T,y=e.y*T,cx=x+24,b=Math.max(0,Math.sin(now
 function drawEvent(e,now){
  const x=e.x*T,y=e.y*T;
  if(e.kind==='rune')return drawRune(e,now);
+ if(e.kind==='lab')return drawLab(e,now);
  if(e.kind==='npc')return person(x,y,e.color||'#4a6fa5',e.face||'down',(e.name||'?')[0],now,false);
  if(e.kind==='save'){const b=Math.sin(now/300)*3;ctx.fillStyle='rgba(80,200,255,.25)';ctx.beginPath();ctx.ellipse(x+24,y+40,15,5,0,0,7);ctx.fill();ctx.fillStyle='#5fd0ff';ctx.beginPath();ctx.moveTo(x+24,y+6+b);ctx.lineTo(x+36,y+22+b);ctx.lineTo(x+24,y+38+b);ctx.lineTo(x+12,y+22+b);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(x+21,y+14+b,4,10);return;}
  if(e.kind==='sign'){ctx.fillStyle='#7a5532';ctx.fillRect(x+21,y+22,6,22);ctx.fillStyle='#b48a56';ctx.fillRect(x+8,y+8,32,18);ctx.fillStyle='#5a3d22';ctx.fillRect(x+12,y+13,24,2);ctx.fillRect(x+12,y+18,18,2);return;}

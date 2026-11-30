@@ -134,6 +134,7 @@ async function run(cmds,ctx={}){
    case 'shop':await Shop.open(a[0]);break;
    case 'stat':{const S=G.stats||(G.stats={});S[a[0]]=(S[a[0]]||0)+(a[1]??1);break;}
    case 'note':await Board.open(a[0]);break;
+   case 'lab':{const r=await Lab.open(a[0]);if(r==='done'){const x=await run(a[1],ctx);if(x)return x;}break;}
    case 'engrave':{const r=await Engrave.open(a[0]);if(r==='done'){const x=await run(a[1],ctx);if(x)return x;}break;}
    case 'quest':{(G.quests||(G.quests={}))[a[0]]=1;break;}
    case 'loot':await loot(a[0]);break;

@@ -157,6 +157,32 @@ const S = {
     const said = await talk(p, 'test-yard', 'gate');
     if (!said.includes('열쇠') || !(await p.evaluate(() => RPG.test('quest:mine-open')))) throw new Error('입구 인물이 길을 안 비켜 줌: ' + said);
   },
+  // LAB 6종: 예측 → 실험(손잡이를 목표값으로) → 정리, 두 번째는 계산 도전(★)
+  async lab(p, shot) {
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(600);
+    for (const c of ['mass-weight', 'moment', 'force-resolve', 'speed-accel', 'stress', 'beam-reaction']) {
+      await p.evaluate(c => { window._lr = null; Lab.open(c).then(r => window._lr = r); }, c); await wait(500);
+      if (c === 'stress') await shot('guess-' + c);
+      await p.evaluate(() => document.querySelector('[data-g="1"]').click()); await wait(400);
+      const g = await p.evaluate(c => LAB_GOALS[c], c);
+      const near = g.solve.val * 0.7; await p.evaluate(([k, v]) => Lab.set(k, v), [g.solve.key, Math.round(near * 10) / 10]); await wait(300); await shot('run-' + c);
+      await p.evaluate(([k, v]) => Lab.set(k, v), [g.solve.key, g.solve.val]); await wait(1600);
+      if (await p.evaluate(() => Lab._l()?.step) !== 'sum') throw new Error(c + ': 목표값을 넣었는데 달성되지 않음');
+      if (c === 'stress') await shot('sum-' + c);
+      await p.evaluate(() => document.querySelector('[data-end]').click()); await wait(300);
+      if (await p.evaluate(c => !records.lab?.[c]?.done || window._lr !== 'done', c)) throw new Error(c + ': 기록이 안 남음');
+    }
+    if (!(await p.evaluate(() => RPG.test('lab:stress')))) throw new Error('조건 lab:stress가 거짓');
+    // 두 번째: 계산 도전
+    await p.evaluate(() => { window._lr = null; Lab.open('stress'); }); await wait(500);
+    await p.evaluate(() => document.querySelector('[data-g="3"]').click()); await wait(300);
+    if (await p.evaluate(() => Lab._l()?.step) !== 'calc') throw new Error('두 번째에 계산 도전이 안 뜸');
+    await p.fill('#lbCalc', '77'); await shot('calc'); await p.evaluate(() => document.querySelector('[data-cc]').click()); await wait(1700);
+    if (await p.evaluate(() => Lab._l()?.step) !== 'sum' || !(await p.evaluate(() => Lab._l()?.calc))) throw new Error('계산 도전이 인정되지 않음');
+    await shot('calc-sum'); await p.evaluate(() => document.querySelector('[data-end]').click()); await wait(300);
+    if (!(await p.evaluate(() => records.lab.stress.calc))) throw new Error('★ 기록이 안 남음');
+    await p.evaluate(() => Field.go('test-house', 5, 7, 'up')); await wait(800); await shot('field');
+  },
   async duel(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Duel.start('c09', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('hub');
     for (let n = 0; n < 12; n++) {

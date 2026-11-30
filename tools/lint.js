@@ -362,6 +362,21 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     if (!rs.length) W('engine/forge.js', '합성 레시피가 하나도 없다');
   } catch (e) { E('engine/forge.js', '레시피 점검 실패 ' + e.message); }
 }
+// ── LAB(현장 장치): 목표마다 장치가 있고, solve 값을 넣으면 목표가 이뤄지는지 다시 계산
+{
+  try { load('data/labs.js'); const ctx = { window: {}, toast: () => {}, records: {}, esc: x => x, $: () => null }; vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(rel('engine/lab.js'), 'utf8') + ';window.Lab=Lab;', ctx); const Lab = ctx.window.Lab;
+    for (const [c, g] of Object.entries(W_.LAB_GOALS || {})) { const at = 'data/labs.js ' + c, kit = Lab.KIT[g.lab];
+      if (!(W_.CONCEPTS || []).some(x => x.id === c)) E(at, '없는 개념');
+      if (!kit) { E(at, `없는 장치 ${g.lab}`); continue; }
+      if ((W_.STAIRS || {})[c]?.lab && W_.STAIRS[c].lab !== g.lab) W(at, `계단표의 LAB(${W_.STAIRS[c].lab})과 장치(${g.lab})가 다르다`);
+      if (!g.guess || !(g.guess.a >= 1 && g.guess.a <= g.guess.ch.length)) E(at, '예측 물음의 답 번호가 보기 밖');
+      const p = {}; for (const q of kit.params) p[q.key] = q.def; Object.assign(p, g.set || {}); p[g.solve.key] = g.solve.val;
+      if (!kit.params.some(q => q.key === g.solve.key)) E(at, `손잡이 없음 ${g.solve.key}`);
+      const m = kit.measure(p); if (!m[g.target.key]) E(at, `계측 없음 ${g.target.key}`); else if (!Lab.met(g, m)) E(at, `solve ${g.solve.key}=${g.solve.val}로 목표가 안 이뤄진다(${g.target.key}=${m[g.target.key].v})`);
+      const q = kit.params.find(q => q.key === g.solve.key); if (q && (g.solve.val < q.min || g.solve.val > q.max)) E(at, 'solve 값이 손잡이 범위 밖'); }
+  } catch (e) { E('engine/lab.js', 'LAB 점검 실패 ' + e.message); }
+}
 // ── 맵(RPG 엔진: data/maps/*.js, docs/엔진-설계.md) — 타일·이벤트·몬스터·명령·월드맵
 {
   const M = {}; const ctxM = { window: M, VN: { defScene: () => {} }, console };
@@ -392,6 +407,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'item') { if (!(W_.EQUIP || {})[a[0]]) E(w, `없는 장비 ${a[0]}`); }
     else if (op === 'stat') { if (!['calc','prec','nerve','craft','talk'].includes(a[0])) E(w, `없는 능력치 ${a[0]}`); }
     else if (op === 'card') { if (a[0] !== '*' && !CARD_IDS.has(a[0])) E(w, `없는 카드 ${a[0]}`); }
+    else if (op === 'lab') { if (!(W_.LAB_GOALS || {})[a[0]]) E(w, `현장 장치 목표가 없는 개념 ${a[0]}`); cmds(a[1], w); }
     else if (op === 'note' || op === 'loot') { if (!CONCEPT_IDS.has(a[0])) E(w, `없는 개념 ${a[0]}`); }
     else if (op === 'engrave') { if (!CONCEPT_IDS.has(a[0])) E(w, `없는 개념 ${a[0]}`); else if (!coreOf(a[0]).length) E(w, `${a[0]}에 새길 카드가 없다`); cmds(a[1], w); }
     else if (op === 'quest') { if (!a[0]) E(w, '의뢰 id 없음'); }
@@ -407,8 +423,9 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     if (mp.bgm && !BGMS.has(mp.bgm)) W(at, `없는 곡 ${mp.bgm}`);
     const seen = new Set();
     for (const e of mp.events || []) { const ea = `${at} 이벤트 ${e.id}`; if (seen.has(e.id)) E(ea, 'id 겹침'); seen.add(e.id);
-      if (!['npc', 'sign', 'save', 'chest', 'door', 'trigger', 'rune'].includes(e.kind)) E(ea, `모르는 종류 ${e.kind}`);
+      if (!['npc', 'sign', 'save', 'chest', 'door', 'trigger', 'rune', 'lab'].includes(e.kind)) E(ea, `모르는 종류 ${e.kind}`);
       condCheck(e.cond, ea);
+      if (e.kind === 'lab' && !e.run && !(W_.LAB_GOALS || {})[e.concept]) E(ea, `현장 장치 목표가 없는 개념 ${e.concept}`);
       if (e.kind === 'rune' && !e.run) { if (!CONCEPT_IDS.has(e.concept)) E(ea, `각인대 개념이 없다 ${e.concept}`); else if (!coreOf(e.concept).length) E(ea, `${e.concept}에 새길 카드가 없다`); }
       if (e.y < 0 || e.y >= mp.tiles.length || e.x < 0 || e.x >= w) E(ea, '맵 밖');
       cmds(e.run, ea); cmds(mp.onEnter, at + ' onEnter'); }

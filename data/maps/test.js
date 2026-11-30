@@ -64,6 +64,10 @@ window.MAPS['test-house'] = { id: 'test-house', name: '연습장 마을 · 서�
   ],
   events: [
     { id: 'chest', kind: 'chest', x: 5, y: 3, once: true, run: [['msg', '', '상자 안에 두툼한 연습용 마도서가 들어 있다.'], ['card', '*'], ['msg', '', '이제 들판의 술식 장벽도 깰 수 있다. 메뉴(Esc) → 마도서에서 볼 수 있어요.']] },
+    // 현장 장치 6종(시험장) — 조사하면 LAB(예측 → 실험 → 정리)
+    { id: 'lab1', kind: 'lab', x: 2, y: 6, concept: 'mass-weight' }, { id: 'lab2', kind: 'lab', x: 4, y: 6, concept: 'moment' },
+    { id: 'lab3', kind: 'lab', x: 6, y: 6, concept: 'force-resolve' }, { id: 'lab4', kind: 'lab', x: 8, y: 6, concept: 'speed-accel' },
+    { id: 'lab5', kind: 'lab', x: 2, y: 8, concept: 'stress' }, { id: 'lab6', kind: 'lab', x: 8, y: 8, concept: 'beam-reaction' },
     { id: 'shelf', kind: 'sign', x: 3, y: 4, text: '「공학은 영창이다 — 맞는 식, 맞는 값, 맞는 단위.」 책등에 그렇게 적혀 있다.' },
     { id: 'out', kind: 'door', x: 5, y: 9, run: [['go', 'test-town', 4, 5, 'down']] },
   ],
@@ -128,6 +132,7 @@ window.MAPS['test-yard'] = { id: 'test-yard', name: '응력 수련장', bgm: 'bg
     { id: 'sign', kind: 'sign', x: 2, y: 7, run: [['msg', '표지판', '응력 수련장. 칠판에서 판서를 읽고, 각인대에서 카드를 새기면 둥지의 봉인이 풀린다.'], ['msg', '표지판', '던전 문은 응력 종족을 세 마리 잡아야 열린다.']] },
     { id: 'board', kind: 'sign', x: 3, y: 1, name: '칠판', run: [['note', 'stress']] },
     { id: 'rune', kind: 'rune', x: 4, y: 4, concept: 'stress' },
+    { id: 'lab', kind: 'lab', x: 7, y: 5, concept: 'stress' },
     { id: 'save', kind: 'save', x: 8, y: 2 },
     // 던전 입구 — 사람과 사건 쪽으로(학습-장치-설계 ③): 광산 감독이 길을 막고, 주인공이 응력을 다룰 줄 아는지 보고 비켜 준다. 시험장용 대사.
     { id: 'gate', kind: 'npc', x: 21, y: 5, name: '광산 감독', color: '#6a5a3a', run: [
