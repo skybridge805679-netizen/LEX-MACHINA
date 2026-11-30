@@ -120,6 +120,8 @@ const S = {
     await p.evaluate(() => Field.go('test-yard', 14, 6, 'right')); await wait(900);
     if (!(await p.evaluate(() => Encounter.sealed({ concepts: ['stress'] })))) throw new Error('각인 전인데 둥지가 봉인되지 않음');
     await shot('sealed');
+    await p.evaluate(() => { Seal.show({ kind: 'nest', title: '봉인된 둥지', lore: '시험', keys: [RPG.keyInfo('engraved:stress')], say: '시험' }); }); await wait(700); await shot('nest-panel');
+    await p.evaluate(() => document.querySelector('.sg [data-x]').click()); await wait(300);
     await p.evaluate(() => Field.enter()); await wait(500);
     await p.evaluate(() => { window._g = null; RPG.gate('hunt:stress>=3', '2025-3-18').then(r => window._g = r); }); await wait(500); await shot('gate-locked');
     await p.evaluate(() => document.querySelector('.sg [data-x]').click()); await wait(300);

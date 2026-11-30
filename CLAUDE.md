@@ -38,7 +38,7 @@
 | 전술 덱·공학 유물 | `data/tactics.js`(`TACTICS` 전술 카드 · `TACTICS_START` 시작 덱 · `RELICS` 유물) — 진행 상태 `G.deck`·`G.relics`·`G.cardUse`. 전투에서 아군 차례마다 손패 5·집중 3, 카드는 차례를 끝내지 않음. 공식 카드(마도서)는 덱이 아니다 |
 | 장비·상점 | `data/equip.js`(`EQUIP` · `EQUIP_START` · `SHOPS`) + `engine/shop.js`(맵 명령 `shop`) · `engine/party.js`(장비 능력치·편의). 메뉴 「파티」·「덱·유물」(`engine/menu.js`). 장비는 수치·편의만 — 답을 알려 주는 장비는 없다 |
 | 챕터·율령 결전 | `data/chapters.js`(20챕터 = 마디 묶음, id `c01`~ 세이브에 남음, 0부는 `duel:false`) + `engine/duel.js`·`duel.css`(부위·핵을 `plan.real`에서 자동 구성 — 실전이 없는 개념은 `drills.js`의 `step: 6`, 기록 `records.duel`, 맵 명령 `duel`). 율령 그림은 **차분 층**(몸 찢어짐 t0~3 · 갑주 부위 · 핵 · 표정)을 `engine/lawart.js`가 쌓는다 — 그림이 오면 `data/named-art.js`에 적기만(파일 `assets/named/<챕터>/`). NAI로 차분 만들기: `tools/nai_layers.py` + 주문서 `tools/nai-layers/*.json`(본체 한 장 + 인페인트, 요령은 도구 머리말). 배틀-설계 §4-8 |
-| 판서·각인대·문(학습 장치) | `engine/board.js`(판서: 손 판서 + 계단표·카드로 자동, 명령 `note`) · `engine/encounter.js`(각인 전 잡몹 풀 = 봉인된 둥지) · `engine/seal.js`(봉인 창: 문·둥지의 자물쇠 룬, 풀림 연출) · `engine/engrave.js`(각인대: 기호 이름 → 식 새기기 → 공명, 통째로 적기, 이벤트 `rune`·명령 `engrave`, 카드 `core:1`, 기록 `records.engraved`) · `engine/learn.css`. 문 조건 `engraved:`·`hunt:개념>=n`·`lab:`·`quest:`·`item:`(「하나라도」 `\|`), 던전 문 이벤트 `gate`(보스 개념 각인 자동), 보스 전리품 `loot`. 학습-장치-설계 ②③ |
+| 판서·각인대·문(학습 장치) | `engine/board.js`(판서: 손 판서 + 계단표·카드로 자동, 명령 `note`) · `engine/encounter.js`(각인 전 잡몹 풀 = 봉인된 둥지) · `engine/seal.js`(봉인 창: 문 = 금고형 철문·빗장, 둥지 = 격리 캡슐) · `engine/engrave.js`(각인대 = 룬 프레스: 기호 판별 → 조판 → 단위 검사 → 프레스, 통째로 적기, 이벤트 `rune`·명령 `engrave`, 카드 `core:1`, 기록 `records.engraved`) · `engine/learn.css`. 문 조건 `engraved:`·`hunt:개념>=n`·`lab:`·`quest:`·`item:`(「하나라도」 `\|`), 던전 문 이벤트 `gate`(보스 개념 각인 자동), 보스 전리품 `loot`. 학습-장치-설계 ②③ |
 | 맵 | `data/maps/*.js`(`MAPS`·`WORLD`, 형식은 파일 머리말·`docs/엔진-설계.md` §2~4) + `data/maps/*-scenes.js`(맵이 부르는 VN 장면, `VN.defScene`). 지금은 엔진 시험장(`test.js`)만 — 이야기 맵은 스토리 확정 뒤 |
 | 판서(핵심노트) | `data/core-notes/*.js`(`CORE_NOTES`). 새 파일을 만들면 `vn.js`의 `NOTE_FILES`에 더한다 |
 | 레퍼런스 원본 | `기계공부-학습사이트/`(주인님의 기존 학습 사이트 저장본. 기초 강의 `lessons.js`·`beginner.js`, 공식·용어, 610제 `data.js` 등 앞으로 옮겨 올 재료) |
@@ -69,6 +69,7 @@
 - **화면에 나오는 글은 작품 안의 말로만**: 대사·서술에 장·엔딩·CG·컷인·「주인님 지정」 같은 만드는 쪽 말을 섞지 않는다(주석과 문서에만).
 - 휴대폰 레이아웃은 고려하지 않는다(PC 기준).
 - **UI 테마는 마법공학 청사진**(2026.11.30 주인님 지정: 역사 두루마리 연갈색은 세계관과 안 맞음): 짙은 남색 + 청사진 격자, 시안 발광(룬 회로)·황동(이름표·눈금·리벳), 창은 모서리 괄쇠 + 리벳(`--win`), RPG식 ▶ 커서 목록. 글꼴 IBM Plex Sans KR(본문)·Do Hyeon(제목)·Orbitron(숫자·영문)·JetBrains Mono(식). 토큰은 `style.css` 머리(옛 이름 `--paper`·`--ink`·`--seal`에 새 값), 화면 조각 모양은 `theme.css`, 엔진 화면은 `engine/rpg.css`. 한지·붓·낙관 같은 연표판 장식을 새로 쓰지 않는다.
+- **장치마다 생김새를 그 일에서 끌어낸다**(2026.11.30 주인님 지정: 「모든 기믹을 원형 안에 육각성으로 때우려고?」): 마법진(원 + 육각성)을 만능 장식으로 쓰지 않는다. 각인대 = 룬 프레스(금속 활자·황동판·유압 램·계기), 던전 문 = 금고형 철문(열쇠마다 빗장), 봉인된 둥지 = 격리 구역·캡슐, 판서 = 홀로그램 칠판. 새 장치(LAB 등)도 그 장치가 하는 일의 기계·도구에서 모양을 가져온다.
 - **역사판 화면 구조를 색만 바꿔 재사용하지 않는다**(2026.11.30 주인님 지정): RPG에 필요한 타이틀·메뉴·전투는 RPG 화면으로 새로 짓는다. 타이틀 메뉴는 상자(세운 직사각형 창)에 넣지 않는다 — 로고 아래 상자 없는 세로 메뉴, 오른쪽은 타이틀 일러스트 자리(16:9, 주제는 오른쪽, 왼쪽 3분의 1 비움). 「문제 읽고 보기 고르기」를 전투의 중심에 두지 않는다(보기는 6단 실전 약점 찌르기에만). **오르페이아 그림은 새로 뽑을 예정** — UI에 기존 스탠딩을 쓰지 않는다.
 
 ## 그림·소리
