@@ -1,0 +1,201 @@
+{
+ "_comment": "율령 차분 시험(2026.11.30) — 오르페이아로 층 차분이 NAI로 되는지 확인한 주문. 율령 캐릭터가 정해지면 이 틀을 복사해 쓴다. 좌표는 832×1216 캔버스 픽셀(본체를 먼저 뽑아 보고 정한다).",
+ "id": "test-orpheia",
+ "out": "assets/named/c04",
+ "seed": 161008233,
+ "size": [
+  832,
+  1216
+ ],
+ "prompt": "1girl, solo, large breasts, white hair, very long hair, straight hair, green eyes, maid headdress, green ribbon, hair ribbon, maid, black dress, long sleeves, white apron, frilled apron, green bowtie, emerald brooch, black thighhighs, black boots",
+ "face": "smug, smirk",
+ "baseFace": "smug",
+ "tail": "standing, full body, front view, symmetrical pose, arms at sides, looking at viewer, simple background, white background",
+ "clean": [
+  [
+   140,
+   270,
+   270,
+   370
+  ]
+ ],
+ "armor": {
+  "head": [
+   [
+    [
+     [
+      318,
+      14
+     ],
+     [
+      492,
+      14
+     ],
+     [
+      498,
+      104
+     ],
+     [
+      472,
+      116
+     ],
+     [
+      340,
+      116
+     ],
+     [
+      312,
+      104
+     ]
+    ]
+   ],
+   "fantasy armor, ornate silver mechanical helmet headpiece with cyan glowing runes"
+  ],
+  "armL": [
+   [
+    [
+     222,
+     396,
+     306,
+     566
+    ]
+   ],
+   "fantasy armor, silver armored gauntlet on forearm with cyan glowing runes"
+  ],
+  "armR": [
+   [
+    [
+     530,
+     396,
+     614,
+     566
+    ],
+    [
+     590,
+     560,
+     656,
+     646
+    ]
+   ],
+   "fantasy armor, silver armored gauntlet on forearm and armored hand with cyan glowing runes"
+  ],
+  "waist": [
+   [
+    [
+     288,
+     348,
+     532,
+     452
+    ]
+   ],
+   "fantasy armor, silver armored corset waist plate with cyan glowing runes"
+  ],
+  "legs": [
+   [
+    [
+     336,
+     752,
+     476,
+     1000
+    ]
+   ],
+   "fantasy armor, silver armored greaves on shins with cyan glowing runes"
+  ]
+ },
+ "faceBox": [
+  [
+   360,
+   112,
+   480,
+   224
+  ]
+ ],
+ "faces": {
+  "angry": "angry, furrowed brow, open mouth, clenched teeth",
+  "hurt": "pain, wince, one eye closed, tears, open mouth",
+  "shy": "blush, embarrassed, looking away, wavy mouth, flustered",
+  "calm": "gentle smile, closed eyes, peaceful",
+  "normal": "neutral expression, closed mouth"
+ },
+ "tears": [
+  [
+   [
+    [
+     16,
+     616,
+     816,
+     1056
+    ]
+   ],
+   "torn clothes, torn skirt, ripped skirt hem, frayed fabric"
+  ],
+  [
+   [
+    [
+     264,
+     226,
+     568,
+     352
+    ]
+   ],
+   "torn clothes, torn skirt, torn sleeves, exposed shoulders, black bra, cleavage"
+  ],
+  [
+   [
+    [
+     296,
+     352,
+     544,
+     600
+    ]
+   ],
+   "torn clothes, torn skirt, torn sleeves, black bra, torn apron, midriff, navel, black panties"
+  ]
+ ],
+ "named_art": {
+  "name": "(시험) 오르페이아 율령",
+  "size": [
+   832,
+   1216
+  ],
+  "body": "body_t{t}.webp",
+  "face": "face_{f}.webp",
+  "faces": [
+   "normal",
+   "smug",
+   "angry",
+   "hurt",
+   "shy",
+   "calm"
+  ],
+  "armor": "armor_{s}.webp",
+  "hot": {
+   "head": [
+    50,
+    5
+   ],
+   "armL": [
+    31,
+    40
+   ],
+   "armR": [
+    68,
+    40
+   ],
+   "waist": [
+    50,
+    33
+   ],
+   "legs": [
+    50,
+    72
+   ],
+   "core": [
+    50,
+    25
+   ]
+  }
+ },
+ "baseExtra": "fully clothed, black dress buttoned up to the neck covering chest",
+ "baseImage": "tools/nai-layers/test-orpheia-base.png"
+}

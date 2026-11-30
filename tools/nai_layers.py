@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""율령 그림 차분(층) 만들기 — NAI는 층을 주지 않으므로 「한 장 + 인페인트」로 만든다(2026.11.30 시험으로 확인).
+
+python3 tools/nai_layers.py tools/nai-layers/<이름>.json          # 전부
+python3 tools/nai_layers.py tools/nai-layers/<이름>.json --only faces armor   # 일부(base·clean·armor·faces·tears)
+본체는 먼저 뽑아 보고 마음에 드는 것을 baseImage로 고정한 뒤 좌표(마스크)를 그 그림에 맞춰 적는 것이 안전하다.
+
+순서와 요령(시험에서 얻은 것):
+ 1. base  : 갑주 **없는** 본체를 txt2img로(흰 배경, 본체에만 baseExtra — 예: 옷을 다 갖춰 입은 상태. 화풍에 nsfw가 있어 적지 않으면 노출될 수 있다). 갑주는 나중에 덧그린다 — 인페인트로 갑주를 「지우면」 주변 맥락 때문에 다시 그려진다.
+ 2. clean : 서명·글자 같은 군더더기를 인페인트로 지운다(선택).
+ 3. armor : 부위마다 본체 위에 갑주를 덧그려(각각 따로) 그 영역만 층으로 → armor_<부위>.webp
+ 4. faces : 얼굴 영역만 표정마다 다시 그려 층으로 → face_<표정>.webp (기준 표정 = 본체 그대로)
+ 5. tears : 본체에 찢어짐을 차례로 쌓는다 → body_t0~t3.webp(얼굴 영역은 건드리지 않는다)
+ · 인페인트 모델은 nai-diffusion-5-full-medium-inpainting(일반 모델은 infill을 거절).
+ · **마스크는 8px 격자에 맞춘다** — 격자에 걸친 칸은 반투명 초록으로 돌아온다(이 도구가 자동으로 맞춤).
+ · **인페인트 프롬프트는 그림 전체의 설명**으로(부위 설명만 넣으면 그 칸 안에 작은 그림을 통째로 그린다). 부위 프롬프트는 전체 설명에 더한다.
+ · 결과는 원본과 부드러운 마스크로 직접 합성한다(경계 자국 없음). 흰 배경은 테두리에서 이어진 흰 칸을 따서 투명으로.
+ · 같은 캔버스·같은 원점이라 engine/lawart.js가 그대로 겹쳐 쌓는다. 끝나면 data/named-art.js에 목록을 적는다.
+"""
+import argparse, base64, io, json, random, subprocess, sys, time, zipfile
+from pathlib import Path
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+sys.path.insert(0, str(Path(__file__).parent))
+from nai import STYLE, MEDIUM_UC, generate, sanitize_prompt
+
+ROOT = Path(__file__).resolve().parents[1]
+INPAINT = "nai-diffusion-5-full-medium-inpainting"
+NEG_EXTRA = "text, sign, signboard, label, sticker, english text, japanese text, speech bubble, frame, border, signature"
+
+
+def b64(im):
+    b = io.BytesIO(); im.save(b, "PNG"); return base64.b64encode(b.getvalue()).decode()
+
+
+def infill(img, mask, prompt, seed):
+    W, H = img.size; full = f"{STYLE['style']}, {sanitize_prompt(prompt)}"
+    neg = (MEDIUM_UC if "nsfw" in full.lower() else f"nsfw, {MEDIUM_UC}") + ", " + NEG_EXTRA
+    cap = lambda t: {"caption": {"base_caption": t, "char_captions": []}, "use_coords": False, "use_order": True, "legacy_uc": False}
+    p = {"params_version": 4, "width": W, "height": H, "scale": STYLE["scale"], "sampler": "k_euler_ancestral", "steps": 14, "n_samples": 1, "seed": seed,
+         "ucPreset": 2, "qualityToggle": True, "noise_schedule": "karras", "negative_prompt": neg, "v4_prompt": cap(full), "v4_negative_prompt": cap(neg),
+         "image": b64(img.convert("RGB")), "mask": b64(mask.convert("L")), "strength": 1.0, "noise": 0.0, "add_original_image": False,
+         "cfg_rescale": 0, "legacy_uc": False, "extra_noise_seed": seed}
+    body = json.dumps({"input": full, "model": INPAINT, "action": "infill", "parameters": p})
+    for k in range(6):
+        r = subprocess.run(["curl", "-sS", "-X", "POST", "https://image.novelai.net/ai/generate-image", "-H", "Content-Type: application/json",
+                            "--data-binary", "@-", "-w", "\n%{http_code}"], input=body.encode(), capture_output=True, timeout=240)
+        data, _, code = r.stdout.rpartition(b"\n")
+        if code == b"200":
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                time.sleep(3); return Image.open(io.BytesIO(z.read(z.namelist()[0]))).convert("RGB")
+        print("  다시:", code.decode(), data[:120]); time.sleep(10 * (k + 1))
+    sys.exit("인페인트 실패")
+
+
+def mask(size, shapes):
+    """shapes: [[x0,y0,x1,y1] 사각형 | [[x,y],…] 다각형] → 8px 격자에 맞춘 마스크"""
+    W, H = size; m = Image.new("L", size, 0); d = ImageDraw.Draw(m)
+    for s in shapes:
+        if isinstance(s[0], (int, float)): d.rectangle(s, fill=255)
+        else: d.polygon([tuple(p) for p in s], fill=255)
+    small = m.resize((W // 8, H // 8), Image.BOX).point(lambda v: 255 if v > 0 else 0)
+    return small.resize(size, Image.NEAREST)
+
+
+def soft(m, r): return m.filter(ImageFilter.GaussianBlur(r))
+
+
+def fg(img):
+    """흰 배경 따기: 테두리에서 이어진 거의 흰 칸(세 채널 ≥ 240)을 배경으로"""
+    rgb = img.convert("RGB"); W, H = rgb.size
+    r, g, b = [c.point(lambda v: 255 if v >= 240 else 0) for c in rgb.split()]
+    m = ImageChops.multiply(ImageChops.multiply(r, g), b)
+    for s in [(0, 0), (W - 1, 0), (0, H - 1), (W - 1, H - 1), (W // 2, 0), (W // 2, H - 1), (0, H // 2), (W - 1, H // 2)]:
+        if m.getpixel(s) == 255: ImageDraw.floodfill(m, s, 128)
+    bg = m.point(lambda v: 255 if v == 128 else 0)
+    return ImageChops.invert(bg.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2)))
+
+
+def save_layer(img, alpha, path):
+    im = img.convert("RGBA"); im.putalpha(ImageChops.multiply(alpha, fg(img))); im.save(path, "WEBP", quality=90)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("spec"); ap.add_argument("--only", nargs="*")
+    a = ap.parse_args(); S = json.loads(Path(a.spec).read_text(encoding="utf-8"))
+    out = ROOT / S["out"]; work = ROOT / "assets/gen" / S["id"]; out.mkdir(parents=True, exist_ok=True); work.mkdir(parents=True, exist_ok=True)
+    do = lambda k: not a.only or k in a.only
+    seed = S.get("seed") or random.randint(1, 2**32 - 1)
+    P = lambda extra="", face=None: ", ".join(x for x in [S["prompt"], extra, face or S.get("face", ""), S.get("tail", "")] if x)
+    W, H = S.get("size", [832, 1216])
+    base_p = work / "base.png"
+    if S.get("baseImage"):   # 이미 뽑아 둔 본체를 쓴다(고른 그림을 고정)
+        Image.open(ROOT / S["baseImage"]).convert("RGB").save(base_p)
+    elif do("base") or not base_p.exists():
+        bp = ", ".join(x for x in [S.get("baseExtra", ""), S["prompt"], S.get("face", ""), S.get("tail", "")] if x)   # 옷차림 지시는 맨 앞에(뒤에 두면 약하다)
+        base_p.write_bytes(generate(bp, W, H, seed, STYLE["model"])); print("본체", seed)
+    body = Image.open(base_p).convert("RGB")
+    if S.get("clean") and (do("clean") or not (work / "clean.png").exists()):
+        m = mask(body.size, S["clean"]); body = Image.composite(infill(body, m, P(), seed), body, soft(m, 6)); body.save(work / "clean.png"); print("군더더기 지움")
+    elif (work / "clean.png").exists(): body = Image.open(work / "clean.png").convert("RGB")
+    if do("armor"):
+        for s, (shapes, p) in S.get("armor", {}).items():
+            m = mask(body.size, shapes); save_layer(infill(body, m, P(p), seed), soft(m, 5), out / f"armor_{s}.webp"); print("갑주", s)
+    if do("faces"):
+        fm = mask(body.size, S["faceBox"]); sm = soft(fm, 8)
+        save_layer(body, sm, out / f"face_{S.get('baseFace', 'smug')}.webp")
+        for f, p in S.get("faces", {}).items():
+            save_layer(infill(body, fm, P("", p), seed), sm, out / f"face_{f}.webp"); print("표정", f)
+    if do("tears"):
+        t = body; t.convert("RGBA").save(work / "body_t0.png"); im = t.convert("RGBA"); im.putalpha(fg(t)); im.save(out / "body_t0.webp", "WEBP", quality=90)
+        for n, (shapes, p) in enumerate(S.get("tears", []), 1):
+            m = mask(t.size, shapes); t = Image.composite(infill(t, m, P(p), seed + n), t, soft(m, 6))
+            im = t.convert("RGBA"); im.putalpha(fg(t)); im.save(out / f"body_t{n}.webp", "WEBP", quality=90); print("찢어짐", n)
+    print("끝 →", out, "(data/named-art.js에 목록을 적는다)")
+
+
+if __name__ == "__main__":
+    main()

@@ -23,3 +23,5 @@
 //
 //  층 순서(아래 → 위): body → armorBroken → armor → core → face. 표정은 전투 반응으로 잠깐 바뀐다(맞으면 hurt, 주인님이 틀리면 smug).
 window.NAMED_ART = window.NAMED_ART || {};
+// 시험(2026.11.30): 율령 캐릭터가 정해지기 전, 층 차분이 NAI로 되는지 오르페이아로 확인한 세트(tools/nai_layers.py + tools/nai-layers/test-orpheia.json). 진짜 율령 그림이 오면 갈아 끼운다.
+window.NAMED_ART.c04 = {"name": "(시험) 오르페이아 율령", "size": [832, 1216], "body": "body_t{t}.webp", "face": "face_{f}.webp", "faces": ["normal", "smug", "angry", "hurt", "shy", "calm"], "armor": "armor_{s}.webp", "hot": {"head": [50, 5], "armL": [31, 40], "armR": [68, 40], "waist": [50, 33], "legs": [50, 72], "core": [50, 25]}};
