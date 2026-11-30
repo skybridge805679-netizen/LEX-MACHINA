@@ -1,8 +1,9 @@
 'use strict';
 // 타이틀 — RPG 첫 화면: 새 모험 · 이어하기 · 불러오기 · 훈련장 · 도감 · 설정 · 기록실(스토리 확정 전 VN 시험본)
-//  모양(2026.11.30 주인님 지정: 왼쪽에 세운 직사각형 메뉴는 쓰지 않는다): 화면 가운데 술식진, 그 둘레에 메뉴 문장(紋章)이 고리로 돈다.
-//  ←/→(↑/↓)로 고리를 돌리면 고른 문장이 아래 정면으로 와서 커지고, 그 밑 명판에 이름·설명이 뜬다. Enter로 들어간다.
-//  인물 그림은 새로 뽑을 예정이라 쓰지 않는다(그림이 생기면 술식진 뒤에 세운다).
+//  모양(2026.11.30 주인님 지정): 왼쪽 위 로고 + 그 아래 상자 없는 세로 메뉴(◆ 커서, 왼쪽 룬 레일) · 오른쪽은 타이틀 일러스트 자리.
+//   - 일러스트 assets/cg_title_mech.webp(새로 뽑을 예정)가 있으면 화면 전체에 깔고 왼쪽을 어둡게 덮어 글자를 살린다(.has-art).
+//   - 없으면 오른쪽에 술식진이 그 자리를 채운다. 기존 오르페이아 스탠딩은 쓰지 않는다.
+//   - 마우스를 움직이면 그림·술식진이 살짝 따라 움직인다(시차).
 //  훈련장: 지역(과목) → 종족(개념)을 고르면 그 종족 몬스터와 연달아 싸운다(게임 진행과 따로 — 랭크 없음, 지면 훈련 종료).
 const Title=(()=>{
 let sel=0,view='main';
@@ -17,18 +18,21 @@ const items=()=>[
  {k:'cfg',t:'설정',e:'CONFIG',g:'⚙',d:'소리·대사 속도'},
  {k:'lab',t:'기록실',e:'ARCHIVE',g:'✎',d:'스토리 확정 전 VN 시험본'},
 ];
-let rot=90;   // 고리 회전(도). 고른 문장이 90°(아래 정면)에 오게 누적으로 돌린다
+const ART='cg_title_mech';
 function show(){
- view='main';rot=90-sel*360/items().length;RPG.scene='title';RPG.handler=keys;Field.stop?.();BGM.play('bgm_title');document.body.classList.add('vn-mode');
+ view='main';RPG.scene='title';RPG.handler=keys;Field.stop?.();BGM.play('bgm_title');document.body.classList.add('vn-mode');
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
- const last=RPG.lastSave(),r=last?last.rank:'—';
+ const last=RPG.lastSave();
  $('#main').innerHTML=`<section class="tt" aria-label="타이틀">
-  <div class="tt-bg"><svg class="tt-circle" viewBox="0 0 600 600">${circle()}</svg><div class="tt-formulas">${FORMULAS.map((f,i)=>`<span style="--i:${i};left:${(i*37)%92+4}%;animation-delay:${-i*2.3}s">${esc(f)}</span>`).join('')}</div></div>
-  <div class="tt-logo"><small>MAGITECH ENGINEERING · 機械工學</small><h1>공학 오르페이아</h1><p>마력 0의 지구인, 공학으로 살아남기</p></div>
-  <nav class="tt-ring-wrap" aria-label="메뉴"><div class="tt-ring" id="ttRing"></div></nav>
-  <div class="tt-plate" id="ttPlate"></div>
-  <footer class="tt-foot"><span>${last?`최근 기록 · ${esc(last.label)} · 랭크 ${esc(r)}`:'기록 없음'}</span><span>문제 몬스터 ${(window.QS||[]).length}마리 · 영창 카드 ${(window.CARDS||[]).length}장</span></footer>
+  <div class="tt-bg"><svg class="tt-circle" viewBox="0 0 600 600">${circle()}</svg><div class="tt-formulas">${FORMULAS.map((f,i)=>`<span style="left:${(i*37)%92+4}%;animation-delay:${-i*2.3}s">${esc(f)}</span>`).join('')}</div></div>
+  <div class="tt-art"><img src="${asset(ART+'.webp')}" alt=""></div><div class="tt-shade"></div><div class="tt-sparks">${[...Array(18)].map((_,i)=>`<i style="left:${(i*53)%100}%;animation-delay:${-i*.9}s;animation-duration:${6+(i%5)}s"></i>`).join('')}</div>
+  <div class="tt-logo"><small>MAGITECH ENGINEERING · 機械工學</small><h1>공학 오르페이아</h1><p>마력 0의 지구인, 공학으로 살아남기</p><i class="tt-circuit"></i></div>
+  <nav class="tt-menu" id="ttMenu" aria-label="메뉴"></nav>
+  <footer class="tt-foot"><span>${last?`최근 기록 · ${esc(last.label)} · 랭크 <b>${esc(last.rank)}</b>`:'기록 없음'}</span><span>↑↓ 고르기 · Enter 결정</span><span>문제 몬스터 ${(window.QS||[]).length}마리 · 영창 카드 ${(window.CARDS||[]).length}장</span></footer>
   <div class="tt-sub" id="ttSub" hidden></div></section>`;
+ const sec=$('.tt'),img=$('.tt-art img');
+ img.onload=()=>sec.classList.add('has-art');img.onerror=()=>img.remove();
+ sec.onmousemove=e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;sec.style.setProperty('--px',x.toFixed(3));sec.style.setProperty('--py',y.toFixed(3));};
  menu();
 }
 function circle(){
@@ -37,20 +41,14 @@ function circle(){
  const runes='ΣΔΩπτσμρηθλω∫∂√∞'.split('').map((c,i,arr)=>{const a=i/arr.length*2*Math.PI;return `<text x="${300+Math.cos(a)*238}" y="${300+Math.sin(a)*238+8}" text-anchor="middle">${c}</text>`;}).join('');
  return `<g class="c1"><circle cx="300" cy="300" r="280"/><circle cx="300" cy="300" r="250"/>${ticks}${runes}</g><g class="c2">${gear}<circle cx="300" cy="300" r="190"/><path d="M300 110 L465 395 L135 395Z"/><path d="M300 490 L135 205 L465 205Z"/></g><g class="c3"><circle cx="300" cy="300" r="120"/><circle cx="300" cy="300" r="60"/><path d="M180 300 H420 M300 180 V420"/></g>`;
 }
-function menu(){const ring=$('#ttRing');if(!ring)return;const it=items(),n=it.length,step=360/n;
- if(it[sel]?.off){sel=it.findIndex(x=>!x.off);rot=90-sel*step;}
- ring.style.setProperty('--rot',rot+'deg');
- if(!ring.children.length){ring.innerHTML=it.map((x,i)=>`<button class="tt-sig" style="--a:${i*step}deg" data-i="${i}" ${x.off?'disabled':''} aria-label="${x.t}"><span class="tt-hex"><i>${x.g}</i></span><em>${x.e}</em></button>`).join('');
-  ring.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===sel)return go(it[i].k);turnTo(i);});}
- ring.querySelectorAll('[data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===sel));
- const x=it[sel];$('#ttPlate').innerHTML=`<small>${x.e}</small><b>${x.t}</b><p>${x.d}</p><span>Enter · 클릭으로 들어가기 &nbsp; ←/→ 고리 돌리기</span>`;}
-// 가장 짧은 쪽으로 돌린다
-function turnTo(i){const n=items().length,step=360/n;let d=(i-sel)%n;if(d>n/2)d-=n;if(d<-n/2)d+=n;sel=i;rot-=d*step;SFX.play('select');menu();}
-function move(dir){const it=items(),n=it.length;let i=sel;do i=(i+dir+n)%n;while(it[i].off);const step=360/n;let d=(i-sel+n)%n;if(dir<0)d-=n;if(d===0)return;sel=i;rot-=d*step;SFX.play('select');menu();}
+function menu(){const m=$('#ttMenu');if(!m)return;const it=items();if(it[sel]?.off)sel=it.findIndex(x=>!x.off);
+ m.innerHTML=it.map((x,i)=>`<button data-k="${x.k}" class="${i===sel?'on':''}" ${x.off?'disabled':''}><i>${x.g}</i><b>${x.t}</b><em>${x.e}</em><small>${x.d}</small></button>`).join('');
+ m.querySelectorAll('[data-k]').forEach((b,i)=>{b.onclick=()=>{sel=i;go(b.dataset.k);};b.onmouseenter=()=>{if(!b.disabled&&sel!==i){sel=i;SFX.play('select');m.querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on',j===i));}};});}
+function move(dir){const it=items(),n=it.length;let i=sel;do i=(i+dir+n)%n;while(it[i].off);if(i===sel)return;sel=i;SFX.play('select');menu();}
 function keys(e){
  if(view!=='main'){if(RPG.isCancel(e)){e.preventDefault();closeSub();}return;}
- if(['ArrowRight','ArrowDown','d','s'].includes(e.key)){e.preventDefault();move(1);}
- else if(['ArrowLeft','ArrowUp','a','w'].includes(e.key)){e.preventDefault();move(-1);}
+ if(['ArrowDown','s'].includes(e.key)){e.preventDefault();move(1);}
+ else if(['ArrowUp','w'].includes(e.key)){e.preventDefault();move(-1);}
  else if(RPG.isOk(e)&&!e.repeat){e.preventDefault();go(items()[sel].k);}
  RPG.held.clear();
 }
