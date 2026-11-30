@@ -32,9 +32,10 @@ function build(k,opts={}){
   // 변주에선 보기 숫자가 맞지 않으므로 마지막 일격 = 답 값 입력
   if(vary&&ph.some(x=>x.type==='spell')&&isFinite(fv))ph.push({type:'input',final:true,val:fv,unit:ans.unit,units:unitChoices(ans.unit),ans});
   else ph.push({type:'choice',final:true,test:b.test,ans});
- }else if(q.r==='연습'&&q.calc){const vals=vary&&q.vary?pickVary(q.vary):null;let v;
+ }else if(q.r==='연습'&&q.calc){   // 원문은 q.def(기본 숫자), 변주는 q.vary 범위에서
+  const vals=vary&&q.vary?pickVary(q.vary):(q.def||null);let v;
   try{v=vals?Function(...Object.keys(vals),'"use strict";return ('+q.calc+')')(...Object.values(vals)):Function('"use strict";return ('+q.calc+')')();}catch{v=NaN;}
-  const unit=String(q.ch[q.a-1]).replace(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*/,'').trim();ph.push({type:'input',val:v,unit,units:unitChoices(unit),vtext:vals?fillText(q.q,vals):null});}
+  const unit=String(q.ch[q.a-1]).replace(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*/,'').trim();ph.push({type:'input',val:v,unit,units:unitChoices(unit),vtext:vals?fillText(q.q,vals):null,vvals:vals});}
  else ph.push({type:'choice',ans:directAns(q)});
  return ph;
 }

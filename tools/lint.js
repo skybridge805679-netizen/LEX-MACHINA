@@ -63,7 +63,12 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
     if (q.src && !seen.has(q.src) && !QS.some(x => `${x.r}-${x.n}` === q.src)) E(k, `분해 기출의 원래 문항 ${q.src}이(가) 없다`);
     if (q.kind === 'calc') {
       if (!q.calc) { E(k, '계산 문제인데 calc(정답 재계산 식)가 없다'); continue; }
-      let v; try { v = vm.runInNewContext(q.calc, { Math }); } catch (e) { E(k, `calc 식 오류: ${e.message}`); continue; }
+      // 재영창 변주(q.vary: {이름:[최소,최대,간격]}, 원문 숫자는 q.def): 원문으로 정답을 다시 계산하고, 범위 안 몇 값에서도 식이 유한한지
+      if (q.vary) { if (!q.def) { E(k, 'vary가 있는데 def(원문 숫자)가 없다'); continue; }
+        for (const n of Object.keys(q.vary)) if (!(n in q.def)) E(k, `vary의 ${n}이 def에 없다`);
+        for (let t = 0; t < 5; t++) { const o = {}; for (const [n, [a, b, st]] of Object.entries(q.vary)) o[n] = a + (st || 1) * Math.floor(Math.random() * (Math.round((b - a) / (st || 1)) + 1));
+          let x; try { x = vm.runInNewContext(q.calc, { Math, ...o }); } catch (e) { x = NaN; } if (!isFinite(x)) { E(k, `vary 값 ${JSON.stringify(o)}에서 calc가 계산되지 않는다`); break; } } }
+      let v; try { v = vm.runInNewContext(q.calc, { Math, ...(q.def || {}) }); } catch (e) { E(k, `calc 식 오류: ${e.message}`); continue; }
       const m = String(q.ch[q.a - 1] || '').replace(/,/g, '').match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/i);
       if (!m) { E(k, `정답 보기에서 숫자를 못 읽음: ${q.ch[q.a - 1]}`); continue; }
       const want = +m[0]; if (Math.abs(v - want) > Math.max(1e-9, Math.abs(want) * 0.005)) E(k, `정답 재계산 불일치: calc=${v}, 정답 보기=${want}`);
