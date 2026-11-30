@@ -41,7 +41,7 @@ const NAMES = new Set(Object.values(CAST).map(c => c.name));
 
 // ── 3. 데이터
 const W_ = {}; const load = f => vm.runInNewContext(fs.readFileSync(rel(f), 'utf8'), { window: W_, console });
-['data/qs.js', 'data/drills.js', 'data/figures.js', 'data/concepts.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
+['data/qs.js', 'data/drills.js', 'data/figures.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
 fs.readdirSync(rel('data/core-notes')).forEach(f => load('data/core-notes/' + f));
 const QKEYS = new Set((W_.QS || []).map(q => `${q.r}-${q.n}`));
 const NOTES = new Set((W_.CORE_NOTES || []).map(n => n.id));
@@ -74,6 +74,23 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
   for (const c of C) for (const p of c.pre || []) if (!CID.has(p)) E('data/concepts.js', `${c.id}의 선수 개념 ${p}이(가) 없다`);
   const state = {}; const dfs = (id, path) => { if (state[id] === 2) return; if (state[id] === 1) { E('data/concepts.js', `선수 관계 순환: ${[...path, id].join(' → ')}`); return; } state[id] = 1; for (const p of byId[id]?.pre || []) dfs(p, [...path, id]); state[id] = 2; };
   C.forEach(c => dfs(c.id, []));
+  // 마디 순서: 선수 개념은 같은 마디이거나 앞 마디여야 한다(학습-설계 §3).
+  const pk = p => p.split('-').map(Number), before = (a, b) => { const [x, y] = pk(a), [u, v] = pk(b); return x < u || (x === u && y <= v); };
+  for (const c of C) for (const p of c.pre || []) if (byId[p] && !before(byId[p].part, c.part)) E('data/concepts.js', `${c.id}(${c.part})의 선수 개념 ${p}(${byId[p].part})가 뒤 마디에 있다`);
+  for (const c of C) { if (!(W_.PARTS || {})[c.part]) E('data/concepts.js', `${c.id}의 마디 ${c.part} 이름이 PARTS에 없다`); if (!['calc', 'concept', 'mixed'].includes(c.kind)) E('data/concepts.js', `${c.id}의 kind ${c.kind}`); }
+  // 계단표: 개념마다 한 칸, 필수 칸, LAB·실수 태그가 정의돼 있는지
+  const ST = W_.STAIRS || {};
+  for (const c of C) { const s = ST[c.id]; if (!s) { E('data/stairs.js', `계단표에 ${c.id}가 없다`); continue; }
+    for (const f of ['can', 'feel', 'talk', 'read']) if (!s[f]) E('data/stairs.js', `${c.id}.${f}가 비었다`);
+    if (s.lab && !(W_.LABS || {})[s.lab]) E('data/stairs.js', `${c.id}의 LAB ${s.lab}이(가) LABS에 없다`);
+    for (const m of s.miss || []) if (!(W_.MISTAKES || {})[m]) E('data/stairs.js', `${c.id}의 실수 태그 ${m}이(가) MISTAKES에 없다`); }
+  for (const k of Object.keys(ST)) if (!CID.has(k)) E('data/stairs.js', `개념 목록에 없는 ${k}`);
+  // 문항-개념 표·배정표: 개념 id가 있는지, 배정이 겹치지 않는지
+  for (const [k, c] of Object.entries(W_.QMAP || {})) if (!CID.has(c)) E('data/qmap.js', `${k} → 없는 개념 ${c}`);
+  const used = new Map();
+  for (const [c, p] of Object.entries((W_.PLAN || {}).concepts || {})) { if (!CID.has(c)) E('data/plan.js', `없는 개념 ${c}`);
+    for (const k of [p.split, ...(p.real || []), ...(p.review || []).map(x => x[0]), ...(p.spare || [])].filter(Boolean)) { if (used.has(k)) E('data/plan.js', `${k}가 ${used.get(k)}와 ${c}에 두 번 배정`); used.set(k, c); if (W_.QMAP && W_.QMAP[k] !== c) E('data/plan.js', `${k}의 개념이 qmap(${W_.QMAP[k]})과 다르다(${c})`); } }
+  if (W_.PLAN && (W_.QMAP && Object.keys(W_.QMAP).length) && used.size + 180 !== Object.keys(W_.QMAP).length) W('data/plan.js', `배정 ${used.size} + 예약 180 ≠ 문항 ${Object.keys(W_.QMAP).length} → python3 tools/plan_stairs.py`);
   for (const n of W_.CORE_NOTES || []) for (const m of n.match || []) if (!CID.has(m) && !seen.has(m)) W('data/core-notes', `${n.id}의 match ${m}이(가) 개념 id도 문항 키도 아니다`);
   for (const [k, f] of Object.entries(W_.QUESTION_FIGURES || {})) for (const src of [f.src, f.exp, ...(f.choices || []).map(c => c.src)].filter(Boolean)) if (!fs.existsSync(rel(src))) E('data/figures.js', `${k} 그림 파일 없음 ${src}`);
 }
