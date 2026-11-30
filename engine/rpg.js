@@ -42,7 +42,7 @@ function dex(key,what){const d=records.dex||(records.dex={});const r=d[key]||(d[
 // ── 세이브 포인트(그 밖에서는 저장하지 않는다 — 퀵 세이브로 게임 오버를 피해 가지 못하게)
 function snap(label){return {g:JSON.parse(JSON.stringify(G)),time:Date.now(),label:label||mapName(),rank:rank().name};}
 function mapName(){return (window.MAPS||{})[G?.map]?.name||'';}
-function savePoint(label){meta.point=snap(label);persist();}
+function savePoint(label){if(G?.training)return;meta.point=snap(label);persist();}
 function saveSlot(slot){meta.slots[slot]=snap();meta.point=meta.slots[slot];persist();SFX.play('save');}
 function loadSnap(s){if(!s)return toast('불러올 기록이 없어요.');G=JSON.parse(JSON.stringify(s.g));G.hp=Math.max(1,G.hp);enterPlace();}
 function enterPlace(){if(G.map)Field.enter();else World.enter();}
@@ -56,7 +56,7 @@ function gameOver(){
  $('#main').innerHTML=`<section class="rpg-over"><div><small>GAME OVER</small><h2>집중력이 바닥났어요</h2>
   <p>마지막 세이브 포인트(${esc(meta.point?.label||'처음')})로 돌아가요.<br>맵의 위치·HP·그 뒤에 쓰러뜨린 몬스터는 되돌아가지만, <b>풀이 기록과 도감은 그대로 남아요.</b></p>
   <div class="rpg-over-btns"><button class="primary" data-r>세이브 포인트에서 다시</button><button class="quiet" data-t>타이틀로</button></div></div></section>`;
- $('[data-r]').onclick=()=>loadSnap(meta.point||{g:fresh()});$('[data-t]').onclick=()=>VN.title();
+ $('[data-r]').onclick=()=>loadSnap(meta.point||{g:fresh()});$('[data-t]').onclick=()=>Title.show();
  handler=e=>{if(e.key==='Enter'||e.key===' ')$('[data-r]').click();};}
 function stopAll(){Field.stop?.();handler=null;held.clear();}
 
@@ -121,25 +121,16 @@ async function savePrompt(){G.hp=G.hpMax;Field.hud?.();savePoint();SFX.play('cle
 function vn(id,label){return new Promise(ok=>{const back=scene;scene='vn';Field.stop?.();held.clear();
  VN.scene(id,label,G.flags,flags=>{G.flags={...G.flags,...flags};scene=back;if(back==='world')World.enter();else Field.enter();ok();});});}
 
-// ── 메뉴(필드·월드맵에서 Esc/X): 상태·마도서·도감·타이틀
-function menu(){return new Promise(ok=>{const prev=handler;const box=layer();let tab='status';
- const r=rank();
- const panes={
-  status:()=>`<h3>상철</h3><div class="rpg-stat"><span>집중력(HP)</span><b>${G.hp} / ${G.hpMax}</b></div><div class="rpg-stat"><span>MP</span><b>0 <small>(마력 없음 — 공학으로 싸운다)</small></b></div>
-   <div class="rpg-stat"><span>모험가 랭크</span><b>${r.name} <small>${r.pts}점${r.next?` · ${r.nextName}까지 ${r.next-r.pts}`:''}</small></b></div>
-   <div class="rpg-stat"><span>쓰러뜨린 몬스터</span><b>${Object.keys(G.defeated).length} <small>(첫 시도 ${Object.values(G.defeated).filter(Boolean).length})</small></b></div>
-   <div class="rpg-stat"><span>마지막 세이브 포인트</span><b>${esc(meta.point?.label||'—')}</b></div>`,
-  cards:()=>{const cs=cards(),by={};for(const c of cs)(by[c.type]||(by[c.type]=[])).push(c);const T={spell:'술식',convert:'변환',truename:'진명',support:'보조',ability:'능력'};
-   return cs.length?Object.entries(by).map(([t,l])=>`<h4>${T[t]||t} ${l.length}</h4><div class="rpg-cardlist">${l.slice(0,60).map(c=>`<span title="${esc(c.note||'')}">${esc(c.name)}${c.lhs?` <code>${esc(Battle.front(c))}</code>`:''}</span>`).join('')}${l.length>60?`<span>…외 ${l.length-60}</span>`:''}</div>`).join(''):'<p>아직 새긴 영창 카드가 없어요.</p>';},
-  dex:()=>{const d=records.dex||{},ks=Object.keys(d);return ks.length?`<p>만난 몬스터 ${ks.length} · 쓰러뜨린 적 있는 몬스터 ${ks.filter(k=>d[k].beat).length} <small>(도감은 게임 오버에도 남아요)</small></p><div class="rpg-cardlist">${ks.slice(-80).map(k=>`<span>${esc(Battle.title(k))} <small>Lv${level(k)}</small>${d[k].beat?' ✓':''}</span>`).join('')}</div>`:'<p>아직 만난 몬스터가 없어요.</p>';},
- };
- const draw=()=>{box.innerHTML=`<div class="rpg-menu"><nav>${[['status','상태'],['cards','마도서'],['dex','도감']].map(([k,v])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${v}</button>`).join('')}<button data-title>타이틀로</button><button data-close>닫기 ✕</button></nav><div class="rpg-menu-body">${panes[tab]()}</div><p class="rpg-hint">←/→ 탭 · Esc 닫기 · 저장은 맵의 세이브 포인트(◆)에서</p></div>`;
-  box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw();});
-  box.querySelector('[data-close]').onclick=done;box.querySelector('[data-title]').onclick=()=>{if(confirm('타이틀로 갈까요? 마지막 세이브 포인트 뒤의 진행은 사라져요.')){done();stopAll();scene=null;VN.title();}};};
- const done=()=>{box.innerHTML='';handler=prev;ok();};
- handler=e=>{e.preventDefault();const t=['status','cards','dex'];if(isCancel(e))return done();if(e.key==='ArrowRight')tab=t[(t.indexOf(tab)+1)%3];else if(e.key==='ArrowLeft')tab=t[(t.indexOf(tab)+2)%3];else return;held.clear();draw();};
- draw();});}
+// ── 메뉴(필드·월드맵에서 Esc/X): engine/menu.js
+function menu(){return PauseMenu.open();}
+function toTitle(){stopAll();scene=null;Title.show();}
+// 훈련장: 저장하지 않는 진행 상태(모든 카드)
+function training(){G={...fresh(),cards:['*'],training:true};}
+function saves(){return [{id:'point',snap:meta.point},...SLOTS.map(s=>({id:s,snap:meta.slots[s]||null}))];}
+function loadSlot(id){loadSnap(id==='point'?meta.point:meta.slots[id]);}
+function lastSave(){return [meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time)[0]||null;}
+function lastPoint(){return meta.point?.label||'';}
 
-return {state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
+return {toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
  get scene(){return scene;},set scene(v){scene=v;},get handler(){return handler;},set handler(v){handler=v;},held,isOk,isCancel,layer,HP_MAX,fill};
 })();

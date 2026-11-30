@@ -157,8 +157,12 @@ function drawEvent(e,now){
  if(e.kind==='door'){ctx.fillStyle='rgba(255,230,150,.12)';ctx.fillRect(x+6,y+6,T-12,T-12);return;}
 }
 // 심볼 몬스터: 그림이 생기기 전까지는 덩어리 + 종족(개념) 첫 글자. 등급(보스·네임드)은 모양으로 구분
+// 심볼 몬스터: 전투와 같은 생성 그림(engine/monster-art.js)을 SVG → 이미지로 한 번 만들어 둔다
+const ART={};
+function art(q){if(ART[q])return ART[q];const i=Battle.info(q),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(MonsterArt.svg(q,{subj:i.subj,tier:i.tier,glyph:Battle.glyph(q)}).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" '));return ART[q]=img;}
 function drawMon(m,now){
  const x=m.px,y=m.py,info=Battle.info(m.q),b=Math.sin(now/220+m.hx)*2,big=info.tier==='boss';
+ const im=art(m.q);if(im.complete&&im.naturalWidth){const s=big?T*2:info.tier==='named'?T*1.6:T*1.35;ctx.drawImage(im,x+T/2-s/2,y+T-s*.92+b,s,s);if(performance.now()<m.stun){ctx.fillStyle='#ffe066';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('✦ ✦',x+24,y-s*.5);}return;}
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x+24,y+42,big?20:14,5,0,0,7);ctx.fill();
  ctx.fillStyle=lvColor(info.lv);ctx.beginPath();
  if(big){ctx.moveTo(x+4,y+40);ctx.lineTo(x+10,y+6+b);ctx.lineTo(x+24,y+16+b);ctx.lineTo(x+38,y+6+b);ctx.lineTo(x+44,y+40);ctx.closePath();}

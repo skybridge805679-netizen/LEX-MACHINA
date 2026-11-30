@@ -835,9 +835,11 @@ const SIDE_MENU=[
  {id:'sp_nights2',icon:'🍼',open:()=>(records.endings||[]).includes('연표의 신부들')},
 ];
 function sideOpen(id){return SIDE_MENU.filter(x=>byId[x.id]&&x.open()&&(!id||x.id===id));}
-function title(){
- if(window.RPG){RPG.scene=null;RPG.handler=null;Field.stop();}
- BGM.play('bgm_title');stopAuto();clearTimeout(typing?.t);typing=null;busy=false;skip=false;auto=false;S=null;Quiz.close();closeDialogs();document.body.classList.add('vn-mode');
+// 타이틀: RPG 타이틀(engine/title.js)로. {legacy:true}면 옛 VN 타이틀(기록실 — 스토리 확정 전 VN 시험본).
+function title(o){
+ if(typeof RPG!=='undefined'){RPG.scene=null;RPG.handler=null;Field.stop();}
+ BGM.play('bgm_title');stopAuto();clearTimeout(typing?.t);typing=null;busy=false;skip=false;auto=false;S=null;sceneCb=null;Quiz.close();closeDialogs();document.body.classList.add('vn-mode');
+ if(typeof Title!=='undefined'&&!o?.legacy)return Title.show();
  const cont=latest(),st=Quiz.stats();backfill();
  const art='cg_title_mech';   // 기계공학판 타이틀 그림이 아직 없으면 아래 onerror가 배경 + 스탠딩으로 바꾼다
  $('#main').innerHTML=`<section class="vn-title"><img class="vn-title-bg vn-title-art" src="${asset(art+'.webp')}" alt=""><img class="vn-emblem-title" src="${asset('emblem_gold.webp')}" alt=""><img class="vn-title-chr" src="${asset('st_orpheia_smile.webp')}" alt=""><div class="vn-title-body"><img class="vn-crest" src="${asset('emblem_gold.webp')}" alt="오르페이아의 문장"><small>機械工學 · 일반기계기사 필기</small><h1><span class="vn-title-brush">공학</span>오르페이아<span>마력 0의 지구인, 공학으로 살아남기</span></h1><span class="vn-seal big">電脳<br>侍女</span>
