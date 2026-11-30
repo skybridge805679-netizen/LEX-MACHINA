@@ -30,6 +30,12 @@ async function winBattle(p) {
   }
   throw new Error('전투가 끝나지 않음');
 }
+// 맵 이벤트 하나를 실행하고 메시지 창을 끝까지 넘긴다 → 지나간 대사들
+async function talk(p, map, id) {
+  await p.evaluate(([m, i]) => { window._said = []; window._done = false; const e = MAPS[m].events.find(x => x.id === i); RPG.run(e.run, { id: m + ':' + i }).then(() => window._done = true); }, [map, id]);
+  for (let n = 0; n < 20 && !(await p.evaluate(() => window._done)); n++) { await wait(250); await p.evaluate(() => { const b = document.querySelector('.rpg-msg'); if (b) { window._said.push(b.textContent); b.click(); } }); }
+  return p.evaluate(() => window._said.join(' / '));
+}
 const S = {
   // 새 게임: 진행 상태 v2 — 파티(상철 + 눈금의 율령)
   async newgame(p, shot) {
@@ -121,6 +127,7 @@ const S = {
     if ((await p.evaluate(() => Encounter.candidates({ concepts: ['stress'] }).length))) throw new Error('각인 전인데 응력 종족이 나옴');
     if (await p.evaluate(() => RPG.test('engraved:stress hunt:stress>=3'))) throw new Error('입구 조건이 처음부터 참');
     await shot('before');
+    if (!(await talk(p, 'test-yard', 'gate')).includes('못 들여보내')) throw new Error('입구 인물이 각인 전 대사를 안 함');
     await p.evaluate(() => { Board.open('stress'); }); await wait(500); await shot('board');
     await p.evaluate(() => document.querySelector('.bo-full [data-x]').click()); await wait(300);
     await p.evaluate(() => { window._e = null; Engrave.open('stress').then(r => window._e = r); }); await wait(600); await shot('name');
@@ -146,6 +153,9 @@ const S = {
     if (await p.evaluate(() => window._r) !== 'win') throw new Error('응력 무리를 못 이김');
     await p.evaluate(() => RPG.hunted('stress', 1));
     if (!(await p.evaluate(() => RPG.test('engraved:stress hunt:stress>=3')))) throw new Error('조건을 다 채웠는데 입구 조건이 거짓');
+    await p.evaluate(() => Field.enter()); await wait(500);
+    const said = await talk(p, 'test-yard', 'gate');
+    if (!said.includes('열쇠') || !(await p.evaluate(() => RPG.test('quest:mine-open')))) throw new Error('입구 인물이 길을 안 비켜 줌: ' + said);
   },
   async duel(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Duel.start('c09', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('hub');

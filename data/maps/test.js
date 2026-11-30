@@ -129,8 +129,12 @@ window.MAPS['test-yard'] = { id: 'test-yard', name: '응력 수련장', bgm: 'bg
     { id: 'board', kind: 'sign', x: 3, y: 1, name: '칠판', run: [['note', 'stress']] },
     { id: 'rune', kind: 'rune', x: 4, y: 4, concept: 'stress' },
     { id: 'save', kind: 'save', x: 8, y: 2 },
-    // 던전 입구 자리(시험용 — 봉인된 문 오브젝트는 폐기, 입구를 어떻게 보여 줄지는 정하는 중). 조건 글만 시험한다.
-    { id: 'gate', kind: 'sign', x: 21, y: 5, name: '던전 입구', run: [['if', 'engraved:stress hunt:stress>=3', [['msg', '', '안쪽으로 길이 이어진다.'], ['battle', '2025-3-18', 1], ['if', 'beat:2025-3-18', [['loot', 'stress']]]], [['msg', '', '아직은 들어갈 수 없다.']]]] },
+    // 던전 입구 — 사람과 사건 쪽으로(학습-장치-설계 ③): 광산 감독이 길을 막고, 주인공이 응력을 다룰 줄 아는지 보고 비켜 준다. 시험장용 대사.
+    { id: 'gate', kind: 'npc', x: 21, y: 5, name: '광산 감독', color: '#6a5a3a', run: [
+      ['if', 'quest:mine-open', [['msg', '광산 감독', '조심해서 다녀오쇼. 갱도 버팀목이 버티는지 봐 주는 것까지가 일이오.'], ['battle', '2025-3-18', 1], ['if', 'beat:2025-3-18', [['loot', 'stress']]]],
+       [['if', '!engraved:stress', [['msg', '광산 감독', '갱도 안 버팀목이 하중에 못 이겨 우는 소리를 내오. 그걸 모르는 사람은 못 들여보내.'], ['msg', '오르페이아', '응력 말이에요, 주인님. 각인대에서 식부터 새기고 와요.']],
+         [['if', '!hunt:stress>=3', [['msg', '광산 감독', '식은 안다 이거지? 그럼 밖에서 날뛰는 놈들부터 좀 잡아 보쇼. 셋이면 믿어 주지.']],
+           [['msg', '광산 감독', '…좋소. 손이 확실하구먼. 갱도 열쇠요.'], ['quest', 'mine-open'], ['msg', '', '광산 감독이 길을 비켜 주었다.']]]]]]]] },
   ],
   monsters: [
     { id: 'n1', pool: { concepts: ['stress'], n: [1, 2] }, x: 15, y: 2, move: 'wander', r: 2 },
