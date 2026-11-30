@@ -130,4 +130,149 @@ window.BOSSES = {
   { say: '하겐-푸아죄유를 압력 강하에 대해', card: 'sp-hp', solve: 'dp', in: { Q: 'Q', d: 0.003, mu: 0.0015, L: 9 }, as: 'dp', unit: 'Pa' },
   { say: '필요 동력 = 압력 강하 × 유량(= 힘 × 속도)', card: 'sp-power-fv', in: { F: 'dp*A', v: 0.9 }, as: 'P', unit: 'W' }],
   final: { value: 'P', answer: 2 } },
+// ═══ 2 기계열역학 ═══
+'2026-1-39': { concept: 'work-heat', phases: [
+  { say: '직선 변화 → 사다리꼴 넓이(P₁ 800 → P₂ 350 kPa, V₁ 0.27 → V₂ 0.80 m³)', card: 'sp-Wlin', in: { p1: 800, p2: 350, V1: 0.27, V2: 0.80 }, as: 'W', unit: 'kJ' }],
+  final: { value: 'W', answer: 1 } },
+'2025-3-32': { concept: 'first-law', phases: [
+  { say: '받은 열 −15 W, 계가 한 일 = −(13 V × 25 A)(전기로 일을 받음) → 내부에너지 변화율', card: 'sp-1st', solve: 'dU', in: { Q: -15, W: '-13*25' }, as: 'dU', unit: 'W' }],
+  final: { value: 'dU', answer: 1 } },
+'2026-1-22': { concept: 'calorimetry', phases: [
+  { say: 'A·B 혼합(40 ℃)에서 B의 비열을 A 기준으로', card: 'sp-mix', solve: 'c2', in: { tm: 40, m1: 1, c1: 1, t1: 50, m2: 1, t2: 25 }, as: 'cB', unit: '× c_A' },
+  { say: 'A·C 혼합(30 ℃)에서 C의 비열', card: 'sp-mix', solve: 'c2', in: { tm: 30, m1: 1, c1: 1, t1: 50, m2: 1, t2: 10 }, as: 'cC', unit: '× c_A' },
+  { say: 'B·C를 같은 질량으로 섞은 온도', card: 'sp-mix', in: { m1: 1, c1: 'cB', t1: 25, m2: 1, c2: 'cC', t2: 10 }, as: 't', unit: '℃' }],
+  final: { value: 't', answer: 1 } },
+'2025-3-35': { concept: 'ideal-gas', phases: [
+  { say: 'u의 t 계수 = cᵥ(0.28), Pv의 t 계수 = R(0.560) → 마이어 관계로 cₚ', card: 'sp-mayer', solve: 'cp', in: { R: 0.56, cv: 0.28 }, as: 'cp', unit: 'kJ/(kg·K)' }],
+  final: { value: 'cp', answer: 1 } },
+'2026-1-29': { concept: 'gas-process', phases: [
+  { say: '처음 온도(상태식)', card: 'sp-ideal', solve: 'T', in: { p: 100, m: 1, R: 0.287, V: 1 }, as: 'T1', unit: 'K' },
+  { say: '폴리트로픽 압축 뒤 온도', card: 'sp-poly-TV', in: { T1: 'T1', V1: 1, V2: 0.5, n: 1.3 }, as: 'T2', unit: 'K' },
+  { say: '내부에너지 변화', card: 'sp-dU', in: { m: 1, cv: 0.718, dT: 'T2-T1' }, as: 'dU', unit: 'kJ' }],
+  final: { value: 'dU', answer: 4 } },
+'2025-3-22': { concept: 'open-system', phases: [
+  { say: '정상유동 에너지식을 열에 대해(단위 질량당 일 = 260 kW ÷ 0.4 kg/s, J/kg로)', card: 'sp-sfee', solve: 'q', in: { w: '260000/0.4', h2: 2500000, h1: 3000000, v2: 120, v1: 720 }, as: 'q', unit: 'J/kg' }],
+  final: { value: '-q*0.4/1000', answer: 2 } },
+'2025-2-23': { concept: 'second-law', phases: [
+  { say: '두 온도를 K로', card: 'cv-kelvin', in: { t: 75 }, as: 'TH', unit: 'K' },
+  { say: '', card: 'cv-kelvin', in: { t: -15 }, as: 'TL', unit: 'K' },
+  { say: '카르노 냉동기 COP', card: 'sp-copRc', in: { TL: 'TL', TH: 'TH' }, as: 'r', unit: '' },
+  { say: '열펌프 = 냉동기 + 1', card: 'sp-cop-rel', in: { r: 'r' }, as: 'hp', unit: '' }],
+  final: { value: 'hp', answer: 2 } },
+'2026-1-31': { concept: 'entropy', phases: [
+  { say: '① 0 ℃에서 녹기', card: 'sp-ds-iso', in: { Q: 336, T: 273 }, as: 's1', unit: 'kJ/K' },
+  { say: '② 물 0 → 100 ℃ 가열', card: 'sp-ds-c', in: { m: 1, c: 4.186, T2: 373, T1: 273 }, as: 's2', unit: 'kJ/K' },
+  { say: '③ 100 ℃에서 끓기', card: 'sp-ds-iso', in: { Q: 2264, T: 373 }, as: 's3', unit: 'kJ/K' }],
+  final: { value: 's1+s2+s3', answer: 1 } },
+'2025-3-23': { concept: 'gas-cycle', phases: [
+  { say: '정압 가열량(cₚ = 1로 두고 비만 본다)', card: 'sp-heat', in: { m: 1, c: 1, dT: '1060-200' }, as: 'QH', unit: '× cₚ' },
+  { say: '정압 방열량', card: 'sp-heat', in: { m: 1, c: 1, dT: '160-30' }, as: 'QL', unit: '× cₚ' },
+  { say: '열효율', card: 'sp-eta', in: { QL: 'QL', QH: 'QH' }, as: 'eta', unit: '' }],
+  final: { value: 'eta*100', answer: 2 } },
+'2025-2-39': { concept: 'steam', phases: [
+  { say: '등엔트로피: 출구 엔트로피 = 입구 6.7428 → 건도', card: 'sp-quality-s', solve: 'x', in: { s: 6.7428, sf: 0.9439, sfg: 6.8247 }, as: 'x', unit: '' },
+  { say: '출구 엔탈피', card: 'sp-quality-h', in: { hf: 289.2, x: 'x', hfg: 2336.1 }, as: 'h2', unit: 'kJ/kg' },
+  { say: '터빈 일', card: 'sp-turbine', in: { h1: 3115.3, h2: 'h2' }, as: 'w', unit: 'kJ/kg' }],
+  final: { value: 'w', answer: 3 } },
+'2025-3-37': { concept: 'refrigeration', phases: [
+  { say: '냉동기 COP(h₁ 180, h₂ 210, h₄ 50)', card: 'sp-cop-h', in: { h1: 180, h4: 50, h2: 210 }, as: 'r', unit: '' },
+  { say: '열펌프 COP = 냉동기 + 1', card: 'sp-cop-rel', in: { r: 'r' }, as: 'hp', unit: '' }],
+  final: { value: 'hp/r', answer: 2 } },
+'2025-1-23': { concept: 'heat-transfer', phases: [
+  { say: '대류 열전달(유리 표면 25 ℃, 바깥 10 ℃)', card: 'sp-newtoncool', in: { h: 50, A: 2, dT: '25-10' }, as: 'Q', unit: 'W' }],
+  final: { value: 'Q', answer: 3 } },
+// ═══ 3 기계유체역학 ═══
+'2025-1-60': { concept: 'density', phases: [
+  { say: '무게 247 kN이 부피 30 m³에 → 질량(÷g)', card: 'sp-weight', solve: 'm', in: { W: 247000, g: 9.81 }, as: 'm', unit: 'kg' },
+  { say: '밀도 = 질량 / 부피를 물과 견주어 비중', card: 'sp-sg', in: { rho: 'm/30', rhow: 1000 }, as: 's', unit: '' }],
+  final: { value: 's', answer: 3 } },
+'2025-3-60': { concept: 'viscosity', phases: [
+  { say: '1800 rpm을 각속도로', card: 'sp-omega', in: { N: 1800 }, as: 'w', unit: 'rad/s' },
+  { say: '축 표면 속도(반지름 0.015 m)', card: 'sp-tanv', in: { r: 0.015, w: 'w' }, as: 'U', unit: 'm/s' },
+  { say: '틈새(0.3 mm) 윤활유의 전단응력', card: 'sp-newtonvisc', in: { mu: 0.51, U: 'U', hh: 0.0003 }, as: 'tau', unit: 'Pa' },
+  { say: '축 둘레 넓이(2πRL)에 걸리는 힘', card: 'sp-pressure', solve: 'F', in: { p: 'tau', A: '2*pi*0.015*0.1' }, as: 'F', unit: 'N' },
+  { say: '토크 = 힘 × 반지름', card: 'sp-moment', in: { F: 'F', x: 0.015 }, as: 'T', unit: 'N·m' },
+  { say: '동력 = 토크 × 각속도', card: 'sp-power-tw', in: { T: 'T', w: 'w' }, as: 'P', unit: 'W' }],
+  final: { value: 'P', answer: 2 } },
+'2024-1-57': { concept: 'surface-tension', test: { sg: 0.07, g: 9800 }, phases: [
+  { say: '지름 1의 상승 높이(나머지 조건은 같게)', card: 'sp-capillary', in: { sig: 'sg', th: 0, gam: 'g', d: 1 }, as: 'h1', unit: '' },
+  { say: '지름 2', card: 'sp-capillary', in: { sig: 'sg', th: 0, gam: 'g', d: 2 }, as: 'h2', unit: '' },
+  { say: '지름 3', card: 'sp-capillary', in: { sig: 'sg', th: 0, gam: 'g', d: 3 }, as: 'h3', unit: '' }],
+  final: { value: 'h1/h3', answer: 4, expect: '6/2' } },
+'2026-1-49': { concept: 'compressibility', ask: 'true', phases: [
+  { type: 'ox', text: '㉠ 속도', truth: false, note: '[LT⁻¹] — 질량이 없다' },
+  { type: 'ox', text: '㉡ 가속도', truth: false, note: '[LT⁻²]' },
+  { type: 'ox', text: '㉢ 동점성계수', truth: false, note: 'ν = μ/ρ = (ML⁻¹T⁻¹)/(ML⁻³) = [L²T⁻¹] — 질량이 약분된다' },
+  { type: 'ox', text: '㉣ 체적탄성계수', truth: true, note: '압력과 같은 차원 [ML⁻¹T⁻²]' }],
+  final: { type: 'choice', answer: 4 } },
+'2025-3-54': { concept: 'hydrostatic', phases: [
+  { say: '대기압 710 mmHg를 Pa로(수은 비중량 133 322 N/m³ × 0.71 m)', card: 'sp-hydro', in: { p0: 0, gam: 133322, h: 0.71 }, as: 'pat', unit: 'Pa' },
+  { say: '게이지 압력 = 절대 − 대기(kPa)', card: 'sp-pabs', solve: 'pg', in: { pa: 50, p0: 'pat/1000' }, as: 'pg', unit: 'kPa' }],
+  final: { value: '-pg', answer: 3 } },
+'2025-3-48': { concept: 'plane-force', phases: [
+  { say: '수문(폭 3 m × 높이 2 m)의 도심축 I', card: 'sp-I-rect', in: { b: 3, h: 2 }, as: 'Ic', unit: 'm⁴' },
+  { say: '압력중심(도심 깊이 1 m, 넓이 6 m²)', card: 'sp-cp', in: { yc: 1, Ic: 'Ic', A: 6 }, as: 'yp', unit: 'm' }],
+  final: { value: 'yp', answer: 3 } },
+'2025-3-55': { concept: 'buoyancy', phases: [
+  { say: '잠긴 비율 = 해빙 비중 / 바닷물 비중', card: 'sp-float', in: { rhob: 0.917, rhof: 1.025 }, as: 'r', unit: '' },
+  { say: '전체 부피 = 40 ÷ (1 − r), 잠긴 부피의 부력 = 해빙 무게', card: 'sp-buoy', in: { gam: '1025*9.81', Vs: '40/(1-r)*r' }, as: 'W', unit: 'N' }],
+  final: { value: 'W/1000', answer: 4 } },
+'2025-3-42': { concept: 'rigid-motion', phases: [
+  { say: '300 rpm을 각속도로', card: 'sp-omega', in: { N: 300 }, as: 'w', unit: 'rad/s' },
+  { say: '수면 높이차(반지름 0.1 m)', card: 'sp-rotfs', in: { w: 'w', r: 0.1, g: 9.81 }, as: 'H', unit: 'm' }],
+  final: { value: 'H*100', answer: 2 } },
+'2024-1-54': { concept: 'continuity', phases: [
+  { say: '노즐 단면적(지름 2 cm)', card: 'sp-circle', in: { d: 0.02 }, as: 'A', unit: 'm²' },
+  { say: '질량 유량(휘발유 밀도 900)', card: 'sp-mdot', in: { rho: 900, A: 'A', v: 0.5 }, as: 'm', unit: 'kg/s' }],
+  final: { value: '20/m', answer: 4 } },
+'2025-3-49': { concept: 'bernoulli', phases: [
+  { say: '물 1.1 m가 아래 기름에 주는 압력', card: 'sp-hydro', in: { p0: 0, gam: 9810, h: 1.1 }, as: 'pw', unit: 'Pa' },
+  { say: '그 압력을 기름(비중 1.3) 높이로 바꾸기', card: 'sp-hydro', solve: 'h', in: { p: 'pw', p0: 0, gam: '1.3*9810' }, as: 'he', unit: 'm' },
+  { say: '토리첼리(기름 0.5 m + 환산 높이)', card: 'sp-torricelli', in: { g: 9.81, h: '0.5+he' }, as: 'v', unit: 'm/s' }],
+  final: { value: 'v', answer: 2 } },
+'2024-1-43': { concept: 'flow-measure', phases: [
+  { say: '액주계 10 mm(물)가 읽은 압력차', card: 'sp-hydro', in: { p0: 0, gam: 9810, h: 0.01 }, as: 'dp', unit: 'Pa' },
+  { say: '정체점 압력차 = ½ρV²', card: 'sp-bern-dp', solve: 'v2', in: { dp: 'dp', rho: 1.22, v1: 0 }, as: 'v', unit: 'm/s' }],
+  final: { value: 'v', answer: 2 } },
+'2025-2-59': { concept: 'momentum', test: { rho: 1.3, Q: 0.7, A1: 2.1, A2: 0.9 }, phases: [
+  { say: '단면 1의 속도', card: 'sp-Q', solve: 'v', in: { Q: 'Q', A: 'A1' }, as: 'v1', unit: '' },
+  { say: '단면 2(출구)의 속도', card: 'sp-Q', solve: 'v', in: { Q: 'Q', A: 'A2' }, as: 'v2', unit: '' },
+  { say: '베르누이로 단면 1의 게이지 압력(출구는 대기압)', card: 'sp-bern-dp', in: { rho: 'rho', v2: 'v2', v1: 'v1' }, as: 'p1', unit: '' },
+  { say: '운동량 변화에 드는 힘', card: 'sp-momentum', in: { rho: 'rho', Q: 'Q', v2: 'v2', v1: 'v1' }, as: 'Fm', unit: '' }],
+  final: { value: 'p1*A1-Fm', answer: 4, choiceExpr: 'rho*A1*Q^2/2*((A1-A2)/(A1*A2))^2' } },
+'2024-1-49': { concept: 'potential-flow', test: { K: 1.7, r: 2.3 }, phases: [
+  { say: 'φ = Kθ → 원주 방향 속도 V = K/r, 자유와류 식을 순환에 대해', card: 'sp-vortex', solve: 'Gam', in: { v: 'K/r', r: 'r' }, as: 'G', unit: '' }],
+  final: { value: 'G', answer: 4, choiceExpr: '2*pi*K' } },
+'2025-3-41': { concept: 'reynolds', phases: [
+  { say: '임계 레이놀즈수 식을 속도에 대해(cm 단위 그대로)', card: 'sp-Re-nu', solve: 'v', in: { Re: 2100, d: 1, nu: 0.01787 }, as: 'v', unit: 'cm/s' }],
+  final: { value: 'v', answer: 1 } },
+'2025-3-56': { concept: 'pipe-loss', phases: [
+  { say: '관 단면적(지름 0.1 m)', card: 'sp-circle', in: { d: 0.1 }, as: 'A', unit: 'm²' },
+  { say: '유속(2.3 m³/min ÷ 60)', card: 'sp-Q', solve: 'v', in: { Q: '2.3/60', A: 'A' }, as: 'v', unit: 'm/s' },
+  { say: '달시-바이스바흐 손실수두', card: 'sp-darcy', in: { f: 0.01, L: 15, d: 0.1, v: 'v', g: 9.81 }, as: 'hL', unit: 'm' }],
+  final: { value: 'hL', answer: 2 } },
+'2025-3-51': { concept: 'minor-loss', test: { H: 4.2, g: 9.8, K1: 0.5, K2: 1, f: 0.02, l: 30, d: 0.2 }, phases: [
+  { say: '수면차 H = (입구 + 관마찰 + 출구) 손실 → 손실계수를 모아 속도에 대해', card: 'sp-minor', solve: 'v', in: { hL: 'H', K: 'K1+f*l/d+K2', g: 'g' }, as: 'V', unit: '' }],
+  final: { value: 'V', answer: 4, choiceExpr: 'sqrt(2*g*H/(K1+f*l/d+K2))' } },
+'2026-1-50': { concept: 'similarity', test: { F1: 1.7 }, phases: [
+  { say: 'Π₂ = B/(CD²)가 모형 1, 원형 4/(1·2²) = 1로 같다 → Π₁ = F/(AB²)도 같다 → F는 AB²에 비례', card: 'sp-similar', in: { Xm: 'F1', Sp: '2*4^2', Sm: '1*1^2' }, as: 'F', unit: '' }],
+  final: { value: 'F', answer: 3, choiceExpr: '32*F1' } },
+'2025-2-58': { concept: 'drag-lift', phases: [
+  { say: '입자 부피(지름 0.1 mm)', card: 'sp-sphvol', in: { d: '10^-4' }, as: 'V', unit: 'm³' },
+  { say: '무게 − 부력 = (7000 − 800)·g·부피', card: 'sp-buoy', in: { gam: '(7000-800)*9.81', Vs: 'V' }, as: 'Fn', unit: 'N' },
+  { say: '종속도에서 그 힘 = 스토크스 항력 → 점성계수', card: 'sp-stokes', solve: 'mu', in: { D: 'Fn', v: 0.01, d: '10^-4' }, as: 'mu', unit: 'kg/(m·s)' }],
+  final: { value: 'mu', answer: 1 } },
+'2025-3-50': { concept: 'open-channel', phases: [
+  { say: '피토관 수주차 20 mm', card: 'sp-pitot', in: { g: 9.81, dh: 0.02 }, as: 'v', unit: 'm/s' }],
+  final: { value: 'v', answer: 2 } },
+'2026-1-53': { concept: 'compressible', phases: [
+  { say: '25 ℃를 K로', card: 'cv-kelvin', in: { t: 25 }, as: 'T', unit: 'K' },
+  { say: '음속', card: 'sp-sound', in: { k: 1.4, R: 287, T: 'T' }, as: 'c', unit: 'm/s' }],
+  final: { value: 'c', answer: 2 } },
+'2026-1-57': { concept: 'fluid-machine', phases: [
+  { say: '관 단면적(지름 0.4 m)', card: 'sp-circle', in: { d: 0.4 }, as: 'A', unit: 'm²' },
+  { say: '유량', card: 'sp-Q', in: { A: 'A', v: 0.5 }, as: 'Q', unit: 'm³/s' },
+  { say: '층류(Re ≈ 77) 압력 강하 — 하겐-푸아죄유', card: 'sp-hp', solve: 'dp', in: { Q: 'Q', d: 0.4, mu: 2.3, L: 100 }, as: 'dp', unit: 'Pa' },
+  { say: '펌프 동력(양정 = Δp/γ, 효율 1)', card: 'sp-pumpP', in: { gam: '890*9.81', Q: 'Q', H: 'dp/(890*9.81)', eta: 1 }, as: 'P', unit: 'W' }],
+  final: { value: 'P/1000', answer: 2 } },
 };
