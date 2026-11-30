@@ -31,7 +31,8 @@ function enter(){
  cv=$('#rpgCv');ctx=cv.getContext('2d');resize();
  // 이벤트: 조건(cond)이 맞고 한 번만(once) 이벤트로 이미 쓴 것이 아니면 놓는다
  evs=(map.events||[]).filter(e=>RPG.test(e.cond)&&!g.gone.includes(map.id+':'+e.id)).map(e=>({...e,solid:e.kind!=='door'&&e.kind!=='trigger'}));
- mons=(map.monsters||[]).filter(m=>!g.defeated[m.q]&&RPG.test(m.cond)).map(m=>({...m,hx:m.x,hy:m.y,px:m.x*T,py:m.y*T,t:500+Math.random()*900,mv:null,stun:0,dir:'down'}));
+ // 종족 풀 몬스터(pool)는 쓰러뜨려도 다시 나온다(맵에 다시 들어오면) — 그림·이름표는 풀의 대표 틀로
+ mons=(map.monsters||[]).map(m=>m.pool?{...m,q:Encounter.face(m.pool)}:m).filter(m=>m.q&&(m.pool||!g.defeated[m.q])&&RPG.test(m.cond)).map(m=>({...m,hx:m.x,hy:m.y,px:m.x*T,py:m.y*T,t:500+Math.random()*900,mv:null,stun:0,dir:'down'}));
  P={px:g.x*T,py:g.y*T,mv:null};fade=1;
  BGM.play(map.bgm||'bgm_outing');hud();
  RPG.handler=keys;last=performance.now();raf=requestAnimationFrame(loop);
@@ -95,10 +96,13 @@ function monsterTick(m,dt){
 async function encounter(m,mine){
  if(busy)return;busy=true;P.mv=null;SFX.play('vb_start');blink=1;
  await new Promise(ok=>setTimeout(ok,380));
- stop();const r=await Battle.start(m.q,{first:mine});
+ stop();let r;
+ if(m.pool){const ks=Encounter.pick(m.pool);r=ks.length?await Battle.start(ks[0],{first:mine,group:ks.slice(1),random:true}):'flee';}
+ else r=await Battle.start(m.q,{first:mine});
  if(r==='lose')return;            // 게임 오버 화면은 Battle이 띄운다
  enter();                          // 전투 화면에서 돌아오면 필드를 다시 그린다
  if(r==='flee'){const mm=mons.find(x=>x.id===m.id);if(mm)mm.stun=performance.now()+4000;}
+ if(r==='win'&&m.pool)mons=mons.filter(x=>x.id!==m.id);   // 풀 몬스터는 이번 방문 동안만 사라진다
 }
 
 // ── 그리기

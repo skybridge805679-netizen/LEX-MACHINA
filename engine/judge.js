@@ -11,15 +11,21 @@ const close=(a,b,tol=1e-6)=>Math.abs(a-b)<=Math.max(Math.abs(b)*tol,1e-12);
 // opts.vary: 재영창(docs/파티-설계.md §8-4) — 숫자를 바꾼 변주. 보스는 주어진 값(in의 숫자)을 ±15% 흔들고 마지막 일격은 값 입력으로,
 //  연습 문제는 q.vary({이름:[최소,최대,간격]})로 새 숫자(calc·q의 {이름}에 넣는다). 바꿀 수 없으면 원문 그대로.
 const sig3=v=>v===0?0:+v.toPrecision(3);
+// 보스 변주 숫자: 같은 원래 값은 같은 새 값으로(memo), 정수였으면 정수로, 아니면 유효숫자 3자리
+// 본문에 그 숫자가 보이지 않으면 바꾸지 않는다(본문과 계산이 어긋나지 않게 — 단위를 바꿔 넣은 값 등)
+const numRe=v=>new RegExp('(^|[^\\d.,])'+String(v).replace('.','\\.')+'(?![\\d.])');
+function jiggle(v,memo,text){if(v===0)return 0;if(memo.has(v))return memo.get(v);if(text!=null&&!numRe(v).test(text)){memo.set(v,v);return v;}const r=v*(0.85+Math.random()*0.3);const n=Number.isInteger(v)?Math.max(1,Math.round(r)):sig3(r);memo.set(v,n);return n;}
+// 문제 본문의 숫자를 바꾼 값으로 다시 쓴다(숫자 앞뒤가 다른 숫자·소수점이 아닌 자리만)
+function rewrite(text,memo){let t=String(text||'');for(const [a,b] of memo){if(a===b)continue;const pat=String(a).replace('.','\\.');t=t.replace(new RegExp('(^|[^\\d.,])'+pat+'(?![\\d.])','g'),(m,p1)=>p1+b);}return t;}
 function pickVary(spec){const o={};for(const [n,[a,b,st]] of Object.entries(spec||{})){const steps=Math.max(0,Math.round((b-a)/(st||1)));o[n]=+(a+(st||1)*Math.floor(Math.random()*(steps+1))).toPrecision(6);}return o;}
 function fillText(t,vals){return String(t||'').replace(/\{(\w+)\}/g,(m,n)=>n in vals?String(vals[n]):m);}
 function build(k,opts={}){
- const q=QBY[k],b=bossOf(k);const ph=[];const vary=!!opts.vary&&!b?.test;
+ const q=QBY[k],b=bossOf(k);const ph=[];const vary=!!opts.vary&&!b?.test;const memo=new Map();
  if(b){const env={...(b.test||{})};
   for(const p of b.phases){
    if(p.type==='ox'){ph.push({type:'ox',text:p.text,truth:p.truth,note:p.note});continue;}
    const c=cardBy(p.card);const known={},src={};
-   for(const [s,v] of Object.entries(p.in||{})){known[s]=typeof v==='number'?(vary&&v!==0?sig3(v*(0.85+Math.random()*0.3)):v):Spell.evaluate(Spell.parse(String(v)),env);src[s]=typeof v==='number'?'given':'calc';}
+   for(const [s,v] of Object.entries(p.in||{})){known[s]=typeof v==='number'?(vary?jiggle(v,memo,q.q):v):Spell.evaluate(Spell.parse(String(v)),env);src[s]=typeof v==='number'?'given':'calc';}
    const target=p.solve||c.lhs;let val;
    try{val=p.solve?Spell.solve(c,target,known):Spell.evaluate(Spell.parse(c.rhs),known);}catch(e){val=NaN;}
    const deps=[],links={};for(const [sy,v] of Object.entries(p.in||{}))if(typeof v==='string'){for(const id of Spell.vars(v)){const j=ph.findIndex(x=>x.as===id);if(j>=0&&!deps.includes(j))deps.push(j);}
@@ -30,7 +36,7 @@ function build(k,opts={}){
   const fu=String(q.ch[q.a-1]||'').match(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*(.*)$/);
   const ans={val:fv,unit:b.test?'':(fu?fu[2].trim():''),expr:b.final?.value};
   // 변주에선 보기 숫자가 맞지 않으므로 마지막 일격 = 답 값 입력
-  if(vary&&ph.some(x=>x.type==='spell')&&isFinite(fv))ph.push({type:'input',final:true,val:fv,unit:ans.unit,units:unitChoices(ans.unit),ans});
+  if(vary&&ph.some(x=>x.type==='spell')&&isFinite(fv))ph.push({type:'input',final:true,val:fv,unit:ans.unit,units:unitChoices(ans.unit),ans,vtext:rewrite(q.q,memo)});
   else ph.push({type:'choice',final:true,test:b.test,ans});
  }else if(q.r==='연습'&&q.calc){   // 원문은 q.def(기본 숫자), 변주는 q.vary 범위에서
   const vals=vary&&q.vary?pickVary(q.vary):(q.def||null);let v;

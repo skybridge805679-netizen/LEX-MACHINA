@@ -384,7 +384,10 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
       if (e.y < 0 || e.y >= mp.tiles.length || e.x < 0 || e.x >= w) E(ea, '맵 밖');
       cmds(e.run, ea); cmds(mp.onEnter, at + ' onEnter'); }
     for (const m of mp.monsters || []) { const ma = `${at} 몬스터 ${m.id}`; if (seen.has(m.id)) E(ma, 'id 겹침'); seen.add(m.id);
-      if (!QKEYS.has(m.q)) E(ma, `없는 문항 ${m.q}`); else if (QX.has(m.q)) E(ma, `결함 문항 ${m.q}(x:1)는 몬스터로 쓰지 않는다`);
+      if (m.pool) { const cs = new Set(m.pool.concepts || []), ps = new Set(m.pool.parts || []);
+        for (const c of cs) if (!(W_.CONCEPTS || []).some(x => x.id === c)) E(ma, `풀에 없는 개념 ${c}`);
+        const n = (W_.QS || []).filter(q => q.r === '연습' && q.step === 4 && q.calc && (cs.has(q.unit) || ps.has(q.part))).length; if (!n) E(ma, '종족 풀에 문제 틀(4단 연습 문제)이 하나도 없다'); }
+      else if (!QKEYS.has(m.q)) E(ma, `없는 문항 ${m.q}`); else if (QX.has(m.q)) E(ma, `결함 문항 ${m.q}(x:1)는 몬스터로 쓰지 않는다`);
       if (!walk(id, m.x, m.y)) E(ma, `(${m.x},${m.y})는 걸을 수 없는 칸`);
       if (!['wander', 'still', 'chase'].includes(m.move)) E(ma, `모르는 움직임 ${m.move}`);
       for (const p of BOSS[m.q]?.phases || []) if (p.card && !CARD_IDS.has(p.card)) E(ma, `보스 페이즈 카드 없음 ${p.card}`); } }

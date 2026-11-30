@@ -53,6 +53,13 @@ const S = {
     }
     await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('무리를 못 이김');
   },
+  // 종족 풀 인카운터 — 풀에서 무작위 1~3마리, 숫자를 바꿀 수 있는 틀은 새 숫자로
+  async pool(p, shot) {
+    const ks = await p.evaluate(() => { RPG.training(); window._r = null; const ks = Encounter.pick({ parts: ['0-1'], n: [3, 3] }); Battle.start(ks[0], { arena: true, group: ks.slice(1), random: true }).then(r => window._r = r); return ks; });
+    if (ks.length !== 3) throw new Error('풀에서 3마리를 못 뽑음 ' + ks); await wait(1800); await shot('start');
+    for (let n = 0; n < 20 && await p.evaluate(() => !!Battle._w() && Battle._b().state !== 'done'); n++) { if (await p.evaluate(() => Battle._b().state === 'cmd' && !!document.querySelector('[data-cmd=allout]'))) { await p.evaluate(() => document.querySelector('[data-cmd=allout]').click()); await wait(2600); continue; } await winStep(p); }
+    await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('풀 무리를 못 이김');
+  },
   // 보스(원통 두께 2024-1-1) — 무영창으로
   async boss(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('2024-1-1', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('start');

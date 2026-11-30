@@ -2,7 +2,7 @@
 // 형식(docs/엔진-설계.md §2):
 //  MAPS[id] = {name, bgm?, tiles:[한 줄 = 문자열, 길이 모두 같게], legend?:{글자:타일}, onEnter?:[명령…],
 //              events:[{id, kind:'npc'|'sign'|'save'|'chest'|'door'|'trigger', x, y, name?, color?, face?, text?, run?:[명령…], cond?, once?}],
-//              monsters:[{id, q:'문항 키', x, y, move:'wander'|'still'|'chase', r?, cond?}]}
+//              monsters:[{id, q:'문항 키' | pool:{concepts|parts, lv?, n?}(종족 풀 — engine/encounter.js), x, y, move:'wander'|'still'|'chase', r?, cond?}]}
 //  타일 글자: . 흙길 , 풀밭 ; 긴 풀 _ 돌길 w 마루 s 돌바닥 = 다리 D 문 / # 벽 H 집 벽 R 지붕 T 나무 ~ 물 F 울타리 K 책장 O 바위(막힘)
 //  명령: ['msg',이름,대사] ['choice',[[글,[명령…]]…],이름?,물음?] ['if',조건,[참…],[거짓…]] ['set',플래그,값] ['add',플래그,값]
 //        ['card',카드id|'*'] ['heal'] ['save'] ['go',맵,x,y,방향] ['world',거점] ['vn',장면id,라벨?] ['battle',문항키] ['duel',챕터id,[이기면…],[그 밖…]] ['gone'] ['wait',ms] ['sfx',이름]
@@ -93,11 +93,11 @@ window.MAPS['test-field'] = { id: 'test-field', name: '연습장 들판', bgm: '
     { id: 'duel', kind: 'sign', x: 27, y: 9, name: '결계의 문', run: [['msg', '', '빛나는 결계 너머에서 갑주 두른 그림자가 이쪽을 내려다본다.'], ['duel', 'c04', [['msg', '', '결계가 걷혔다. 문 너머가 고요하다.']], []]] },
   ],
   monsters: [
-    { id: 'm1', q: '연습-1', x: 6, y: 3, move: 'wander', r: 2 },
-    { id: 'm2', q: '연습-2', x: 9, y: 6, move: 'wander', r: 2 },
-    { id: 'm3', q: '연습-3', x: 12, y: 12, move: 'wander', r: 2 },
-    { id: 'm4', q: '연습-4', x: 7, y: 14, move: 'wander', r: 2 },
-    { id: 'm5', q: '연습-5', x: 16, y: 2, move: 'wander', r: 2 },
+    { id: 'm1', pool: { parts: ['0-1'], n: [1, 3] }, x: 6, y: 3, move: 'wander', r: 2 },
+    { id: 'm2', pool: { parts: ['0-1'], n: [1, 2] }, x: 9, y: 6, move: 'wander', r: 2 },
+    { id: 'm3', pool: { parts: ['0-1'], n: [2, 3] }, x: 12, y: 12, move: 'wander', r: 2 },
+    { id: 'm4', pool: { concepts: ['unit-convert'], n: [1, 2] }, x: 7, y: 14, move: 'wander', r: 2 },
+    { id: 'm5', pool: { concepts: ['unit-prefix'], n: [1, 3] }, x: 16, y: 2, move: 'wander', r: 2 },
     { id: 'n1', q: 'P1-1', x: 16, y: 10, move: 'chase', r: 3 },
     { id: 'ox', q: 'P8-40', x: 26, y: 5, move: 'still' },
     { id: 'boss', q: '2024-1-1', x: 26, y: 13, move: 'still' },

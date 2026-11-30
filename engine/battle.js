@@ -56,7 +56,7 @@ function problem(k,opts={},vary=false){const q=QBY[k],inf=info(k),phases=build(k
  Object.assign(pb,{k,q,ex:EX(k),info:inf,phases,i:0,cur:null,broken:new Set(),turns:0,noch:false,challenge:false,stage:Mastery.stage(inf.concept),mistakes:0,phaseMiss:0,
   state:'cmd',sel:0,hand:null,card:null,fill:{},chipSel:null,elim:new Set(),tried:new Set(),chips:[],variant:vary,vtext:phases.find(p=>p.vtext)?.vtext||null});
  const bb=B;B=pb;seedChips();B=bb;return pb;}
-function mkFoe(k,opts){const pb=problem(k,opts),s=foeStats(k,pb),f={k,pb,info:pb.info,...s,maxHp:s.hp,ct:0,down:false,dead:false,gauge:0,gaugeMax:0,defMul:1,guard:false,lastElem:null,intent:null,solvedOnce:false,weakN:0};
+function mkFoe(k,opts){const pb=problem(k,opts,!!opts.random&&!!QBY[k]?.vary),s=foeStats(k,pb),f={k,pb,info:pb.info,...s,maxHp:s.hp,ct:0,down:false,dead:false,gauge:0,gaugeMax:0,defMul:1,guard:false,lastElem:null,intent:null,solvedOnce:false,weakN:0};
  f.gaugeMax=f.gauge=pb.info.tier==='boss'?Math.max(2,Math.min(4,pb.phases.length-1)):1;pb.foe=f;return f;}
 function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st=Party.stats({...m,lv}),d=Party.def(m.id);
  return {id:m.id,m,name:d.name,elem:d.elem||null,lv,...st,maxHp:st.hp,hp:arenaLv?st.hp:Math.min(st.hp,m.hp||st.hp),ct:0,guard:false,ko:false};}
@@ -178,7 +178,7 @@ function plateHtml(){const f=W.foes[W.target],inf=B.info,st=Mastery.stage(inf.co
 function intelHtml(){const q=B.q,fig=(window.QUESTION_FIGURES||{})[B.k];
  const vals=B.variant?B.chips.filter(c=>c.from==='scan').map(c=>`<li><b>${esc(c.name||'')}</b> ${esc(fmt(c.v))} ${esc(c.u||'')}</li>`).join(''):'';
  return `<button class="bx-intel-tab" data-intel title="Q">적 정보 <kbd>Q</kbd></button>
-  <div class="bx-intel-body"><div class="bx-q${q.qh?' qz-qh':''}">${B.vtext?esc(B.vtext):q.qh||esc(q.q)}</div>${B.variant&&vals?`<div class="bx-variant"><b>재영창 — 이번 값</b><ul>${vals}</ul><small>문제의 숫자 대신 이 값으로 풀어요.</small></div>`:''}${fig?.src?`<button class="bx-fig" data-zoom><img src="${esc(fig.src)}" alt="${esc(fig.alt||'')}"><span>그림 크게 ⤢</span></button>`:''}</div>`;}
+  <div class="bx-intel-body"><div class="bx-q${q.qh?' qz-qh':''}">${B.vtext?esc(B.vtext):q.qh||esc(q.q)}</div>${B.variant&&vals&&!B.vtext?`<div class="bx-variant"><b>재영창 — 이번 값</b><ul>${vals}</ul><small>문제의 숫자 대신 이 값으로 풀어요.</small></div>`:''}${fig?.src?`<button class="bx-fig" data-zoom><img src="${esc(fig.src)}" alt="${esc(fig.alt||'')}"><span>그림 크게 ⤢</span></button>`:''}</div>`;}
 function partyHtml(){
  return `<header><b>${esc(Elements.job().name)}</b> 파티 <em>MP 0</em></header>${W.allies.map(a=>`<div class="bx-ally${a===W.actor?' on':''}${a.ko?' ko':''}" style="${a.elem?Elements.vars(a.elem):''}"><span class="bx-ally-el">${a.elem?Elements.get(a.elem).hanja:'無'}</span><b>${esc(a.name)}</b><em>Lv ${a.lv}</em>
    <div class="bx-bar hp"><i style="width:${Math.max(0,a.hp/a.maxHp*100)}%" class="${a.hp/a.maxHp<.3?'low':''}"></i></div><small>${a.hp}/${a.maxHp}${a.guard?' · 🛡':''}${a.ko?' · 기절':''}</small></div>`).join('')}
