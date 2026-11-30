@@ -339,6 +339,16 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
       if (m.cg?.calm && !ex(m.cg.calm)) E(at, `없는 그림 ${m.cg.calm}`); }
   } catch (e) { E('engine/duel.js', '결전 점검 실패 ' + e.message); }
 }
+// ── 전술 카드·공학 유물(data/tactics.js): 속성·효과 이름·시작 덱
+{
+  try { load('data/tactics.js'); const T = W_.TACTICS || {}, FX = new Set(['guard','heal','atk','turns','pow','crit','react','sync','haste','def','slow','stun','gauge','reveal','focus','draw']), KW = new Set(['exhaust','retain','chain','react']), TO = new Set(['self','ally','party','foe','foes']);
+    for (const [id, c] of Object.entries(T)) { const at = 'data/tactics.js ' + id;
+      if (!c.name || !(c.cost >= 0)) E(at, '이름·비용이 없다'); if (!TO.has(c.to)) E(at, `모르는 대상 ${c.to}`);
+      for (const k of Object.keys(c.fx || {})) if (!FX.has(k)) E(at, `모르는 효과 ${k}`); for (const k of c.kw || []) if (!KW.has(k)) E(at, `모르는 키워드 ${k}`);
+      if (c.elem && !(W_.ELEMENTS || {})[c.elem]) E(at, `없는 속성 ${c.elem}`); }
+    for (const id of W_.TACTICS_START || []) if (!T[id]) E('data/tactics.js', `시작 덱에 없는 카드 ${id}`);
+  } catch (e) { E('data/tactics.js', '읽기 실패 ' + e.message); }
+}
 // ── 합성 술식 레시피(engine/forge.js): 보스 데이터에서 뽑은 사슬이 그 문제 값에서 풀리는지
 {
   try {
