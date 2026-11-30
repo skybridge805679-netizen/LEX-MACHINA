@@ -275,4 +275,137 @@ window.BOSSES = {
   { say: '층류(Re ≈ 77) 압력 강하 — 하겐-푸아죄유', card: 'sp-hp', solve: 'dp', in: { Q: 'Q', d: 0.4, mu: 2.3, L: 100 }, as: 'dp', unit: 'Pa' },
   { say: '펌프 동력(양정 = Δp/γ, 효율 1)', card: 'sp-pumpP', in: { gam: '890*9.81', Q: 'Q', H: 'dp/(890*9.81)', eta: 1 }, as: 'P', unit: 'W' }],
   final: { value: 'P/1000', answer: 2 } },
+// ═══ 4 기계재료 및 유압기기 ═══
+'P6-30': { concept: 'material-test', phases: [
+  { say: '브리넬 경도 식을 압입 깊이에 대해(하중 600 N, 강구 5 mm, HB 10 N/mm²)', card: 'sp-brinell', solve: 'h', in: { HB: 10, P: 600, D: 5 }, as: 'h', unit: 'mm' }],
+  final: { value: 'h', answer: 4, expect: '12/pi' } },
+'2026-1-79': { concept: 'pascal', ask: 'false', phases: [
+  { type: 'ox', text: '자동 제어가 가능하다.', truth: true, note: '전기·전자 제어와 잘 묶인다' },
+  { type: 'ox', text: '유압 에너지원을 축적할 수 있다.', truth: true, note: '축압기(어큐뮬레이터)에 저장한다' },
+  { type: 'ox', text: '힘과 속도를 무단으로 조절할 수 있다.', truth: true, note: '압력·유량 밸브로 연속 조절' },
+  { type: 'ox', text: '온도 변화에 대해 안정적이고 고압에서 누유의 위험이 없다.', truth: false, note: '반대 — 온도가 바뀌면 점도가 바뀌고, 고압일수록 누유 위험이 크다' }],
+  final: { type: 'choice', answer: 4 } },
+'2026-1-78': { concept: 'hyd-pump', phases: [
+  { say: '토출량 = 배제량 × 회전수 → 회전수(25 L/min = 25000 cc/min)', card: 'sp-pumpQ', solve: 'N', in: { Q: 25000, q: 40 }, as: 'N', unit: 'rpm' }],
+  final: { value: 'N', answer: 2 } },
+'2024-1-70': { concept: 'actuator', phases: [
+  { say: '피스톤 넓이(내경 45 mm)', card: 'sp-circle', in: { d: 45 }, as: 'A', unit: 'mm²' },
+  { say: '힘 = 압력 × 넓이를 압력에 대해', card: 'sp-cylF', solve: 'p', in: { F: 3000, A: 'A' }, as: 'p', unit: 'MPa' }],
+  final: { value: 'p', answer: 1 } },
+'2025-1-63': { concept: 'hyd-accessory', ask: 'false', phases: [
+  { type: 'ox', text: '누설유량을 보충해 주는 펌프 대용 역할을 한다.', truth: true, note: '저장한 기름으로 누설을 메운다' },
+  { type: 'ox', text: '어큐뮬레이터에 부속쇠 등을 용접하거나 가공, 구멍 뚫기 등을 해서는 안 된다.', truth: true, note: '고압 용기라 가공 금지' },
+  { type: 'ox', text: '어큐뮬레이터를 운반, 결합, 분리 등을 할 때는 봉입가스를 유지하여야 한다.', truth: false, note: '반대 — 운반·분리 전에는 봉입가스를 빼야 안전하다' },
+  { type: 'ox', text: '유압 펌프에 발생하는 맥동을 흡수하여 이상 압력을 억제하여 진동이나 소음을 방지한다.', truth: true, note: '맥동·충격 흡수' }],
+  final: { type: 'choice', answer: 3 } },
+'2025-1-65': { concept: 'hyd-circuit', ask: 'true', phases: [
+  { type: 'ox', text: '공기압 모터', truth: false, note: '공기압 기호는 속이 빈(흰) 삼각형' },
+  { type: 'ox', text: '요동형 액추에이터', truth: false, note: '요동형은 원이 아니라 반원·부채꼴 모양' },
+  { type: 'ox', text: '정용량형 펌프·모터', truth: true, note: '원 안에 검은 삼각형이 안팎 두 방향, 비스듬한 화살표 없음' },
+  { type: 'ox', text: '가변용량형 펌프·모터', truth: false, note: '가변이면 원을 가로지르는 비스듬한 화살표가 있다' }],
+  final: { type: 'choice', answer: 3 } },
+
+// ═══ 5 기계제작법 및 기계동력학 ═══
+'P6-37': { concept: 'forming', ask: 'true', phases: [
+  { type: 'ox', text: '㉠ 솔기결함', truth: true, note: '인발 결함' },
+  { type: 'ox', text: '㉡ 파이프결함', truth: false, note: '압출 결함(가운데가 빔)' },
+  { type: 'ox', text: '㉢ 세브론결함', truth: true, note: '인발(압출에도) — 속이 화살촉 모양으로 갈라짐' },
+  { type: 'ox', text: '㉣ 표면균열', truth: false, note: '압출 결함으로 분류' }],
+  final: { type: 'choice', answer: 4 } },
+'2025-3-94': { concept: 'press', phases: [
+  { say: '펀칭력(지름 1000 mm, 두께 4 mm, 전단저항 245.25 MPa)', card: 'sp-punch', in: { d: 1000, t: 4, tau: 245.25 }, as: 'F', unit: 'N' },
+  { say: '슬라이드가 하는 일률 = 힘 × 속도(5 m/min ÷ 60)', card: 'sp-power-fv', in: { F: 'F', v: '5/60' }, as: 'Po', unit: 'W' },
+  { say: '기계효율 65 %로 들여야 할 동력', card: 'sp-eff', solve: 'Pin', in: { eta: 0.65, Pout: 'Po' }, as: 'Pi', unit: 'W' }],
+  final: { value: 'Pi/1000', answer: 3 } },
+'2025-3-86': { concept: 'cutting', phases: [
+  { say: '이론 표면거칠기(이송 0.05, 노즈 0.2)', card: 'sp-rough', in: { f: 0.05, r: 0.2 }, as: 'h', unit: 'mm' }],
+  final: { value: 'h', answer: 3 } },
+'2025-2-88': { concept: 'machine-tool', phases: [
+  { say: '1인치당 4산 → 피치(인치)를 mm로', card: 'cv-inch', in: { Lin: '1/4' }, as: 'pw', unit: 'mm' },
+  { say: '변환 기어비 = 깎을 피치 / 어미나사 피치', card: 'sp-changegear', in: { pw: 'pw', pl: 6 }, as: 'r', unit: '' }],
+  final: { value: 'r', answer: 3, expect: '127/120' } },
+'2025-1-82': { concept: 'measuring', ask: 'false', phases: [
+  { type: 'ox', text: '실린더 게이지 — 진직도 측정', truth: false, note: '실린더 게이지는 구멍 안지름을 재는 비교 측정기' },
+  { type: 'ox', text: '오토콜리메이터 — 진직도 측정', truth: true, note: '미소 각도 차이로 진직도·평면도' },
+  { type: 'ox', text: '측미 현미경 — 진직도 측정', truth: true, note: '기준선과의 어긋남을 확대해 본다' },
+  { type: 'ox', text: '정밀 수준기 — 진직도 측정', truth: true, note: '구간마다 기울기를 이어 진직도' }],
+  final: { type: 'choice', answer: 1 } },
+'2025-3-99': { concept: 'kinematics', phases: [
+  { say: '2초 뒤 수직 속도(처음 360 m/s, 30°)', card: 'sp-proj-vy', in: { v0: 360, th: 'pi/6', g: 9.81, t: 2 }, as: 'vy', unit: 'm/s' }],
+  final: { value: 'vy', answer: 3 } },
+'2025-3-92': { concept: 'circular-motion', phases: [
+  { say: '원주 속도 식을 회전수에 대해(지름 1 m, 4 m/s)', card: 'sp-rimv', solve: 'N', in: { v: 4, D: 1 }, as: 'N', unit: 'rpm' }],
+  final: { value: 'N', answer: 1 } },
+'2025-1-98': { concept: 'particle-dynamics', phases: [
+  { say: '속도에 비례하는 저항(c = 1000)으로 멈출 때까지 거리(10 t, 100 m/s)', card: 'sp-dragstop', in: { m: 10000, v0: 100, c: 1000 }, as: 's', unit: 'm' }],
+  final: { value: 's', answer: 4 } },
+'2025-3-83': { concept: 'energy-momentum', test: { x: 0.7 }, phases: [
+  { say: '처음 운동 에너지(100 kg, 3 m/s)', card: 'sp-ke', in: { m: 100, v: 3 }, as: 'E0', unit: 'J' },
+  { say: '위치 x에서 스프링 에너지(k = 400)', card: 'sp-springE', in: { k: 400, x: 'x' }, as: 'Es', unit: 'J' },
+  { say: '남은 운동 에너지로 속도', card: 'sp-ke', solve: 'v', in: { Ek: 'E0-Es', m: 100 }, as: 'v', unit: 'm/s' }],
+  final: { value: 'v', answer: 3, choiceExpr: 'sqrt(9-4*x^2)' } },
+'2025-2-87': { concept: 'collision', ask: 'true', phases: [
+  { type: 'ox', text: 'A와 B 모두 정지한다.', truth: false, note: '운동량 mv가 사라진다 — 보존 위반' },
+  { type: 'ox', text: 'A와 B 모두 v의 속도를 가진다.', truth: false, note: '운동량이 2mv로 늘어난다' },
+  { type: 'ox', text: 'A와 B 모두 v/2의 속도를 가진다.', truth: false, note: '완전비탄성(e = 0)일 때의 결과' },
+  { type: 'ox', text: 'A는 정지하고 B는 v의 속도를 가진다.', truth: true, note: '질량이 같고 e = 1이면 속도를 맞바꾼다' }],
+  final: { type: 'choice', answer: 4 } },
+'2025-2-86': { concept: 'rigid-body', phases: [
+  { say: '가는 막대 중심축 관성모멘트(3 kg, 1 m)', card: 'sp-I-rod', in: { m: 3, L: 1 }, as: 'I', unit: 'kg·m²' }],
+  final: { value: 'I', answer: 2 } },
+'2025-3-96': { concept: 'vibration', phases: [
+  { say: '직렬 스프링(20, 30 N/cm)', card: 'sp-kser', in: { k1: 20, k2: 30 }, as: 'k', unit: 'N/cm' }],
+  final: { value: 'k', answer: 2 } },
+'2025-3-89': { concept: 'damped-vib', phases: [
+  { say: 'ωn을 1로 두고 감쇠 고유진동수(ζ = 0.12)', card: 'sp-wd', in: { wn: 1, z: 0.12 }, as: 'wd', unit: '× ωn' }],
+  final: { value: '(1-wd)*100', answer: 1 } },
+'2025-2-94': { concept: 'forced-vib', ask: 'true', phases: [
+  { type: 'ox', text: 'ω/ωn < 2', truth: false, note: '√2와 2 사이는 절연되지만 √2 아래는 증폭된다' },
+  { type: 'ox', text: 'ω/ωn > √2', truth: true, note: '전달률 TR < 1 ⇔ r > √2' },
+  { type: 'ox', text: 'ω/ωn > 2', truth: false, note: '참이지만 충분조건일 뿐, 경계는 √2' },
+  { type: 'ox', text: 'ω/ωn < √2', truth: false, note: '이 범위에선 TR > 1(공진 쪽)' }],
+  final: { type: 'choice', answer: 2 } },
+// ═══ 6 기계설계 ═══
+'P4-5': { concept: 'fatigue', phases: [
+  { say: '응력집중계수 2 → 평균(공칭) 응력 = 최대 8 MPa ÷ 2', card: 'sp-kt', solve: 'sn', in: { Kt: 2, sp: 8 }, as: 'sn', unit: 'MPa' },
+  { say: '그 응력으로 19.2 kN을 버티는 순단면적', card: 'sp-stress', solve: 'A', in: { sig: 'sn', P: 19200 }, as: 'A', unit: 'mm²' }],
+  final: { value: '(200-A/30)/10', answer: 4 } },
+'P12-46': { concept: 'tolerance', phases: [
+  { say: '최대 죔새 = 축 최대(50.03) − 구멍 최소(49.99)', card: 'sp-interf', in: { smax: 50.03, Hmin: 49.99 }, as: 'i', unit: 'mm' }],
+  final: { value: 'i', answer: 2 } },
+'P12-33': { concept: 'screw', phases: [
+  { say: '골지름 단면이 6 kN을 허용응력 80 MPa로 버틴다(문제는 π = 3 — 계산기 π로 하면 9.8 → 가장 가까운 10)', card: 'sp-dia-axial', in: { P: 6000, sa: 80 }, as: 'd', unit: 'mm' }],
+  final: { value: 'd', answer: 1 } },
+'P5-26': { concept: 'key-pin', phases: [
+  { say: '너클핀은 두 면이 잘린다(이중 전단) → 핀 단면적', card: 'sp-shear2', solve: 'A', in: { tau: 3, P: 450 }, as: 'A', unit: 'mm²' },
+  { say: '단면적에서 지름(문제는 π = 3)', card: 'sp-circle', solve: 'd', in: { A: 'A' }, as: 'd', unit: 'mm' }],
+  final: { value: 'd', answer: 2 } },
+'P1-39': { concept: 'shaft', phases: [
+  { say: '비틀림 강성 기준 연강 중실축(바하 공식, 25 PS · 400 rpm)', card: 'sp-bach', in: { H: 25, N: 400 }, as: 'd', unit: 'mm' }],
+  final: { value: 'd', answer: 5 } },
+'P6-26': { concept: 'coupling', phases: [
+  { say: '단판 클러치 토크 식을 평균 지름에 대해', card: 'sp-clutch', solve: 'Dm', in: { T: 80000, mu: 0.2, P: 4000 }, as: 'Dm', unit: 'mm' }],
+  final: { value: '2*Dm-150', answer: 2 } },
+'P9-32': { concept: 'bearing', phases: [
+  { say: '저널 압력 식을 하중에 대해(지름 5 · 길이 100 mm, 6 MPa)', card: 'sp-journal', solve: 'W', in: { p: 6, d: 5, l: 100 }, as: 'W', unit: 'N' }],
+  final: { value: 'W', answer: 3 } },
+'P10-45': { concept: 'friction-drive', ask: 'false', phases: [
+  { type: 'ox', text: '구름접촉에 의해 동력을 전달하는 기계요소를 말한다.', truth: true, note: '맞닿은 바퀴의 마찰로' },
+  { type: 'ox', text: '회전 속도가 너무 커서 기어를 사용할 수 없을 때 사용한다.', truth: true, note: '고속에서 기어 대신' },
+  { type: 'ox', text: '속도비가 일정하지 않은 경우 또는 무단변속이 필요한 경우에 사용한다.', truth: true, note: '원판·원추 마찰차로 무단변속' },
+  { type: 'ox', text: '과부하 시 약간의 미끄럼으로 손상을 방지할 수 있다.', truth: true, note: '미끄러지며 보호' },
+  { type: 'ox', text: '한 마찰차로부터 동력을 전달받는 것을 원동차, 다른 마찰차에게 전달하는 것을 종동차라고 한다.', truth: false, note: '뒤바뀌었다 — 동력을 주는 쪽이 원동차, 받는 쪽이 종동차' }],
+  final: { type: 'choice', answer: 5 } },
+'P3-31': { concept: 'belt-chain', phases: [
+  { say: '장력비 1.6 → 긴장측 장력', card: 'sp-beltratio', in: { kr: 1.6, T2: 500 }, as: 'T1', unit: 'N' },
+  { say: '긴장측이 버틸 두께(폭 100 mm, 1 MPa, 이음효율 0.8)', card: 'sp-belt-t', solve: 't', in: { T1: 'T1', sa: 1, b: 100, eta: 0.8 }, as: 't', unit: 'mm' }],
+  final: { value: 't', answer: 2 } },
+'P11-44': { concept: 'brake', phases: [
+  { say: '힌지 모멘트 평형으로 블록을 누르는 힘(F 2000, a 4000, b 2100, c 400, μ 0.25)', card: 'sp-blockbrake', in: { F: 2000, a: 4000, b: 2100, mu: 0.25, c: 400 }, as: 'Q', unit: 'N' },
+  { say: '제동력 = 마찰력', card: 'sp-friction', in: { mu: 0.25, Nn: 'Q' }, as: 'f', unit: 'N' }],
+  final: { value: 'f', answer: 1 } },
+'2025-2-9': { concept: 'spring', test: { P: 2, R: 3, G: 5, d: 0.7 }, phases: [
+  { say: '소선 단면의 극관성모멘트', card: 'sp-Ip', in: { d: 'd' }, as: 'Ip', unit: '' },
+  { say: '한 권 = 길이 2πR 막대가 토크 PR로 비틀림', card: 'sp-twist', in: { T: 'P*R', L: '2*pi*R', G: 'G', Ip: 'Ip' }, as: 'phi', unit: 'rad' }],
+  final: { value: 'phi', answer: 4, choiceExpr: '64*P*R^2/(G*d^4)' } },
 };
