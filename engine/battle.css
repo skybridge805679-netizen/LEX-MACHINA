@@ -184,3 +184,15 @@
 .bx-ev{list-style:none;margin:6px 0;padding:0}.bx-ev li{font-size:14px;padding:4px 10px;margin-bottom:4px;border-left:3px solid var(--cyan);background:#4fd8ff12}.bx-ev li.up,.bx-ev li.skill{border-color:var(--gold);background:#f0c76a14;color:#ffe7a8}.bx-ev li.rust{border-color:var(--red);background:#ff5a6e12}
 .bx-cmd button[data-cmd=mind] b{color:#9ff0d0;text-shadow:0 0 8px #4fe3a088}.bx-cmd button[data-cmd=noch] b{color:var(--gold);text-shadow:0 0 10px #f0c76a}
 .bx-tally b.bx-stage-badge{justify-self:start}
+/* 합성 술식 · 자작 영창 */
+.bx-card.compound{border-color:#ff9ad8;background:var(--rivets),var(--fiber),linear-gradient(165deg,#4a1f6b,#1a0f3e 55%,#0a1a36);box-shadow:0 0 0 1px #000,0 16px 30px #000d,inset 0 0 30px #ff9ad833}
+.bx-card.compound em{color:#ff9ad8}
+.bx-circle.compound .bx-rune svg{stroke:#ff9ad8;filter:drop-shadow(0 0 8px #ff9ad8)}
+.bx-wtlist{display:flex;flex-direction:column;gap:6px}.bx-wtlist button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 12px;border:1px solid #2c5384;background:#0a1730;color:#fff;border-radius:2px}
+.bx-wtlist button b{font:600 16px var(--f-mono);color:var(--cyan)}.bx-wtlist button b small{font:12px var(--f-ui);color:var(--ink3)}.bx-wtlist button span{font-size:12px;color:var(--ink2)}
+.bx-wtlist button:hover{border-color:#ff9ad8;box-shadow:0 0 14px #ff9ad844}
+.bx-keys,.fg-keys{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.bx-keys button,.fg-keys button{display:flex;flex-direction:column;align-items:flex-start;padding:5px 10px;border:1px solid #2c5384;background:#0a1730;color:#fff;border-radius:2px;text-align:left}
+.bx-keys b,.fg-keys b{font:700 16px var(--f-mono);color:#bff4ff}.bx-keys small,.fg-keys small{font-size:11px;color:var(--ink3)}
+.bx-keys button:hover,.fg-keys button:hover{border-color:var(--cyan)}
+#bxExpr,#fgExpr{font-family:var(--f-mono)}
+.bx-cmd button[data-cmd=write] b{color:#ffc4ec;text-shadow:0 0 8px #ff9ad888}

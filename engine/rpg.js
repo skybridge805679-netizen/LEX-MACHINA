@@ -36,7 +36,8 @@ function points(){return Math.round(Object.entries(G?.defeated||{}).reduce((s,[k
 function rank(p=points()){const rs=window.LEVELS?.ranks||[['F',0]];let r=rs[0];for(const x of rs)if(p>=x[1])r=x;const i=rs.indexOf(r),nx=rs[i+1];return {name:r[0],pts:p,next:nx?nx[1]:null,nextName:nx?nx[0]:null,floor:r[1]};}
 // 마도서: G.cards는 카드 id 목록. '*'는 모든 카드(시험장용)
 function hasCard(id){return G.cards.includes('*')||G.cards.includes(id);}
-function cards(){const all=window.CARDS||[];return G.cards.includes('*')?all:all.filter(c=>G.cards.includes(c.id));}
+// 마도서 = 얻은 카드 + 새긴 합성 술식(학습 기록 records.forged — 게임 오버에도 남는다, engine/forge.js)
+function cards(){const all=window.CARDS||[];return [...(G.cards.includes('*')?all:all.filter(c=>G.cards.includes(c.id))),...(typeof Forge!=='undefined'?Forge.cards():[])];}
 function giveCard(id){if(id==='*'){if(!G.cards.includes('*'))G.cards.push('*');return;}if(!G.cards.includes(id))G.cards.push(id);}
 // 도감(학습 기록 — 되돌리지 않음)
 function dex(key,what){const d=records.dex||(records.dex={});const r=d[key]||(d[key]={seen:0,beat:0});r[what]=(r[what]||0)+1;save();}

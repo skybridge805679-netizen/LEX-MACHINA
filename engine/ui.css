@@ -122,3 +122,14 @@
 .pm-h3{font:400 19px var(--f-title);color:var(--gold);margin:16px 0 8px}.pm-h3 small{font:12px var(--f-ui);color:var(--ink3);margin-left:6px}
 .pm-skill{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}.pm-skill>div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;background:#0a1730;border:1px solid #2c5384}.pm-skill b{font-size:14px}.pm-skill small{grid-column:1/-1;color:var(--ink3);font-size:11px}
 .tt-dex-c .bx-stage-badge{margin-top:4px}
+/* 작업대(유도 각인) */
+.fg{display:grid;grid-template-columns:260px 1fr;gap:14px;min-height:0}
+.fg-list{display:flex;flex-direction:column;gap:4px;max-height:64vh;overflow:auto;padding-right:4px}
+.fg-list button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 12px;border:1px solid #2c5384;background:#0a1730;color:#fff;border-radius:2px}
+.fg-list button b{font:500 14px var(--f-ui)}.fg-list button small{font-size:11px;color:var(--ink3)}
+.fg-list button.on{border-color:#ff9ad8;box-shadow:0 0 12px #ff9ad844}.fg-list button.lock{opacity:.5}.fg-list button.done b::after{content:' ✦';color:#ff9ad8}
+.fg-work{padding:12px 16px;background:#0a1730;border:1px solid #2c5384;max-height:64vh;overflow:auto}
+.fg-orp{color:var(--ink);font-size:14px;border-left:3px solid var(--cyan);padding:4px 10px;background:#4fd8ff0d}
+.fg-steps{padding-left:4px;list-style:none;margin:8px 0}.fg-steps li{margin:6px 0;padding:6px 10px;border:1px dashed #2c5384}.fg-steps code{font-family:var(--f-mono);color:#bff4ff;margin:0 6px}.fg-steps em{color:var(--gold);font-style:normal;font-size:12px}.fg-steps small{display:block;color:#ff9ad8;font-size:12px}
+.fg-in{display:flex;gap:8px;align-items:center;margin:8px 0}.fg-in span{font:600 18px var(--f-mono);color:var(--cyan)}.fg-in input{flex:1;font:500 18px var(--f-mono);padding:8px 12px;border:1px solid #ff9ad8;background:#050b16;color:#fff;border-radius:2px}
+.fg-msg{font-size:14px}.fg-hint{font-size:13px;color:var(--gold)}.fg-hint code,.fg-done code{font-family:var(--f-mono);color:#bff4ff}

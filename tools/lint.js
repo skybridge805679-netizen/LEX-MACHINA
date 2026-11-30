@@ -296,6 +296,16 @@ try {
 // ── 7. 결과
 const showW = process.argv.includes('-w') || process.argv.includes('--warn');
 
+// ── 합성 술식 레시피(engine/forge.js): 보스 데이터에서 뽑은 사슬이 그 문제 값에서 풀리는지
+{
+  try {
+    const ctx = { window: W_, Spell: require(rel('spell.js')), records: {}, save: () => {}, Mastery: { stage: () => 0 }, console };
+    vm.runInNewContext(fs.readFileSync(rel('engine/forge.js'), 'utf8') + ';this.Forge=Forge;', ctx);
+    const rs = ctx.Forge.recipes(); let bad = 0;
+    for (const r of rs) { let v; try { v = ctx.Forge.truth(r, r.base); } catch (e) { v = NaN; } if (!isFinite(v)) { bad++; E('engine/forge.js', `합성 레시피 ${r.from}(${r.steps.map(x => x.card).join('→')})가 문제 값에서 풀리지 않는다`); } }
+    if (!rs.length) W('engine/forge.js', '합성 레시피가 하나도 없다');
+  } catch (e) { E('engine/forge.js', '레시피 점검 실패 ' + e.message); }
+}
 // ── 맵(RPG 엔진: data/maps/*.js, docs/엔진-설계.md) — 타일·이벤트·몬스터·명령·월드맵
 {
   const M = {}; const ctxM = { window: M, VN: { defScene: () => {} }, console };
