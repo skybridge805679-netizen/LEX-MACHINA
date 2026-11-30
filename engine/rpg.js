@@ -19,7 +19,7 @@ function fresh(){const s=(window.MAPS||{})._start||{};
  const g={map:s.map,x:s.x,y:s.y,dir:s.dir||'down',node:s.node||null,hp:HP_MAX,hpMax:HP_MAX,flags:{},defeated:{},cards:[...(s.cards||[])],gone:[],playTime:0,started:Date.now(),
   // v2: 파티(docs/파티-설계.md) — 상철 + 첫 율령(율)은 처음부터
   party:{members:{},front:[],bench:[]},money:0,items:{},materials:{},
-  deck:[],relics:[],                       // 전술 덱·공학 유물(재미-설계 ③, 2단계)
+  deck:[...(window.TACTICS_START||[])],relics:[],cardUse:{},   // 전술 덱·공학 유물·공식 숙달(재미-설계 ③, 2단계)
   bonds:{},                                // 커뮤 {대상:{rank,pts}}(학습-장치 ④-2, 6단계)
   day:{n:1,slot:'낮'},town:{},             // 하루 시간 칸·마을 발전(6단계)
   stats:{calc:0,prec:0,nerve:0,craft:0,talk:0}};   // 상철 다섯 능력치: 계산력·정밀함·배짱·손재주·말솜씨(3단계)

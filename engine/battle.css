@@ -373,3 +373,44 @@
 .bx.party .bx-tl{left:calc(min(440px,32vw) + 84px);transform:none;bottom:auto;top:154px}
 .bx.party .bx-plate-top b{font-size:22px}
 .bx.party .bx-party{width:300px}
+/* 전술 덱(2단계): 내 차례에 아래 가운데 손패 띠 — 집중 3 */
+.bx-tac{position:absolute;left:440px;right:calc(min(520px,34vw) + 40px);bottom:18px;z-index:6;display:flex;gap:8px;align-items:flex-end;justify-content:center;pointer-events:none}
+.bx[data-st=cmd] .bx-tac{pointer-events:auto}
+.bx-focus{display:grid;justify-items:center;gap:4px;margin-right:6px}
+.bx-focus small{font:700 11px var(--f-tech);letter-spacing:.2em;color:var(--gold)}
+.bx-focus i{width:16px;height:16px;transform:rotate(45deg);border:1px solid var(--gold);background:#0a1830;display:inline-block;margin:0 2px}
+.bx-focus i.on{background:var(--gold);box-shadow:0 0 10px #f0c76a}
+.bx-focus em{font:600 10.5px var(--f-tech);font-style:normal;color:var(--muted)}
+.bx-tcard{position:relative;width:118px;min-height:132px;padding:22px 8px 8px;display:grid;align-content:start;gap:4px;text-align:left;background:linear-gradient(180deg,#132a4a,#0a1830);border:1px solid #2c5384;border-top:3px solid var(--elg,#8ea6c8);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.bx-tcard:hover{transform:translateY(-12px);box-shadow:0 10px 24px #000a,0 0 14px var(--elg,#4fd8ff)}
+.bx-tcard.off{opacity:.45;filter:grayscale(.7)}
+.bx-tcard.r2{border-color:#6a8fd0}.bx-tcard.r3{border-color:var(--gold);box-shadow:0 0 12px #f0c76a55}
+.bx-tcard i{position:absolute;left:6px;top:4px;width:22px;height:22px;display:grid;place-items:center;font:700 13px var(--f-tech);font-style:normal;color:#08101e;background:var(--gold);transform:rotate(45deg)}
+.bx-tcard i{transform:none;border-radius:50%}
+.bx-tcard b{font:400 15px var(--f-title);line-height:1.2}
+.bx-tcard small{font-size:11px;line-height:1.35;color:var(--ink2)}
+.bx-tcard em{font:700 10.5px var(--f-ui);font-style:normal;color:var(--gold)}
+.bx-tcard span{position:absolute;right:6px;top:4px;font:700 13px var(--f-title);color:var(--elg)}
+.bx.party .bx-next{bottom:170px}
+/* 승리 보상 */
+.bx-reward{margin:10px 0;padding:10px;border:1px solid #2c5384;background:#0a1830}
+.bx-reward header{font:600 14px var(--f-ui);margin-bottom:8px}.bx-reward header small{color:var(--muted)}
+.bx-reward>div{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.bx-reward .bx-tcard{width:150px}
+.bx-reward .bx-tcard.chosen{outline:2px solid var(--gold);transform:translateY(-6px)}
+.bx-reward .bx-tcard:disabled:not(.chosen){opacity:.35}
+.bx-skip{padding:8px 14px;background:transparent;border:1px solid #2c5384;color:var(--muted);cursor:pointer}
+.bx-relic{margin:8px 0 0;color:var(--gold);font-weight:600}
+/* 전술 카드 손보기: 평소엔 작게(이름·비용), 올리면 설명 — 몬스터를 가리지 않게 */
+.bx-tcard,.bx-tcard *{letter-spacing:0}
+.bx-tcard{width:104px;min-height:64px;padding:20px 7px 6px}
+.bx-tcard small{display:none;font:12px/1.4 var(--f-ui);color:var(--ink2)}
+.bx-tcard:hover{min-height:150px;z-index:3}
+.bx-tcard:hover small{display:block}
+.bx-tcard b{font-size:14px}
+.bx-reward .bx-tcard{width:150px;min-height:120px}
+.bx-reward .bx-tcard small{display:block}
+.bx-reward>div{flex-wrap:nowrap}
+.bx-win .bx-tcard small{font:12px/1.4 var(--f-ui);letter-spacing:0;color:var(--ink2);display:block}
+.bx-win .bx-tcard b{font:400 15px var(--f-title);letter-spacing:0}
+.bx-win .bx-reward header small{font:12px var(--f-ui);letter-spacing:0}

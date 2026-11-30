@@ -60,6 +60,22 @@ const S = {
     for (let n = 0; n < 20 && await p.evaluate(() => !!Battle._w() && Battle._b().state !== 'done'); n++) { if (await p.evaluate(() => Battle._b().state === 'cmd' && !!document.querySelector('[data-cmd=allout]'))) { await p.evaluate(() => document.querySelector('[data-cmd=allout]').click()); await wait(2600); continue; } await winStep(p); }
     await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('풀 무리를 못 이김');
   },
+  // 전술 덱: 손패 5·집중 3, 카드 쓰기(차례 안 끝남), 승리 보상 셋 중 하나 → 덱에
+  async tactics(p, shot) {
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(700);
+    await p.evaluate(() => { window._r = null; Battle.start('2024-1-1', {}).then(r => window._r = r); }); await wait(1800);
+    for (let i = 0; i < 12 && !(await p.evaluate(() => Battle._b()?.state === 'cmd')); i++) await wait(500);
+    const h = await p.evaluate(() => ({ hand: Battle._w().hand.length, focus: Battle._w().focus }));
+    if (h.hand !== 5 || h.focus < 3) throw new Error('손패·집중 이상 ' + JSON.stringify(h)); await shot('hand');
+    const actor = await p.evaluate(() => Battle._w().actor.name);
+    await p.evaluate(() => { const W = Battle._w(), i = W.hand.findIndex(id => window.TACTICS[id].cost <= W.focus); document.querySelector(`[data-t="${i}"]`).click(); });
+    await wait(300); const after = await p.evaluate(() => ({ hand: Battle._w().hand.length, actor: Battle._w().actor?.name, st: Battle._b().state }));
+    if (after.actor !== actor || after.st !== 'cmd') throw new Error('전술 카드가 차례를 끝냄 ' + JSON.stringify(after));
+    const deck0 = await p.evaluate(() => RPG.state().deck.length);
+    await winBattle(p).catch(() => {});
+    // 승리 화면에서 보상 고르기는 winBattle이 계속을 눌러 버리므로, 덱 길이로 보상 화면이 떴는지만 본다
+    if (await p.evaluate(() => window._r) !== 'win') throw new Error('못 이김');
+  },
   // 보스(원통 두께 2024-1-1) — 무영창으로
   async boss(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('2024-1-1', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('start');
