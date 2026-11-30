@@ -26,7 +26,7 @@ function open(){return new Promise(ok=>{const prev=RPG.handler;const box=RPG.lay
 const playTime=ms=>{const m=Math.floor((ms||0)/60000);return `플레이 ${Math.floor(m/60)}시간 ${m%60}분`;};
 function body(){
  const g=RPG.state();
- if(tab==='status'){const dk=Object.keys(g.defeated),first=dk.filter(k=>g.defeated[k]).length,bt={mob:0,named:0,boss:0};for(const k of dk)bt[Battle.info(k).tier]++;
+ if(tab==='status'){const dk=Object.keys(g.defeated),first=dk.filter(k=>RPG.mult(g.defeated[k])>=1.5).length,bt={mob:0,named:0,boss:0};for(const k of dk)bt[Battle.info(k).tier]++;
   return `<h2>상태</h2><div class="pm-grid"><div><small>집중력(HP)</small><b>${g.hp} / ${g.hpMax}</b></div><div><small>MP</small><b>0</b><em>마력 없음 — 공학으로 싸운다</em></div>
    <div><small>쓰러뜨린 몬스터</small><b>${dk.length}</b><em>잡몹 ${bt.mob} · 네임드 ${bt.named} · 보스 ${bt.boss}</em></div><div><small>첫 시도 처치</small><b>${dk.length?Math.round(first/dk.length*100):0}%</b><em>${first}마리 (랭크 ×1.5)</em></div>
    <div><small>마도서</small><b>${RPG.cards().length}장</b><em>영창 카드</em></div><div><small>마지막 세이브 포인트</small><b class="sm">${esc(RPG.lastPoint()||'—')}</b></div></div>
@@ -37,7 +37,11 @@ function body(){
    <div class="pm-detail">${c?detail(c):'<p class="pm-note">카드를 고르면 뒷면(기호·단위·함정)이 보여요.</p>'}</div></div>`;}
  if(tab==='dex')return `<h2>도감</h2>${Title.dexHtml()}`;
  if(tab==='study'){const rec=records.quiz||{},S=['재료역학','기계열역학','기계유체역학','기계재료 및 유압기기','기계제작법 및 기계동력학','기계설계'];
-  return `<h2>학습 기록 <small>게임 오버에도 남아요</small></h2><table class="pm-table"><tr><th>과목(지역)</th><th>몬스터</th><th>싸워 본</th><th>첫 시도 처치</th></tr>${S.map((s,i)=>{const qs=(window.QS||[]).filter(q=>q.s===i+1&&q.r!=='연습'),seen=qs.filter(q=>rec[qKey(q)]),c=qs.filter(q=>rec[qKey(q)]?.c);return `<tr><td>${s}</td><td>${qs.length}</td><td>${seen.length}</td><td>${c.length}<i style="--p:${qs.length?c.length/qs.length*100:0}%"></i></td></tr>`;}).join('')}</table>`;}
+  const sk=records.skill||{},ms=Mastery.summary(),rows=Object.entries(sk).sort((a,b)=>(b[1].st||0)-(a[1].st||0)||b[1].w-a[1].w);
+  return `<h2>학습 기록 <small>게임 오버에도 남아요</small></h2>
+   <h3 class="pm-h3">공학 숙련도 <small>종족마다 견습 → 숙련 → 달인 · 지금 달인 ${ms.stages[2]} · 숙련 ${ms.stages[1]} · 견습 ${ms.stages[0]}${Mastery.mental()?' · 기술 「암산」 익힘':''}</small></h3>
+   ${rows.length?`<div class="pm-skill">${rows.slice(0,40).map(([c,v])=>`<div><b>${esc((window.CONCEPTS||[]).find(x=>x.id===c)?.name||c)}</b><span class="bx-stage-badge s${v.st||0}">${Mastery.NAMES[v.st||0]}</span><small>승 ${v.w} · 첫 시도 ${v.f}</small></div>`).join('')}</div>`:'<p class="pm-note">아직 싸운 종족이 없어요. 이기면 종족마다 숙련도가 쌓여요.</p>'}
+   <h3 class="pm-h3">과목별 풀이 기록</h3><table class="pm-table"><tr><th>과목(지역)</th><th>몬스터</th><th>싸워 본</th><th>첫 시도 처치</th></tr>${S.map((s,i)=>{const qs=(window.QS||[]).filter(q=>q.s===i+1&&q.r!=='연습'),seen=qs.filter(q=>rec[qKey(q)]),c=qs.filter(q=>rec[qKey(q)]?.c);return `<tr><td>${s}</td><td>${qs.length}</td><td>${seen.length}</td><td>${c.length}<i style="--p:${qs.length?c.length/qs.length*100:0}%"></i></td></tr>`;}).join('')}</table>`;}
  if(tab==='cfg')return `<h2>설정</h2>${Title.settingsHtml()}`;
  return '';
 }

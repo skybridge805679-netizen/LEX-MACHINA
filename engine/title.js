@@ -74,7 +74,7 @@ function dexHtml(){
  for(const k of Object.keys(d)){const i=Battle.info(k);(by[i.concept]||(by[i.concept]={seen:0,beat:0,key:k})).seen++;if(d[k].beat)by[i.concept].beat++;}
  const total=Object.keys(d).length,beat=Object.keys(d).filter(k=>d[k].beat).length;
  return `<p class="tt-note">만난 몬스터 <b>${total}</b> · 쓰러뜨린 몬스터 <b>${beat}</b> · 종족 <b>${Object.keys(by).length}</b> / ${cons.length}</p>`+SUBJ.map(sj=>{const cs=cons.filter(c=>c.subj===sj);if(!cs.length)return '';
-  return `<h4>${esc(sj)} <small>${MonsterArt.kin(sj).name}</small></h4><div class="tt-dex">${cs.map(c=>{const r=by[c.id];return `<div class="tt-dex-c${r?'':' unknown'}">${r?MonsterArt.svg(r.key,{subj:sj,tier:'mob',glyph:Battle.glyph(r.key)}):'<span>?</span>'}<b>${r?esc(c.name):'???'}</b><small>${r?`만남 ${r.seen} · 처치 ${r.beat}`:'아직 못 만남'}</small></div>`;}).join('')}</div>`;}).join('');
+  return `<h4>${esc(sj)} <small>${MonsterArt.kin(sj).name}</small></h4><div class="tt-dex">${cs.map(c=>{const r=by[c.id];return `<div class="tt-dex-c${r?'':' unknown'}">${r?MonsterArt.svg(r.key,{subj:sj,tier:'mob',glyph:Battle.glyph(r.key)}):'<span>?</span>'}<b>${r?esc(c.name):'???'}</b><small>${r?`만남 ${r.seen} · 처치 ${r.beat}`:'아직 못 만남'}</small>${r?`<span class="bx-stage-badge s${Mastery.stage(c.id)}">${Mastery.NAMES[Mastery.stage(c.id)]}</span>`:''}</div>`;}).join('')}</div>`;}).join('');
 }
 
 // ── 설정(타이틀·일시정지 메뉴 공용)

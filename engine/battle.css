@@ -175,3 +175,12 @@
 .bx-scan h4{margin:12px 0 6px;font:400 17px var(--f-title);color:var(--gold)}
 .bx-scan ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}.bx-scan li{display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:14px;border-bottom:1px dashed #2c538466;padding:3px 0}
 .bx-scan li b{color:var(--cyan)}.bx-scan p{margin:0;font-size:14px;line-height:1.7}
+/* 숙련도 · 경로 */
+.bx-stage-badge{display:inline-block;font:700 11px var(--f-ui);padding:2px 8px;border-radius:10px;border:1px solid;letter-spacing:.05em}
+.bx-stage-badge.s0{color:#9fb3d6;border-color:#4a5a75;background:#10182a}.bx-stage-badge.s1{color:var(--cyan);border-color:var(--cyan);background:#0b2a44}.bx-stage-badge.s2{color:#1a1205;border-color:#f6d68a;background:linear-gradient(180deg,#f0c76a,#b98425);box-shadow:0 0 10px #f0c76a88}
+.bx-plate .bx-stage-badge{grid-column:3;justify-self:end}
+.bx-walls{margin:4px 0 8px;padding-left:18px;font-size:13px;color:var(--ink2);columns:2}.bx-walls em{color:var(--gold);font-style:normal;font-family:var(--f-mono)}
+.bx-turns{font:500 14px var(--f-mono);color:var(--ink3);font-style:normal;margin-left:8px}
+.bx-ev{list-style:none;margin:6px 0;padding:0}.bx-ev li{font-size:14px;padding:4px 10px;margin-bottom:4px;border-left:3px solid var(--cyan);background:#4fd8ff12}.bx-ev li.up,.bx-ev li.skill{border-color:var(--gold);background:#f0c76a14;color:#ffe7a8}.bx-ev li.rust{border-color:var(--red);background:#ff5a6e12}
+.bx-cmd button[data-cmd=mind] b{color:#9ff0d0;text-shadow:0 0 8px #4fe3a088}.bx-cmd button[data-cmd=noch] b{color:var(--gold);text-shadow:0 0 10px #f0c76a}
+.bx-tally b.bx-stage-badge{justify-self:start}

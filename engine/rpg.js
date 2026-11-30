@@ -30,7 +30,9 @@ function test(cond){if(!cond)return true;return String(cond).trim().split(/\s+/)
 
 // ── 모험가 랭크(docs/배틀-설계.md §2-3): 처음 쓰러뜨린 개체 레벨 합, 첫 시도면 ×1.5
 function level(key){return (window.LEVELS?.q||{})[key]||1;}
-function points(){return Math.round(Object.entries(G?.defeated||{}).reduce((s,[k,first])=>s+level(k)*(first?1.5:1),0));}
+// defeated[키] = 점수 배율(첫 시도 ×1.5 × 경로 압축 최대 ×2). 옛 기록(true/false)도 읽는다
+const mult=v=>typeof v==='number'?v:(v?1.5:1);
+function points(){return Math.round(Object.entries(G?.defeated||{}).reduce((s,[k,v])=>s+level(k)*mult(v),0));}
 function rank(p=points()){const rs=window.LEVELS?.ranks||[['F',0]];let r=rs[0];for(const x of rs)if(p>=x[1])r=x;const i=rs.indexOf(r),nx=rs[i+1];return {name:r[0],pts:p,next:nx?nx[1]:null,nextName:nx?nx[0]:null,floor:r[1]};}
 // 마도서: G.cards는 카드 id 목록. '*'는 모든 카드(시험장용)
 function hasCard(id){return G.cards.includes('*')||G.cards.includes(id);}
@@ -131,6 +133,6 @@ function loadSlot(id){loadSnap(id==='point'?meta.point:meta.slots[id]);}
 function lastSave(){return [meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time)[0]||null;}
 function lastPoint(){return meta.point?.label||'';}
 
-return {toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
+return {mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
  get scene(){return scene;},set scene(v){scene=v;},get handler(){return handler;},set handler(v){handler=v;},held,isOk,isCancel,layer,HP_MAX,fill};
 })();

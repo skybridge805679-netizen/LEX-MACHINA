@@ -119,3 +119,6 @@
 .pm-phone{width:30px;height:50px;border:2px solid var(--cyan);border-radius:6px;display:grid;place-items:center;box-shadow:0 0 12px #4fd8ff88}.pm-phone i{width:14px;height:14px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 1.6s infinite}
 .pm-bar{height:8px;background:#050b16;border:1px solid #2c5384;margin:4px 0}.pm-bar i{display:block;height:100%}
 .pm-bar.hp i{background:linear-gradient(90deg,#1fa36a,#4fe3a0)}.pm-bar.sync i{background:linear-gradient(90deg,#1f8fb8,#4fd8ff)}
+.pm-h3{font:400 19px var(--f-title);color:var(--gold);margin:16px 0 8px}.pm-h3 small{font:12px var(--f-ui);color:var(--ink3);margin-left:6px}
+.pm-skill{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}.pm-skill>div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;background:#0a1730;border:1px solid #2c5384}.pm-skill b{font-size:14px}.pm-skill small{grid-column:1/-1;color:var(--ink3);font-size:11px}
+.tt-dex-c .bx-stage-badge{margin-top:4px}
