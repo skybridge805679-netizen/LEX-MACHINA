@@ -42,7 +42,10 @@ function build(k,opts={}){
   const vals=vary&&q.vary?pickVary(q.vary):(q.def||null);let v;
   try{v=vals?Function(...Object.keys(vals),'"use strict";return ('+q.calc+')')(...Object.values(vals)):Function('"use strict";return ('+q.calc+')')();}catch{v=NaN;}
   const unit=String(q.ch[q.a-1]).replace(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*/,'').trim();ph.push({type:'input',val:v,unit,units:unitChoices(unit),vtext:vals?fillText(q.q,vals):null,vvals:vals});}
- else ph.push({type:'choice',ans:directAns(q)});
+ else{const A=directAns(q),cid=(window.QMAP||{})[k];
+  // 실전 계산 문제(보기가 숫자): 「자유 영창」 — 그 개념의 공식 카드로 값을 넣어 조립·발동, 결과가 답이면 결정타(보기 고르기만으로 끝나지 않게)
+  if(A&&(window.CARDS||[]).some(c=>c.concept===cid&&c.type==='spell'&&c.lhs))ph.push({type:'free',ans:A,concept:cid,chips:textChips(q)});
+  else ph.push({type:'choice',ans:A});}
  return ph;
 }
 // 실전 기출(보기 고르기)의 「직격」: 보기가 모두 숫자(+단위)면 계산한 값으로 바로 친다 → {val, unit, vals:[보기 값…]}
@@ -76,6 +79,12 @@ function trapName(v,w){if(!w||!v)return '헛짚기';const r=Math.abs(v/w),l=Math
  if(Math.abs(v+w)<Math.abs(w)*.01)return '부호 뒤집기';if([60,1/60,9.55,1/9.55,9.8,1/9.8].some(x=>Math.abs(r-x)/x<.02))return '단위 혼선';return '계산 미끄러짐';}
 function trapNote(v,w){return {'접두어 착시':'정확히 1000의 거듭제곱만큼 어긋났어요. k·M·G, mm·m를 다시 봐요.','자릿수 함정':'10의 거듭제곱만큼 어긋났어요. 단위 변환이나 소수점을 확인해요.','지름 바꿔치기':'2배(또는 4배) 어긋났어요. 지름과 반지름, 제곱을 다시 봐요.','π 빠뜨리기':'π만큼 어긋났어요.','부호 뒤집기':'크기는 맞는데 부호가 반대예요.','단위 혼선':'60·9.55·9.8 같은 환산 한 번이 빠졌거나 더해졌어요.'}[trapName(v,w)]||'대입한 값과 계산 순서를 하나씩 다시 짚어 봐요.';}
 
+// 문제 본문에서 숫자(+단위)를 값 조각으로 읽는다 — 자유 영창의 재료
+function textChips(q){const t=(q.qh?String(q.qh).replace(/<[^>]+>/g,' '):String(q.q||'')).replace(/,(?=\d{3})/g,'');const out=[],seen=new Set();
+ const re=/(-?\d+(?:\.\d+)?)\s*(×\s*10\s*[⁻\-]?[⁰¹²³⁴⁵⁶⁷⁸⁹\d]+)?\s*(kN·m|N·m|N·mm|kgf|kN|MN|N|GPa|MPa|kPa|Pa|kW|MW|W|kJ|J|rpm|rad\/s|rad|m\/s²|m\/s|mm⁴|cm⁴|m⁴|mm³|cm³|m³|mm²|cm²|m²|mm|cm|km|m|kg|g|L|℃|°C|K|°|%|s|Hz)?/g;
+ let m;while((m=re.exec(t))){let v=+m[1];if(m[2]){const sup='⁰¹²³⁴⁵⁶⁷⁸⁹';const e=+m[2].replace(/×\s*10\s*/,'').replace(/⁻/,'-').replace(/[⁰-⁹¹²³]/g,c=>sup.indexOf(c));v*=10**e;}
+  const id=v+'|'+(m[3]||'');if(!isFinite(v)||seen.has(id))continue;seen.add(id);out.push({v,u:m[3]||'',from:'scan'});}
+ return out.slice(0,12);}
 // ── 오답도 함수로(2026.11.30): 실수 태그(window.MISTAKES) → 정답 값에서 「그 실수를 하면 나오는 숫자」를 만든다
 //  쓰는 곳: 틀린 값을 넣었을 때 어떤 실수인지 짚기(변주 문제도 자동으로), 변주 문제를 보기 고르기로 낼 때 오답 보기(choicesFor)
 const MULT=(f,note)=>v=>[v*f,note];const ADD=(d,note)=>v=>[v+d,note];

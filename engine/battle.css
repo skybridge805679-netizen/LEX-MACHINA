@@ -331,3 +331,37 @@
 .bx.party:is([data-st=circle],[data-st=charge],[data-st=strike]) .bx-say{top:250px}
 .bx.party .bx-back.float{top:200px}
 .bx.party .bx-party{transition:opacity .3s}
+/* 타격감(2026.11.30) */
+.bx-stage.shake{animation:bxshake .38s cubic-bezier(.36,.07,.19,.97)}
+@keyframes bxshake{10%{transform:translate(calc(var(--shk) * -1),calc(var(--shk) * .4))}25%{transform:translate(var(--shk),calc(var(--shk) * -.5))}40%{transform:translate(calc(var(--shk) * -.7),calc(var(--shk) * .3))}60%{transform:translate(calc(var(--shk) * .4),0)}80%{transform:translate(calc(var(--shk) * -.2),0)}}
+.bx-flashhit{position:absolute;inset:0;background:radial-gradient(circle at 55% 55%,#fff,#fff0 60%);mix-blend-mode:screen;animation:fadeq .26s ease-out forwards;pointer-events:none}
+.bx-flashhurt{position:absolute;inset:0;box-shadow:inset 0 0 160px 40px #ff2a45aa;animation:fadeq .38s ease-out forwards;pointer-events:none}
+@keyframes fadeq{to{opacity:0}}
+.bx-spark{position:absolute;width:7px;height:7px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 10px var(--elg,#4fd8ff),0 0 4px #fff;animation:spark .65s cubic-bezier(.1,.8,.3,1) forwards;pointer-events:none}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.bx-ring{position:absolute;width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 20px var(--elg,#4fd8ff);animation:ring .45s ease-out forwards;pointer-events:none}
+@keyframes ring{to{transform:scale(6);opacity:0;border-width:1px}}
+.bx.party .bx-foe .bx-mon.knock{animation:knock .42s cubic-bezier(.2,1.6,.4,1)}
+@keyframes knock{20%{transform:translateX(5%) scale(.96) rotate(3deg);filter:brightness(2.2) saturate(.2)}55%{transform:translateX(-1.5%)}}
+.bx-hpbar .trail,.bx-fhp .trail{position:absolute;inset:0 auto 0 0;background:#fff;opacity:.85;transition:width .5s .45s ease-in;z-index:0}
+.bx-hpbar i,.bx-fhp i{position:relative;z-index:1}
+.bx-fhp{position:relative}.bx-fhp i{position:absolute;inset:0 auto 0 0}
+.bx-num{animation:numpop 1.3s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes numpop{0%{transform:scale(.3) translateY(10px);opacity:0}12%{transform:scale(1.35);opacity:1}24%{transform:scale(1)}80%{opacity:1;transform:translateY(-36px)}100%{opacity:0;transform:translateY(-56px)}}
+.bx-num.crit{font-size:76px}
+/* 자유 영창 */
+.bx-ftarget{display:flex;gap:6px;align-items:center;justify-content:center;margin:6px 0;flex-wrap:wrap}
+.bx-ftarget span{font-size:12px;color:var(--muted);margin-right:4px}
+.bx-ftarget button{padding:4px 10px;background:#0a1830;border:1px solid #2c5384;color:var(--ink);font:600 14px var(--f-mono,monospace);cursor:pointer}
+.bx-ftarget button.on{border-color:var(--gold);color:var(--gold)}
+/* 자유 영창 칸: 술식진 아래 한 줄 판 */
+.bx-fpanel{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:7;width:min(980px,calc(100vw - 560px));display:grid;gap:8px;padding:12px 16px;background:#050b16ee;border:1px solid #2c5384;border-top:2px solid var(--cyan)}
+.bx-fpanel .bx-ftarget{justify-content:flex-start;margin:0}
+.bx-fsocks{display:flex;flex-wrap:wrap;gap:8px}
+.bx-fsock{display:grid;grid-template-columns:auto 130px;gap:2px 8px;align-items:center;padding:6px 10px;background:#0a1830;border:1px solid #2c5384}
+.bx-fsock b{font:700 18px var(--f-mono,monospace);color:var(--cyan)}
+.bx-fsock input{font:600 18px var(--f-tech);background:#02060d;border:1px solid #4fd8ff66;color:#fff;padding:4px 8px;width:100%}
+.bx-fsock small{grid-column:1/-1;font-size:11.5px;color:var(--muted)}
+.bx-fpanel .bx-chips{position:static;transform:none;width:auto;margin:0;padding:0;background:none;border:0}
+.bx-fpanel .bx-go{justify-self:end}
+.bx-magic.free{top:34%;width:min(46vh,420px)}
