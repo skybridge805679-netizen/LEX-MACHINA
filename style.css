@@ -1,17 +1,30 @@
-/* 오르페이아 · 연표 — 한지와 먹
-   한지(paper) 위에 먹(ink)으로 쓰고, 이름은 낙관(seal)처럼 찍고, 단청(dancheong) 청록과 황토로 테를 두른다.
-   대사창: 판본의 겹테두리(사주쌍변). 장 카드: 두루마리. 기출: 과거 답안지(시권)와 붉은 채점 동그라미. */
-@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Brush+Script&family=Song+Myung&display=swap');
+/* 공학 오르페이아 — 마법공학 청사진(2026.11.30 주인님 지정: 역사 두루마리 갈색을 버리고 세계관에 맞게)
+   짙은 남색 청사진 위에 시안빛 룬 회로, 황동 리벳과 눈금. 창은 모서리 괄쇠(┏ ┓)와 격자.
+   토큰 이름(--paper·--ink·--seal …)은 옛 이름을 그대로 두고 값만 청사진으로 바꿨다 — 화면 조각별 모양은 theme.css에서. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Do+Hyeon&family=Orbitron:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap');
 :root{
  color-scheme:dark;
- --paper:#f2e8d3;--paper2:#e8dcc0;--paper-edge:#b9a37a;--ink:#1d1a16;--ink2:#4a4237;--ink3:#7a6e5d;
- --seal:#b3261e;--seal2:#d9482f;--cheong:#1f6f6b;--cheong2:#2f948d;--hwang:#c9962e;--jjok:#2b3f63;
- --night:#0f0d0b;--veil:#0f0d0bcc;
- --text:#f4ecdb;--muted:#c9bda5;--gold:var(--hwang);--cyan:var(--cheong2);--red:var(--seal2);--green:#4f8a4a;
- --f-body:'Gowun Batang','Noto Serif KR',serif;--f-ui:'Gowun Dodum','Noto Sans KR',system-ui,sans-serif;
- --f-brush:'Nanum Brush Script','Gowun Batang',cursive;--f-title:'Song Myung','Gowun Batang',serif;
- /* 한지 섬유: 아주 옅은 반점과 결 */
- --fiber:radial-gradient(circle at 20% 30%,#0000000a 0 1px,transparent 1.5px),radial-gradient(circle at 70% 80%,#0000000d 0 1px,transparent 1.5px),radial-gradient(circle at 45% 60%,#ffffff40 0 2px,transparent 3px),repeating-linear-gradient(83deg,#00000006 0 1px,transparent 1px 7px);
+ /* 창(옛 한지) = 청사진 판, 글자(옛 먹) = 밝은 청백 */
+ --paper:#0e1d36;--paper2:#132a4a;--paper-edge:#2c5384;--ink:#e6f1ff;--ink2:#b9cbe6;--ink3:#7f97ba;
+ /* 강조: 황동(옛 낙관), 시안 발광(옛 청록), 룬 보라 */
+ --seal:#d9a441;--seal2:#f0c76a;--cheong:#1f8fb8;--cheong2:#4fd8ff;--hwang:#d9a441;--jjok:#1d4f80;--rune:#a98bff;
+ --night:#050b16;--veil:#050b16cc;
+ --text:#e6f1ff;--muted:#8ea6c8;--gold:#f0c76a;--cyan:#4fd8ff;--red:#ff5a6e;--green:#4fe3a0;
+ --f-body:'IBM Plex Sans KR','Noto Sans KR',system-ui,sans-serif;--f-ui:'IBM Plex Sans KR','Noto Sans KR',system-ui,sans-serif;
+ --f-brush:'Do Hyeon','IBM Plex Sans KR',sans-serif;--f-title:'Do Hyeon','IBM Plex Sans KR',sans-serif;
+ --f-tech:'Orbitron','Do Hyeon',sans-serif;--f-mono:'JetBrains Mono','IBM Plex Sans KR',monospace;
+ /* 청사진 격자(옛 한지 섬유 자리) */
+ --fiber:linear-gradient(#4fd8ff0d 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#4fd8ff0d 1px,transparent 1px) 0 0/22px 22px;
+ /* 창 모서리 괄쇠(시안) + 황동 리벳 */
+ --frame:linear-gradient(var(--cyan),var(--cyan)) 0 0/16px 2px no-repeat,linear-gradient(var(--cyan),var(--cyan)) 0 0/2px 16px no-repeat,
+  linear-gradient(var(--cyan),var(--cyan)) 100% 0/16px 2px no-repeat,linear-gradient(var(--cyan),var(--cyan)) 100% 0/2px 16px no-repeat,
+  linear-gradient(var(--cyan),var(--cyan)) 0 100%/16px 2px no-repeat,linear-gradient(var(--cyan),var(--cyan)) 0 100%/2px 16px no-repeat,
+  linear-gradient(var(--cyan),var(--cyan)) 100% 100%/16px 2px no-repeat,linear-gradient(var(--cyan),var(--cyan)) 100% 100%/2px 16px no-repeat;
+ --rivets:radial-gradient(circle at 9px 9px,#f0c76a 0 2px,#8a6420 2.5px,transparent 3.5px),radial-gradient(circle at calc(100% - 9px) 9px,#f0c76a 0 2px,#8a6420 2.5px,transparent 3.5px),
+  radial-gradient(circle at 9px calc(100% - 9px),#f0c76a 0 2px,#8a6420 2.5px,transparent 3.5px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#f0c76a 0 2px,#8a6420 2.5px,transparent 3.5px);
+ --panel:linear-gradient(180deg,#10223f,#0a1730);
+ --win:var(--frame),var(--rivets),var(--fiber),var(--panel);
+ --win-shadow:0 0 0 1px #000c,0 14px 40px #000d,inset 0 0 0 1px #4fd8ff22,inset 0 0 40px #4fd8ff0a;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
