@@ -7,8 +7,12 @@
 //  명령: ['msg',이름,대사] ['choice',[[글,[명령…]]…],이름?,물음?] ['if',조건,[참…],[거짓…]] ['set',플래그,값] ['add',플래그,값]
 //        ['card',카드id|'*'] ['heal'] ['save'] ['go',맵,x,y,방향] ['world',거점] ['vn',장면id,라벨?] ['battle',문항키] ['duel',챕터id,[이기면…],[그 밖…]] ['shop',상점id] ['item',장비id,개수?] ['stat',능력치,점수?] ['gone'] ['wait',ms] ['sfx',이름]
 //  조건: 'flag' 'flag>=2' '!flag' 'card:id' 'beat:문항키' 'stat:nerve>=3'(상철 능력치 단계) (공백 = 그리고)
+//        학습 장치(4단계): 'engraved:개념' 'hunt:개념>=n' 'lab:개념' 'quest:id' 'item:id', 「하나라도」는 | (예 'hunt:stress>=3|item:key')
+//  학습 장치 이벤트: {kind:'rune', concept}(각인대 — 판서를 곁에 두고 카드 새기기) · {kind:'gate', need:'조건 글', boss:'보스 문항 키', run:[열리면…], locked?:[안 열리면…]}
+//        (문은 보스 개념의 각인이 자동으로 붙는다) · 명령 ['note',개념](판서) ['engrave',개념,[끝나면…]] ['loot',개념](보스 전리품 카드) ['quest',id]
+//  잡몹 풀(pool)은 각인하지 않은 개념이면 「봉인된 둥지」로 서 있다(engine/encounter.js).
 window.MAPS = window.MAPS || {};
-window.MAPS._start = { map: 'test-town', x: 8, y: 12, dir: 'up', node: 'town', cards: ['*'], lv: 30 };   // 엔진 시험장: 처음부터 연습용 마도서(모든 카드)·파티 Lv 30 — 전투를 바로 시험할 수 있게
+window.MAPS._start = { map: 'test-town', x: 8, y: 12, dir: 'up', node: 'town', cards: ['*'], lv: 30, engrave: ['0-1'] };   // 엔진 시험장: 처음부터 연습용 마도서(모든 카드)·파티 Lv 30 — 전투를 바로 시험할 수 있게
 
 window.MAPS['test-town'] = { id: 'test-town', name: '연습장 마을', bgm: 'bgm_daily',
   tiles: [
@@ -105,9 +109,41 @@ window.MAPS['test-field'] = { id: 'test-field', name: '연습장 들판', bgm: '
   ],
 };
 
+// 응력 수련장 — 4단계(학습 장치) 끝 조건: 개념 하나(응력)를 판서 → 각인 → 사냥 → 던전 문까지(LAB은 4-3에서 더한다).
+window.MAPS['test-yard'] = { id: 'test-yard', name: '응력 수련장', bgm: 'bgm_outing',
+  tiles: [
+    'TTTTTTTTTTTTTTTTTTTTTTTT',
+    'T,,,,,,,,,,T,,,,,,,####T',
+    'T,ssss,,,,,T,,;;,,,#ss#T',
+    'T,ssss,,,,,,,,;;,,,#ss#T',
+    'T,,,,,,,,,,,,,,,,,,#ss#T',
+    'T,,,,,,,,,,T,,,,,,,,,,,T',
+    ',,,,,,,,,,,T,,,,;;,,,,,T',
+    'T,,,,,,,,,,T,,,,;;,,,,,T',
+    'T,,,,,,,,,,,,,,,,,,,,,,T',
+    'T,,,,,,,,,,T,,,,,,,,,,,T',
+    'TTTTTTTTTTTTTTTTTTTTTTTT',
+  ],
+  events: [
+    { id: 'exit', kind: 'trigger', x: 0, y: 6, run: [['world', 'yard']] },
+    { id: 'sign', kind: 'sign', x: 2, y: 7, run: [['msg', '표지판', '응력 수련장. 칠판에서 판서를 읽고, 각인대에서 카드를 새기면 둥지의 봉인이 풀린다.'], ['msg', '표지판', '던전 문은 응력 종족을 세 마리 잡아야 열린다.']] },
+    { id: 'board', kind: 'sign', x: 3, y: 1, name: '칠판', run: [['note', 'stress']] },
+    { id: 'rune', kind: 'rune', x: 4, y: 4, concept: 'stress' },
+    { id: 'save', kind: 'save', x: 8, y: 2 },
+    { id: 'gate', kind: 'gate', x: 21, y: 5, need: 'hunt:stress>=3', boss: '2025-3-18',
+      run: [['msg', '', '룬이 모두 켜지며 문이 열렸다. 안쪽에서 무거운 숨소리가 들린다.'], ['battle', '2025-3-18', 1], ['if', 'beat:2025-3-18', [['loot', 'stress']]]] },
+  ],
+  monsters: [
+    { id: 'n1', pool: { concepts: ['stress'], n: [1, 2] }, x: 15, y: 2, move: 'wander', r: 2 },
+    { id: 'n2', pool: { concepts: ['stress'], n: [1, 2] }, x: 16, y: 7, move: 'wander', r: 2 },
+    { id: 'n3', pool: { concepts: ['stress'], n: [1, 3] }, x: 13, y: 8, move: 'wander', r: 2 },
+  ],
+};
+
 // 월드맵: 거점 x·y는 0~100 × 0~62 비율 좌표
 window.WORLD = { name: '연습장 일대', bgm: 'bgm_outing', nodes: {
-  town: { name: '연습장 마을', x: 26, y: 34, map: 'test-town', at: [9, 13, 'up'], links: ['field'], note: '길드와 서고가 있는 작은 마을. 세이브 포인트가 있다.' },
+  town: { name: '연습장 마을', x: 26, y: 34, map: 'test-town', at: [9, 13, 'up'], links: ['field', 'yard'], note: '길드와 서고가 있는 작은 마을. 세이브 포인트가 있다.' },
+  yard: { name: '응력 수련장', x: 30, y: 52, map: 'test-yard', at: [1, 6, 'right'], links: ['town'], note: '각인대·봉인된 둥지·던전 문 — 개념 하나(응력)를 판서 → 각인 → 사냥 → 던전까지.' },
   field: { name: '연습장 들판', x: 52, y: 26, map: 'test-field', at: [1, 10, 'right'], links: ['town', 'cave'], note: '잡몹·네임드·보스가 돌아다니는 들판.' },
   cave: { name: '깊은 동굴', x: 76, y: 40, links: ['field'], cond: 'beat:2024-1-1', note: '아직 아무것도 없는 동굴. 다음 맵을 이어 붙일 자리.', lockNote: '들판의 보스를 쓰러뜨리면 길이 열린다.' },
 } };

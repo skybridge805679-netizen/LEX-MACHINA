@@ -32,7 +32,7 @@ function enter(){
  // 이벤트: 조건(cond)이 맞고 한 번만(once) 이벤트로 이미 쓴 것이 아니면 놓는다
  evs=(map.events||[]).filter(e=>RPG.test(e.cond)&&!g.gone.includes(map.id+':'+e.id)).map(e=>({...e,solid:e.kind!=='door'&&e.kind!=='trigger'}));
  // 종족 풀 몬스터(pool)는 쓰러뜨려도 다시 나온다(맵에 다시 들어오면) — 그림·이름표는 풀의 대표 틀로
- mons=(map.monsters||[]).map(m=>m.pool?{...m,q:Encounter.face(m.pool)}:m).filter(m=>m.q&&(m.pool||!g.defeated[m.q])&&RPG.test(m.cond)).map(m=>({...m,hx:m.x,hy:m.y,px:m.x*T,py:m.y*T,t:500+Math.random()*900,mv:null,stun:0,dir:'down'}));
+ mons=(map.monsters||[]).map(m=>m.pool?{...m,q:Encounter.face(m.pool),sealed:Encounter.sealed(m.pool)}:m).filter(m=>m.q&&(m.pool||!g.defeated[m.q])&&RPG.test(m.cond)).map(m=>({...m,hx:m.x,hy:m.y,px:m.x*T,py:m.y*T,t:500+Math.random()*900,mv:null,stun:0,dir:'down'}));
  P={px:g.x*T,py:g.y*T,mv:null};fade=1;
  BGM.play(map.bgm||'bgm_outing');hud();
  RPG.handler=keys;last=performance.now();raf=requestAnimationFrame(loop);
@@ -54,14 +54,20 @@ function keys(e){
 }
 async function interact(){
  const g=G(),[dx,dy]=D[g.dir],tx=g.x+dx,ty=g.y+dy;
- const m=monAt(tx,ty);if(m)return encounter(m,true);
+ const m=monAt(tx,ty);if(m)return m.sealed?nest(m):encounter(m,true);
  const e=evAt(tx,ty);if(e&&e.kind!=='door'&&e.kind!=='trigger')return fire(e);
 }
+// 봉인된 둥지(학습-장치-설계 ③): 그 종족 카드를 각인하면 열린다
+async function nest(m){busy=true;const n=m.sealed.map(id=>`「${(window.CONCEPTS||[]).find(c=>c.id===id)?.name||id}」`).join(' ');
+ await RPG.msg('','룬으로 봉인된 둥지다. 안에서 무언가 꿈틀거린다.');
+ await RPG.msg('오르페이아',`${n} 카드를 각인대에서 새기면 봉인이 풀려요. 알고 나서 싸워야죠, 주인님.`);busy=false;}
 async function fire(e){
  busy=true;
  // 말을 걸면 NPC가 이쪽을 본다
  if(e.kind==='npc'){const g=G();e.face=g.dir==='up'?'down':g.dir==='down'?'up':g.dir==='left'?'right':'left';}
- const cmds=e.run||(e.kind==='save'?[['save']]:e.text?[['msg',e.name||'',e.text]]:[]);
+ // 각인대(rune): 판서를 곁에 두고 카드를 새긴다 · 던전 문(gate): 열쇠(need)와 보스 개념 각인이 다 켜져야 run
+ const cmds=e.kind==='gate'?[['gate',e.need||'',e.boss||'',e.run||[],e.locked||[]]]:e.kind==='rune'&&!e.run?[['engrave',e.concept]]
+  :e.run||(e.kind==='save'?[['save']]:e.text?[['msg',e.name||'',e.text]]:[]);
  const r=await RPG.run(e.once?[...cmds,['gone']]:cmds,{id:map.id+':'+e.id});
  if(r==='moved'||r==='over')return;
  if(e.once){evs=evs.filter(x=>x!==e);}
@@ -71,7 +77,7 @@ async function fire(e){
 // ── 움직임
 function tryMove(dir){
  const g=G();g.dir=dir;const [dx,dy]=D[dir],tx=g.x+dx,ty=g.y+dy;
- const m=monAt(tx,ty);if(m)return encounter(m,true);
+ const m=monAt(tx,ty);if(m&&!m.sealed)return encounter(m,true);
  if(solidAt(tx,ty)||monAt(tx,ty))return;
  g.x=tx;g.y=ty;P.mv={fx:P.px,fy:P.py,tx:tx*T,ty:ty*T,t:0,d:RPG.held.has('run')?RUN_MS:(shift?RUN_MS:STEP_MS)};
 }
@@ -82,7 +88,7 @@ function arrived(){
  const m=mons.find(m=>!m.dead&&Math.abs(m.x-g.x)+Math.abs(m.y-g.y)===0);if(m)encounter(m,false);
 }
 function monsterTick(m,dt){
- if(m.mv||m.dead)return;m.t-=dt;if(m.t>0)return;m.t=m.move==='chase'?520:900+Math.random()*1300;
+ if(m.mv||m.dead||m.sealed)return;m.t-=dt;if(m.t>0)return;m.t=m.move==='chase'?520:900+Math.random()*1300;
  if(m.move==='still'||performance.now()<m.stun||busy)return;
  const g=G(),dist=Math.abs(g.x-m.x)+Math.abs(g.y-m.y);let dir;
  if(m.move==='chase'&&dist<=(m.r||4)){const ax=g.x-m.x,ay=g.y-m.y;dir=Math.abs(ax)>Math.abs(ay)?(ax>0?'right':'left'):(ay>0?'down':'up');}
@@ -97,8 +103,10 @@ async function encounter(m,mine){
  if(busy)return;busy=true;P.mv=null;SFX.play('vb_start');blink=1;
  await new Promise(ok=>setTimeout(ok,380));
  stop();let r;
- if(m.pool){const ks=Encounter.pick(m.pool);r=ks.length?await Battle.start(ks[0],{first:mine,group:ks.slice(1),random:true}):'flee';}
+ let ks=[];
+ if(m.pool){ks=Encounter.pick(m.pool);r=ks.length?await Battle.start(ks[0],{first:mine,group:ks.slice(1),random:true}):'flee';}
  else r=await Battle.start(m.q,{first:mine});
+ if(r==='win')for(const k of m.pool?ks:[m.q])RPG.hunted(QBY[k]?.unit||(window.QMAP||{})[k]);   // 문 조건 hunt:개념>=n
  if(r==='lose')return;            // 게임 오버 화면은 Battle이 띄운다
  enter();                          // 전투 화면에서 돌아오면 필드를 다시 그린다
  if(r==='flee'){const mm=mons.find(x=>x.id===m.id);if(mm)mm.stun=performance.now()+4000;}
@@ -152,8 +160,20 @@ function person(x,y,color,face,label,now,bob){
  if(label){ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(label,x+24,y+31+b);}
 }
 function drawHero(now){person(P.px,P.py,'#d0603a',G().dir,'',now,!!P.mv);}
+// 봉인된 둥지: 돌무더기 위 룬 고리
+function drawNest(m,now){const x=m.px,y=m.py,p=.5+.5*Math.sin(now/500);
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+24,y+38,19,7,0,0,7);ctx.fill();
+ ctx.fillStyle='#4a4038';ctx.beginPath();ctx.ellipse(x+24,y+32,17,10,0,0,7);ctx.fill();ctx.fillStyle='#2a221c';ctx.beginPath();ctx.ellipse(x+24,y+30,10,5,0,0,7);ctx.fill();
+ ctx.strokeStyle=`rgba(79,216,255,${.35+.5*p})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x+24,y+28,21,9,0,0,7);ctx.stroke();
+ ctx.fillStyle=`rgba(79,216,255,${.6+.4*p})`;ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('封',x+24,y+12);}
 function drawEvent(e,now){
  const x=e.x*T,y=e.y*T;
+ if(e.kind==='rune'){const p=.5+.5*Math.sin(now/400);ctx.fillStyle='#3a3226';ctx.fillRect(x+6,y+18,36,22);ctx.fillStyle='#5e4e38';ctx.fillRect(x+4,y+14,40,8);
+  ctx.strokeStyle=`rgba(79,216,255,${.5+.5*p})`;ctx.lineWidth=2;ctx.strokeRect(x+10,y+15,28,5);ctx.fillStyle=`rgba(79,216,255,${.4+.5*p})`;ctx.fillRect(x+15,y+26,18,2);ctx.fillRect(x+15,y+31,12,2);return;}
+ if(e.kind==='gate'){const open=RPG.gateNeed(e.need,e.boss).every(k=>RPG.test(k)),p=.5+.5*Math.sin(now/600);
+  ctx.fillStyle='#2b3140';ctx.fillRect(x+4,y+2,40,44);ctx.fillStyle=open?'#0d1a2a':'#3c4456';ctx.fillRect(x+10,y+8,28,38);
+  ctx.strokeStyle=open?`rgba(255,214,120,${.6+.4*p})`:`rgba(79,216,255,${.3+.4*p})`;ctx.lineWidth=2;ctx.strokeRect(x+10,y+8,28,38);
+  ctx.fillStyle=open?'#ffd678':'#4fd8ff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText(open?'◆':'封',x+24,y+31);return;}
  if(e.kind==='npc')return person(x,y,e.color||'#4a6fa5',e.face||'down',(e.name||'?')[0],now,false);
  if(e.kind==='save'){const b=Math.sin(now/300)*3;ctx.fillStyle='rgba(80,200,255,.25)';ctx.beginPath();ctx.ellipse(x+24,y+40,15,5,0,0,7);ctx.fill();ctx.fillStyle='#5fd0ff';ctx.beginPath();ctx.moveTo(x+24,y+6+b);ctx.lineTo(x+36,y+22+b);ctx.lineTo(x+24,y+38+b);ctx.lineTo(x+12,y+22+b);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(x+21,y+14+b,4,10);return;}
  if(e.kind==='sign'){ctx.fillStyle='#7a5532';ctx.fillRect(x+21,y+22,6,22);ctx.fillStyle='#b48a56';ctx.fillRect(x+8,y+8,32,18);ctx.fillStyle='#5a3d22';ctx.fillRect(x+12,y+13,24,2);ctx.fillRect(x+12,y+18,18,2);return;}
@@ -165,6 +185,7 @@ function drawEvent(e,now){
 const ART={};
 function art(q){if(ART[q])return ART[q];const i=Battle.info(q),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(MonsterArt.svg(q,{subj:i.subj,elem:i.elem,tier:i.tier,glyph:Battle.glyph(q)}).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" '));return ART[q]=img;}
 function drawMon(m,now){
+ if(m.sealed)return drawNest(m,now);
  const x=m.px,y=m.py,info=Battle.info(m.q),b=Math.sin(now/220+m.hx)*2,big=info.tier==='boss';
  const im=art(m.q);if(im.complete&&im.naturalWidth){const s=big?T*2:info.tier==='named'?T*1.6:T*1.35;ctx.drawImage(im,x+T/2-s/2,y+T-s*.92+b,s,s);if(performance.now()<m.stun){ctx.fillStyle='#ffe066';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('✦ ✦',x+24,y-s*.5);}return;}
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x+24,y+42,big?20:14,5,0,0,7);ctx.fill();

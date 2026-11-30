@@ -6,6 +6,7 @@
 //                 단위가 섞인 실무식(V = πDN/1000 등)은 nodim:1 로 차원 검사를 끈다.
 //                 solve: 역상 영창(변형)으로 풀 수 있는 기호. decoy: 손패에 같이 섞을 헷갈리는 카드 id.
 //  truename: name(참 이름) + keys(핵심 낱말 룬, 순서대로) + fake(거짓 이름 = 헷갈리는 짝).
+//  core: 1 = 각인대에서 새길 카드(없으면 그 개념 첫 술식·변환 카드). 나머지는 던전 보스 전리품(학습-장치-설계 ②).
 //  front는 적지 않으면 식에서 자동으로 만든다(Spell.pretty). note = 카드 뒷면의 함정 한 줄.
 // 카드 id는 세이브(마도서)에 남으므로 한번 정하면 바꾸지 않는다.
 (function () {
@@ -73,8 +74,8 @@ N('tn-dim-pressure', 'dimension', '압력의 차원', ['M', 'L⁻¹', 'T⁻²'],
 N('tn-dim-power', 'dimension', '동력의 차원', ['M', 'L²', 'T⁻³'], ['일의 차원'], { note: '[ML²T⁻³] = [FLT⁻¹]' }),
 
 // ═══ 1 재료역학 ═══
-K('sp-stress', 'stress', '수직응력', 'sig', 'P/A', 'sig=σ:pressure:MPa:수직응력;P=P:force:N:하중;A=A:area:mm²:단면적', { solve: ['A', 'P'] }),
-K('sp-shear', 'stress', '전단응력(단일 전단)', 'tau', 'P/As', 'tau=τ:pressure:MPa:전단응력;P=P:force:N:전단력;As=A:area:mm²:전단되는 면적', { decoy: ['sp-stress', 'sp-shear2'], note: '볼트 머리는 πdh(둘레 × 두께)가 전단면' }),
+K('sp-stress', 'stress', '수직응력', 'sig', 'P/A', 'sig=σ:pressure:MPa:수직응력;P=P:force:N:하중;A=A:area:mm²:단면적', { solve: ['A', 'P'], core: 1 }),
+K('sp-shear', 'stress', '전단응력(단일 전단)', 'tau', 'P/As', 'tau=τ:pressure:MPa:전단응력;P=P:force:N:전단력;As=A:area:mm²:전단되는 면적', { decoy: ['sp-stress', 'sp-shear2'], note: '볼트 머리는 πdh(둘레 × 두께)가 전단면', core: 1 }),
 K('sp-shear2', 'stress', '이중 전단', 'tau', 'P/(2*A)', 'tau=τ:pressure:MPa:전단응력;P=P:force:N:하중;A=A:area:mm²:한 단면 넓이', { note: '핀이 두 곳에서 잘리면 면적 × 2' , solve: ['A', 'P'] }),
 K('sp-strain', 'strain', '변형률', 'eps', 'dL/L', 'eps=ε:dimless::변형률;dL=δ:length:mm:늘어난 길이;L=L:length:mm:원래 길이', { solve: ['dL', 'L'] }),
 K('sp-hooke', 'hooke', '후크 법칙', 'sig', 'E*eps', 'sig=σ:pressure:MPa:응력;E=E:pressure:MPa:세로탄성계수;eps=ε:dimless::변형률', { solve: ['eps', 'E'] }),

@@ -22,15 +22,26 @@ function fresh(){const s=(window.MAPS||{})._start||{};
   deck:[...(window.TACTICS_START||[])],relics:[],cardUse:{},   // 전술 덱·공학 유물·공식 숙달(재미-설계 ③, 2단계)
   bonds:{},                                // 커뮤 {대상:{rank,pts}}(학습-장치 ④-2, 6단계)
   day:{n:1,slot:'낮'},town:{},             // 하루 시간 칸·마을 발전(6단계)
-  stats:{calc:0,prec:0,nerve:0,craft:0,talk:0}};   // 상철 다섯 능력치: 계산력·정밀함·배짱·손재주·말솜씨(3단계)
+  stats:{calc:0,prec:0,nerve:0,craft:0,talk:0},   // 상철 다섯 능력치: 계산력·정밀함·배짱·손재주·말솜씨(3단계)
+  hunt:{},quests:{}};                       // 종족별 잡몹 사냥 수·끝낸 의뢰(문 조건 hunt:·quest:, 4단계)
+ // 시험장: _start.engrave = 처음부터 각인해 둔 개념·마디(그 개념의 새길 카드를 마도서에 직접 넣는다)
+ for(const k of s.engrave||[])for(const c of (window.CONCEPTS||[]).filter(c=>c.id===k||c.part===k))if(typeof Engrave!=='undefined')for(const x of Engrave.core(c.id))if(!g.cards.includes(x.id))g.cards.push(x.id);
  if(typeof Party!=='undefined'){for(const id of (s.party||['sangcheol','rul01']))Party.join(g,id);if(s.lv)for(const m of Object.values(g.party.members)){m.lv=s.lv;m.hp=Party.stats(m).hp;}}
  return g;}
 const state=()=>G;
 function flag(k){return G?.flags[k]||0;}
 function setFlag(k,v){G.flags[k]=v;}
 // 조건 글: 'flag', 'flag>=2', '!flag', 'card:sp-hoop', 'beat:2024-1-1' — 공백으로 이으면 모두 참이어야 한다
+// 학습 장치(학습-장치-설계 ③ 문 조건): 'engraved:개념'(그 개념의 새길 카드를 각인) 'hunt:개념>=n'(그 종족 잡몹을 n마리) 'lab:개념'(LAB 목표 달성)
+//  'quest:id'(의뢰 완료) 'item:id'(가방에 있음) · 「하나라도」는 |로 잇는다: 'hunt:stress>=3|item:key'
 function test(cond){if(!cond)return true;return String(cond).trim().split(/\s+/).every(c=>{
+ if(c.includes('|'))return c.split('|').some(x=>test(x));
  if(c[0]==='!')return !test(c.slice(1));
+ if(c.startsWith('engraved:'))return typeof Engrave!=='undefined'&&Engrave.done(c.slice(9));
+ if(c.startsWith('hunt:')){const m=c.slice(5).match(/^([\w-]+)(?:>=(\d+))?$/);return !!m&&(G.hunt?.[m[1]]||0)>=+(m[2]||1);}
+ if(c.startsWith('lab:'))return !!records.lab?.[c.slice(4)]?.done;
+ if(c.startsWith('quest:'))return !!G.quests?.[c.slice(6)];
+ if(c.startsWith('item:'))return (G.items?.[c.slice(5)]||0)>0;
  if(c.startsWith('card:'))return G.cards.includes(c.slice(5));
  if(c.startsWith('beat:'))return !!G.defeated[c.slice(5)];
  if(c.startsWith('stat:')){const m=c.slice(5).match(/^(\w+)(>=|>|==)(\d+)$/);if(!m)return false;const v=statLv(m[1]);return m[2]==='>='?v>=+m[3]:m[2]==='>'?v>+m[3]:v===+m[3];}
@@ -122,12 +133,42 @@ async function run(cmds,ctx={}){
    case 'sfx':SFX.play(a[0]);break;
    case 'shop':await Shop.open(a[0]);break;
    case 'stat':{const S=G.stats||(G.stats={});S[a[0]]=(S[a[0]]||0)+(a[1]??1);break;}
+   case 'note':await Board.open(a[0]);break;
+   case 'engrave':{const r=await Engrave.open(a[0]);if(r==='done'){const x=await run(a[1],ctx);if(x)return x;}break;}
+   case 'gate':{const r=await gate(a[0],a[1]);const x=await run(r?a[2]:a[3],ctx);if(x)return x;break;}
+   case 'quest':{(G.quests||(G.quests={}))[a[0]]=1;break;}
+   case 'loot':await loot(a[0]);break;
    case 'item':{G.items[a[0]]=(G.items[a[0]]||0)+(a[1]??1);SFX.play('card');await msg('',`「${(window.EQUIP||{})[a[0]]?.name||a[0]}」를 얻었다.`);break;}
    default:console.warn('모르는 이벤트 명령',op);
   }
   if(scene==='over')return 'over';
  }
 }
+// ── 던전 문(학습-장치-설계 ③): need = 조건 글, boss = 보스 문항 키(그 개념의 각인이 자동으로 붙는다 — 「알려 준 다음 풀게 한다」)
+//  열리면 true. 안 열리면 남은 열쇠를 체크 목록으로 보여 준다.
+function gateNeed(need,boss){const c=boss&&((window.BOSSES||{})[boss]?.concept||(window.BOSSES_OX||{})[boss]?.concept||QBY[boss]?.unit);
+ return [...(c?[`engraved:${c}`]:[]),...String(need||'').trim().split(/\s+/).filter(Boolean)];}
+function keyName(k){const C=id=>(window.CONCEPTS||[]).find(x=>x.id===id)?.name||id;
+ if(k.includes('|'))return k.split('|').map(keyName).join(' 또는 ');
+ if(k.startsWith('engraved:'))return `「${C(k.slice(9))}」 카드 각인`;
+ if(k.startsWith('hunt:')){const m=k.slice(5).match(/^([\w-]+)(?:>=(\d+))?$/);return `「${C(m?.[1])}」 종족 ${m?.[2]||1}마리 사냥 (${G.hunt?.[m?.[1]]||0}/${m?.[2]||1})`;}
+ if(k.startsWith('lab:'))return `「${C(k.slice(4))}」 현장 장치 실험`;
+ if(k.startsWith('quest:'))return `의뢰 「${k.slice(6)}」 완료`;
+ if(k.startsWith('item:'))return `「${(window.EQUIP||{})[k.slice(5)]?.name||(window.KEY_ITEMS||{})[k.slice(5)]||k.slice(5)}」 지니기`;
+ if(k.startsWith('beat:'))return `${k.slice(5)} 처치`;
+ return k;}
+async function gate(need,boss){const ks=gateNeed(need,boss),left=ks.filter(k=>!test(k));
+ if(!left.length){SFX.play('clear');return true;}
+ await new Promise(ok=>{const box=layer(),prev=handler;
+  box.innerHTML=`<div class="rpg-msg rpg-gate"><b>봉인된 문</b><p>문에 새겨진 룬이 아직 다 켜지지 않았다.</p><ul>${ks.map(k=>`<li class="${test(k)?'ok':''}">${test(k)?'◆':'◇'} ${esc(keyName(k))}</li>`).join('')}</ul><span class="rpg-caret">▼</span></div>`;
+  const done=()=>{box.innerHTML='';handler=prev;ok();};box.querySelector('.rpg-msg').onclick=done;handler=e=>{if(isOk(e)||isCancel(e)){e.preventDefault();if(!e.repeat)done();}};});
+ return false;}
+// 잡몹 사냥 수(hunt: 조건) — 진행 상태(게임 오버면 세이브 포인트 때로 돌아간다)
+function hunted(concept,n=1){if(!concept||!G)return;const h=G.hunt||(G.hunt={});h[concept]=(h[concept]||0)+n;}
+// 던전 보스 전리품: 그 개념에서 각인대로 새기지 않는 카드(학습-장치-설계 ② 「나머지는 전리품」)
+async function loot(concept){const got=(window.CARDS||[]).filter(c=>c.concept===concept&&!Engrave.isCore(c)&&!G.cards.includes(c.id));
+ for(const c of got)G.cards.push(c.id);if(got.length){SFX.play('card');await msg('',`전리품 — 영창 카드 ${got.map(c=>`「${c.name}」`).join(' ')}을(를) 마도서에 넣었다.`);}}
+
 // 전투·결전 화면에서 돌아오면 지금 장소를 다시 그린다
 function back(){scene=G.map?'field':'world';if(G.map)Field.enter();else World.enter();}
 const fill=t=>String(t||'').replace(/\{(\w+)\}/g,(_,k)=>k==='rank'?rank().name:k==='hp'?G.hp:flag(k));
@@ -152,6 +193,6 @@ function loadSlot(id){loadSnap(id==='point'?meta.point:meta.slots[id]);}
 function lastSave(){return [meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time)[0]||null;}
 function lastPoint(){return meta.point?.label||'';}
 
-return {STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
+return {gate,gateNeed,keyName,hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
  get scene(){return scene;},set scene(v){scene=v;},get handler(){return handler;},set handler(v){handler=v;},held,isOk,isCancel,layer,HP_MAX,fill};
 })();
