@@ -119,7 +119,7 @@ function layout(){
   <div class="bx-plate"><div class="bx-plate-top"><span class="bx-badge ${inf.tier}">${TIER[inf.tier]}</span><b>${esc(inf.cname)}</b><em>Lv ${inf.lv}</em><span class="bx-stage-badge s${st}" title="이 종족에 대한 주인님의 숙련도">${Mastery.NAMES[st]}</span></div>
    <div class="bx-plate-el">${Elements.badge(inf.elem)}<span class="bx-form">${esc((window.ATTACK_FORMS||{})[inf.form]?.name||'')}</span><small>${esc(Elements.get(inf.elem).foe)}</small></div>
    <div class="bx-hpbar"><i id="bxHp"></i></div><div class="bx-pips" id="bxPips"></div></div>
-  <div class="bx-hud"><div class="bx-hud-row"><b>상철</b><div class="bx-bar hp"><i id="bxMe"></i></div><em id="bxMeN"></em></div>
+  <div class="bx-hud"><div class="bx-hud-job">${esc(Elements.job().name)} <em>MP 0</em></div><div class="bx-hud-row"><b>상철</b><div class="bx-bar hp"><i id="bxMe"></i></div><em id="bxMeN"></em></div>
    <div class="bx-hud-row orp"><b>SYNC</b><div class="bx-bar sync"><i id="bxSync"></i></div><em id="bxSyncN"></em></div></div>
   <aside class="bx-intel${B.intel===false?' shut':''}" id="bxIntel"><button class="bx-intel-tab" data-intel title="Q">적 정보 <kbd>Q</kbd></button>
    <div class="bx-intel-body"><div class="bx-q${q.qh?' qz-qh':''}">${q.qh||esc(q.q)}</div>${fig?.src?`<button class="bx-fig" data-zoom><img src="${esc(fig.src)}" alt="${esc(fig.alt||'')}"><span>그림 크게 ⤢</span></button>`:''}</div></aside>

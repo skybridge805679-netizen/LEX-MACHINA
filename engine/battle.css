@@ -254,3 +254,4 @@
 .bx-num.reso{top:30%;font:700 22px var(--f-tech);color:#fff;text-shadow:0 0 16px var(--elg);letter-spacing:.2em}
 .bx-card{border-top:4px solid var(--elg)}
 .bx-card-el{position:absolute;right:12px;top:10px;font:700 18px var(--f-title);font-style:normal;color:var(--el);text-shadow:0 0 10px var(--elg)}
+.bx-hud-job{font:400 15px var(--f-title);color:#fff;letter-spacing:.04em}.bx-hud-job em{font:700 11px var(--f-tech);font-style:normal;color:var(--ink3);margin-left:6px}

@@ -12,7 +12,7 @@ function open(){return new Promise(ok=>{const prev=RPG.handler;const box=RPG.lay
   box.innerHTML=`<div class="pm"><nav class="pm-cmd"><header>MENU</header>${TABS.map(([k,t],i)=>`<button data-t="${k}" class="${tab===k?'on':''}${i===sel?' cur':''}">${t}</button>`).join('')}<footer>${esc((window.MAPS||{})[g.map]?.name||(window.WORLD||{}).name||'')}<br><span>${playTime(g.playTime)}</span></footer></nav>
    <main class="pm-body">${body()}</main>
    <aside class="pm-party"><div class="pm-rank"><small>ADVENTURER RANK</small><b>${r.name}</b><div class="pm-rbar"><i style="width:${pct}%"></i></div><span>${r.pts}점${r.next?` · ${r.nextName}까지 ${r.next-r.pts}`:' · 최고 랭크'}</span></div>
-    <div class="pm-pc"><div class="pm-face me">상</div><div><b>상철</b><small>공학사 · MP 0</small><div class="pm-bar hp"><i style="width:${g.hp/g.hpMax*100}%"></i></div><span>HP ${g.hp} / ${g.hpMax}</span></div></div>
+    <div class="pm-pc"><div class="pm-face me">상</div><div><b>상철</b><small>${esc(Elements.job().name)} · MP 0</small><div class="pm-bar hp"><i style="width:${g.hp/g.hpMax*100}%"></i></div><span>HP ${g.hp} / ${g.hpMax}</span></div></div>
     <div class="pm-pc"><div class="pm-face orp"><span class="pm-phone"><i></i></span></div><div><b>오르페이아</b><small>폰 속 전뇌시녀</small><div class="pm-bar sync"><i style="width:${g.sync||0}%"></i></div><span>SYNC ${g.sync||0}%</span></div></div></aside></div>`;
   box.querySelectorAll('[data-t]').forEach((b,i)=>b.onclick=()=>pick(TABS[i][0],i));
   box.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{ctype=b.dataset.ct;card=null;draw();});
@@ -29,7 +29,8 @@ const playTime=ms=>{const m=Math.floor((ms||0)/60000);return `플레이 ${Math.f
 function body(){
  const g=RPG.state();
  if(tab==='status'){const dk=Object.keys(g.defeated),first=dk.filter(k=>RPG.mult(g.defeated[k])>=1.5).length,bt={mob:0,named:0,boss:0};for(const k of dk)bt[Battle.info(k).tier]++;
-  return `<h2>상태</h2><div class="pm-grid"><div><small>집중력(HP)</small><b>${g.hp} / ${g.hpMax}</b></div><div><small>MP</small><b>0</b><em>마력 없음 — 공학으로 싸운다</em></div>
+  const J=Elements.job();
+  return `<h2>상태</h2><div class="pm-job"><div class="pm-crystal">${Elements.ids().map((el,i)=>`<i class="lv${J.lit[i]}" style="${Elements.vars(el)};--k:${i}" title="${esc(Elements.get(el).fantasy)}">${Elements.get(el).hanja}</i>`).join('')}<b>${esc(J.grade)}</b></div><div><small>직업 · 팔원의 수정 판정</small><h3>${esc(J.name)} <em>${esc(J.hanja)}</em></h3><p>${esc(J.note)} · 등급 ${esc(J.grade)} · MP 0</p>${J.next?`<p class="pm-note">다음 판정까지: ${esc(J.next)}</p>`:''}</div></div><div class="pm-grid"><div><small>집중력(HP)</small><b>${g.hp} / ${g.hpMax}</b></div><div><small>MP</small><b>0</b><em>마력 없음 — 공학으로 싸운다</em></div>
    <div><small>쓰러뜨린 몬스터</small><b>${dk.length}</b><em>잡몹 ${bt.mob} · 네임드 ${bt.named} · 보스 ${bt.boss}</em></div><div><small>첫 시도 처치</small><b>${dk.length?Math.round(first/dk.length*100):0}%</b><em>${first}마리 (랭크 ×1.5)</em></div>
    <div><small>마도서</small><b>${RPG.cards().length}장</b><em>영창 카드</em></div><div><small>마지막 세이브 포인트</small><b class="sm">${esc(RPG.lastPoint()||'—')}</b></div></div>
    <h3 class="pm-h3">속성 칭호 <small>그 속성 종족들의 숙련도로 — 견습(하나라도 숙련) · 술사(30% 숙련) · 대술사(60% 달인)</small></h3><div class="pm-elems">${Elements.ids().map(el=>{const E=Elements.get(el),m=Elements.mastery(el);return `<div class="pm-el lv${m.lv}" style="${Elements.vars(el)}"><i>${E.hanja}</i><b>${esc(E.fantasy)}</b><span>${esc(m.title)}</span><small>숙련 ${m.s1} · 달인 ${m.s2} / ${m.total}</small></div>`;}).join('')}</div>

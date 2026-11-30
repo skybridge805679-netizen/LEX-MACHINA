@@ -140,3 +140,10 @@
 .pm-el.lv0 i{background:#2c3a52;color:#7f97ba;box-shadow:none}
 .pm-el b{font:400 16px var(--f-title);color:var(--el)}.pm-el span{font-size:13px;color:#fff}.pm-el small{font-size:11px;color:var(--ink3)}
 .tt-win h4.el-h{border-left-color:var(--elg);color:var(--el)}.tt-win h4.el-h i{font-style:normal;color:#050b16;background:var(--elg);border-radius:50%;padding:0 6px;box-shadow:0 0 8px var(--elg)}
+/* 직업 — 팔원의 수정(여덟 면, 칭호만큼 윤곽이 빛난다) */
+.pm-job{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;padding:12px 16px;margin-bottom:12px;background:#0a1730;border:1px solid #2c5384;border-left:3px solid var(--gold)}
+.pm-crystal{position:relative;width:140px;height:140px}
+.pm-crystal i{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;display:grid;place-items:center;font:700 13px var(--f-title);font-style:normal;color:#2c3a52;border:1px solid #2c3a52;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#050b16;transform:rotate(calc(var(--k)*45deg)) translateY(-52px) rotate(calc(var(--k)*-45deg))}
+.pm-crystal i.lv1{color:var(--el);background:color-mix(in srgb,var(--elg) 18%,#050b16)}.pm-crystal i.lv2{color:#050b16;background:color-mix(in srgb,var(--elg) 60%,#050b16)}.pm-crystal i.lv3{color:#050b16;background:var(--elg);box-shadow:0 0 14px var(--elg)}
+.pm-crystal b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 30px var(--f-title);color:var(--gold);text-shadow:0 0 14px #f0c76a}
+.pm-job small{color:var(--ink3);font-size:12px}.pm-job h3{margin:4px 0;font:400 28px var(--f-title);color:#fff}.pm-job h3 em{font:500 14px var(--f-ui);font-style:normal;color:var(--gold);margin-left:6px}.pm-job p{margin:2px 0;font-size:14px;color:var(--ink2)}
