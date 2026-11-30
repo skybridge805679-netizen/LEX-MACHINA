@@ -135,12 +135,12 @@ const S = {
     await put([...lv].reverse()); await p.evaluate(() => document.querySelector('[data-check]').click()); await wait(400); await shot('rune-wrong');
     await put(lv); await shot('rune'); await p.evaluate(() => document.querySelector('[data-check]').click()); await wait(500);
     if (await p.evaluate(() => Engrave._e().step) !== 'res') throw new Error('식 새기기를 못 넘김');
-    await shot('resonance'); await p.evaluate(() => document.querySelector('[data-seal]').click()); await wait(1300);
+    await shot('resonance'); await p.evaluate(() => document.querySelector('[data-seal]').click()); await wait(900); await shot('seal'); await wait(1300);
     // 두 번째 카드(전단응력)는 「통째로 적기」로
     await p.evaluate(() => document.querySelector('[data-whole]').click()); await wait(200);
     await p.fill('#egWhole', 'τ = P/A'); await shot('whole'); await p.evaluate(() => document.querySelector('[data-check]').click());   // 키 입력은 스플래시를 깨우므로 버튼으로 await wait(500);
     if (await p.evaluate(() => Engrave._e().step) !== 'res') throw new Error('통째로 적기가 인정되지 않음');
-    await p.evaluate(() => document.querySelector('[data-seal]').click()); await wait(1300); await shot('done');
+    await p.evaluate(() => document.querySelector('[data-seal]').click()); await wait(2400); await shot('done');
     await p.evaluate(() => document.querySelector('.eg-end [data-x]').click()); await wait(300);
     if (await p.evaluate(() => window._e) !== 'done' || !(await p.evaluate(() => Engrave.done('stress')))) throw new Error('각인이 끝나지 않음');
     if (await p.evaluate(() => Encounter.sealed({ concepts: ['stress'] }))) throw new Error('각인했는데 둥지가 봉인됨');

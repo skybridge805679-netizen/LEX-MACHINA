@@ -46,76 +46,113 @@ const readNum=s=>{s=String(s||'').trim().replace(/[×·]/g,'*').replace(/,/g,'')
  s=s.replace(/10\s*\^?\s*(-?\d+)$/,'10^$1');try{return Spell.evaluate(Spell.parse(s),{});}catch{return NaN;}};
 
 let E=null;
+// ── 화면 말(만드는 쪽 말 없이 — 의식의 이름으로)
+const PH={name:['이름의 계약','NAMING','기호 결정을 골라, 그 뜻이 새겨진 고리에 끼우세요'],rune:['술식 각인','INSCRIPTION','결정을 골라 마법진 한가운데 소켓에 새기세요'],
+ whole:['술식 각인 · 직필','INSCRIPTION','뼈대 없이, 술식을 통째로 써 넣으세요'],num:['수치 각인','INSCRIPTION','빈 눈금에 들어갈 수를 새기세요'],res:['차원 공명','RESONANCE','양변의 단위가 같은 소리로 울리는지 확인하고 봉인하세요'],
+ true:['진명 호출','TRUE NAME','룬이 가리키는 참 이름을 부르세요'],ack:['기술 전수','TRANSFER','판서를 읽고 손에 새기세요']};
+const TYPE={spell:'SPELL · 술식',convert:'CONVERT · 변환',truename:'TRUE NAME · 진명',ability:'ABILITY · 능력',support:'SUPPORT · 보조'};
+function phasesOf(c){return c.type==='spell'?['name','rune','res']:c.type==='convert'?['num','res']:c.type==='truename'?['true']:['ack'];}
+// 마법진: 카드 자신의 술식을 둘레에 새긴다
+function circleSvg(c){const lb=Board.labelsOf(c);let f=c.name;try{if(c.lhs)f=Spell.pretty(c.lhs,lb)+' = '+Spell.pretty(c.rhs,lb);}catch{}
+ let ins='';while(ins.length<170)ins+=` ${f}  ✦  ${c.name}  ✦ `;
+ const R='ΣΔΩπτσμρηθλω∫∂√∞ΦΨ';let r2='';while(r2.length<90)r2+=R;r2=[...r2].join(' ');
+ const tk=[...Array(144)].map((_,i)=>{const a=i*2.5*Math.PI/180,r1=i%12?468:452;return `<line x1="${500+Math.cos(a)*r1}" y1="${500+Math.sin(a)*r1}" x2="${500+Math.cos(a)*482}" y2="${500+Math.sin(a)*482}"/>`;}).join('');
+ const gear=[...Array(36)].map((_,i)=>`<rect x="493" y="112" width="14" height="18" transform="rotate(${i*10} 500 500)"/>`).join('');
+ const P=(r,n,o=0)=>[...Array(n)].map((_,i)=>{const a=(i/n*360+o-90)*Math.PI/180;return `${500+Math.cos(a)*r},${500+Math.sin(a)*r}`;}).join(' ');
+ const cp=(r)=>`M500,500 m-${r},0 a${r},${r} 0 1,1 ${2*r},0 a${r},${r} 0 1,1 -${2*r},0`;
+ return `<svg class="eg-circle" viewBox="0 0 1000 1000" aria-hidden="true"><defs><path id="egP1" d="${cp(430)}"/><path id="egP2" d="${cp(318)}"/>
+  <radialGradient id="egGlowG"><stop offset="0" stop-color="#4fd8ff" stop-opacity=".35"/><stop offset=".6" stop-color="#4fd8ff" stop-opacity=".06"/><stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/></radialGradient></defs>
+  <circle class="glow" cx="500" cy="500" r="300" fill="url(#egGlowG)"/>
+  <g class="r1"><circle cx="500" cy="500" r="486"/><circle cx="500" cy="500" r="446"/>${tk}<text class="ins"><textPath href="#egP1">${esc(ins)}</textPath></text><circle cx="500" cy="500" r="412"/></g>
+  <g class="r2">${gear}<circle cx="500" cy="500" r="380" stroke-dasharray="2 10"/><polygon points="${P(380,3)}"/><polygon points="${P(380,3,60)}"/></g>
+  <g class="r3"><circle cx="500" cy="500" r="340"/><text class="rn"><textPath href="#egP2">${r2}</textPath></text><circle cx="500" cy="500" r="296"/><polygon points="${P(296,6)}"/></g>
+  <g class="r4"><circle cx="500" cy="500" r="200" stroke-dasharray="40 14"/><polygon points="${P(200,4,45)}"/></g></svg>`;}
 // ── 여는 곳
 function open(concept){return new Promise(ok=>{
  const list=core(concept);if(!list.length){toast('새길 카드가 없는 개념이에요');return ok('none');}
  const box=RPG.layer(),prev=RPG.handler;
- E={concept,list,i:list.findIndex(c=>!has(c.id)),box,prev,ok,step:null,miss:0,tries:0,place:[],sel:null,locked:new Set(),hl:null,whole:false};
- if(E.i<0)E.i=0,E.again=true;
- RPG.handler=keys;begin();});}
-function begin(){const c=E.list[E.i];E.miss=0;E.tries=0;E.place=[];E.sel=null;E.locked=new Set();E.whole=false;E.hl=null;E.msg='';
- E.step=c.type==='spell'?'name':c.type==='convert'?'num':c.type==='truename'?'true':'ack';
- if(E.step==='name'){E.rows=shuffle(Object.keys(c.sym||{}));E.tiles=shuffle(Object.keys(c.sym||{}));}
+ E={concept,list,i:list.findIndex(c=>!has(c.id)),box,prev,ok,step:null,miss:0,tries:0,place:[],sel:null,locked:new Set(),hl:null,whole:false,codex:true};
+ if(E.i<0)E.i=0;
+ RPG.handler=keys;SFX.play('hum');begin();});}
+function begin(){const c=E.list[E.i];E.miss=0;E.tries=0;E.place=[];E.sel=null;E.locked=new Set();E.whole=false;E.hl=null;E.msg='';E.typed='';E.tiles=null;E.bad=null;
+ E.step=phasesOf(c)[0];
+ if(E.step==='name'){E.rows=shuffle(Object.keys(c.sym||{}));E.tiles=shuffle(Object.keys(c.sym||{})).map(k=>({id:k,label:c.sym[k].label}));}
  if(E.step==='true')E.opts=shuffle([c.name,...(c.fake||[])].slice(0,4)),E.gone=new Set();
- draw();}
+ E.msg={name:'이 술식의 기호들이에요. 각자 무슨 뜻인지부터 묶어 둬요.',num:'변환 술식은 「몇 번 곱하나」가 전부예요.',true:'이름을 바르게 부르면 진명이 응답해요.',ack:'이건 손에 익히는 기술이에요.'}[E.step]||'';
+ shell();draw();}
 function card(){return E.list[E.i];}
-// ── 그리기
-function stepsBar(c){const S=c.type==='spell'?[['name','① 기호 이름'],['rune','② 식 새기기'],['res','③ 공명']]:c.type==='convert'?[['num','① 숫자 새기기'],['res','② 공명']]:c.type==='truename'?[['true','① 참 이름']]:[['ack','① 읽기']];
- const at=S.findIndex(s=>s[0]===E.step||(E.step==='whole'&&s[0]==='rune'));
- return `<ol class="eg-steps">${S.map((s,i)=>`<li class="${i<at?'ok':i===at?'on':''}">${s[1]}</li>`).join('')}</ol>`;}
-function draw(){const c=card(),lb=Board.labelsOf(c);let body='';
- if(E.step==='name'){
-  body=`<p class="eg-ask">기호 타일을 골라, 그 기호의 뜻·단위 칸에 놓아요.</p>
-   <div class="eg-tiles">${E.tiles.map(k=>`<button class="eg-tile${E.sel===k?' sel':''}" data-tile="${k}">${esc(lb[k])}</button>`).join('')}</div>
-   <div class="eg-rows">${E.rows.map((k,i)=>{const p=E.place[i];const s=c.sym[k];return `<button class="eg-row${E.bad?.has(i)?' bad':''}${E.locked.has(i)?' given':''}" data-slot="${i}"><span class="eg-slot${p?' fill':''}">${p?esc(lb[p]):'?'}</span><b>${esc(s.name||'')}</b><em>${esc(s.unit||'단위 없음')}</em></button>`;}).join('')}</div>`;}
- else if(E.step==='rune'){
-  const own=Object.keys(c.sym||{}),ownL=new Set(own.map(k=>lb[k]));
-  if(!E.tiles){const dec=[];for(const o of [...cardsOf(c.concept),...(c.decoy||[]).map(id=>(window.CARDS||[]).find(x=>x.id===id)).filter(Boolean)])
+// 한 장마다 한 번 짓는 틀(마법진은 계속 돈다)
+function shell(){const c=card(),C=(window.CONCEPTS||[]).find(x=>x.id===E.concept);
+ E.box.innerHTML=`<div class="eg${E.codex?' codex':''}">
+  <div class="eg-veil"></div>
+  <header class="eg-top"><div class="eg-ttl"><small>RUNE ENGRAVING<i>◆</i>${esc(C?.name||E.concept)}</small><h2>${esc(c.name)}</h2><span class="eg-type">${TYPE[c.type]||''}</span></div>
+   <div class="eg-phase" id="egPhase"></div>
+   <div class="eg-tools"><span class="eg-count">${E.list.map((x,i)=>`<i class="${has(x.id)?'ok':i===E.i?'on':''}"></i>`).join('')}</span><button class="eg-tool" data-codex>판서 <kbd>Tab</kbd></button><button class="eg-tool" data-x>물러나기 <kbd>Esc</kbd></button></div></header>
+  <aside class="eg-codex" id="egCodex"></aside>
+  <main class="eg-stage"><div class="eg-ring" id="egRing">${circleSvg(c)}<div class="eg-core" id="egCore"></div></div><div class="eg-fx" id="egFx"></div></main>
+  <footer class="eg-bottom"><div class="eg-say" id="egSay"></div><div class="eg-tray" id="egTray"></div><div class="eg-act" id="egAct"></div></footer>
+  </div>`;
+ const b=E.box;b.querySelector('[data-x]').onclick=()=>close('quit');b.querySelector('[data-codex]').onclick=toggleCodex;}
+function toggleCodex(){E.codex=!E.codex;E.box.querySelector('.eg')?.classList.toggle('codex',E.codex);SFX.play('select');}
+const sock=(i,p,lab,cls='')=>`<button class="eg-sock${p?' fill':''}${E.sel!=null&&!p?' ready':''}${E.bad?.has?.(i)?' bad':''}${E.locked.has(i)?' given':''}${cls}" data-slot="${i}"><b>${p?esc(lab):''}</b></button>`;
+const crystal=t=>`<button class="eg-cry${E.sel===t.id?' sel':''}" data-tile="${t.id}"><span>${esc(t.label)}</span></button>`;
+// 차원을 파형으로: 같은 차원이면 같은 물결
+function wave(d,cls){const h=[...String(d)].reduce((s,ch)=>s+ch.charCodeAt(0),0),f=2+h%5,a=10+h%7;let p='';for(let x=0;x<=240;x+=4)p+=`${x?'L':'M'}${x},${30+Math.sin(x/240*Math.PI*2*f)*a}`;return `<path class="${cls}" d="${p}"/>`;}
+function draw(){const c=card(),lb=Board.labelsOf(c),[nm,en,hint]=PH[E.step]||['','',''],seq=phasesOf(c);
+ const at=Math.max(0,seq.indexOf(E.step==='whole'?'rune':E.step));
+ $('#egPhase').innerHTML=`<div class="eg-ph-n"><small>PHASE ${String(at+1).padStart(2,'0')} / ${String(seq.length).padStart(2,'0')} · ${en}</small><b>${nm}</b></div><div class="eg-ph-bar">${seq.map((s,i)=>`<i class="${i<at?'ok':i===at?'on':''}"></i>`).join('')}</div><p>${hint}</p>`;
+ $('#egCodex').innerHTML=Board.html(E.concept,{hl:E.hl,coreOnly:true});
+ const ring=$('#egRing');ring.dataset.step=E.step;let core='',tray='',act='';
+ if(E.step==='name'){const n=E.rows.length;
+  const pos=E.rows.map((_,i)=>{const a=(i/n*360-90+(n===2?90:0))*Math.PI/180;return [50+Math.cos(a)*38,50+Math.sin(a)*38];});
+  core=`<svg class="eg-links" viewBox="0 0 100 100">${pos.map(([x,y],i)=>`<line x1="50" y1="50" x2="${x}" y2="${y}" class="${E.place[i]?'lit':''}"/>`).join('')}</svg>
+   <div class="eg-seal"><small>${esc(TYPE[c.type]||'')}</small><b>${esc(c.name)}</b></div>
+   ${E.rows.map((k,i)=>{const s=c.sym[k],[x,y]=pos[i],p=E.place[i];return `<div class="eg-node${y<50?' up':''}" style="left:${x}%;top:${y}%">${sock(i,p,p?c.sym[p]?.label:'')}<div class="eg-plate"><b>${esc(s.name||'')}</b><em>${esc(s.unit||'무차원')}</em></div></div>`;}).join('')}`;
+  tray=E.tiles.map(crystal).join('');}
+ else if(E.step==='rune'){const own=Object.keys(c.sym||{}),ownL=new Set(own.map(k=>lb[k]));
+  if(!E.tiles||E.tiles.some(t=>!own.includes(t.id)&&t.id[0]!=='~')){const dec=[];for(const o of [...cardsOf(c.concept),...(c.decoy||[]).map(id=>(window.CARDS||[]).find(x=>x.id===id)).filter(Boolean)])
     for(const [k,v] of Object.entries(o.sym||{}))if(!ownL.has(v.label)&&!dec.some(d=>d.label===v.label))dec.push({id:'~'+k,label:v.label});
    E.tiles=shuffle([...own.map(k=>({id:k,label:lb[k]})),...dec.slice(0,2)]);}
-  let n=0;const leaf=()=>{const i=n++,p=E.place[i];return `<button class="eg-slot rune${p?' fill':''}${E.sel!=null&&!p?' ready':''}${E.bad?.has(i)?' bad':''}${E.locked.has(i)?' given':''}" data-slot="${i}">${p?esc(E.tiles.find(t=>t.id===p)?.label||'?'):'□'}</button>`;};
-  body=`<p class="eg-ask">룬판의 빈칸에 기호를 새겨요. 타일을 고르고 빈칸을 누르면 들어가요(다시 누르면 빼요).</p>
-   <div class="eg-tiles">${E.tiles.map(t=>`<button class="eg-tile${E.sel===t.id?' sel':''}" data-tile="${t.id}">${esc(t.label)}</button>`).join('')}</div>
-   <div class="eg-rune"><div class="bo-math">${Board.math(c.lhs,leaf)}<span class="m-eq">=</span>${Board.math(c.rhs,leaf)}</div></div>`;}
- else if(E.step==='num'){let n=0;const num=t=>{const i=n++;return `<input class="eg-num${E.bad?.has(i)?' bad':''}" data-num="${i}" value="${esc(E.place[i]??'')}" placeholder="?" size="6">`;};
-  body=`<p class="eg-ask">변환 식의 숫자 칸을 채워요. <small>(10⁶은 10^6, 1e6, 1000000 어느 것이든)</small></p>
-   <div class="eg-rune"><div class="bo-math">${Board.math(c.lhs,null,lb,num)}<span class="m-eq">=</span>${Board.math(c.rhs,null,lb,num)}</div></div>
-   <table class="bo-sym">${Object.values(c.sym||{}).map(s=>`<tr><th>${esc(s.label)}</th><td>${esc(s.name||'')}</td></tr>`).join('')}</table>`;}
- else if(E.step==='true'){
-  body=`<p class="eg-ask">이 룬들이 가리키는 참 이름은?</p><div class="eg-keys">${c.keys.map(k=>`<span>${esc(k)}</span>`).join('<i>·</i>')}</div>
-   <div class="eg-opts">${E.opts.map((o,i)=>`<button class="eg-opt${E.gone.has(o)?' gone':''}${E.bad?.has(i)?' bad':''}" data-opt="${i}" ${E.gone.has(o)?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;}
- else if(E.step==='ack'){body=`<p class="eg-ask">이 카드는 식이 아니라 손에 익히는 기술이에요. 판서를 읽고 새겨요.</p><div class="eg-keys"><span>${esc(c.name)}</span></div><p class="eg-eff">${esc(c.effect||'')}</p>`;}
- else if(E.step==='whole'){body=`<p class="eg-ask">식을 통째로 적어요. 기호는 판서의 글자 그대로(${Object.values(c.sym||{}).map(s=>esc(s.label)).join(', ')}), 곱하기는 * 또는 ×.</p>
-   <input class="eg-whole${E.bad?' bad':''}" id="egWhole" placeholder="예: ${esc(Object.values(c.sym)[0]?.label||'y')} = …" value="${esc(E.wtext||'')}" autocomplete="off">`;}
- else if(E.step==='res'){const r=Spell.resonates(c),un=t=>`<i class="m-u">${esc(c.sym[t.v]?.unit||'1')}</i>`;
-  body=`<p class="eg-ask">양변의 단위가 울리는지 맞춰 봐요 — 같은 차원이면 룬이 공명해요.</p>
-   <div class="eg-rune lit"><div class="bo-math">${Board.math(c.lhs,null,lb)}<span class="m-eq">=</span>${Board.math(c.rhs,null,lb)}</div></div>
-   <div class="eg-res"><div><small>좌변 단위</small><div class="bo-math">${Board.math(c.lhs,un)}</div><em>${esc(dimOf(c,c.lhs))}</em></div><b class="${r.ok?'ok':'no'}">${r.ok?'≡':'≠'}</b><div><small>우변 단위</small><div class="bo-math">${Board.math(c.rhs,un)}</div><em>${esc(r.rhs)}</em></div></div>
-   ${c.nodim?'<p class="eg-note">이 식은 단위가 섞인 실무식이라, 정해진 단위로 넣을 때만 맞아요.</p>':''}`;}
- const act=E.step==='res'?`<button class="eg-go" data-seal>각인 ◆</button>`:E.step==='ack'?`<button class="eg-go" data-seal>새기기 ◆</button>`:E.step==='true'?'':
-  `<button class="eg-go" data-check>새김 확인</button>`;
- const whole=(E.step==='name'||E.step==='rune')?`<button class="eg-alt" data-whole>✍ 통째로 적기</button>`:E.step==='whole'?`<button class="eg-alt" data-unwhole>뼈대로 돌아가기</button>`:'';
- E.box.innerHTML=`<div class="eg-win"><div class="eg-head"><small>RUNE TABLE · 각인대</small><span class="eg-count">${E.list.map((x,i)=>`<i class="${has(x.id)?'ok':i===E.i?'on':''}" title="${esc(x.name)}"></i>`).join('')}</span><button class="bo-x" data-x>그만두기 ✕</button></div>
-  <div class="eg-main"><aside class="eg-board">${Board.html(E.concept,{hl:E.hl,coreOnly:true})}</aside>
-   <section class="eg-table"><div class="eg-card"><small>${{spell:'술식',convert:'변환',truename:'진명',ability:'능력',support:'보조'}[c.type]} 카드</small><h3>${esc(c.name)}</h3></div>${stepsBar(c)}${body}
-    <div class="eg-say${E.msg?' on':''}"><b>오르페이아</b><span>${esc(E.msg||'천천히 해요, 주인님. 판서는 왼쪽에 그대로 있어요.')}</span></div>
-    <div class="eg-act">${whole}${act}</div></section></div></div>`;
- wire();}
+  let n=0;const leaf=()=>{const i=n++,p=E.place[i];return sock(i,p,E.tiles.find(t=>t.id===p)?.label||'?',' in');};
+  core=`<div class="eg-formula"><div class="bo-math">${Board.math(c.lhs,leaf)}<span class="m-eq">=</span>${Board.math(c.rhs,leaf)}</div></div>`;
+  tray=E.tiles.map(crystal).join('');}
+ else if(E.step==='num'){let n=0;const num=()=>{const i=n++;return `<input class="eg-num${E.bad?.has?.(i)?' bad':''}" data-num="${i}" value="${esc(E.place[i]??'')}" placeholder="?" size="6" autocomplete="off">`;};
+  core=`<div class="eg-formula"><div class="bo-math">${Board.math(c.lhs,null,lb,num)}<span class="m-eq">=</span>${Board.math(c.rhs,null,lb,num)}</div><small class="eg-sub">10⁶ = 10^6 = 1e6</small></div>`;}
+ else if(E.step==='true'){core=`<div class="eg-keys">${c.keys.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`;
+  tray=E.opts.map((o,i)=>`<button class="eg-name${E.gone.has(o)?' gone':''}${E.bad?.has?.(i)&&E.gone.has(o)?' bad':''}" data-opt="${i}" ${E.gone.has(o)?'disabled':''}><kbd>${i+1}</kbd>${esc(o)}</button>`).join('');}
+ else if(E.step==='ack'){core=`<div class="eg-seal big"><small>${esc(TYPE[c.type]||'')}</small><b>${esc(c.name)}</b><p>${esc(c.effect||'')}</p></div>`;}
+ else if(E.step==='whole'){core=`<div class="eg-slab${E.bad?' bad':''}"><small>직필 — ${Object.values(c.sym||{}).map(s=>esc(s.label)).join(' · ')} · 곱하기 * 또는 ×</small><input id="egWhole" placeholder="${esc(Object.values(c.sym)[0]?.label||'y')} = …" value="${esc(E.wtext||'')}" autocomplete="off" spellcheck="false"></div>`;}
+ else if(E.step==='res'){const r=Spell.resonates(c),un=t=>`<i class="m-u">${esc(c.sym[t.v]?.unit||'1')}</i>`,dl=dimOf(c,c.lhs),dr=dimOf(c,c.rhs);
+  core=`<div class="eg-formula lit"><div class="bo-math">${Board.math(c.lhs,null,lb)}<span class="m-eq">=</span>${Board.math(c.rhs,null,lb)}</div></div>
+   <div class="eg-reso${r.ok?' ok':''}"><div class="eg-u"><div class="bo-math">${Board.math(c.lhs,un)}</div></div>
+    <svg viewBox="0 0 240 60" class="eg-wave">${wave(dl,'a')}${wave(dr,'b')}</svg><div class="eg-u"><div class="bo-math">${Board.math(c.rhs,un)}</div></div>
+    <p><b>${r.ok?'≡ RESONANCE':'≠ DISSONANCE'}</b>${esc(dl)}${r.ok?'':' ≠ '+esc(dr)}</p></div>
+   ${c.nodim?'<small class="eg-sub">단위가 섞인 실무식 — 정해진 단위로 넣을 때만 맞는다</small>':''}`;}
+ $('#egCore').innerHTML=core;
+ $('#egTray').innerHTML=tray;$('#egTray').classList.toggle('none',!tray);
+ const whole=(E.step==='name'||E.step==='rune')?`<button class="eg-btn ghost" data-whole>✍ 직필</button>`:E.step==='whole'?`<button class="eg-btn ghost" data-unwhole>뼈대로</button>`:'';
+ act=whole+(E.step==='res'||E.step==='ack'?`<button class="eg-btn seal" data-seal>봉인 <kbd>Enter</kbd></button>`:E.step==='true'?'':`<button class="eg-btn" data-check>새기기 <kbd>Enter</kbd></button>`);
+ $('#egAct').innerHTML=act;
+ say();wire();}
+// 오르페이아 통신 — 새 말만 한 글자씩
+function say(){const el=$('#egSay');if(!el)return;const m=E.msg||'판서는 왼쪽에 그대로 있어요, 주인님.';
+ el.innerHTML=`<i>◈</i><b>ORPHEIA</b><span></span>`;const sp=el.querySelector('span');
+ if(E.typed===m){sp.textContent=m;return;}E.typed=m;let k=0;clearInterval(E.tw);E.tw=setInterval(()=>{if(!sp.isConnected)return clearInterval(E.tw);sp.textContent=m.slice(0,++k);if(k>=m.length)clearInterval(E.tw);},18);}
+function fx(kind){const w=E.box.querySelector('.eg');if(!w)return;w.classList.remove(kind);void w.offsetWidth;w.classList.add(kind);setTimeout(()=>w.classList.remove(kind),700);}
 function wire(){const b=E.box;
- b.querySelector('[data-x]').onclick=()=>close('quit');
  b.querySelectorAll('[data-tile]').forEach(x=>x.onclick=()=>{E.sel=E.sel===x.dataset.tile?null:x.dataset.tile;SFX.play('select');draw();});
  b.querySelectorAll('[data-slot]').forEach(x=>x.onclick=()=>{const i=+x.dataset.slot;if(E.locked.has(i))return;
-  if(E.sel!=null){E.place[i]=E.sel;if(E.step==='name')E.sel=null;}else E.place[i]=undefined;E.bad=null;SFX.play('stamp');draw();});
+  if(E.sel!=null){E.place[i]=E.sel;if(E.step==='name')E.sel=null;SFX.play('stamp');}else if(E.place[i]){E.place[i]=undefined;SFX.play('select');}E.bad=null;draw();});
  b.querySelectorAll('[data-num]').forEach(x=>x.oninput=()=>{E.place[+x.dataset.num]=x.value;});
  b.querySelectorAll('[data-opt]').forEach(x=>x.onclick=()=>pickTrue(+x.dataset.opt));
  b.querySelector('[data-check]')?.addEventListener('click',check);
  b.querySelector('[data-seal]')?.addEventListener('click',seal);
- b.querySelector('[data-whole]')?.addEventListener('click',()=>{E.back=E.step;E.step='whole';E.bad=null;E.msg='';draw();setTimeout(()=>$('#egWhole')?.focus(),30);});
+ b.querySelector('[data-whole]')?.addEventListener('click',()=>{E.back=E.step;E.step='whole';E.bad=null;E.msg='뼈대 없이 가시겠다고요? 후후, 보여 주세요.';draw();setTimeout(()=>$('#egWhole')?.focus(),30);});
  b.querySelector('[data-unwhole]')?.addEventListener('click',()=>{E.step=E.back||'name';E.bad=null;draw();});
  const w=$('#egWhole');if(w){w.oninput=()=>{E.wtext=w.value;};w.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check();}};}
  b.querySelectorAll('.eg-num').forEach(x=>x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check();}});}
 // ── 판정
-function wrong(bad,say){E.tries++;E.miss++;E.bad=bad;E.hl=card().id;SFX.play('wrong');
+function wrong(bad,say){E.tries++;E.miss++;E.bad=bad;E.hl=card().id;SFX.play('vb_glitch');fx('shake');
  if(E.miss>=3&&help()){E.miss=0;say='세 번 엇갈렸어요 — 한 칸은 제가 채워 둘게요. 나머지는 주인님이!';}
  E.msg=say;draw();}
 function help(){const c=card();
@@ -127,7 +164,7 @@ function help(){const c=card();
 function check(){const c=card();
  if(E.step==='name'){const bad=new Set(E.rows.map((k,i)=>E.place[i]===k?-1:i).filter(i=>i>=0));
   if(bad.size)return wrong(bad,E.place.filter(Boolean).length<E.rows.length?'아직 빈 칸이 있어요.':'깜박이는 칸의 기호를 다시 봐요 — 단위가 힌트예요.');
-  E.tries++;E.step='rune';E.place=[];E.sel=null;E.locked=new Set();E.bad=null;E.miss=0;E.tiles=null;E.msg='이름표를 다 붙였어요! 이제 식을 새겨요.';SFX.play('confirm');return draw();}
+  E.tries++;E.step='rune';E.place=[];E.sel=null;E.locked=new Set();E.bad=null;E.miss=0;E.tiles=null;E.msg='이름이 묶였어요. 이제 술식을 새겨요!';SFX.play('correct');fx('surge');return draw();}
  if(E.step==='rune'){const L=tree(c.lhs),R=tree(c.rhs),nl=leaves(L).length,all=[...leaves(L),...leaves(R)];
   if(all.some((_,i)=>!E.place[i]))return wrong(new Set(all.map((_,i)=>E.place[i]?-1:i).filter(i=>i>=0)),'빈칸이 남았어요.');
   const l2=subst(L,E.place.slice(0,nl)),r2=subst(R,E.place.slice(nl));
@@ -137,26 +174,31 @@ function check(){const c=card();
  if(E.step==='num'){const N=[...nums(tree(c.lhs)),...nums(tree(c.rhs))];const bad=new Set(N.map((v,i)=>Math.abs(readNum(E.place[i])-v)<=1e-9*Math.max(1,Math.abs(v))?-1:i).filter(i=>i>=0));
   if(bad.size)return wrong(bad,'몇 번 곱하는지(몇 자리인지) 다시 세어 봐요.');E.tries++;toRes('숫자가 맞았어요!');return;}
  if(E.step==='whole'){const eq=readWhole(c,E.wtext);if(!eq){E.bad=true;E.msg='식으로 읽을 수 없어요. 「=」 하나와 판서의 기호 글자로 적어 주세요.';SFX.play('wrong');return draw();}
-  if(!holds(c,eq)){E.tries++;E.bad=true;E.hl=c.id;E.msg='값을 넣어 보니 등식이 서지 않아요. 판서의 밝아진 줄과 비교해 봐요.';SFX.play('wrong');return draw();}
+  if(!holds(c,eq)){E.tries++;E.bad=true;E.hl=c.id;E.msg='값을 넣어 보니 등식이 서지 않아요. 판서의 밝아진 줄과 비교해 봐요.';SFX.play('vb_glitch');fx('shake');return draw();}
   E.tries++;E.whole=true;toRes('통째로 적었는데 정확해요! 역시 주인님♪');}}
 function pickTrue(i){const c=card(),o=E.opts[i];if(E.gone.has(o))return;
  if(o!==c.name){E.gone.add(o);return wrong(new Set([i]),`「${o}」는 다른 이름이에요. 룬의 낱말을 다시 봐요.`);}
  E.tries++;SFX.play('confirm');seal();}
-function toRes(m){E.step='res';E.bad=null;E.msg=m;SFX.play('confirm');draw();}
-// ── 새기기: 마도서에 넣고 다음 카드로
-function seal(){const c=card();RPG.giveCard(c.id);const R=records.engraved||(records.engraved={});
+function toRes(m){E.step='res';E.bad=null;E.msg=m;SFX.play('correct');fx('surge');draw();}
+// ── 봉인: 마법진이 폭주하고, 카드가 튀어나와 마도서로
+function cardFace(c){const lb=Board.labelsOf(c);let f='';try{if(c.lhs)f=`<div class="bo-math">${Board.math(c.lhs,null,lb)}<span class="m-eq">=</span>${Board.math(c.rhs,null,lb)}</div>`;}catch{}
+ return `<div class="eg-cardf t-${c.type}"><small>${esc(TYPE[c.type]||'')}</small><b>${esc(c.name)}</b><div class="eg-cardf-art">${f||`<p>${esc((c.keys||[]).join(' · ')||c.effect||'')}</p>`}</div><em>${esc(c.note||'')}</em></div>`;}
+function seal(){if(E.sealing)return;E.sealing=true;const c=card();RPG.giveCard(c.id);const R=records.engraved||(records.engraved={});
  const r=R[c.id]||(R[c.id]={tries:0,whole:false,at:0});r.tries+=Math.max(1,E.tries);r.whole=r.whole||E.whole;r.at=r.at||Date.now();save();
- SFX.play('card');const win=E.box.querySelector('.eg-table');win?.classList.add('sealed');
- setTimeout(()=>{const nx=E.list.findIndex((x,j)=>j>E.i&&!has(x.id));if(nx>=0){E.i=nx;begin();}else finish();},900);}
-function finish(){const C=(window.CONCEPTS||[]).find(x=>x.id===E.concept);
- E.box.innerHTML=`<div class="eg-win eg-end"><div class="eg-done"><small>ENGRAVED</small><h3>「${esc(C?.name||E.concept)}」 각인 완료</h3>
-  <ul>${E.list.map(c=>`<li><b>${esc(c.name)}</b>${records.engraved?.[c.id]?.whole?' <em>통째로 적기</em>':''}</li>`).join('')}</ul>
-  <p>마도서에 새겼어요. 이제 이 종족이 사냥터의 봉인된 둥지에서 나오기 시작해요.</p><button class="eg-go" data-x>계속 ▶</button></div></div>`;
+ const w=E.box.querySelector('.eg');w.classList.add('sealing');SFX.play('vb_purify');
+ setTimeout(()=>{if(!E)return;SFX.play('card');$('#egFx').innerHTML=`<div class="eg-flash"></div><div class="eg-reveal">${cardFace(c)}<p>마도서에 각인했다</p></div>`;},650);
+ setTimeout(()=>{if(!E)return;E.sealing=false;w.classList.remove('sealing');const nx=E.list.findIndex((x,j)=>j>E.i&&!has(x.id));if(nx>=0){E.i=nx;begin();}else finish();},1900);}
+function finish(){const C=(window.CONCEPTS||[]).find(x=>x.id===E.concept);SFX.play('clear');
+ E.box.innerHTML=`<div class="eg eg-end"><div class="eg-veil"></div><div class="eg-done"><small>ENGRAVED</small><h3>${esc(C?.name||E.concept)}</h3>
+  <div class="eg-fan">${E.list.map((c,i)=>`<div style="--i:${i};--n:${E.list.length}">${cardFace(c)}${records.engraved?.[c.id]?.whole?'<i class="eg-whole-badge">직필</i>':''}</div>`).join('')}</div>
+  <p>봉인된 둥지의 룬이 풀렸다. 이 종족이 사냥터에 나오기 시작한다.</p><button class="eg-btn seal" data-x>계속 <kbd>Enter</kbd></button></div></div>`;
  E.box.querySelector('[data-x]').onclick=()=>close('done');setTimeout(()=>E?.box.querySelector('[data-x]')?.focus(),50);}
-function close(r){if(!E)return;const {box,prev,ok}=E;box.innerHTML='';RPG.handler=prev;E=null;ok(r);}
+function close(r){if(!E)return;clearInterval(E.tw);const {box,prev,ok}=E;box.innerHTML='';RPG.handler=prev;E=null;ok(r);}
 function keys(e){if(!E)return;if(e.target.closest?.('input'))return;
  if(RPG.isCancel(e)){e.preventDefault();close('quit');return;}
+ if(e.key==='Tab'){e.preventDefault();toggleCodex();return;}
  if(E.step==='true'&&/^[1-4]$/.test(e.key)){e.preventDefault();pickTrue(+e.key-1);return;}
+ if((E.step==='name'||E.step==='rune')&&/^[1-9]$/.test(e.key)){const t=E.tiles?.[+e.key-1];if(t){e.preventDefault();E.sel=E.sel===t.id?null:t.id;SFX.play('select');draw();}return;}
  if(e.key==='Enter'){e.preventDefault();const b=E.box.querySelector('[data-seal],[data-check],.eg-end [data-x]');b?.click();}}
 return {open,core,isCore,done,holds,readWhole,_e:()=>E};
 })();
