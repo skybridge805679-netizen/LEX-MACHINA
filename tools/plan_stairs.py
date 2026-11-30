@@ -6,12 +6,13 @@
 읽는 것: data/concepts.js(개념·마디), data/qmap.js(문항→개념, tools/map_concepts.py가 만든다), data/stairs.js(계단 1~4단),
         레퍼런스의 기사·공기업 문항(풀이 단계 수 = 난이도 대용).
 규칙
-  · 예약: 기사 2026-2회 100문항 = 2부 「기사 시험」 통째, 공기업 P13·P14(실제 서울교통공사 80문항) = 2부 「공기업 시험」. 1부에 쓰지 않는다.
+  · 예약 없음(2026.11.30 주인님: 실전 시험은 게임 밖 — 2부 시험용으로 아껴 둔 기사 2026-2회·공기업 P13·P14도 1부에 쓴다).
+  · 5단 분해 기출은 한번 정하면 고정한다(data/bosses.js가 그 문항으로 손으로 만들어져 있다) — 지금 data/plan.js의 split을 그대로 읽어 잠근다.
   · 5단 분해 기출: 계산 개념은 풀이 단계가 가장 많은 기사 계산 문항 1개(같으면 최신 회차),
                    개념 식별 개념은 보기별 해설이 있는 공기업 문항 1개(보기 쪼개기 O/X), 없으면 기사.
   · 6단 실전: 남은 것에서 기사 최대 2 + 공기업 최대 1(단계 수가 중간쯤인 것부터).
   · 복습: 남은 것을 그 개념 마디 뒤 +1·+3·+7 마디의 복습 칸에 1문항씩(간격 반복). 마지막 마디를 넘으면 2부 약점 보충으로.
-  · 나머지: 「문제 풀기」·2부 약점 보충 풀.
+  · 나머지: 남는 풀(복습 의뢰·커뮤 어울리기·재영창 원문).
   · 한 문항은 어디에도 한 번만 들어간다.
   · 검증에서 결함으로 뺀 문항(data/qs.js의 x:1, tools/qfix.json status excluded)은 배정하지 않는다.
 """
@@ -20,8 +21,8 @@ from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = os.path.join(ROOT, '기계공부-학습사이트', 'site')
-RESERVED_ROUND = '2026-2'
-RESERVED_SETS = {'13', '14'}
+RESERVED_ROUND = None   # 예약 없음(2026.11.30)
+RESERVED_SETS = set()
 # 5단 분해 기출을 손으로 정한 개념(카드로 쪼갤 수 없는 문항 대신): 개념 → 문항 키
 SPLIT_OVERRIDE = {
     'strain-energy': '2025-2-16',   # 2024-1-14(원추 자중 에너지)는 적분이 필요해 카드로 쪼갤 수 없다
@@ -60,7 +61,15 @@ def excluded():
 
 
 def reserved(k):
-    return k.startswith(RESERVED_ROUND + '-') or (k[0] == 'P' and k[1:].split('-')[0] in RESERVED_SETS)
+    return bool(RESERVED_ROUND and k.startswith(RESERVED_ROUND + '-')) or (k[0] == 'P' and k[1:].split('-')[0] in RESERVED_SETS)
+
+
+def locked_splits():
+    """지금 배정표의 5단 분해 기출(보스가 이미 그 문항으로 만들어져 있다) — 다시 돌려도 바꾸지 않는다"""
+    f = os.path.join(ROOT, 'data', 'plan.js')
+    if not os.path.exists(f): return {}
+    s = open(f, encoding='utf-8').read(); d = json.loads(s[s.index('{'):s.rindex('}') + 1])
+    return {c: v['split'] for c, v in d.get('concepts', {}).items() if v.get('split')}
 
 
 def round_key(k):  # 최신 회차 먼저 비교용
@@ -77,12 +86,13 @@ def main():
     for k, c in qm.items():
         if not reserved(k) and k not in ex: pool[c].append(k)
     plan, review_slots, spare = {}, defaultdict(list), []
+    lock = {**locked_splits(), **SPLIT_OVERRIDE}
     for c in cs:
         ks = pool.get(c['id'], [])
         eng = [k for k in ks if k[0] != 'P']; pub = [k for k in ks if k[0] == 'P']
         used = set()
         split = None
-        if c['id'] in SPLIT_OVERRIDE and SPLIT_OVERRIDE[c['id']] in ks: split = SPLIT_OVERRIDE[c['id']]
+        if c['id'] in lock and lock[c['id']] in ks: split = lock[c['id']]
         if split: pass
         elif c['kind'] == 'concept':
             cand = [k for k in pub if diff.get(k, (0, '', False))[2]] or pub or eng
@@ -107,16 +117,16 @@ def main():
             k = rest.pop(0); rev.append([k, at]); review_slots[at].append(k)
         spare += rest
         plan[c['id']] = {'split': split, 'real': real, 'review': rev, 'spare': rest}
-    out = {'reserved': {'engineer': RESERVED_ROUND, 'public': sorted('P' + s for s in RESERVED_SETS)}, 'excluded': sorted(ex), 'concepts': plan}
+    out = {'reserved': None, 'excluded': sorted(ex), 'concepts': plan}
     open(os.path.join(ROOT, 'data', 'plan.js'), 'w', encoding='utf-8').write(
         '// 자동 생성: python3 tools/plan_stairs.py — 개념마다 계단 5단(split)·6단(real)·복습(review: [문항, 나오는 마디])·남은 풀(spare).\n'
-        '// 2부 예약: 기사 ' + RESERVED_ROUND + '회 100문항, 공기업 P13·P14(서울교통공사 실제 80문항).\nwindow.PLAN=' +
+        '// 예약 없음(2026.11.30 — 실전 시험은 게임 밖). 5단 분해 기출은 고정(보스 데이터가 그 문항으로 만들어져 있다).\nwindow.PLAN=' +
         json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
     # 문서
     st = open(os.path.join(ROOT, 'data', 'stairs.js'), encoding='utf-8').read()
     L = ['# 계단표 (자동 생성)', '', '> `python3 tools/plan_stairs.py`가 `data/concepts.js`·`data/stairs.js`·`data/qmap.js`로 만든다. 손으로 고치지 않는다.',
          '> 계단 1~4단 내용은 `data/stairs.js`, 5·6단·복습 문항은 배정 규칙(`tools/plan_stairs.py` 머리말)대로.', '',
-         f"- 2부 예약: 기사 {RESERVED_ROUND}회 100문항, 공기업 P13·P14 80문항", '']
+         "- 예약 없음(2026.11.30 — 실전 시험은 게임 밖). 5단 분해 기출은 고정.", '']
     tot = defaultdict(int)
     for p in order:
         L += [f"## {p} {parts[p]}", '']
@@ -133,7 +143,7 @@ def main():
             if pl['spare']: L.append(f"- 남은 풀 {len(pl['spare'])}")
             L.append('')
             tot['split'] += bool(pl['split']); tot['real'] += len(pl['real']); tot['review'] += len(pl['review']); tot['spare'] += len(pl['spare'])
-    L[6:6] = [f"- 배정: 5단 분해 {tot['split']} · 6단 실전 {tot['real']} · 복습 {tot['review']} · 남은 풀 {tot['spare']} (합 {sum(tot.values())} = 1,210 − 예약 180 − 결함 제외 {len([k for k in ex if not reserved(k)])}: {' '.join(sorted(k for k in ex if not reserved(k)))}; 예약 안의 결함 {' '.join(sorted(k for k in ex if reserved(k)))})", '']
+    L[6:6] = [f"- 배정: 5단 분해 {tot['split']} · 6단 실전 {tot['real']} · 복습 {tot['review']} · 남은 풀 {tot['spare']} (합 {sum(tot.values())} = 1,210 − 결함 제외 {len(ex)}: {' '.join(sorted(ex))})", '']
     open(os.path.join(ROOT, 'docs', '계단표.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     print(dict(tot), '합', sum(tot.values()))
 

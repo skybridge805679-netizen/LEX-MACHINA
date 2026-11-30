@@ -19,6 +19,12 @@ window.BOSSES = {
   { say: '① 400 N·cm를 N·m(= J)로', card: 'cv-cm', in: { Lcm: 400 }, as: 'E1', unit: 'J' },
   { say: '② 4 cal을 J로(③ 40 J은 그대로, ④ 4000 Pa·m³ = 4000 N·m = 4000 J)', card: 'cv-cal', in: { Ecal: 4 }, as: 'E2', unit: 'J' }],
   final: { value: 'E1', answer: 1, expect: '4' } },
+'2026-2-33': { concept: 'temperature', phases: [
+  { say: '② 284 ℉를 섭씨로', card: 'cv-fahrenheit', solve: 'Cc', in: { F: 284 }, as: 'C2', unit: '℃' },
+  { say: '③ 410 K를 섭씨로', card: 'cv-kelvin', solve: 't', in: { T: 410 }, as: 'C3', unit: '℃' },
+  { say: '④ 684 °R를 먼저 켈빈으로', card: 'cv-rankine', in: { Ra: 684 }, as: 'K4', unit: 'K' },
+  { say: '④ 그 켈빈을 섭씨로', card: 'cv-kelvin', solve: 't', in: { T: 'K4' }, as: 'C4', unit: '℃' }],
+  final: { value: '104', answer: 1 } },
 '2025-2-10': { concept: 'moment', phases: [
   { say: '힘의 작용선까지의 수직 거리(막대 4 m, 30°)', card: 'sp-sin', in: { c: 4, th: 'pi/6' }, as: 'arm', unit: 'm' },
   { say: 'O점 모멘트', card: 'sp-moment', in: { F: 200, x: 'arm' }, as: 'M', unit: 'N·m' }],
