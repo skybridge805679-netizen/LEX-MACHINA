@@ -41,7 +41,7 @@ const NAMES = new Set(Object.values(CAST).map(c => c.name));
 
 // ── 3. 데이터
 const W_ = {}; const load = f => vm.runInNewContext(fs.readFileSync(rel(f), 'utf8'), { window: W_, console });
-['data/qs.js', 'data/drills.js', 'data/figures.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
+['data/qs.js', 'data/drills.js', 'data/figures.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
 fs.readdirSync(rel('data/core-notes')).forEach(f => load('data/core-notes/' + f));
 const QKEYS = new Set((W_.QS || []).map(q => `${q.r}-${q.n}`));
 const NOTES = new Set((W_.CORE_NOTES || []).map(n => n.id));
@@ -92,6 +92,8 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
     for (const k of [p.split, ...(p.real || []), ...(p.review || []).map(x => x[0]), ...(p.spare || [])].filter(Boolean)) { if (used.has(k)) E('data/plan.js', `${k}가 ${used.get(k)}와 ${c}에 두 번 배정`); used.set(k, c); if (W_.QMAP && W_.QMAP[k] !== c) E('data/plan.js', `${k}의 개념이 qmap(${W_.QMAP[k]})과 다르다(${c})`); } }
   for (const k of (W_.PLAN || {}).excluded || []) if (used.has(k)) E('data/plan.js', `결함으로 뺀 ${k}가 배정됐다`);
   if (W_.PLAN && (W_.QMAP && Object.keys(W_.QMAP).length) && used.size + 180 + ((W_.PLAN || {}).excluded || []).length !== Object.keys(W_.QMAP).length) W('data/plan.js', `배정 ${used.size} + 예약 180 ≠ 문항 ${Object.keys(W_.QMAP).length} → python3 tools/plan_stairs.py`);
+  // 몬스터 레벨: 모든 문항·연습 문제에 1~99 레벨이 있는지
+  if (W_.LEVELS) { for (const k of [...Object.keys(W_.QMAP || {}), ...QS.filter(q => q.r === '연습').map(q => `연습-${q.n}`)]) { const v = W_.LEVELS.q[k]; if (!(v >= 1 && v <= 99)) W('data/levels.js', `${k}의 몬스터 레벨이 없다 → python3 tools/monster_levels.py`); } }
   for (const n of W_.CORE_NOTES || []) for (const m of n.match || []) if (!CID.has(m) && !seen.has(m)) W('data/core-notes', `${n.id}의 match ${m}이(가) 개념 id도 문항 키도 아니다`);
   for (const [k, f] of Object.entries(W_.QUESTION_FIGURES || {})) for (const src of [f.src, f.exp, ...(f.choices || []).map(c => c.src)].filter(Boolean)) if (!fs.existsSync(rel(src))) E('data/figures.js', `${k} 그림 파일 없음 ${src}`);
 }
