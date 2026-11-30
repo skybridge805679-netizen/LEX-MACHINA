@@ -92,6 +92,7 @@ function opening(){const t=B.info.tier,a=W.allies[0];
   return `보스 「${B.info.cname}」! 술식 장벽 ${n}겹. 장벽마다 속성이 있어요 — 같은 속성 율령으로 첫 시도에 깨면 WEAK, 흔들림 게이지가 깎여요. 결정타(답)가 들어가야 쓰러져요.`;}
  if(W.duel&&B.phases[0]?.type==='input')return `${W.duel.core?'핵':W.duel.part} — 실전 술식. 계산기로 구한 값을 【공격】으로 넣어요. 반격 기술은 「${(W.duel.traps||[]).slice(0,2).join('」·「')||'—'}」예요.`;
  if(W.duel)return `${W.duel.core?'핵':W.duel.part} — 실전 술식. 약점을 【일격】${B.phases[0]?.ans?', 아니면 계산한 값으로 【직격】':''}. 반격 기술은 「${(W.duel.traps||[]).slice(0,2).join('」·「')||'—'}」예요.`;
+ if(B.phases[0]?.type==='free')return `${W.duel?`${W.duel.core?'핵':W.duel.part} — `:''}실전 계산 문제예요. 【영창】으로 공식 카드를 골라 값을 넣어 조립하고, 계산기로 발동해요. 중간값은 조각으로 남고, 답이 나오면 결정타! 다 아는 식이면 【직격】으로 답만 적어도 돼요.`;
  if(t==='mob')return '잡몹이에요. 계산기로 값을 구해 【공격】 — 숫자와 단위를 같이 맞혀야 들어가요.';
  return `네임드예요. 약점 ${B.q.ch.length}곳 중 진짜를 【일격】으로 찔러요${B.phases[0]?.ans?' — 계산한 값으로 바로 【직격】해도 돼요':''}.`;}
 // 값 조각: 문제에서 스캔한 값(영창 페이즈의 숫자 입력) — 앞 영창이 끝나면 그 결과가 조각으로 더해진다
@@ -375,7 +376,7 @@ function passTo(){const others=W.allies.filter(x=>!x.ko&&x!==W.actor);
 function allOut(){const tg=W.foes.filter(f=>!f.dead),sum=W.allies.filter(a=>!a.ko).reduce((s,a)=>s+a.atk,0);
  B.state='busy';SFX.play('vb_ko');banner('ALL-OUT ATTACK','총공격!',1100).then(()=>{if(!W)return;
   for(const f of tg){const d=Math.round(K.pow*2.2*sum/(f.def*f.defMul)*(.95+Math.random()*.1));const solved=!f.pb.phases.some((_,i)=>!f.pb.broken.has(i));
-   f.hp=f.info.tier==='boss'&&!solved?Math.max(1,f.hp-d):f.hp-d;f.down=false;floatAt(f,String(d),'crit');fxClass(monSel(f),'hit');impact(f,2);}
+   f.hp=f.info.tier==='boss'&&!solved?Math.max(1,f.hp-d):f.hp-d;f.down=false;floatAt(f,String(d),'crit');fxClass(monSel(f),'hit');impact(f,2.2+Math.min(1.2,d/f.maxHp*2));}
   W.sync=Math.min(100,W.sync+15);W.log.push({t:'총공격!',c:'ok'});
   setTimeout(()=>{if(!W)return;for(const f of tg)if(f.hp<=0)kill(f);draw();endAction('allout');},700);});}
 
@@ -403,7 +404,7 @@ function hit(t,list){
  W.log.push({t:`${a.name}: ${t}`,c:'ok'});SFX.play(weak&&W.chain>=2?'vb_purify':list.length>1||weak?'vb_combo':'vb_break');
  const sp=B.phases[list[0]].type==='spell';fxBeam(sp);
  if(W.duel)LawArt.face($('#bxMon'),last?'hurt':'angry',1400);
- setTimeout(()=>{if(!W)return;fxClass(monSel(f),'hit');impact(f,(last?1.4:.8)+(weak?.5:0)+(crit?.2:0)+(list.length>1?.3:0));floatAt(f,`${Elements.get(ce||f.info.elem).hanja} ${arte}`,'arte');
+ setTimeout(()=>{if(!W)return;fxClass(monSel(f),'hit');impact(f,.5+Math.min(2.6,dmg/f.maxHp*3)+(weak?.4:0)+(crit?.2:0)+(list.length>1?.3:0)+(last?.3:0));floatAt(f,`${Elements.get(ce||f.info.elem).hanja} ${arte}`,'arte');
   setTimeout(()=>floatAt(f,(list.length>1?`${list.length}연쇄 `:'')+dmg,crit||weak?'crit':'dmg'),120);
   if(weak)setTimeout(()=>floatAt(f,downNow?'WEAK! DOWN':'WEAK!','weak'),260);
   if(react)setTimeout(()=>{floatAt(f,react[0],'reso');say(`${react[0]} — ${react[1]}`,'hit');},420);},sp?380:120);
@@ -598,7 +599,7 @@ function floatParty(a,t){const i=W.allies.indexOf(a),row=document.querySelectorA
  const d=document.createElement('span');d.className='bx-pnum';d.textContent=t;row.appendChild(d);setTimeout(()=>d.remove(),1100);}
 // 타격감: 세기(0~2)에 따라 멈춤·흔들림·번쩍임·파편·적이 밀려나기(재미-설계 ②-2-4)
 function impact(f,k=1){const st=$('.bx-stage'),fx=$('#bxFx'),el=document.querySelector(`.bx-foe[data-f="${W.foes.indexOf(f)}"]`);if(!st||!fx)return;
- st.style.setProperty('--shk',(4+k*8)+'px');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');hitStop(60+k*70);
+ st.style.setProperty('--shk',(3+k*7)+'px');st.classList.remove('shake','punch');void st.offsetWidth;st.classList.add('shake');if(k>=2)st.classList.add('punch');hitStop(50+k*60);
  const fl=document.createElement('div');fl.className='bx-flashhit';fl.style.opacity=Math.min(.75,.25+k*.25);fx.appendChild(fl);setTimeout(()=>fl.remove(),260);
  if(el){const r=el.getBoundingClientRect(),S=fx.getBoundingClientRect(),cx=(r.left+r.width/2-S.left),cy=(r.top+r.height*.62-S.top);
   for(let i=0;i<Math.round(8+k*10);i++){const p=document.createElement('i');p.className='bx-spark';p.style.left=cx+'px';p.style.top=cy+'px';const a=Math.random()*Math.PI*2,d=60+Math.random()*(120+k*120);p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d+'px');fx.appendChild(p);setTimeout(()=>p.remove(),700);}

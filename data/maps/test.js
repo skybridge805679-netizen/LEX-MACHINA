@@ -8,7 +8,7 @@
 //        ['card',카드id|'*'] ['heal'] ['save'] ['go',맵,x,y,방향] ['world',거점] ['vn',장면id,라벨?] ['battle',문항키] ['duel',챕터id,[이기면…],[그 밖…]] ['gone'] ['wait',ms] ['sfx',이름]
 //  조건: 'flag' 'flag>=2' '!flag' 'card:id' 'beat:문항키' (공백 = 그리고)
 window.MAPS = window.MAPS || {};
-window.MAPS._start = { map: 'test-town', x: 8, y: 12, dir: 'up', node: 'town', cards: [] };
+window.MAPS._start = { map: 'test-town', x: 8, y: 12, dir: 'up', node: 'town', cards: ['*'], lv: 30 };   // 엔진 시험장: 처음부터 연습용 마도서(모든 카드)·파티 Lv 30 — 전투를 바로 시험할 수 있게
 
 window.MAPS['test-town'] = { id: 'test-town', name: '연습장 마을', bgm: 'bgm_daily',
   tiles: [

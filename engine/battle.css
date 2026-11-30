@@ -365,3 +365,11 @@
 .bx-fpanel .bx-chips{position:static;transform:none;width:auto;margin:0;padding:0;background:none;border:0}
 .bx-fpanel .bx-go{justify-self:end}
 .bx-magic.free{top:34%;width:min(46vh,420px)}
+/* 큰 한 방: 화면이 잠깐 당겨진다 */
+.bx-stage.punch{animation:bxshake .42s cubic-bezier(.36,.07,.19,.97),punch .42s ease-out}
+@keyframes punch{0%{scale:1}18%{scale:1.035}100%{scale:1}}
+/* 배치(2026.11.30): 이름표는 적 정보와 파티 칸 사이에, 순서 줄은 이름표 아래 왼쪽 맞춤 — 서로 가리지 않게 */
+.bx.party .bx-plate{left:calc(min(440px,32vw) + 72px);right:332px;width:auto;transform:none}
+.bx.party .bx-tl{left:calc(min(440px,32vw) + 84px);transform:none;bottom:auto;top:154px}
+.bx.party .bx-plate-top b{font-size:22px}
+.bx.party .bx-party{width:300px}
