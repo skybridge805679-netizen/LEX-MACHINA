@@ -41,7 +41,7 @@ const NAMES = new Set(Object.values(CAST).map(c => c.name));
 
 // ── 3. 데이터
 const W_ = {}; const load = f => vm.runInNewContext(fs.readFileSync(rel(f), 'utf8'), { window: W_, console });
-['data/qs.js', 'data/qs-public.js', 'data/drills.js', 'data/figures.js', 'data/figures-public.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/cards.js', 'data/bosses.js', 'data/bosses-ox.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
+['data/qs.js', 'data/qs-public.js', 'data/drills.js', 'data/figures.js', 'data/figures-public.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/cards.js', 'data/bosses.js', 'data/bosses-ox.js', 'data/chapters.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
 fs.readdirSync(rel('data/core-notes')).forEach(f => load('data/core-notes/' + f));
 const QKEYS = new Set((W_.QS || []).map(q => `${q.r}-${q.n}`));
 const NOTES = new Set((W_.CORE_NOTES || []).map(n => n.id));
@@ -303,6 +303,22 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     for (const [id, e] of Object.entries(EL)) if (!e.hanja || !e.glow || !(e.titles || []).length) E('data/elements.js', `속성 ${id}에 한자·빛·칭호가 없다`);
   } catch (e) { E('data/elements.js', '읽기 실패 ' + e.message); }
 }
+// ── 챕터·율령 결전(data/chapters.js + engine/duel.js): 마디를 빠짐없이 한 번씩, 결전 문항이 있고 겹치지 않는지
+{
+  try { const CH = W_.CHAPTERS || [], seenP = new Map();
+    for (const c of CH) { for (const p of c.parts) { if (!(W_.PARTS || {})[p]) E('data/chapters.js', `${c.id}: 없는 마디 ${p}`); if (seenP.has(p)) E('data/chapters.js', `마디 ${p}가 ${seenP.get(p)}·${c.id}에 겹친다`); seenP.set(p, c.id); }
+      if (!(W_.ELEMENTS || {})[c.elem]) E('data/chapters.js', `${c.id}: 없는 속성 ${c.elem}`); }
+    for (const p of Object.keys(W_.PARTS || {})) if (!seenP.has(p)) E('data/chapters.js', `마디 ${p}가 어느 챕터에도 없다`);
+    const ctx = { window: W_, records: {}, save: () => {}, console };
+    vm.runInNewContext(fs.readFileSync(rel('engine/duel.js'), 'utf8') + ';this.Duel=Duel;', ctx);
+    const used = new Map(), QX2 = new Set((W_.QS || []).filter(q => q.x).map(q => `${q.r}-${q.n}`));
+    for (const pl of ctx.Duel.all()) { const at = `율령 ${pl.ch.id}`;
+      if (pl.parts.length < 3 || pl.parts.length > 6) W(at, `갑주 ${pl.parts.length}부위(3~6이어야)`);
+      if (!pl.core) W(at, '핵 문항이 없다');
+      for (const k of [...pl.parts.flatMap(p => p.qs), pl.core].filter(Boolean)) { if (!QKEYS.has(k)) E(at, `없는 문항 ${k}`); else if (QX2.has(k)) E(at, `결함 문항 ${k}`); if (used.has(k)) E(at, `문항 ${k}가 ${used.get(k)}에도 나온다`); used.set(k, pl.ch.id); }
+      if (pl.uncovered.some(c => [...(W_.PLAN.concepts[c]?.real || []), ...(W_.PLAN.concepts[c]?.spare || [])].length)) W(at, `실전 문항이 없어 부위에 못 넣은 개념: ${pl.uncovered.join(', ')}`); }
+  } catch (e) { E('engine/duel.js', '결전 점검 실패 ' + e.message); }
+}
 // ── 합성 술식 레시피(engine/forge.js): 보스 데이터에서 뽑은 사슬이 그 문제 값에서 풀리는지
 {
   try {
@@ -330,6 +346,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'world') { if (a[0] && !WORLD.nodes[a[0]]) E(w, `없는 거점 ${a[0]}`); }
     else if (op === 'vn') { if (!SCENES.has(a[0])) E(w, `없는 VN 장면 ${a[0]} (VN.defScene)`); }
     else if (op === 'battle') { if (!QKEYS.has(a[0])) E(w, `없는 문항 ${a[0]}`); }
+    else if (op === 'duel') { if (!(W_.CHAPTERS || []).some(c => c.id === a[0] && c.duel)) E(w, `없는 율령 결전 ${a[0]}`); cmds(a[1], w); cmds(a[2], w); }
     else if (op === 'card') { if (a[0] !== '*' && !CARD_IDS.has(a[0])) E(w, `없는 카드 ${a[0]}`); }
     else if (op === 'choice') a[0].forEach(o => cmds(o[1], w));
     else if (op === 'if') { cmds(a[1], w); cmds(a[2], w); }

@@ -1,0 +1,101 @@
+/* 율령 결전 화면(engine/duel.js) — 부위 파괴. 왼쪽 위 이름표, 가운데 율령(청사진 실루엣 또는 찢어짐 단계 그림), 오른쪽 부위 목록 */
+.dx{position:fixed;inset:0;overflow:hidden;background:#050b16;color:var(--text);font-family:var(--f-ui);user-select:none}
+.dx-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 42% 42%,color-mix(in srgb,var(--elg) 38%,#0b1d3c) 0,#0b1530 40%,#03060d 80%)}
+.dx-floor{position:absolute;left:-20%;right:-20%;bottom:-26%;height:60%;background:linear-gradient(color-mix(in srgb,var(--elg) 30%,transparent) 1px,transparent 1px) 0 0/70px 70px,linear-gradient(90deg,color-mix(in srgb,var(--elg) 30%,transparent) 1px,transparent 1px) 0 0/70px 70px;transform:perspective(560px) rotateX(64deg);transform-origin:50% 0;-webkit-mask:linear-gradient(transparent,#000 35%);mask:linear-gradient(transparent,#000 35%)}
+.dx.calm .dx-sky{filter:saturate(.6) brightness(1.15)}
+
+/* 이름표 */
+.dx-plate{position:absolute;left:24px;top:20px;z-index:5;width:min(420px,34vw);padding:14px 18px;background:linear-gradient(90deg,#050b16e6,#050b1600);border-left:3px solid var(--elg)}
+.dx-plate small{display:block;font:700 12px var(--f-tech);letter-spacing:.32em;color:var(--elg);text-shadow:0 0 8px var(--elg)}
+.dx-plate>b{display:block;margin:4px 0 6px;font:400 34px var(--f-title);color:#fff;text-shadow:0 0 16px color-mix(in srgb,var(--elg) 60%,transparent)}
+.dx-plate-el{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.dx-tear{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.dx-tear-bar{display:flex;gap:4px}
+.dx-tear-bar i{flex:1;height:8px;border:1px solid #2c5384;background:#0a1830;transform:skewX(-18deg)}
+.dx-tear-bar i.on{background:var(--elg);border-color:var(--el);box-shadow:0 0 8px var(--elg)}
+.dx-tear-bar i.core{flex:.6;border-color:var(--gold)}.dx-tear-bar i.core.on{background:var(--gold)}
+.dx-tear em{font:700 12px var(--f-tech);color:var(--gold);font-style:normal}
+
+/* 무대 */
+.dx-stage{position:absolute;left:0;right:min(420px,32vw);top:0;bottom:0}
+.dx-aura{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-280px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--elg) 40%,transparent),transparent 65%);animation:dxpulse 3.2s ease-in-out infinite}
+@keyframes dxpulse{50%{transform:scale(1.08);opacity:.75}}
+.dx-fig{position:absolute;left:50%;top:50%;height:min(78vh,640px);aspect-ratio:300/520;transform:translate(-50%,-48%);animation:dxfloat 4s ease-in-out infinite}
+@keyframes dxfloat{50%{transform:translate(-50%,-50%)}}
+.dx-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.dx-fig.has-art .dx-svg{opacity:0}
+.dx-svg{width:100%;height:100%;overflow:visible}
+.dx-hair{fill:color-mix(in srgb,var(--elg) 14%,#0a1426);stroke:color-mix(in srgb,var(--el) 60%,transparent);stroke-width:1.2}
+.dx-body{fill:#0a1730d0;stroke:var(--el);stroke-width:1.6;filter:drop-shadow(0 0 6px var(--elg))}
+.dx-rip{fill:none;stroke:#ffffffcc;stroke-width:1.6;opacity:0;transition:opacity .6s}
+.dx.t1 .r1,.dx.t2 .r1,.dx.t2 .r2,.dx.t3 .dx-rip{opacity:.9}
+.dx-pl path{fill:color-mix(in srgb,var(--elg) 55%,#1a2a48);stroke:#fff;stroke-width:1.4;stroke-linejoin:round;filter:drop-shadow(0 0 8px var(--elg))}
+.dx-pl .crack{fill:none;stroke-dasharray:3 4;opacity:0}
+.dx-pl.live path:first-child{animation:dxplate 2.4s ease-in-out infinite}
+@keyframes dxplate{50%{fill:color-mix(in srgb,var(--elg) 75%,#1a2a48)}}
+.dx-pl.broken path:first-child{fill:none;stroke:#ffffff44;stroke-dasharray:2 5;filter:none}
+.dx-pl.broken .crack{opacity:.5;stroke:var(--red)}
+.dx-core path{fill:#1a2a48;stroke:var(--gold);stroke-width:1.6}
+.dx-core circle{fill:none;stroke:var(--gold);stroke-width:1;stroke-dasharray:4 6;opacity:.6}
+.dx-core.open path{fill:var(--gold);filter:drop-shadow(0 0 14px var(--gold));animation:dxcore 1.2s ease-in-out infinite}
+.dx-core.open circle{opacity:1;animation:dxspin 6s linear infinite;transform-origin:150px 188px}
+.dx-core.done path{fill:#fff8;filter:none;animation:none}
+@keyframes dxcore{50%{filter:drop-shadow(0 0 26px var(--gold))}}
+@keyframes dxspin{to{transform:rotate(360deg)}}
+
+/* 부위 표식(무대 위) */
+.dx-tags{position:absolute;inset:0;pointer-events:none}
+.dx-tag{position:absolute;pointer-events:auto;display:grid;gap:2px;min-width:120px;max-width:200px;padding:6px 10px;text-align:left;background:#050b16d8;border:1px solid #2c5384;border-left:3px solid var(--elg);color:#fff;font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+.dx-tag b{font-size:14px}.dx-tag small{font-size:11.5px;color:var(--muted);line-height:1.35}
+.dx-tag span{display:flex;gap:3px}.dx-tag span i{width:14px;height:5px;background:#1a2a48;border:1px solid #2c5384}.dx-tag span i.on{background:var(--elg)}
+.dx-tag.on{border-color:var(--gold);transform:scale(1.06);box-shadow:0 0 16px #f0c76a55}
+.dx-tag.done{opacity:.45;border-left-color:var(--red)}.dx-tag.done b{text-decoration:line-through}
+.dx-tag.locked{opacity:.5}
+.dx-tag.s-head{left:calc(50% + 90px);top:12%}.dx-tag.s-shoulder{right:calc(50% + 100px);top:22%}
+.dx-tag.s-armL{right:calc(50% + 130px);top:42%}.dx-tag.s-armR{left:calc(50% + 130px);top:42%}
+.dx-tag.s-waist{right:calc(50% + 110px);top:58%}.dx-tag.s-legs{left:calc(50% + 100px);top:76%}
+.dx-tag.s-core{left:calc(50% + 60px);top:31%;min-width:0;padding:6px 12px;border-left-color:var(--gold)}.dx-tag.s-core b{font:400 20px var(--f-title);color:var(--gold)}
+
+/* 오른쪽: 부위 목록 · 설명 */
+.dx-side{position:absolute;right:0;top:0;bottom:0;width:min(420px,32vw);z-index:5;display:flex;flex-direction:column;gap:12px;padding:24px 24px 120px;background:linear-gradient(270deg,#050b16f0,#050b16b0 70%,#050b1600)}
+.dx-side>header{font:700 13px var(--f-tech);letter-spacing:.4em;color:var(--cyan)}
+.dx-list{display:grid;gap:4px}
+.dx-row{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:8px;padding:9px 12px;background:transparent;border:0;border-bottom:1px solid #2c538466;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.dx-row .dx-cur{color:var(--gold)}.dx-row em{font:600 12.5px var(--f-tech);font-style:normal;color:var(--muted)}
+.dx-row.on{background:linear-gradient(90deg,#f0c76a22,transparent)}
+.dx-row.done b{color:var(--muted);text-decoration:line-through}.dx-row.done em{color:var(--red)}
+.dx-row.core b{color:var(--gold)}.dx-row.locked{opacity:.55}
+.dx-detail{padding:14px 16px;background:var(--win,#0b1a33);border:1px solid #2c5384;font-size:14px;line-height:1.6}
+.dx-detail h4{margin:0 0 4px;font:400 20px var(--f-title);color:#fff}
+.dx-detail p{margin:0 0 8px;color:var(--ink2)}
+.dx-detail dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+.dx-detail dt{color:var(--muted);font-size:12.5px}.dx-detail dd{margin:0}
+.dx-con{display:inline-flex;gap:4px;align-items:center;margin:0 8px 2px 0}.dx-con.on{color:var(--muted);text-decoration:line-through}
+.dx-con small{font-size:10.5px;display:inline-block}
+.dx-btns{display:flex;gap:10px;align-items:center}
+.dx-btns .bx-go[disabled]{filter:grayscale(1);opacity:.5}
+.dx-flee{padding:11px 16px;background:transparent;border:1px solid #2c5384;color:var(--muted);font:inherit;cursor:pointer}
+.dx-btns kbd,.dx-flee kbd{font-size:11px;opacity:.7}
+
+.dx-hud{position:absolute;left:24px;bottom:24px;z-index:5;display:grid;gap:6px;width:300px;padding:10px 14px;background:linear-gradient(90deg,#050b16d9,#050b1600);border-left:2px solid var(--gold)}
+.dx-say{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:5;width:min(560px,42vw);margin-left:calc(min(420px,32vw) / -2)}
+.dx-say p{margin:0;padding:12px 18px;font:15px/1.65 var(--f-ui);color:#fff;background:#050b16e0;border:1px solid #2c5384;border-right:3px solid var(--cyan)}
+
+/* 연출 */
+.dx-fx{position:absolute;inset:0;pointer-events:none;z-index:6}
+.dx-shard{position:absolute;width:14px;height:10px;background:var(--elg);clip-path:polygon(0 0,100% 30%,60% 100%);box-shadow:0 0 8px var(--elg);animation:dxshard 1.1s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes dxshard{to{transform:translate(var(--dx),calc(var(--dy) + 260px)) rotate(var(--r));opacity:0}}
+.dx-flash{position:absolute;inset:0;background:radial-gradient(circle,#fff8,transparent 60%);animation:dxflash .6s ease-out forwards}
+@keyframes dxflash{to{opacity:0}}
+.dx-banner{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:7;opacity:0}
+.dx-banner.show{opacity:1}
+.dx-banner div{text-align:center;padding:14px 80px;background:linear-gradient(90deg,transparent,#050b16e6 20%,#050b16e6 80%,transparent);border-top:1px solid var(--elg);border-bottom:1px solid var(--elg);animation:bannerin .35s ease-out}
+.dx-banner small{display:block;font:700 15px var(--f-tech);letter-spacing:.5em;color:var(--elg);text-shadow:0 0 10px var(--elg)}
+.dx-banner b{display:block;font:400 40px var(--f-title);color:#fff}
+.dx-win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;width:min(560px,90vw);padding:26px 30px;background:var(--win,#0b1a33);border:1px solid var(--gold);box-shadow:0 0 40px #f0c76a33;text-align:center}
+.dx-win small{font:700 13px var(--f-tech);letter-spacing:.5em;color:var(--gold)}
+.dx-win h3{margin:6px 0 10px;font:400 30px var(--f-title);color:#fff}
+.dx-win p{color:var(--ink2);line-height:1.7}.dx-win ul{text-align:left;color:var(--ink2);line-height:1.8}
+
+/* 전투 이름표의 율령 배지 */
+.bx-badge.duel{background:var(--elg,#ffd84f);color:#08101e}

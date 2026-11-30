@@ -5,7 +5,7 @@
 //              monsters:[{id, q:'문항 키', x, y, move:'wander'|'still'|'chase', r?, cond?}]}
 //  타일 글자: . 흙길 , 풀밭 ; 긴 풀 _ 돌길 w 마루 s 돌바닥 = 다리 D 문 / # 벽 H 집 벽 R 지붕 T 나무 ~ 물 F 울타리 K 책장 O 바위(막힘)
 //  명령: ['msg',이름,대사] ['choice',[[글,[명령…]]…],이름?,물음?] ['if',조건,[참…],[거짓…]] ['set',플래그,값] ['add',플래그,값]
-//        ['card',카드id|'*'] ['heal'] ['save'] ['go',맵,x,y,방향] ['world',거점] ['vn',장면id,라벨?] ['battle',문항키] ['gone'] ['wait',ms] ['sfx',이름]
+//        ['card',카드id|'*'] ['heal'] ['save'] ['go',맵,x,y,방향] ['world',거점] ['vn',장면id,라벨?] ['battle',문항키] ['duel',챕터id,[이기면…],[그 밖…]] ['gone'] ['wait',ms] ['sfx',이름]
 //  조건: 'flag' 'flag>=2' '!flag' 'card:id' 'beat:문항키' (공백 = 그리고)
 window.MAPS = window.MAPS || {};
 window.MAPS._start = { map: 'test-town', x: 8, y: 12, dir: 'up', node: 'town', cards: [] };
@@ -90,6 +90,7 @@ window.MAPS['test-field'] = { id: 'test-field', name: '연습장 들판', bgm: '
     { id: 'exit', kind: 'trigger', x: 0, y: 10, run: [['world', 'field']] },
     { id: 'sign', kind: 'sign', x: 2, y: 9, run: [['msg', '표지판', '이 앞 몬스터 출몰. 머리 위 숫자가 레벨, 🔒는 마도서에 맞는 카드가 없다는 뜻.'], ['msg', '표지판', '삼각형은 네임드(보기 고르기), 뿔 달린 큰 놈은 보스(술식 장벽 + 결정타).']] },
     { id: 'save', kind: 'save', x: 23, y: 9 },
+    { id: 'duel', kind: 'sign', x: 27, y: 9, name: '결계의 문', run: [['msg', '', '빛나는 결계 너머에서 갑주 두른 그림자가 이쪽을 내려다본다.'], ['duel', 'c04', [['msg', '', '결계가 걷혔다. 문 너머가 고요하다.']], []]] },
   ],
   monsters: [
     { id: 'm1', q: '연습-1', x: 6, y: 3, move: 'wander', r: 2 },

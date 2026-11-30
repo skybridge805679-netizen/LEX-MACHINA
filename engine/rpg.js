@@ -103,7 +103,8 @@ async function run(cmds,ctx={}){
    case 'go':Field.go(a[0],a[1],a[2],a[3]);return 'moved';
    case 'world':G.map=null;G.node=a[0]||G.node;World.enter();return 'moved';
    case 'vn':await vn(a[0],a[1]);break;
-   case 'battle':{const r=await Battle.start(a[0],{boss:!!a[1]});if(r==='lose')return 'over';if(r==='flee')return 'flee';break;}
+   case 'battle':{const r=await Battle.start(a[0],{boss:!!a[1]});if(r==='lose')return 'over';back();if(r==='flee')return 'flee';break;}
+   case 'duel':{const r=await Duel.start(a[0]);if(r==='lose')return 'over';if(r!=='locked')back();if(r==='win')await run(a[1],ctx);else await run(a[2],ctx);break;}
    case 'gone':if(ctx.id&&!G.gone.includes(ctx.id))G.gone.push(ctx.id);break;
    case 'wait':await new Promise(ok=>setTimeout(ok,a[0]||400));break;
    case 'sfx':SFX.play(a[0]);break;
@@ -112,6 +113,8 @@ async function run(cmds,ctx={}){
   if(scene==='over')return 'over';
  }
 }
+// 전투·결전 화면에서 돌아오면 지금 장소를 다시 그린다
+function back(){scene=G.map?'field':'world';if(G.map)Field.enter();else World.enter();}
 const fill=t=>String(t||'').replace(/\{(\w+)\}/g,(_,k)=>k==='rank'?rank().name:k==='hp'?G.hp:flag(k));
 
 // 세이브 포인트: HP를 채우고 슬롯을 고르게 한다(고르지 않아도 「마지막 세이브 포인트」는 기록된다)

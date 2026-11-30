@@ -92,8 +92,10 @@ function arena(){
  const cons=window.CONCEPTS||[];
  sub('훈련장',`<p class="tt-note">종족을 고르면 그 종족 몬스터가 차례로 나와요. 훈련용 마도서(모든 카드)를 쓰고, 랭크는 오르지 않아요. 풀이 기록과 도감은 남아요.</p>`+SUBJ.map(sj=>{const cs=cons.filter(c=>c.subj===sj).map(c=>[c,pool(c.id)]).filter(([,p])=>p.length);if(!cs.length)return '';
   return `<h4>${esc(sj)}</h4><div class="tt-arena">${cs.map(([c,p])=>`<button data-c="${c.id}"><b>${esc(c.name)}</b><small>${p.length}마리 · Lv ${Math.min(...p.map(RPG.level))}~${Math.max(...p.map(RPG.level))}</small></button>`).join('')}</div>`;}).join(''),
-  s=>s.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>fight(b.dataset.c)));
++(typeof Duel!=='undefined'?`<h4>율령 결전 — 챕터 졸업 시험</h4><div class="tt-arena">${Duel.all().map(p=>`<button data-duel="${p.ch.id}"><b>제${p.ch.no}율령 · ${esc(p.ch.name)}</b><small>갑주 ${p.parts.length}부위 + 핵 · 실전 ${p.parts.reduce((s,x)=>s+x.qs.length,0)+(p.core?1:0)}문제</small></button>`).join('')}</div>`:''),
+  s=>{s.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>fight(b.dataset.c));s.querySelectorAll('[data-duel]').forEach(b=>b.onclick=()=>duel(b.dataset.duel));});
 }
+async function duel(id){RPG.training();await Duel.start(id,{arena:true});show();arena();}
 async function fight(cid){
  const keys=pool(cid).sort(()=>Math.random()-.5);
  RPG.training();          // 훈련용 진행 상태(저장하지 않음, 모든 카드)
