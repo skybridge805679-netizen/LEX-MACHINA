@@ -84,7 +84,7 @@ function line(its){const r=R(),c=its[its.length-1];
  const b=brokenN();if(!b)return `갑주 ${D.pl.parts.length}부위 + 핵. 어느 부위부터 칠지는 주인님 마음이에요 — 부위마다 이 일대 개념의 실전 술식이에요.`;
  return `${b}부위 파괴! 깬 부위는 물러나도 그대로 남아요. 막히면 그 개념으로 돌아가 다시 익히고 와도 돼요.`;}
 function tag(x,i){const pos=x.core?'core':x.p.slot,[hx,hy]=LawArt.hot(D.id,pos),side=hx<50||(hx===50&&['waist','shoulder'].includes(pos))?'l':'r';
- return `<button style="--hx:${hx}%;--hy:${hy}%" class="dx-tag ${side} s-${pos}${x.done?' done':''}${x.locked?' locked':''}${i===D.sel?' on':''}" data-it="${i}">${x.core?'<b>核</b>':`<b>${esc(x.p.name)}</b><small>${esc(x.p.concepts.map(cname).join(' · '))}</small><span>${x.p.qs.map(q=>`<i class="${R().hit[q]?'on':''}"></i>`).join('')}</span>`}</button>`;}
+ return `<i class="dx-lead ${side}${i===D.sel?' on':''}" style="--hx:${hx}%;--hy:${hy}%"></i><button style="--hx:${hx}%;--hy:${hy}%" class="dx-tag ${side} s-${pos}${x.done?' done':''}${x.locked?' locked':''}${i===D.sel?' on':''}" data-it="${i}">${x.core?'<b>核</b>':`<b>${esc(x.p.name)}</b><small>${esc(x.p.concepts.map(cname).join(' · '))}</small><span>${x.p.qs.map(q=>`<i class="${R().hit[q]?'on':''}"></i>`).join('')}</span>`}</button>`;}
 function row(x,i){const on=i===D.sel;
  if(x.core)return `<button class="dx-row core${on?' on':''}${x.locked?' locked':''}${x.done?' done':''}" data-it="${i}"><span class="dx-cur">${on?'▶':''}</span><b>核 · 율령의 핵</b><em>${x.done?'정화':x.locked?'🔒 갑주를 모두 깨면':'Lv '+lv(D.pl.core)}</em></button>`;
  return `<button class="dx-row${on?' on':''}${x.done?' done':''}" data-it="${i}"><span class="dx-cur">${on?'▶':''}</span><b>${esc(x.p.name)}</b><em>${x.done?'파괴':`${x.p.qs.length-x.left}/${x.p.qs.length}`}</em></button>`;}

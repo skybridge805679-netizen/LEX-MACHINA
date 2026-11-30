@@ -11,19 +11,21 @@ const FACE_OF={t0:'smug',t1:'angry',t2:'shy',t3:'shy',calm:'calm'};
 // 실루엣 좌표(viewBox 300×520)를 % 로
 const HOT={head:[50,11],shoulder:[50,27],armL:[30,42],armR:[70,42],waist:[50,48.5],legs:[50,84],core:[50,36]};
 const man=id=>(window.NAMED_ART||{})[id]||null;
-const has=id=>!!man(id)?.body;
+const has=id=>!!(man(id)?.body||man(id)?.frames);
 const fill=(pat,o)=>String(pat).replace(/\{(\w)\}/g,(_,k)=>o[k]??'');
-const src=(id,f)=>`assets/named/${id}/${f}`;
+const src=(id,f)=>`${man(id)?.dir??`assets/named/${id}/`}${f}`;
 function pickFace(m,f){const fs=m.faces||[];if(!fs.length)return null;if(fs.includes(f))return f;for(const x of FALLBACK[f]||[])if(fs.includes(x))return x;return fs[0];}
 function faceOf(id,tear,calm){const m=man(id)||{},t={...FACE_OF,...(m.faceOf||{})};return calm?t.calm:t['t'+(tear|0)];}
 function hot(id,slot){return (man(id)?.hot||{})[slot]||HOT[slot]||[50,50];}
 function ratio(id){const m=man(id);return m?.size?`${m.size[0]}/${m.size[1]}`:'300/520';}
+// 통짜 차분(frames): 표정 × 단계마다 한 장 — 그 단계에 없는 표정은 가까운 표정, 그래도 없으면 아래 단계
+function frameSrc(id,f,tear){const m=man(id);for(let t=tear;t>=0;t--){const fr=m.frames?.[t];if(!fr)continue;const k=fr[f]?f:(FALLBACK[f]||[]).find(x=>fr[x])||Object.keys(fr)[0];if(k)return src(id,fr[k]);}return null;}
 function faceSrc(id,f,tear){const m=man(id);if(!m?.face)return null;const k=pickFace(m,f);return k?src(id,fill(m.face,{f:k,t:tear})):null;}
 
 function html(id,o={}){const tear=o.tear|0,live=new Set(o.live||[]),broken=new Set(o.broken||[]),core=o.core||'locked',face=o.face||faceOf(id,tear,o.calm),m=man(id);
  const attrs=`class="la${o.cls?' '+o.cls:''}" data-id="${esc(id)}" data-tear="${tear}" data-face="${face}" data-base="${face}" style="aspect-ratio:${ratio(id)}"`;
  if(has(id)){const L=[];
-  L.push(`<img class="la-body" src="${esc(src(id,fill(m.body,{t:tear})))}" alt="">`);
+  L.push(m.frames?`<img class="la-body la-frame" src="${esc(frameSrc(id,face,tear)||'')}" alt="">`:`<img class="la-body" src="${esc(src(id,fill(m.body,{t:tear})))}" alt="">`);
   if(m.armorBroken)for(const s of broken)L.push(`<img class="la-armor x" data-slot="${s}" src="${esc(src(id,fill(m.armorBroken,{s})))}" alt="">`);
   if(m.armor)for(const s of live)L.push(`<img class="la-armor" data-slot="${s}" src="${esc(src(id,fill(m.armor,{s})))}" alt="">`);
   if(m.core)L.push(`<img class="la-core" src="${esc(src(id,fill(m.core,{c:core})))}" alt="">`);
@@ -33,7 +35,8 @@ function html(id,o={}){const tear=o.tear|0,live=new Set(o.live||[]),broken=new S
 
 // 표정 바꾸기: 그림이면 얼굴 층을 갈아 끼우고, 실루엣이면 data-face로 눈·입 모양을 바꾼다
 function face(root,f,ms){const el=root?.classList?.contains('la')?root:root?.querySelector?.('.la');if(!el)return;
- const set=x=>{el.dataset.face=x;const img=el.querySelector('.la-face'),s=faceSrc(el.dataset.id,x,+el.dataset.tear);if(img&&s)img.src=s;};
+ const set=x=>{el.dataset.face=x;const img=el.querySelector('.la-face'),s=faceSrc(el.dataset.id,x,+el.dataset.tear);if(img&&s)img.src=s;
+  const fr=el.querySelector('.la-frame'),fs=fr&&frameSrc(el.dataset.id,x,+el.dataset.tear);if(fs)fr.src=fs;};
  set(f);clearTimeout(el._ft);if(ms)el._ft=setTimeout(()=>set(el.dataset.base),ms);}
 
 // 청사진 실루엣 — 갑주 판은 부위마다, 깨지면 떨어져 나간다. 찢어짐 단계는 .la[data-tear]로 옷의 찢김 선이 드러난다

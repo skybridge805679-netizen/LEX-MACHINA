@@ -321,9 +321,11 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     // 율령 그림 목록(data/named-art.js): 적은 차분 파일이 실제로 있는지
     load('data/named-art.js');
     for (const [id, m] of Object.entries(W_.NAMED_ART || {})) { const at = `data/named-art.js ${id}`, dir = rel('assets/named/' + id);
-      if (!CH.some(c => c.id === id)) E(at, '없는 챕터'); if (!m.body) { E(at, 'body(몸 차분)가 없다'); continue; }
-      const ex = f => fs.existsSync(dir + '/' + f), sub = (p, o) => String(p).replace(/\{(\w)\}/g, (_, k) => o[k] ?? '');
-      for (let t = 0; t < 4; t++) if (!ex(sub(m.body, { t }))) E(at, `없는 그림 ${sub(m.body, { t })}`);
+      if (!CH.some(c => c.id === id)) E(at, '없는 챕터');
+      const ex = f => fs.existsSync((m.dir != null ? rel(m.dir) : dir + '/') + f), sub = (p, o) => String(p).replace(/\{(\w)\}/g, (_, k) => o[k] ?? '');
+      if (m.frames) { for (const [t, fr] of Object.entries(m.frames)) for (const [f, file] of Object.entries(fr)) if (!ex(file)) E(at, `없는 그림 ${file} (단계 ${t}·${f})`); if (!m.frames[0]) E(at, 'frames에 0단계가 없다'); }
+      else if (!m.body) { E(at, 'body(몸 차분) 또는 frames가 없다'); continue; }
+      else for (let t = 0; t < 4; t++) if (!ex(sub(m.body, { t }))) E(at, `없는 그림 ${sub(m.body, { t })}`);
       if (m.face) for (const f of m.faces || []) { const ts = /\{t\}/.test(m.face) ? [0, 1, 2, 3] : [0]; for (const t of ts) if (!ex(sub(m.face, { f, t }))) E(at, `없는 그림 ${sub(m.face, { f, t })}`); }
       const slots = new Set(ctx.Duel.plan(id)?.parts.map(p => p.slot) || []);
       for (const s of slots) { if (m.armor && !ex(sub(m.armor, { s }))) E(at, `없는 그림 ${sub(m.armor, { s })}`); if (m.armorBroken && !ex(sub(m.armorBroken, { s }))) E(at, `없는 그림 ${sub(m.armorBroken, { s })}`); if (m.hot && !m.hot[s]) W(at, `부위 ${s}의 위치(hot)가 없다 — 실루엣 좌표를 쓴다`); }

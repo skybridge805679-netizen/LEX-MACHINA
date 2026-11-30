@@ -16,5 +16,10 @@
 //    faceOf: { t0: 'smug', t1: 'angry', t2: 'shy', t3: 'shy', calm: 'calm' },  // 평소 표정(선택, 없으면 이 값)
 //  };
 //
+//  ── 통짜 차분(표정이 몸에 그려진 세트 — 표정 × 단계마다 한 장)이면 body·face 대신 frames:
+//    frames: { 0: { normal: 'x_neutral.webp', smug: 'x_smirk.webp', angry: … }, 1: { angry: 'x_angry_d1.webp', … }, 2: {…}, 3: {…} },
+//    그 단계에 없는 표정은 가까운 표정, 그 단계 자체가 없으면 아래 단계 그림을 쓴다. 갑주·핵 층은 그대로 위에 얹을 수 있다.
+//    dir: 'assets/'  ← 파일이 assets/named/<챕터>/가 아닌 곳에 있으면(끝에 / 붙임)
+//
 //  층 순서(아래 → 위): body → armorBroken → armor → core → face. 표정은 전투 반응으로 잠깐 바뀐다(맞으면 hurt, 주인님이 틀리면 smug).
 window.NAMED_ART = window.NAMED_ART || {};
