@@ -12,7 +12,7 @@ const errs = [], warns = [];
 const E = (w, m) => errs.push(`${w}  ${m}`), W = (w, m) => warns.push(`${w}  ${m}`);
 
 // ── 1. JS 문법
-const jsFiles = ['vn.js', 'core.js', 'quiz.js', 'bgm.js', 'sfx.js', 'minigame.js',
+const jsFiles = ['vn.js', 'core.js', 'quiz.js', 'spell.js', 'bgm.js', 'sfx.js', 'minigame.js',
   ...fs.readdirSync(rel('story')).filter(f => f.endsWith('.js')).map(f => 'story/' + f),
   ...fs.readdirSync(rel('data')).filter(f => f.endsWith('.js')).map(f => 'data/' + f)];
 for (const f of jsFiles) { try { cp.execFileSync(process.execPath, ['--check', rel(f)], { stdio: 'pipe' }); } catch (e) { E(f, '문법 오류: ' + String(e.stderr).split('\n').slice(0, 4).join(' / ')); } }
@@ -41,7 +41,7 @@ const NAMES = new Set(Object.values(CAST).map(c => c.name));
 
 // ── 3. 데이터
 const W_ = {}; const load = f => vm.runInNewContext(fs.readFileSync(rel(f), 'utf8'), { window: W_, console });
-['data/qs.js', 'data/drills.js', 'data/figures.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
+['data/qs.js', 'data/drills.js', 'data/figures.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/cards.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
 fs.readdirSync(rel('data/core-notes')).forEach(f => load('data/core-notes/' + f));
 const QKEYS = new Set((W_.QS || []).map(q => `${q.r}-${q.n}`));
 const NOTES = new Set((W_.CORE_NOTES || []).map(n => n.id));
@@ -92,6 +92,27 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
     for (const k of [p.split, ...(p.real || []), ...(p.review || []).map(x => x[0]), ...(p.spare || [])].filter(Boolean)) { if (used.has(k)) E('data/plan.js', `${k}가 ${used.get(k)}와 ${c}에 두 번 배정`); used.set(k, c); if (W_.QMAP && W_.QMAP[k] !== c) E('data/plan.js', `${k}의 개념이 qmap(${W_.QMAP[k]})과 다르다(${c})`); } }
   for (const k of (W_.PLAN || {}).excluded || []) if (used.has(k)) E('data/plan.js', `결함으로 뺀 ${k}가 배정됐다`);
   if (W_.PLAN && (W_.QMAP && Object.keys(W_.QMAP).length) && used.size + 180 + ((W_.PLAN || {}).excluded || []).length !== Object.keys(W_.QMAP).length) W('data/plan.js', `배정 ${used.size} + 예약 180 ≠ 문항 ${Object.keys(W_.QMAP).length} → python3 tools/plan_stairs.py`);
+  // 영창 카드(docs/배틀-설계.md §4-0): id 중복, 개념, 기호 정의, 차원 공명, 변형·미끼 대상, 진명 룬
+  { const SP = require(rel('spell.js')), CARDS = W_.CARDS || [], cid = new Set();
+    for (const c of CARDS) {
+      const at = `data/cards.js ${c.id}`;
+      if (cid.has(c.id)) E(at, 'id 중복'); cid.add(c.id);
+      if (c.concept && !CID.has(c.concept)) E(at, `없는 개념 ${c.concept}`);
+      if (!['spell', 'convert', 'truename', 'support', 'ability'].includes(c.type)) E(at, `모르는 종류 ${c.type}`);
+      if (c.type === 'spell' || c.type === 'convert') {
+        try {
+          const vs = new Set([...SP.vars(c.lhs), ...SP.vars(c.rhs)]);
+          for (const v of vs) if (!c.sym[v]) E(at, `기호 ${v}의 뜻·차원이 없다`);
+          for (const [k, v] of Object.entries(c.sym)) { if (!vs.has(k)) W(at, `식에 안 쓰는 기호 ${k}`); if (!SP.Q[v.q]) E(at, `모르는 물리량 ${v.q}`); }
+          if (!c.nodim) { const r = SP.resonates(c); if (!r.ok) E(at, `불협화음: 좌변 ${r.lhs} ≠ 우변 ${r.rhs}`); }
+          for (const x of c.solve || []) if (!vs.has(x)) E(at, `변형할 기호 ${x}가 식에 없다`);
+        } catch (e) { E(at, `식 오류: ${e.message}`); }
+      }
+      if (c.type === 'truename' && (!(c.keys || []).length || !(c.fake || []).length)) E(at, '진명 카드에 핵심 낱말·거짓 이름이 없다');
+    }
+    for (const c of CARDS) for (const d of c.decoy || []) if (!cid.has(d)) E(`data/cards.js ${c.id}`, `없는 미끼 카드 ${d}`);
+    const got = new Set(CARDS.map(c => c.concept)); for (const c of C) if (!got.has(c.id)) W('data/cards.js', `카드·능력이 없는 개념 ${c.id}`);
+  }
   // 몬스터 레벨: 모든 문항·연습 문제에 1~99 레벨이 있는지
   if (W_.LEVELS) { for (const k of [...Object.keys(W_.QMAP || {}), ...QS.filter(q => q.r === '연습').map(q => `연습-${q.n}`)]) { const v = W_.LEVELS.q[k]; if (!(v >= 1 && v <= 99)) W('data/levels.js', `${k}의 몬스터 레벨이 없다 → python3 tools/monster_levels.py`); } }
   for (const n of W_.CORE_NOTES || []) for (const m of n.match || []) if (!CID.has(m) && !seen.has(m)) W('data/core-notes', `${n.id}의 match ${m}이(가) 개념 id도 문항 키도 아니다`);
