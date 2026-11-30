@@ -106,7 +106,7 @@ async function run(cmds,ctx={}){
    case 'set':setFlag(a[0],a[1]??1);break;
    case 'add':setFlag(a[0],flag(a[0])+(a[1]??1));break;
    case 'card':{giveCard(a[0]);const c=(window.CARDS||[]).find(x=>x.id===a[0]);SFX.play('card');await msg('',a[0]==='*'?'마도서에 모든 영창 카드가 새겨졌다.':`영창 카드 「${c?.name||a[0]}」를 얻었다.`);break;}
-   case 'heal':G.hp=G.hpMax;Field.hud?.();break;
+   case 'heal':G.hp=G.hpMax;Party.healAll(G);Field.hud?.();break;
    case 'save':await savePrompt();break;
    case 'go':Field.go(a[0],a[1],a[2],a[3]);return 'moved';
    case 'world':G.map=null;G.node=a[0]||G.node;World.enter();return 'moved';
@@ -126,7 +126,7 @@ function back(){scene=G.map?'field':'world';if(G.map)Field.enter();else World.en
 const fill=t=>String(t||'').replace(/\{(\w+)\}/g,(_,k)=>k==='rank'?rank().name:k==='hp'?G.hp:flag(k));
 
 // 세이브 포인트: HP를 채우고 슬롯을 고르게 한다(고르지 않아도 「마지막 세이브 포인트」는 기록된다)
-async function savePrompt(){G.hp=G.hpMax;Field.hud?.();savePoint();SFX.play('clear');
+async function savePrompt(){G.hp=G.hpMax;Party.healAll(G);Field.hud?.();savePoint();SFX.play('clear');
  const name=s=>meta.slots[s]?`슬롯 ${s} · ${new Date(meta.slots[s].time).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${meta.slots[s].label} · ${meta.slots[s].rank}`:`슬롯 ${s} · 비어 있음`;
  const k=await choice([...SLOTS.map(name),'저장하지 않음'],'세이브 포인트','집중력이 가득 찼다. 여기를 마지막 세이브 포인트로 기억했다. 슬롯에도 남길까요?');
  if(k>=0&&k<SLOTS.length){saveSlot(SLOTS[k]);toast(`슬롯 ${SLOTS[k]}에 저장했어요`);}}

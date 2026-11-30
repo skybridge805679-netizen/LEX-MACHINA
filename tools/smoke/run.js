@@ -10,9 +10,11 @@ const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(__dirname, 'out')
 fs.mkdirSync(OUT, { recursive: true });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const up = () => new Promise(r => http.get(`http://localhost:${PORT}/`, res => { res.resume(); r(true); }).on('error', () => r(false)));
+// 한 걸음: 지금 겨눈 적의 지금 페이즈를 정답으로(전투가 끝났으면 아무것도 안 함)
+async function winStep(p) { await wait(500); const st = await p.evaluate(() => { const B = Battle._b(); if (!B || B.state !== 'cmd') return null; const ph = B.phases[B.i]; return { type: ph?.type, val: ph?.val }; }); if (!st) return; if (st.type === 'input') { await p.evaluate(() => document.querySelector('[data-cmd=attack]').click()); await wait(150); await p.fill('#bxWork input', String(+st.val.toPrecision(6))); await p.evaluate(() => { const B = Battle._b(), want = B.phases[B.i].unit; const u = [...document.querySelectorAll('#bxWork [data-u]')].find(x => x.dataset.u === want); u?.click(); document.querySelector('#bxWork form').requestSubmit(); }); await wait(1400); } }
 // 전투 한 판: 지금 페이즈에 맞춰 정답으로 끝까지(보스는 무영창, 잡몹은 값, 보기는 정답 찌르기)
 async function winBattle(p) {
-  for (let n = 0; n < 12; n++) {
+  for (let n = 0; n < 30; n++) {
     await wait(700);
     const st = await p.evaluate(() => { const B = Battle._b(); if (!B) return null; const ph = B.phases[B.i]; return { state: B.state, type: ph?.type, a: B.q.a, val: ph?.val, ans: B.phases[B.phases.length - 1].ans, cmds: [...document.querySelectorAll('[data-cmd]')].filter(b => !b.disabled).map(b => b.dataset.cmd) }; });
     if (!st) return;
@@ -20,7 +22,7 @@ async function winBattle(p) {
     if (st.state !== 'cmd') continue;
     const go = (c) => p.evaluate(c => document.querySelector(`[data-cmd="${c}"]`).click(), c);
     if (st.cmds.includes('noch') && st.ans && isFinite(st.ans.val)) { await go('noch'); await wait(200); await p.fill('#bxWork input', String(+st.ans.val.toPrecision(6))); await p.evaluate(() => document.querySelector('#bxWork form').requestSubmit()); }
-    else if (st.type === 'input') { await go('attack'); await wait(200); await p.fill('#bxWork input', String(+st.val.toPrecision(6))); await p.evaluate(() => { const u = document.querySelector('#bxWork [data-u]'); u?.click(); document.querySelector('#bxWork form').requestSubmit(); }); }
+    else if (st.type === 'input') { await go('attack'); await wait(200); await p.fill('#bxWork input', String(+st.val.toPrecision(6))); await p.evaluate(() => { const B = Battle._b(), want = B.phases[B.i].unit; const u = [...document.querySelectorAll('#bxWork [data-u]')].find(x => x.dataset.u === want) || document.querySelector('#bxWork [data-u]'); u?.click(); document.querySelector('#bxWork form').requestSubmit(); }); }
     else if (st.type === 'choice') { await go('strike'); await wait(200); await p.evaluate(a => document.querySelector(`[data-c="${a}"]`).click(), st.a); }
     else if (st.type === 'ox') { await go('judge'); await wait(200); await p.evaluate(() => { const B = Battle._b(); document.querySelector(`[data-ox="${B.phases[B.i].truth ? 1 : 0}"]`).click(); }); }
     else throw new Error('풀 수 없는 페이즈 ' + st.type);
@@ -41,10 +43,52 @@ const S = {
     await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('연습-1', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('start');
     await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('잡몹을 못 이김');
   },
+  // 잡몹 무리 3마리 — WEAK·넉다운·총공격까지
+  async group(p, shot) {
+    await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('연습-1', { arena: true, group: ['연습-2', '연습-3'] }).then(r => window._r = r); }); await wait(1800); await shot('start');
+    for (let n = 0; n < 20 && await p.evaluate(() => !!Battle._w() && Battle._b().state !== 'done'); n++) {
+      const all = await p.evaluate(() => { const B = Battle._b(); return B.state === 'cmd' && !!document.querySelector('[data-cmd=allout]'); });
+      if (all) { await shot('allout'); await p.evaluate(() => document.querySelector('[data-cmd=allout]').click()); await wait(2600); continue; }
+      await winStep(p);
+    }
+    await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('무리를 못 이김');
+  },
   // 보스(원통 두께 2024-1-1) — 무영창으로
   async boss(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('2024-1-1', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('start');
     await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('보스를 못 이김');
+  },
+  // 보스를 기본 경로로 — 카드 → 값 조각 끼우기 → 계산기 값 발동(술식진 전체 흐름) + 단위 위장 변환까지
+  async bossbasic(p, shot) {
+    await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('2024-1-1', { arena: true }).then(r => window._r = r); }); await wait(1800);
+    let shotTaken = false;
+    for (let n = 0; n < 60 && await p.evaluate(() => !!Battle._w() && Battle._b().state !== 'done'); n++) {
+      await wait(500);
+      const st = await p.evaluate(() => { const B = Battle._b(); if (B.state !== 'cmd') return null; const ph = B.phases[B.i]; if (ph.type !== 'spell') return { type: ph.type, a: B.q.a, val: ph.val, unit: ph.unit };
+        const ready = B.phases.map((x, i) => i).filter(i => B.phases[i].type === 'spell' && !B.broken.has(i) && (B.phases[i].deps || []).every(d => B.broken.has(d)));
+        return { type: 'spell', card: (window.CARDS.find(c => c.id === B.phases[ready[0]].card) || {}).name }; });
+      if (!st) continue;
+      if (st.type === 'choice') { await p.evaluate(() => document.querySelector('[data-cmd=strike]').click()); await wait(150); await p.evaluate(a => document.querySelector(`[data-c="${a}"]`).click(), st.a); await wait(1500); continue; }
+      if (st.type === 'input') { await p.evaluate(() => document.querySelector('[data-cmd=attack]').click()); await wait(150); await p.fill('#bxWork input', String(+st.val.toPrecision(6))); await p.evaluate(u => { [...document.querySelectorAll('#bxWork [data-u]')].find(x => x.dataset.u === u)?.click(); document.querySelector('#bxWork form').requestSubmit(); }, st.unit); await wait(1500); continue; }
+      await p.evaluate(() => document.querySelector('[data-cmd=cast]').click()); await wait(300);
+      const ok = await p.evaluate(name => { const b = [...document.querySelectorAll('#bxHand [data-h]')].find(x => x.querySelector('b')?.textContent === name); if (!b) return false; b.click(); return true; }, st.card);
+      if (!ok) throw new Error('패에 필요한 카드가 없음 ' + st.card); await wait(300);
+      // 끼우기: 소켓마다 맞는 조각(위장이면 변환 칸에 진짜 값)
+      for (let g = 0; g < 8; g++) {
+        const nx = await p.evaluate(() => { const B = Battle._b(), sp = B.spec; if (!sp || B.state !== 'circle') return null; if (B.convert) return { conv: B.chips[B.convert.ci].v };
+          const x = sp.socks.find(y => B.fill[y.key] == null); if (!x) return null; const ci = B.chips.findIndex(c => Math.abs(c.v - x.val) <= Math.abs(x.val) * 1e-4 + 1e-12); return { key: x.key, ci }; });
+        if (!nx) break;
+        if (nx.conv != null) { await p.fill('#bxWork [data-conv] input', String(nx.conv)); await p.evaluate(() => document.querySelector('#bxWork [data-conv]').requestSubmit()); await wait(300); continue; }
+        if (nx.ci < 0) throw new Error('맞는 값 조각이 없음');
+        await p.evaluate(({ key, ci }) => { document.querySelector(`[data-chip="${ci}"]`).click(); }, nx); await wait(120);
+        await p.evaluate(({ key }) => document.querySelector(`[data-sock="${key}"]`).click(), nx); await wait(200);
+      }
+      if (!shotTaken) { await shot('charge'); shotTaken = true; }
+      const v = await p.evaluate(() => Battle._b().spec?.val); if (v == null) throw new Error('충전 단계로 못 감');
+      await p.fill('#bxWork input', String(+v.toPrecision(6))); await p.evaluate(() => document.querySelector('#bxWork form').requestSubmit()); await wait(1600);
+    }
+    await wait(600); await p.evaluate(() => document.querySelector('#bxWork [data-back]')?.click()); await wait(500);
+    if (await p.evaluate(() => window._r) !== 'win') throw new Error('기본 경로로 보스를 못 이김');
   },
   // 율령 결전 c09 — 부위 → 핵 → 계약
   async duel(p, shot) {

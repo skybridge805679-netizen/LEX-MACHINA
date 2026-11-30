@@ -8,13 +8,18 @@ const bossOf=k=>(window.BOSSES||{})[k]||(window.BOSSES_OX||{})[k]||null;
 const fmt=v=>{if(!isFinite(v))return '?';const a=Math.abs(v);if(a!==0&&(a>=1e6||a<1e-3)){const [m,e]=v.toExponential(3).split('e');return `${+m}×10${String(+e).replace(/./g,c=>({'-':'⁻'}[c]||'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]))}`;}return String(+v.toPrecision(5));};
 const close=(a,b,tol=1e-6)=>Math.abs(a-b)<=Math.max(Math.abs(b)*tol,1e-12);
 // ── 페이즈 만들기. 보스 영창 페이즈는 정답 값을 미리 계산(앞 페이즈 결과는 참값으로 흘려보냄)
-function build(k){
- const q=QBY[k],b=bossOf(k);const ph=[];
+// opts.vary: 재영창(docs/파티-설계.md §8-4) — 숫자를 바꾼 변주. 보스는 주어진 값(in의 숫자)을 ±15% 흔들고 마지막 일격은 값 입력으로,
+//  연습 문제는 q.vary({이름:[최소,최대,간격]})로 새 숫자(calc·q의 {이름}에 넣는다). 바꿀 수 없으면 원문 그대로.
+const sig3=v=>v===0?0:+v.toPrecision(3);
+function pickVary(spec){const o={};for(const [n,[a,b,st]] of Object.entries(spec||{})){const steps=Math.max(0,Math.round((b-a)/(st||1)));o[n]=+(a+(st||1)*Math.floor(Math.random()*(steps+1))).toPrecision(6);}return o;}
+function fillText(t,vals){return String(t||'').replace(/\{(\w+)\}/g,(m,n)=>n in vals?String(vals[n]):m);}
+function build(k,opts={}){
+ const q=QBY[k],b=bossOf(k);const ph=[];const vary=!!opts.vary&&!b?.test;
  if(b){const env={...(b.test||{})};
   for(const p of b.phases){
    if(p.type==='ox'){ph.push({type:'ox',text:p.text,truth:p.truth,note:p.note});continue;}
    const c=cardBy(p.card);const known={},src={};
-   for(const [s,v] of Object.entries(p.in||{})){known[s]=typeof v==='number'?v:Spell.evaluate(Spell.parse(String(v)),env);src[s]=typeof v==='number'?'given':'calc';}
+   for(const [s,v] of Object.entries(p.in||{})){known[s]=typeof v==='number'?(vary&&v!==0?sig3(v*(0.85+Math.random()*0.3)):v):Spell.evaluate(Spell.parse(String(v)),env);src[s]=typeof v==='number'?'given':'calc';}
    const target=p.solve||c.lhs;let val;
    try{val=p.solve?Spell.solve(c,target,known):Spell.evaluate(Spell.parse(c.rhs),known);}catch(e){val=NaN;}
    const deps=[],links={};for(const [sy,v] of Object.entries(p.in||{}))if(typeof v==='string'){for(const id of Spell.vars(v)){const j=ph.findIndex(x=>x.as===id);if(j>=0&&!deps.includes(j))deps.push(j);}
@@ -23,9 +28,13 @@ function build(k){
   }
   let fv=NaN;try{fv=Spell.evaluate(Spell.parse(String(b.final?.value??'')),env);}catch(e){}
   const fu=String(q.ch[q.a-1]||'').match(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*(.*)$/);
-  ph.push({type:'choice',final:true,test:b.test,ans:{val:fv,unit:b.test?'':(fu?fu[2].trim():''),expr:b.final?.value}});
- }else if(q.r==='연습'&&q.calc){let v;try{v=Function('"use strict";return ('+q.calc+')')();}catch{v=NaN;}
-  const unit=String(q.ch[q.a-1]).replace(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*/,'').trim();ph.push({type:'input',val:v,unit,units:unitChoices(unit)});}
+  const ans={val:fv,unit:b.test?'':(fu?fu[2].trim():''),expr:b.final?.value};
+  // 변주에선 보기 숫자가 맞지 않으므로 마지막 일격 = 답 값 입력
+  if(vary&&ph.some(x=>x.type==='spell')&&isFinite(fv))ph.push({type:'input',final:true,val:fv,unit:ans.unit,units:unitChoices(ans.unit),ans});
+  else ph.push({type:'choice',final:true,test:b.test,ans});
+ }else if(q.r==='연습'&&q.calc){const vals=vary&&q.vary?pickVary(q.vary):null;let v;
+  try{v=vals?Function(...Object.keys(vals),'"use strict";return ('+q.calc+')')(...Object.values(vals)):Function('"use strict";return ('+q.calc+')')();}catch{v=NaN;}
+  const unit=String(q.ch[q.a-1]).replace(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*/,'').trim();ph.push({type:'input',val:v,unit,units:unitChoices(unit),vtext:vals?fillText(q.q,vals):null});}
  else ph.push({type:'choice',ans:directAns(q)});
  return ph;
 }
@@ -60,5 +69,5 @@ function trapName(v,w){if(!w||!v)return '헛짚기';const r=Math.abs(v/w),l=Math
  if(Math.abs(v+w)<Math.abs(w)*.01)return '부호 뒤집기';if([60,1/60,9.55,1/9.55,9.8,1/9.8].some(x=>Math.abs(r-x)/x<.02))return '단위 혼선';return '계산 미끄러짐';}
 function trapNote(v,w){return {'접두어 착시':'정확히 1000의 거듭제곱만큼 어긋났어요. k·M·G, mm·m를 다시 봐요.','자릿수 함정':'10의 거듭제곱만큼 어긋났어요. 단위 변환이나 소수점을 확인해요.','지름 바꿔치기':'2배(또는 4배) 어긋났어요. 지름과 반지름, 제곱을 다시 봐요.','π 빠뜨리기':'π만큼 어긋났어요.','부호 뒤집기':'크기는 맞는데 부호가 반대예요.','단위 혼선':'60·9.55·9.8 같은 환산 한 번이 빠졌거나 더해졌어요.'}[trapName(v,w)]||'대입한 값과 계산 순서를 하나씩 다시 짚어 봐요.';}
 
-return {N,cardBy,bossOf,fmt,close,build,choiceNum,directAns,chainAt,symCheck,unitChoices,parseNum,trapName,trapNote};
+return {N,cardBy,bossOf,fmt,close,build,fillText,pickVary,choiceNum,directAns,chainAt,symCheck,unitChoices,parseNum,trapName,trapNote};
 })();

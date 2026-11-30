@@ -255,3 +255,79 @@
 .bx-card{border-top:4px solid var(--elg)}
 .bx-card-el{position:absolute;right:12px;top:10px;font:700 18px var(--f-title);font-style:normal;color:var(--el);text-shadow:0 0 10px var(--elg)}
 .bx-hud-job{font:400 15px var(--f-title);color:#fff;letter-spacing:.04em}.bx-hud-job em{font:700 11px var(--f-tech);font-style:normal;color:var(--ink3);margin-left:6px}
+
+/* ═══ 파티 전투(2026.11.30, docs/파티-설계.md · 재미-설계 v1.0) ═══ */
+/* 적 무리: 무대 가운데~오른쪽에 나란히. 겨눈 적은 밝게, 나머지는 살짝 어둡게 */
+.bx.party .bx-foes{position:absolute;left:30%;right:22%;bottom:3%;top:150px;display:flex;justify-content:center;align-items:flex-end;gap:1.5vw;z-index:2}
+.bx.party .bx-foe{position:relative;flex:0 1 auto;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;transition:filter .3s,opacity .3s}
+.bx.party .bx-foes.n2 .bx-foe{height:82%}.bx.party .bx-foes.n3 .bx-foe{height:70%}
+.bx.party .bx-foe:not(.on){filter:brightness(.6) saturate(.7)}
+.bx.party .bx-foe.dead{opacity:0;pointer-events:none;transition:opacity .8s .4s}
+.bx.party .bx-foe .bx-mon{position:relative;left:auto;bottom:auto;transform:none;width:auto;height:min(62vh,560px);aspect-ratio:1}
+.bx.party .bx-foes.n2 .bx-mon{height:min(46vh,420px)}.bx.party .bx-foes.n3 .bx-mon{height:min(38vh,340px)}
+.bx.party.boss .bx-foes.n1 .bx-mon{height:min(70vh,640px)}
+.bx.party:is([data-st=circle],[data-st=charge],[data-st=write],[data-st=mind],[data-st=noch],[data-st=attack],[data-st=judge]) .bx-foe .bx-mon{transform:scale(.9);filter:brightness(.4) saturate(.6)}
+.bx.party .bx-foe.down .bx-mon{transform:rotate(-8deg) translateY(6%);filter:saturate(.5)}
+.bx.party .bx-foe.down .bx-mon .ma{animation:none}
+/* 적 머리 위 이름표: HP·흔들림 게이지·예고 */
+.bx-fplate{width:min(260px,100%);margin-bottom:6px;padding:5px 9px;background:#050b16cc;border:1px solid #2c538499;border-left:3px solid var(--elg,#4fd8ff);display:grid;grid-template-columns:1fr auto auto;gap:2px 6px;align-items:center}
+.bx-foe.on .bx-fplate{border-color:var(--gold);box-shadow:0 0 14px #f0c76a44}
+.bx-fplate b{font:400 15px var(--f-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx-fplate em{font:700 12px var(--f-tech);color:var(--gold);font-style:normal}
+.bx-fel{font:700 13px var(--f-title);color:var(--elg,#bff4ff);text-shadow:0 0 8px var(--elg)}
+.bx-fhp{grid-column:1/-1;height:6px;background:#02060d;border:1px solid #2c5384;overflow:hidden}
+.bx-fhp i{display:block;height:100%;background:linear-gradient(90deg,#c22a45,#ff5a6e);transition:width .6s}
+.bx-gauge{grid-column:1/-1;display:flex;gap:3px}.bx-gauge i{flex:1;height:4px;background:#ffffff18;transform:skewX(-25deg)}.bx-gauge i.on{background:var(--gold);box-shadow:0 0 6px #f0c76a}
+.bx-intent{grid-column:1/-1;font:600 12.5px var(--f-ui);color:#ffd0d6}
+.bx-intent small{font:700 11px var(--f-tech);color:#ff9aa6;margin-left:4px}
+.bx-intent.heavy{color:#ff7a8a;font-weight:700}.bx-intent.disg{color:#c8a0ff}.bx-intent.regen{color:#ffd27a}.bx-intent.guard{color:#a8d8ff}
+.bx-foe.down .bx-intent{color:var(--gold);animation:runeglow 1s infinite}
+/* 큰 이름표 = 겨눈 적. 장벽 칸에 속성 글자 */
+.bx.party .bx-pips i{width:30px;height:16px;display:grid;place-items:center}
+.bx.party .bx-pips i b{transform:skewX(25deg);font:700 11px var(--f-title);color:#08101e}
+.bx.party .bx-plate small{font:600 12px var(--f-tech);color:var(--muted);margin-left:auto}
+.el-badge.unknown{opacity:.7}
+.bx-variant-tag{font:700 12px var(--f-ui);color:#ffd27a;padding:1px 8px;border:1px solid #ffd27a66}
+.bx-variant{margin-top:10px;padding:8px 10px;border:1px solid #ffd27a66;background:#ffd27a12;font-size:14px}
+.bx-variant ul{margin:4px 0;padding-left:18px}.bx-variant small{color:var(--muted)}
+/* 타임라인: 이름표 아래 */
+.bx-tl{position:absolute;left:50%;top:112px;transform:translateX(-30%);z-index:5;display:flex;gap:4px;align-items:center}
+.bx-tl small{font:700 11px var(--f-tech);letter-spacing:.3em;color:var(--muted);margin-right:4px}
+.bx-tl span{font:600 12px var(--f-ui);padding:3px 8px;background:#050b16cc;border:1px solid #2c5384;border-bottom:2px solid var(--elg,#8ea6c8)}
+.bx-tl span.foe{color:#ffb3bd;border-bottom-color:#ff5a6e}
+.bx-tl span.now{border-color:var(--gold);color:#fff;box-shadow:0 0 10px #f0c76a66;transform:scale(1.08)}
+/* 파티(오른쪽 위) */
+.bx-party{position:absolute;right:18px;top:16px;z-index:5;width:290px;display:grid;gap:5px;padding:10px 12px;background:linear-gradient(270deg,#050b16e6,#050b16a0);border-right:2px solid var(--gold)}
+.bx-party header{font:700 12px var(--f-tech);letter-spacing:.2em;color:var(--gold)}.bx-party header b{font:400 15px var(--f-title);letter-spacing:0;margin-right:4px}.bx-party header em{font-style:normal;color:var(--muted);margin-left:6px}
+.bx-ally{position:relative;display:grid;grid-template-columns:22px 1fr auto;grid-template-rows:auto auto;gap:1px 6px;align-items:center;padding:3px 6px;border-left:3px solid transparent}
+.bx-ally.on{border-left-color:var(--gold);background:linear-gradient(90deg,#f0c76a22,transparent)}
+.bx-ally.ko{opacity:.45}
+.bx-ally-el{grid-row:1/3;font:700 16px var(--f-title);color:var(--elg,#c9d6ea);text-shadow:0 0 8px var(--elg)}
+.bx-ally b{font:400 15px var(--f-title)}.bx-ally em{font:700 11px var(--f-tech);font-style:normal;color:var(--gold)}
+.bx-ally .bx-bar{grid-column:2/3}.bx-ally small{font:600 11px var(--f-tech);color:var(--ink2);text-align:right}
+.bx-ally.sync .bx-ally-el{color:#bff4ff}.bx-ally.sync.full small{color:var(--gold);animation:runeglow 1s infinite}
+.bx-ally.hit{animation:allyhit .45s}
+@keyframes allyhit{20%{transform:translateX(-8px);background:#ff5a6e33}60%{transform:translateX(4px)}}
+.bx-pnum{position:absolute;right:8px;top:-6px;font:700 22px var(--f-tech);color:#ff9aa6;text-shadow:0 0 8px #000;animation:num 1.1s ease-out forwards;pointer-events:none}
+.bx.party .bx-log{top:auto;bottom:150px}
+/* 명령 창 머리: 지금 차례 */
+.bx.party .bx-cmd header{letter-spacing:.05em;font:400 17px var(--f-title);color:#fff}
+.bx.party .bx-cmd header span{font:700 15px var(--f-title);color:var(--elg,var(--gold));margin-right:4px}
+.bx-cmd-tip{margin:2px 0 0 8px;font-size:12px;color:var(--muted)}
+/* 숫자 연출 */
+.bx-num.weak{color:#fff;font:400 40px var(--f-title);text-shadow:0 0 12px #000,0 0 26px var(--elg,#4fd8ff)}
+.bx-stage.stop *{animation-play-state:paused!important}
+/* 단위 위장된 값 조각 */
+.bx-chip.disg{border-color:#c8a0ff;color:#e8d0ff;box-shadow:0 0 10px #a070ff66}
+.bx-conv .bx-lbl{color:#e8d0ff}
+/* 배치 손보기: 이름표를 몬스터 머리 가까이, 타임라인은 큰 이름표 아래 */
+.bx.party .bx-foes.n2 .bx-fplate,.bx.party .bx-foes.n3 .bx-fplate{margin-bottom:-4vh;position:relative;z-index:2}
+.bx.party .bx-foes.n1 .bx-fplate{margin-bottom:-6vh;position:relative;z-index:2}
+.bx.party .bx-tl{top:auto;bottom:calc(100% - 196px)}
+.bx-num.weak{margin-top:-60px}.bx-num.reso{margin-top:-110px}.bx-num.arte{margin-top:60px}
+.bx.party.mob .bx-foes .bx-fplate{margin-bottom:-14vh}
+/* 풀이 중(술식진·입력)엔 무대 위 이름표·순서 줄을 접고, 오르페이아 말과 「카드 다시 고르기」는 파티 칸 아래로 */
+.bx.party:is([data-st=circle],[data-st=charge],[data-st=write],[data-st=mind],[data-st=noch],[data-st=attack],[data-st=judge]) :is(.bx-fplate,.bx-tl){opacity:0;pointer-events:none}
+.bx.party:is([data-st=circle],[data-st=charge],[data-st=strike]) .bx-say{top:250px}
+.bx.party .bx-back.float{top:200px}
+.bx.party .bx-party{transition:opacity .3s}
