@@ -76,5 +76,31 @@ function trapName(v,w){if(!w||!v)return '헛짚기';const r=Math.abs(v/w),l=Math
  if(Math.abs(v+w)<Math.abs(w)*.01)return '부호 뒤집기';if([60,1/60,9.55,1/9.55,9.8,1/9.8].some(x=>Math.abs(r-x)/x<.02))return '단위 혼선';return '계산 미끄러짐';}
 function trapNote(v,w){return {'접두어 착시':'정확히 1000의 거듭제곱만큼 어긋났어요. k·M·G, mm·m를 다시 봐요.','자릿수 함정':'10의 거듭제곱만큼 어긋났어요. 단위 변환이나 소수점을 확인해요.','지름 바꿔치기':'2배(또는 4배) 어긋났어요. 지름과 반지름, 제곱을 다시 봐요.','π 빠뜨리기':'π만큼 어긋났어요.','부호 뒤집기':'크기는 맞는데 부호가 반대예요.','단위 혼선':'60·9.55·9.8 같은 환산 한 번이 빠졌거나 더해졌어요.'}[trapName(v,w)]||'대입한 값과 계산 순서를 하나씩 다시 짚어 봐요.';}
 
-return {N,cardBy,bossOf,fmt,close,build,fillText,pickVary,choiceNum,directAns,chainAt,symCheck,unitChoices,parseNum,trapName,trapNote};
+// ── 오답도 함수로(2026.11.30): 실수 태그(window.MISTAKES) → 정답 값에서 「그 실수를 하면 나오는 숫자」를 만든다
+//  쓰는 곳: 틀린 값을 넣었을 때 어떤 실수인지 짚기(변주 문제도 자동으로), 변주 문제를 보기 고르기로 낼 때 오답 보기(choicesFor)
+const MULT=(f,note)=>v=>[v*f,note];const ADD=(d,note)=>v=>[v+d,note];
+const GEN={
+ unit:[MULT(1e3,'접두어 한 단계(1000배)를 빠뜨렸거나 더했어요 — k·M, kPa↔MPa'),MULT(1e-3,'접두어 한 단계(1000배)가 거꾸로예요 — k·M, kPa↔MPa'),MULT(1e6,'접두어 두 단계(10⁶)가 어긋났어요 — mm²↔m², N/mm²↔Pa'),MULT(1e-6,'접두어 두 단계(10⁶)가 어긋났어요 — mm²↔m², N/mm²↔Pa')],
+ area:[MULT(10,'넓이·부피를 한 번만 바꿨어요 — 길이 단위는 넓이에서 제곱, 부피에서 세제곱'),MULT(.1,'넓이·부피를 한 번만 바꿨어요 — 길이 단위는 넓이에서 제곱, 부피에서 세제곱'),MULT(100,'넓이 환산을 한 번 더 했어요'),MULT(.01,'넓이 환산을 한 번 덜 했어요')],
+ dia:[MULT(2,'지름과 반지름을 바꿨어요(2배)'),MULT(.5,'지름과 반지름을 바꿨어요(2배)'),MULT(4,'지름을 반지름 자리에 넣고 제곱했어요(4배)'),MULT(.25,'반지름을 지름 자리에 넣고 제곱했어요(4배)'),MULT(8,'지름·반지름을 세제곱 자리에서 바꿨어요(8배)'),MULT(1/8,'지름·반지름을 세제곱 자리에서 바꿨어요(8배)')],
+ rad:[MULT(60/(2*Math.PI),'rpm과 rad/s를 바꿨어요(×9.55)'),MULT(2*Math.PI/60,'rpm과 rad/s를 바꿨어요(×9.55)'),MULT(2*Math.PI,'2π를 한 번 더 곱했어요'),MULT(1/(2*Math.PI),'2π를 빠뜨렸어요'),MULT(60,'분과 초(×60)를 섞었어요'),MULT(1/60,'분과 초(×60)를 섞었어요'),MULT(180/Math.PI,'도와 라디안을 섞었어요'),MULT(Math.PI/180,'도와 라디안을 섞었어요')],
+ grav:[MULT(9.8,'g(9.8)를 한 번 더 곱했어요 — kgf와 N'),MULT(1/9.8,'g(9.8)를 빠뜨렸어요 — kgf와 N')],
+ abs:[ADD(273.15,'℃와 K를 섞었어요(273)'),ADD(-273.15,'℃와 K를 섞었어요(273)'),ADD(101.325,'게이지압과 절대압을 섞었어요(대기압 101.3 kPa)'),ADD(-101.325,'게이지압과 절대압을 섞었어요(대기압 101.3 kPa)')],
+ sign:[MULT(-1,'크기는 맞는데 부호(방향)가 반대예요')],
+ ratio:[MULT(2,'「몇 배」에서 지수를 놓쳤어요 — 제곱이면 4배, 세제곱이면 8배'),MULT(.5,'「몇 배」에서 지수를 놓쳤어요'),MULT(Math.SQRT2,'제곱근을 빠뜨렸거나 더했어요'),MULT(Math.SQRT1_2,'제곱근을 빠뜨렸거나 더했어요')],
+ calc:[MULT(10,'자릿수를 하나 잘못 셌어요(10배)'),MULT(.1,'자릿수를 하나 잘못 셌어요(10배)')],
+ formula:[MULT(2,'다른 공식(계수 2가 다른 식)을 골랐어요 — 응력 식·관성모멘트 식의 계수를 다시 봐요'),MULT(.5,'다른 공식(계수 2가 다른 식)을 골랐어요'),MULT(1.5,'다른 공식을 골랐어요')],
+};
+GEN.mix=GEN.formula;GEN.cond=[MULT(2,'조건(정상·비압축·양단 고정 …)을 놓쳤어요'),MULT(.5,'조건(정상·비압축·양단 고정 …)을 놓쳤어요')];GEN.read=[MULT(2,'구할 것을 잘못 읽었어요(반·두 배)'),MULT(.5,'구할 것을 잘못 읽었어요(반·두 배)')];
+function tagsOf(concept){return [...new Set([...((window.STAIRS||{})[concept]?.miss||[]),'unit','calc'])];}
+const short=t=>String((window.MISTAKES||{})[t]||t).split('(')[0].trim();
+function mistakeVals(concept,v){const out=[];if(!isFinite(v))return out;for(const t of tagsOf(concept))for(const g of GEN[t]||[]){const [x,note]=g(v);if(isFinite(x)&&Math.abs(x-v)>Math.abs(v)*.03)out.push({v:x,tag:t,name:short(t),note});}return out;}
+// 틀린 값이 어떤 실수에서 나왔나 → {name, note} 또는 null
+function matchMistake(concept,wrong,right){for(const m of mistakeVals(concept,right))if(Math.abs(wrong-m.v)<=Math.max(Math.abs(m.v)*.01,1e-12))return m;return null;}
+// 보기 만들기: 정답 + 그 개념 실수에서 나온 오답(서로 3% 넘게 다른 것) → {ch:[값…], a(1부터), why:{보기 번호: 실수 설명}}
+function choicesFor(concept,v,n=4){const ms=mistakeVals(concept,v).filter(m=>(v<0)||m.v>0),pick=[];
+ for(const m of ms.sort(()=>Math.random()-.5))if(pick.length<n-1&&pick.every(p=>Math.abs(p.v-m.v)>Math.abs(m.v)*.03))pick.push(m);
+ const all=[{v,ok:1},...pick].sort(()=>Math.random()-.5),r=x=>+(+x).toPrecision(3);
+ return {ch:all.map(x=>r(x.v)),a:all.findIndex(x=>x.ok)+1,why:Object.fromEntries(all.map((x,i)=>[i+1,x.note]).filter(([,w])=>w))};}
+return {N,cardBy,bossOf,fmt,close,build,fillText,pickVary,mistakeVals,matchMistake,choicesFor,choiceNum,directAns,chainAt,symCheck,unitChoices,parseNum,trapName,trapNote};
 })();

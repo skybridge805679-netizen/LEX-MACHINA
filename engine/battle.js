@@ -9,6 +9,8 @@
 //  상철 HP 0 = 게임 오버(훈련장은 훈련 종료). 율령 HP 0 = 기절. 시간 제한 없음.
 const Battle=(()=>{
 const N='①②③④⑤';
+// 전투 연출 속도(설정: 보통 1 · 빠름 .6 · 아주 빠름 .3) — 이 안의 모든 대기 시간에 곱한다
+const setTimeout=(f,ms)=>window.setTimeout(f,(ms||0)*(records.battleSpeed??1));
 let B=null, W=null;
 const EX=k=>(QBY[k]?.exp)||(window.QUESTION_EXPLANATIONS||{})[k]||{};
 const conceptOf=k=>(window.QMAP||{})[k]||QBY[k]?.unit||'';
@@ -307,6 +309,12 @@ function weak(){const el=$('#bxWeak');if(!el)return;const ph=B.phases[B.i];
  el.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{if(B.state!=='strike'){B.state='strike';draw();return;}strike(+b.dataset.wk);});}
 
 
+// 틀린 값이 어떤 실수에서 나왔나: 원문이면 문제가 아는 오답 보기 설명 → 실수 태그 함수(변주에도) → 자릿수·배수로 짐작
+function whyWrong(v,w){
+ if(!B.variant){const wi=B.q.ch.findIndex((c,i)=>{const x=choiceNum(c);return i!==B.q.a-1&&x&&Math.abs(x.v-v)<=Math.abs(x.v)*.01;}),wn=wi>=0&&(B.ex.wrong||{})[wi+1];
+  if(wn)return {name:W.duel?.traps?.length?W.duel.traps[B.mistakes%W.duel.traps.length]:trapName(v,w),note:wn};}
+ const m=Judge.matchMistake(B.info.concept,v,w);if(m)return {name:m.name,note:m.note};
+ return {name:trapName(v,w),note:trapNote(v,w)};}
 // ── 행동
 function act(k){
  if(!W||!B||B.state!=='cmd')return;const ph=B.phases[B.i],a=W.actor;
@@ -359,7 +367,7 @@ function hit(t,list){
   if(isBoss){f.gauge-=react?.[2]==='gauge'?react[3]:1;if(f.gauge<=0){f.gauge=0;f.down=true;downNow=true;}}else{f.down=true;downNow=true;}}
  else if(react?.[2]==='gauge'&&isBoss){f.gauge=Math.max(0,f.gauge-1);if(!f.gauge){f.down=true;downNow=true;}}
  if(first)W.sync=Math.min(100,W.sync+(weak?20:12)*list.length);if(W.passBonus){W.sync=Math.min(100,W.sync+10);W.passBonus=false;}
- W.log.push({t:`${a.name}: ${t}`,c:'ok'});SFX.play(list.length>1||weak?'vb_combo':'vb_break');
+ W.log.push({t:`${a.name}: ${t}`,c:'ok'});SFX.play(weak&&W.chain>=2?'vb_purify':list.length>1||weak?'vb_combo':'vb_break');
  const sp=B.phases[list[0]].type==='spell';fxBeam(sp);
  if(W.duel)LawArt.face($('#bxMon'),last?'hurt':'angry',1400);
  setTimeout(()=>{if(!W)return;fxClass(monSel(f),'hit');hitStop();floatAt(f,`${Elements.get(ce||f.info.elem).hanja} ${arte}`,'arte');
@@ -382,7 +390,7 @@ function solved(f,pb){if(f.solvedOnce||pb.variant)return;f.solvedOnce=true;const
  const d=(records.dex||{})[f.k];if(d){d.best=Math.min(d.best||99,turns);save();}
  W.events.push(...Mastery.win(f.info.concept,{first,mistakes:pb.mistakes,noch:pb.noch,challenge:pb.challenge}));}
 function kill(f){if(f.dead)return;f.dead=true;f.down=false;f.hp=0;RPG.dex(f.k,'beat');
- W.exp+=Math.round(f.info.lv*(f.first?1.5:1)*(1+.1*f.weakN)*4);W.money+=Math.round(f.info.lv*3);SFX.play('vb_ko');
+ W.exp+=Math.round(f.info.lv*(f.first?1.5:1)*(1+.1*f.weakN)*1.6);W.money+=Math.round(f.info.lv*3);SFX.play('vb_ko');
  const el=document.querySelector(monSel(f));el?.classList.add('dead');W.log.push({t:`${f.info.cname} 처치!`,c:'ok'});
  if(!W.foes[W.target]||W.foes[W.target].dead){const i=W.foes.findIndex(x=>!x.dead);if(i>=0){W.target=i;B=W.foes[i].pb;}}}
 // 재영창: 문제를 다 풀었는데 HP가 남았다 → 숫자를 바꾼 변주로 다시 두른다(바꿀 수 없으면 같은 술식)
@@ -454,10 +462,8 @@ function submit(raw){
   const okV=close(v,ph.val,.01),okU=!ph.units.length||B.unit===ph.unit;
   if(okV&&okU)return hit(`명중! ${fmt(ph.val)} ${ph.unit}`);
   if(okV&&!okU)return hurt(1,'접두어 착시',`숫자는 맞는데 단위가 ${B.unit}이에요. ${ph.unit}로 읽어야 해요.`);
-  const wi=B.q.ch.findIndex((c,i)=>{const x=choiceNum(c);return i!==B.q.a-1&&x&&Math.abs(x.v-v)<=Math.abs(x.v)*.01;}),wn=wi>=0&&(B.ex.wrong||{})[wi+1];   // 이 값이 나오는 실수를 문제가 알고 있으면 그 설명으로
-  if(wn)return hurt(1,W.duel?.traps?.length?W.duel.traps[B.mistakes%W.duel.traps.length]:trapName(v,ph.val),`${fmt(v)}는 아니에요. ${wn}`);
-  return hurt(1,trapName(v,ph.val),`${fmt(v)}는 아니에요. ${trapNote(v,ph.val)}`);}
- return hurt(1,trapName(v,ph.val),`${fmt(v)}는 아니에요. ${trapNote(v,ph.val)}`);
+ {const y=whyWrong(v,ph.val);return hurt(1,y.name,`${fmt(v)}는 아니에요. ${y.note}`);}}
+ {const y=whyWrong(v,ph.val);return hurt(1,y.name,`${fmt(v)}는 아니에요. ${y.note}`);}
 }
 // 문자 보스의 입력(식): 발동·암산·무영창
 function submitSym(expr){if(!expr){toast('식을 적어 주세요');return;}
@@ -473,7 +479,7 @@ function submitSym(expr){if(!expr){toast('식을 적어 주세요');return;}
 }
 // 발동(술식진이 다 찼을 때): 값이 맞으면 사슬 전체를 깬다. 자작 영창이 두 장 이상을 접었으면 마도서에 새긴다
 function cast(v){const sp=B.spec;
- if(!close(v,sp.val,.01))return hurt(1,trapName(v,sp.val),`${fmt(v)}는 아니에요. ${trapNote(v,sp.val)}`);
+ if(!close(v,sp.val,.01)){const y=whyWrong(v,sp.val);return hurt(1,y.name,`${fmt(v)}는 아니에요. ${y.note}`);}
  B.chips.push({v:sp.val,u:sp.unit,from:'calc'});
  let msg=`발동! ${sp.tLabel} = ${fmt(sp.val)} ${sp.unit}`;
  if(sp.write&&sp.chain.length>=2&&!Forge.has(sp.write.r)&&!W.arena){const fc=Forge.forge({...sp.write.r,base:undefined},sp.write.expr,B.info.concept,'battle');msg+=` — 자작 영창 「${fc.name}」이(가) 마도서에 새겨졌어요!`;W.forged=fc.name;}
@@ -511,9 +517,9 @@ function noch(v){
  const f=B.phases[B.phases.length-1].ans;
  if(f.direct){const near=f.vals.reduce((b,x,i)=>Math.abs(x-v)<Math.abs(f.vals[b]-v)?i:b,0);
   if(near===B.q.a-1&&Math.abs(v-f.val)<=Math.abs(f.val)*.03){B.noch=true;return hit(`직격! ${fmt(v)} ${f.unit||''} — 약점 ${N[near]}`);}
-  return hurt(1.5,W.duel?.traps?.[B.mistakes%W.duel.traps.length]||trapName(v,f.val),`${fmt(v)}는 약점 값이 아니에요. ${trapNote(v,f.val)} 보기를 보며 【일격】으로 찔러도 돼요.`);}
+  {const y=whyWrong(v,f.val);return hurt(1.5,W.duel?.traps?.[B.mistakes%W.duel.traps.length]||y.name,`${fmt(v)}는 약점 값이 아니에요. ${y.note} 보기를 보며 【일격】으로 찔러도 돼요.`);}}
  if(close(v,f.val,.01)){B.noch=true;const all=B.phases.map((p,i)=>i).filter(i=>!B.broken.has(i));return hit(`무영창! 약점 = ${fmt(f.val)} ${f.unit||''}`,all);}
- const sc=B.stage>=2?1.5:2.5;return hurt(sc,'무영창 역류',`${fmt(v)}는 약점 값이 아니에요. ${trapNote(v,f.val)} 막히면 장벽을 하나씩 깨는 기본 경로로 돌아가도 돼요.`);
+ const sc=B.stage>=2?1.5:2.5,y=whyWrong(v,f.val);return hurt(sc,'무영창 역류',`${fmt(v)}는 약점 값이 아니에요. ${y.note} 막히면 장벽을 하나씩 깨는 기본 경로로 돌아가도 돼요.`);
 }
 // ── 분석(스캔) · 버스트
 function scan(){const ex=B.ex,box=RPG.layer();const prev=RPG.handler;const f=W.foes[W.target];f.scanned=true;const dx=records.dex?.[f.k];if(dx&&!dx.weak){dx.weak=1;save();}draw();
