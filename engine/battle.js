@@ -21,11 +21,11 @@ let B=null;
 const EX=k=>(QBY[k]?.exp)||(window.QUESTION_EXPLANATIONS||{})[k]||{};
 const conceptOf=k=>(window.QMAP||{})[k]||QBY[k]?.unit||'';
 const CON=()=>Object.fromEntries((window.CONCEPTS||[]).map(c=>[c.id,c]));
-const cardBy=id=>(window.CARDS||[]).find(c=>c.id===id);
-const bossOf=k=>(window.BOSSES||{})[k]||(window.BOSSES_OX||{})[k]||null;
-const fmt=v=>{if(!isFinite(v))return '?';const a=Math.abs(v);if(a!==0&&(a>=1e6||a<1e-3)){const [m,e]=v.toExponential(3).split('e');return `${+m}×10${String(+e).replace(/./g,c=>({'-':'⁻'}[c]||'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]))}`;}return String(+v.toPrecision(5));};
+// 판정 함수는 engine/judge.js(Judge) — 새 파티 전투 엔진과 함께 쓴다
+const {fmt,close,bossOf,cardBy,build,choiceNum,directAns,unitChoices,parseNum,trapName,trapNote}=Judge;
+const chainAt=env=>Judge.chainAt(B.k,env);
+const symCheck=(expr,truth)=>Judge.symCheck(B.k,expr,truth,symVars());
 const TIER={mob:'잡몹',boss:'보스',named:'네임드'};
-const close=(a,b,tol=1e-6)=>Math.abs(a-b)<=Math.max(Math.abs(b)*tol,1e-12);
 
 // ── 몬스터 정보(필드 이름표·도감에도 쓴다)
 function tier(k){return bossOf(k)?'boss':QBY[k]?.r==='연습'?'mob':'named';}
@@ -37,56 +37,10 @@ function front(c){if(!c?.lhs)return c?.name||'';const L=labels(c);try{return `${
 // 가슴 룬: 그 개념 첫 술식 카드의 좌변 기호(없으면 개념 이름 첫 글자)
 function glyph(k){const cid=conceptOf(k),c=(window.CARDS||[]).find(x=>x.concept===cid&&x.lhs);return c?(labels(c)[c.lhs]||c.lhs).slice(0,3):(CON()[cid]?.name||'?')[0];}
 
-// ── 페이즈 만들기. 보스 영창 페이즈는 정답 값을 미리 계산(앞 페이즈 결과는 참값으로 흘려보냄)
-function build(k){
- const q=QBY[k],b=bossOf(k);const ph=[];
- if(b){const env={...(b.test||{})};
-  for(const p of b.phases){
-   if(p.type==='ox'){ph.push({type:'ox',text:p.text,truth:p.truth,note:p.note});continue;}
-   const c=cardBy(p.card);const known={},src={};
-   for(const [s,v] of Object.entries(p.in||{})){known[s]=typeof v==='number'?v:Spell.evaluate(Spell.parse(String(v)),env);src[s]=typeof v==='number'?'given':'calc';}
-   const target=p.solve||c.lhs;let val;
-   try{val=p.solve?Spell.solve(c,target,known):Spell.evaluate(Spell.parse(c.rhs),known);}catch(e){val=NaN;}
-   const deps=[],links={};for(const [sy,v] of Object.entries(p.in||{}))if(typeof v==='string'){for(const id of Spell.vars(v)){const j=ph.findIndex(x=>x.as===id);if(j>=0&&!deps.includes(j))deps.push(j);}
-    if(/^[A-Za-z_]\w*$/.test(v)){const j=ph.findIndex(x=>x.as===v);if(j>=0)links[sy]=j;}}
-   env[p.as]=val;ph.push({type:'spell',card:p.card,say:p.say,known,src,target,val,unit:p.unit,as:p.as,deps,links});
-  }
-  let fv=NaN;try{fv=Spell.evaluate(Spell.parse(String(b.final?.value??'')),env);}catch(e){}
-  const fu=String(q.ch[q.a-1]||'').match(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*(.*)$/);
-  ph.push({type:'choice',final:true,test:b.test,ans:{val:fv,unit:b.test?'':(fu?fu[2].trim():''),expr:b.final?.value}});
- }else if(q.r==='연습'&&q.calc){let v;try{v=Function('"use strict";return ('+q.calc+')')();}catch{v=NaN;}
-  const unit=String(q.ch[q.a-1]).replace(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*/,'').trim();ph.push({type:'input',val:v,unit,units:unitChoices(unit)});}
- else ph.push({type:'choice',ans:directAns(q)});
- return ph;
-}
-// 실전 기출(보기 고르기)의 「직격」: 보기가 모두 숫자(+단위)면 계산한 값으로 바로 친다 → {val, unit, vals:[보기 값…]}
-function choiceNum(t){const m=String(t).replace(/,/g,'').replace(/−/g,'-').match(/^\s*(-?\d+(?:\.\d+)?)\s*(?:[×x]\s*10\s*\^?\s*([-⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+))?\s*([^\d=+]*)$/);if(!m)return null;
- let e=0;if(m[2]){const sup='⁰¹²³⁴⁵⁶⁷⁸⁹';e=+m[2].replace(/⁻/,'-').replace(/[⁰-⁹¹²³]/g,c=>sup.indexOf(c));}return {v:+m[1]*10**e,u:m[3].trim()};}
-function directAns(q){if(!q||q.kind!=='calc')return null;const xs=q.ch.map(choiceNum);if(xs.some(x=>!x||!isFinite(x.v)))return null;const a=xs[q.a-1];
- if(xs.some((x,i)=>i!==q.a-1&&Math.abs(x.v-a.v)<=Math.abs(a.v)*.03))return null;return {val:a.v,unit:a.u,vals:xs.map(x=>x.v),direct:true};}
-// ── 문자 보스: 시험 값 env로 장벽 값을 모두 다시 푼다 → {known:[…], val:[…], env(결과 이름 포함), fin(답)}
-function chainAt(env){const b=bossOf(B.k),e={...env},known=[],val=[];
- b.phases.forEach((p,i)=>{if(p.type==='ox'||!p.card)return;const c=cardBy(p.card),kn={};
-  for(const [s,v] of Object.entries(p.in||{}))kn[s]=typeof v==='number'?v:Spell.evaluate(Spell.parse(String(v)),e);
-  let x;try{x=p.solve?Spell.solve(c,p.solve,kn):Spell.evaluate(Spell.parse(c.rhs),kn);}catch(er){x=NaN;}known[i]=kn;val[i]=x;e[p.as]=x;});
- let fin=NaN;try{fin=Spell.evaluate(Spell.parse(String(b.final?.value)),e);}catch(er){}
- return {known,val,env:e,fin};}
-// 적은 기호식 판정: 문자 값을 흔든 여러 env에서 truth(C)와 같은가. 쓸 수 있는 기호 = 문제의 문자 + 깬 장벽의 결과 이름
+// 페이즈 만들기·문자 보스 판정은 engine/judge.js. 여기선 지금 전투의 쓸 수 있는 기호(문제의 문자 + 깬 장벽의 결과 이름)만
 function symVars(){const t=Object.keys(bossOf(B.k).test||{}),r=[...B.broken].map(i=>B.phases[i]).filter(p=>p.type==='spell').map(p=>p.as);return [...t,...r];}
-function symCheck(expr,truth){let t;try{t=Spell.parse(String(expr));}catch(e){return {ok:false,why:'식을 읽을 수 없어요 — 곱하기는 *, 거듭제곱은 ^ 로 적어요.'};}
- const allow=new Set(symVars()),bad=Spell.vars(t).filter(v=>!allow.has(v));if(bad.length)return {ok:false,why:`쓸 수 없는 기호 ${bad.join(', ')} — 아래 목록의 기호만 써요.`};
- const test=bossOf(B.k).test||{};let good=0;
- for(let n=0;n<16&&good<6;n++){const env=Object.fromEntries(Object.entries(test).map(([k,v])=>[k,v*(1+(Math.random()-.5)*.3)]));let C,a,b;
-  try{C=chainAt(env);a=truth(C);b=Spell.evaluate(t,C.env);}catch(e){continue;}if(!isFinite(a)||!isFinite(b))continue;
-  if(Math.abs(a-b)>Math.max(Math.abs(a)*1e-6,1e-12))return {ok:false,why:'문자 값을 바꿔 넣으면 어긋나요 — 대입한 자리나 정리를 다시 봐요.'};good++;}
- return good>=3?{ok:true}:{ok:false,why:'이 식은 시험할 수 없었어요.'};}
 const isSym=()=>!!bossOf(B.k)?.test;
 function symKeys(){const t=bossOf(B.k).test||{};return `<div class="bx-keys sym">${Object.keys(t).map(k=>`<button type="button" data-key="${esc(k)}"><b>${esc(k)}</b><small>문제의 문자</small></button>`).join('')}${[...B.broken].map(i=>B.phases[i]).filter(p=>p.type==='spell').map(p=>`<button type="button" data-key="${esc(p.as)}"><b>${esc(p.as)}</b><small>깬 장벽 · ${esc(cardBy(p.card)?.sym?.[p.target]?.label||'')}</small></button>`).join('')}</div>`;}
-// 단위 고르기 후보: 정답 단위 + 접두어만 바꾼 것(접두어 착시를 걸러 낸다)
-function unitChoices(u){if(!u)return [];const m=u.match(/^(k|M|G|m|μ|c)?(N|Pa|W|J|g|m|L|s|N\/mm²|mm²|m²|mm|cm|km)(.*)$/);
- const fam={N:['N','kN','MN'],Pa:['Pa','kPa','MPa','GPa'],W:['W','kW','MW'],J:['J','kJ','MJ'],g:['g','kg'],m:['mm','cm','m','km'],mm:['mm','cm','m','km'],cm:['mm','cm','m'],km:['m','km'],'mm²':['mm²','cm²','m²'],'m²':['mm²','cm²','m²']};
- if(!m)return [u];const base=m[2],list=(fam[base]||fam[(m[1]||'')+base]||[u]).map(x=>x+(m[3]||''));return list.includes(u)?list:[u,...list].slice(0,4);}
-
 // ── 시작 → Promise('win'|'lose'|'flee')
 function start(k,opts={}){return new Promise(done=>{
  const q=QBY[k];if(!q){toast('몬스터 데이터가 없어요: '+k);return done('flee');}
@@ -350,13 +304,6 @@ function cast(v){const sp=B.spec;
 }
 function judge(o){const ph=B.phases[B.i];if(o===ph.truth)return hit(`${o?'공명':'반박'} 성공! ${ph.note||''}`);return hurt(1,'거짓 진술',`${ph.truth?'옳은':'틀린'} 진술이었어요. ${ph.note||''}`);}
 function strike(n){if(B.tried.has(n)||B.elim.has(n))return;if(n===B.q.a)return hit('약점 명중!');B.tried.add(n);const w=(B.ex.wrong||{})[n];return hurt(1,B.duel?.traps?.length?B.duel.traps[B.mistakes%B.duel.traps.length]:'가짜 약점',w||'그곳은 약점이 아니었어요. 【분석】으로 단서를 다시 봐요.');}
-function parseNum(s){s=String(s||'').trim().replace(/,/g,'').replace(/[×x]\s*10\s*\^?\s*/i,'e').replace(/−/g,'-').replace(/\s+/g,'');if(!s)return null;const v=Number(s);return isFinite(v)?v:null;}
-function trapName(v,w){if(!w||!v)return '헛짚기';const r=Math.abs(v/w),l=Math.log10(r);
- if(Math.abs(l-Math.round(l))<.005&&Math.round(l)!==0)return Math.abs(Math.round(l))%3===0?'접두어 착시':'자릿수 함정';
- if([2,.5,4,.25].some(x=>Math.abs(r-x)<.01))return '지름 바꿔치기';if([Math.PI,1/Math.PI].some(x=>Math.abs(r-x)/x<.01))return 'π 빠뜨리기';
- if(Math.abs(v+w)<Math.abs(w)*.01)return '부호 뒤집기';if([60,1/60,9.55,1/9.55,9.8,1/9.8].some(x=>Math.abs(r-x)/x<.02))return '단위 혼선';return '계산 미끄러짐';}
-function trapNote(v,w){return {'접두어 착시':'정확히 1000의 거듭제곱만큼 어긋났어요. k·M·G, mm·m를 다시 봐요.','자릿수 함정':'10의 거듭제곱만큼 어긋났어요. 단위 변환이나 소수점을 확인해요.','지름 바꿔치기':'2배(또는 4배) 어긋났어요. 지름과 반지름, 제곱을 다시 봐요.','π 빠뜨리기':'π만큼 어긋났어요.','부호 뒤집기':'크기는 맞는데 부호가 반대예요.','단위 혼선':'60·9.55·9.8 같은 환산 한 번이 빠졌거나 더해졌어요.'}[trapName(v,w)]||'대입한 값과 계산 순서를 하나씩 다시 짚어 봐요.';}
-
 // ── 맞힘·맞음
 // 깬다: list = 이번에 깨지는 장벽 번호들(기본은 지금 장벽 하나). 여러 개면 연쇄
 function hit(t,list){

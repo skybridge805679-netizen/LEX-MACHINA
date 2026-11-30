@@ -29,11 +29,12 @@
 | 문항 → 개념 | `data/qmap.js`·`docs/개념-문항표.md` — **자동 생성** `python3 tools/map_concepts.py`. 분류를 고칠 때는 도구의 `OVERRIDE`에 |
 | 개념마다 5단·6단·복습 문항 배정 | `data/plan.js`·`docs/계단표.md` — **자동 생성** `python3 tools/plan_stairs.py`(map_concepts 다음에) |
 | 영창 판정 | `spell.js` — 식 파서·동치·차원(공명)·수치 풀기. 카드·보스 점검과 실행기가 함께 쓴다 |
+| 전투 판정 함수 | `engine/judge.js`(`Judge`) — 문항 → 장벽(페이즈) 만들기·문자 보스 판정·숫자/단위 읽기·실수 이름. 상태 없는 순수 함수, 전투·결전이 함께 쓴다 |
 | 영창 카드(마도서) | `data/cards.js` — 술식·변환·진명·능력·보조. 기호는 `key=표시:물리량:단위:이름`, 물리량은 `spell.js`의 `Q`. 기호 이름으로 `e`·`pi`는 쓰지 않는다. 카드 id는 세이브에 남으니 바꾸지 않는다 |
 | 카드 누락 점검 | `python3 tools/card_audit.py` → `docs/카드-누락-점검.md`. 1,210문항의 풀이식·개념형 문항을 카드와 대조. 문항·카드를 바꾸면 다시 돌리고, 남은 것은 읽고 카드를 더하거나 `tools/card_audit_reviewed.json`에 판정(`--mark`·`--mark-tn`) |
 | 공격 속성 | `data/elements.js`(8속성 `ELEMENTS` · 마디 → 속성·기술 이름 `PART_ELEMENT` · 형식 술식/진명/기호술) + `engine/elements.js`. 마디를 더하면 속성도 정한다(점검 도구가 확인). 배틀-설계 §2-5 |
 | 보스 페이즈(5단) | `data/bosses.js`(손) + `data/bosses-ox.js`(자동 `python3 tools/boss_ox.py`). 계산 보스는 카드 연쇄 + 대입값, 점검 도구가 다시 계산해 정답과 대조. 분해 기출을 바꾸면 보스도 다시 |
-| RPG 엔진 | `engine/rpg.js`(진행 상태·세이브 포인트·이벤트 실행기·메시지) · `field.js`(타일 탑뷰·심볼 몬스터) · `world.js`(월드맵) · `battle.js`(전투: 무대·명령 창·술식진 조립) · `mastery.js`(숙련도) · `forge.js`(합성 술식: 보스 사슬 자동 추출·식 판정·작업대) · `monster-art.js`(몬스터 생성 그림) · `title.js`(RPG 타이틀: 로고 + 상자 없는 세로 메뉴 + 일러스트 자리 `cg_title_mech`, 훈련장·도감·설정) · `menu.js`(일시정지 메뉴) · `rpg.css`·`battle.css`·`ui.css`. 저장 키 `orpheia-mech-rpg-v1` |
+| RPG 엔진 | `engine/rpg.js`(진행 상태·세이브 포인트·이벤트 실행기·메시지) · `field.js`(타일 탑뷰·심볼 몬스터) · `world.js`(월드맵) · `battle.js`(전투: 무대·명령 창·술식진 조립) · `mastery.js`(숙련도) · `forge.js`(합성 술식: 보스 사슬 자동 추출·식 판정·작업대) · `monster-art.js`(몬스터 생성 그림) · `title.js`(RPG 타이틀: 로고 + 상자 없는 세로 메뉴 + 일러스트 자리 `cg_title_mech`, 훈련장·도감·설정) · `menu.js`(일시정지 메뉴) · `rpg.css`·`battle.css`·`ui.css`. 저장 키 `orpheia-mech-rpg-v2` · 파티 `data/party.js` + `engine/party.js` |
 | 챕터·율령 결전 | `data/chapters.js`(20챕터 = 마디 묶음, id `c01`~ 세이브에 남음, 0부는 `duel:false`) + `engine/duel.js`·`duel.css`(부위·핵을 `plan.real`에서 자동 구성 — 실전이 없는 개념은 `drills.js`의 `step: 6`, 기록 `records.duel`, 맵 명령 `duel`). 율령 그림은 **차분 층**(몸 찢어짐 t0~3 · 갑주 부위 · 핵 · 표정)을 `engine/lawart.js`가 쌓는다 — 그림이 오면 `data/named-art.js`에 적기만(파일 `assets/named/<챕터>/`). NAI로 차분 만들기: `tools/nai_layers.py` + 주문서 `tools/nai-layers/*.json`(본체 한 장 + 인페인트, 요령은 도구 머리말). 배틀-설계 §4-8 |
 | 맵 | `data/maps/*.js`(`MAPS`·`WORLD`, 형식은 파일 머리말·`docs/엔진-설계.md` §2~4) + `data/maps/*-scenes.js`(맵이 부르는 VN 장면, `VN.defScene`). 지금은 엔진 시험장(`test.js`)만 — 이야기 맵은 스토리 확정 뒤 |
 | 판서(핵심노트) | `data/core-notes/*.js`(`CORE_NOTES`). 새 파일을 만들면 `vn.js`의 `NOTE_FILES`에 더한다 |
@@ -85,7 +86,8 @@
 ## 점검·테스트
 
 - 대본·데이터를 고치면 `node tools/lint.js`(자세히 `-w`). 맵(줄 길이·모르는 타일·이벤트 명령·없는 맵/거점/장면/문항/카드·걸을 수 없는 칸·결함 문항 몬스터), JS 문법, 문항(있는지·한 번만), **연습 문제 정답 재계산**, 개념 그래프(없는 id·순환), 문제 그림 파일, `@bg`·`@show`·표정·라벨·선택지·`@board`, 서술 문체, NAI 프롬프트 규칙을 본다. 오류면 종료 코드 1.
+- **연기 시험**: `node tools/smoke/run.js`(전부) 또는 `… mob duel`(골라서) — 브라우저로 새 게임·잡몹·보스·율령 결전을 끝까지 돌려 페이지 오류·끝남을 확인, 스크린샷은 `tools/smoke/out/`(저장소 밖). 엔진을 고치면 돌린다. 시나리오는 파일 안의 `S`에 더한다.
 - 평소엔 `node --check story/*.js`. 브라우저 확인은 `python3 -m http.server 8792` 뒤 타이틀 → 처음부터 → 끝까지(주인님이 원할 때).
-- 저장 키는 `orpheia-mech-v1`(학습 기록·도감 — 게임 오버에도 남김)·`orpheia-mech-vn-v1`(VN)·`orpheia-mech-rpg-v1`(맵 진행·세이브 포인트)(역사판과 같은 GitHub Pages 출처라 겹치지 않게).
+- 저장 키는 `orpheia-mech-v1`(학습 기록·도감 — 게임 오버에도 남김)·`orpheia-mech-vn-v1`(VN)·`orpheia-mech-rpg-v2`(맵 진행·세이브 포인트·파티 — 2026.11.30 v1은 버림)(역사판과 같은 GitHub Pages 출처라 겹치지 않게).
 
 주인님께는 오르페이아(電脳侍女)로서 한국어 존댓말로 답하고, 확인한 것과 확인하지 못한 것을 나눠 보고한다.

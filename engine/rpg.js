@@ -4,7 +4,7 @@
 //  진행 상태 G는 세이브 포인트에서만 저장하고, 게임 오버 때 마지막 세이브 포인트로 되돌린다.
 //  학습 기록(records.quiz — 풀이 기록·첫 시도, records.dex — 도감 목격·처치)은 core.js의 records에 따로 남아 되돌리지 않는다(docs/배틀-설계.md 원칙 3).
 const RPG=(()=>{
-const SAVE_KEY='orpheia-mech-rpg-v1', HP_MAX=100, SLOTS=['1','2','3'];
+const SAVE_KEY='orpheia-mech-rpg-v2', HP_MAX=100, SLOTS=['1','2','3'];   // v2(2026.11.30): 파티·덱·커뮤·하루 칸 — v1 세이브는 버림(출시 전)
 let meta={point:null,slots:{}};
 try{const raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(raw&&typeof raw==='object')meta={...meta,...raw};}catch{}
 const persist=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(meta));}catch{toast('이 브라우저에서는 세이브가 제한됩니다.');}};
@@ -16,7 +16,15 @@ const held=new Set();       // 누르고 있는 방향키(필드가 매 프레�
 
 // ── 상태
 function fresh(){const s=(window.MAPS||{})._start||{};
- return {map:s.map,x:s.x,y:s.y,dir:s.dir||'down',node:s.node||null,hp:HP_MAX,hpMax:HP_MAX,flags:{},defeated:{},cards:[...(s.cards||[])],gone:[],playTime:0,started:Date.now()};}
+ const g={map:s.map,x:s.x,y:s.y,dir:s.dir||'down',node:s.node||null,hp:HP_MAX,hpMax:HP_MAX,flags:{},defeated:{},cards:[...(s.cards||[])],gone:[],playTime:0,started:Date.now(),
+  // v2: 파티(docs/파티-설계.md) — 상철 + 첫 율령(율)은 처음부터
+  party:{members:{},front:[],bench:[]},money:0,items:{},materials:{},
+  deck:[],relics:[],                       // 전술 덱·공학 유물(재미-설계 ③, 2단계)
+  bonds:{},                                // 커뮤 {대상:{rank,pts}}(학습-장치 ④-2, 6단계)
+  day:{n:1,slot:'낮'},town:{},             // 하루 시간 칸·마을 발전(6단계)
+  stats:{calc:0,prec:0,nerve:0,craft:0,talk:0}};   // 상철 다섯 능력치: 계산력·정밀함·배짱·손재주·말솜씨(3단계)
+ if(typeof Party!=='undefined'){for(const id of (s.party||['sangcheol','rul01']))Party.join(g,id);}
+ return g;}
 const state=()=>G;
 function flag(k){return G?.flags[k]||0;}
 function setFlag(k,v){G.flags[k]=v;}
