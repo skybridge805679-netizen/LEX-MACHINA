@@ -62,7 +62,7 @@ async function fire(e){
  // 말을 걸면 NPC가 이쪽을 본다
  if(e.kind==='npc'){const g=G();e.face=g.dir==='up'?'down':g.dir==='down'?'up':g.dir==='left'?'right':'left';}
  // 각인대(rune): 판서를 곁에 두고 카드를 새긴다
- const cmds=e.kind==='rune'&&!e.run?[['engrave',e.concept]]:e.kind==='lab'&&!e.run?[['lab',e.concept]]
+ const cmds=e.kind==='rune'&&!e.run?[['engrave',e.concept]]:e.kind==='lab'&&!e.run?[['lab',e.concept]]:e.kind==='observe'&&!e.run?[['observe',e.concept]]
   :e.run||(e.kind==='save'?[['save']]:e.text?[['msg',e.name||'',e.text]]:[]);
  const r=await RPG.run(e.once?[...cmds,['gone']]:cmds,{id:map.id+':'+e.id});
  if(r==='moved'||r==='over')return;
@@ -162,6 +162,10 @@ const noGlow=()=>{ctx.shadowBlur=0;};
 function motes(cx,cy,w,h,n,now,col){for(let i=0;i<n;i++){const t=((now/1600+i/n)%1),x=cx+Math.sin(i*2.4+now/700)*w*(.4+.6*((i*37)%10)/10),y=cy-t*h;ctx.globalAlpha=(1-t)*.9;ctx.fillStyle=col;ctx.fillRect(x-1,y-1,2,2);}ctx.globalAlpha=1;}
 // 노랑·검정 경고 줄무늬
 function hazard(x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle='#ffd23a';ctx.fillRect(x,y,w,h);ctx.fillStyle='#1a1a1a';for(let i=-h;i<w;i+=6){ctx.beginPath();ctx.moveTo(x+i,y+h);ctx.lineTo(x+i+3,y+h);ctx.lineTo(x+i+3+h,y);ctx.lineTo(x+i+h,y);ctx.closePath();ctx.fill();}ctx.restore();}
+// 관찰 지점: 바닥에서 반짝이는 점(아직 안 본 곳만 반짝, 본 곳은 작은 발자국 표시만)
+function drawObserve(e,now){const x=e.x*T+24,y=e.y*T+30,seen=records.observe?.[e.concept];
+ if(seen){ctx.fillStyle='rgba(214,234,255,.35)';ctx.fillRect(x-6,y-1,4,3);ctx.fillRect(x+2,y-4,4,3);return;}
+ const p=(Math.sin(now/260+e.x)+1)/2;ctx.fillStyle=`rgba(255,226,140,${.35+.5*p})`;ctx.beginPath();ctx.moveTo(x,y-10-p*3);ctx.lineTo(x+3,y-1);ctx.lineTo(x+12+p*2,y);ctx.lineTo(x+3,y+3);ctx.lineTo(x,y+11+p*2);ctx.lineTo(x-3,y+3);ctx.lineTo(x-12-p*2,y);ctx.lineTo(x-3,y-1);ctx.closePath();ctx.fill();}
 // 현장 장치(LAB) = 작업대 위 장치 — 장치 종류마다 위에 놓인 것이 다르다
 function drawLab(e,now){const x=e.x*T,y=e.y*T,cx=x+24,k=(window.LAB_GOALS||{})[e.concept]?.lab,done=records.lab?.[e.concept]?.done;
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,y+43,21,6,0,0,7);ctx.fill();
@@ -187,6 +191,7 @@ function drawEvent(e,now){
  const x=e.x*T,y=e.y*T;
  if(e.kind==='rune')return drawRune(e,now);
  if(e.kind==='lab')return drawLab(e,now);
+ if(e.kind==='observe')return drawObserve(e,now);
  if(e.kind==='npc')return person(x,y,e.color||'#4a6fa5',e.face||'down',(e.name||'?')[0],now,false);
  if(e.kind==='save'){const b=Math.sin(now/300)*3;ctx.fillStyle='rgba(80,200,255,.25)';ctx.beginPath();ctx.ellipse(x+24,y+40,15,5,0,0,7);ctx.fill();ctx.fillStyle='#5fd0ff';ctx.beginPath();ctx.moveTo(x+24,y+6+b);ctx.lineTo(x+36,y+22+b);ctx.lineTo(x+24,y+38+b);ctx.lineTo(x+12,y+22+b);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(x+21,y+14+b,4,10);return;}
  if(e.kind==='sign'){ctx.fillStyle='#7a5532';ctx.fillRect(x+21,y+22,6,22);ctx.fillStyle='#b48a56';ctx.fillRect(x+8,y+8,32,18);ctx.fillStyle='#5a3d22';ctx.fillRect(x+12,y+13,24,2);ctx.fillRect(x+12,y+18,18,2);return;}

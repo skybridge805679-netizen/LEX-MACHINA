@@ -209,6 +209,7 @@ function next(){const el=$('#bxNext');if(!el)return;const ph=B.phases[B.i];
  el.innerHTML=`<small>${ph.type==='spell'?'깰 수 있는 장벽':'지금 노릴 곳'}</small>${ws.map(([w,e])=>`<span style="${Elements.vars(e)}"><i>${knownElem(f)||ph.type==='spell'?Elements.get(e).hanja:'?'}</i>${esc(w)}</span>`).join('')}`;}
 function logDraw(){const el=$('#bxLog');if(!el)return;el.innerHTML=W.log.slice(-4).map((l,i,a)=>`<p class="${l.c||''}" style="opacity:${.45+.55*(i+1)/a.length}">${esc(l.t)}</p>`).join('');}
 // ── 명령 창: 지금 아군이 겨눈 적의 페이즈에 맞는 풀이 + 파티 행동
+function phaseConcept(){const ph=B?.phases?.[B.i];return (ph?.card&&cardBy(ph.card)?.concept)||B?.info?.concept||null;}
 function commands(){const ph=B.phases[B.i]||{},lock=B.info.locked,st=B.state,a=W.actor;
  const main={free:['cast','✦ 영창','공식 카드에 값을 넣어 조립·발동'],input:['attack','⚔ 공격','값과 단위로 직접 친다'],spell:['cast','✦ 영창','카드를 골라 술식을 조립'],ox:['judge','⚖ 판별','진술의 참·거짓을 가린다'],choice:['strike','✸ 일격','약점 하나를 찌른다']}[ph.type]||['attack','⚔ 공격',''];
  const list=[];if(allDown()&&W.foes.filter(f=>!f.dead).length)list.push(['allout','✦ 총공격','전부 쓰러졌다 — 다 함께 덮친다']);
@@ -217,6 +218,8 @@ function commands(){const ph=B.phases[B.i]||{},lock=B.info.locked,st=B.state,a=W
   if(writable().length)list.push(['write','✍ 자작 영창','외운 식을 직접 적는다']);
   if(nochOK())list.push(B.stage>=2||W.foes[W.target].down?['noch','✧ 무영창',W.foes[W.target].down?'넉다운 중 — 빗나가도 반격 없음':'답을 바로 계산해 일격']:['noch','✧ 무영창 도전','위험 ×2 · 성공하면 달인']);}
  if((ph.type==='choice'||ph.type==='free')&&!ph.final&&ph.ans)list.push(['noch','✧ 직격','답을 바로 계산해 적는다']);
+ // 기초 다지기 문(학습-장치-설계 ④): 보스의 같은 장벽에서 두 번 막히면 — 선수 개념 판서 + 연습 한 문제 뒤 그대로 복귀(차례 안 씀)
+ if(B.info.tier==='boss'&&B.phaseMiss>=2&&typeof Basics!=='undefined'&&phaseConcept())list.push(['basics','⇄ 기초 다지기','막힌 장벽의 바탕을 다지고 돌아온다(차례 안 씀)']);
  list.push(['guard','🛡 가드','이번 차례를 지켜 받는 피해 절반']);
  if(a?.id==='sangcheol'||!W.allies.some(x=>x.id==='sangcheol'&&!x.ko)){list.push(['scan','◎ 분석','오르페이아가 적을 분석(차례 안 씀)']);if(W.sync>=100)list.push(['burst','✧ 버스트','오르페이아가 한 수 보여 준다']);list.push(['flee','↩ 후퇴','도망친다']);}
  if(W.more&&W.allies.filter(x=>!x.ko&&x!==a).length)list.push(['pass','⇄ 인계','추가 행동을 다른 파티원에게']);
@@ -354,13 +357,14 @@ function whyWrong(v,w){
 // ── 행동
 function act(k){
  if(!W||!B||B.state!=='cmd')return;const ph=B.phases[B.i],a=W.actor;
- if(B.info.locked&&!['scan','flee','guard'].includes(k))return;
+ if(B.info.locked&&!['scan','flee','guard','basics'].includes(k))return;
  SFX.play('select');
  if(k==='flee'){for(const f of W.foes)if(f.pb.mistakes&&!f.solvedOnce)logAnswer(f.k,false,false);return finish('flee');}
  if(k==='scan')return scan();
  if(k==='burst')return burst();
  if(k==='guard'){a.guard=true;if(a.fx.guardHeal){const h=Math.round(a.maxHp*a.fx.guardHeal);a.hp=Math.min(a.maxHp,a.hp+h);floatParty(a,'+'+h);}W.log.push({t:`${a.name}: 가드`});floatParty(a,'GUARD');return endAction('guard');}
  if(k==='pass')return passTo();
+ if(k==='basics'){B.state='busy';draw();return Basics.open(phaseConcept()).then(r=>{if(!W||!B)return;B.state='cmd';if(r==='done'){B.phaseMiss=0;say('바탕을 다지고 왔어요. 장벽은 그대로예요 — 다시 가 봐요!','hit');}draw();});}
  if(k==='allout')return allOut();
  if(k==='attack'){if(ph.type==='spell'){return bounce();}B.state='attack';B.unit=ph.units?.length===1?ph.units[0]:null;return draw();}
  if(k==='cast')return openHand();
@@ -707,5 +711,5 @@ function keys(e){
  if(B.state==='judge'&&/^[oOxX]$/.test(e.key)){e.preventDefault();judge(/o/i.test(e.key));return;}
  if(RPG.isCancel(e)&&B.state!=='busy'){e.preventDefault();back();}
 }
-return {start,info,title,front,missing,build,glyph,_b:()=>B,_w:()=>W};
+return {start,info,title,front,missing,build,glyph,_b:()=>B,_w:()=>W,_redraw:()=>{if(W&&B)draw();}};
 })();

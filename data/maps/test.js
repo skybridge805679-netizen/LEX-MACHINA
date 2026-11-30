@@ -68,6 +68,8 @@ window.MAPS['test-house'] = { id: 'test-house', name: '연습장 마을 · 서�
     { id: 'lab1', kind: 'lab', x: 2, y: 6, concept: 'mass-weight' }, { id: 'lab2', kind: 'lab', x: 4, y: 6, concept: 'moment' },
     { id: 'lab3', kind: 'lab', x: 6, y: 6, concept: 'force-resolve' }, { id: 'lab4', kind: 'lab', x: 8, y: 6, concept: 'speed-accel' },
     { id: 'lab5', kind: 'lab', x: 2, y: 8, concept: 'stress' }, { id: 'lab6', kind: 'lab', x: 8, y: 8, concept: 'beam-reaction' },
+    // 현장 관찰 지점 셋(시험장)
+    { id: 'ob1', kind: 'observe', x: 4, y: 8, concept: 'circle' }, { id: 'ob2', kind: 'observe', x: 6, y: 8, concept: 'friction' }, { id: 'ob3', kind: 'observe', x: 7, y: 2, concept: 'log-exp' },
     { id: 'shelf', kind: 'sign', x: 3, y: 4, text: '「공학은 영창이다 — 맞는 식, 맞는 값, 맞는 단위.」 책등에 그렇게 적혀 있다.' },
     { id: 'out', kind: 'door', x: 5, y: 9, run: [['go', 'test-town', 4, 5, 'down']] },
   ],

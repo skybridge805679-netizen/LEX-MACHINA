@@ -364,6 +364,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
 }
 // ── LAB(현장 장치): 목표마다 장치가 있고, solve 값을 넣으면 목표가 이뤄지는지 다시 계산
 {
+  try { load('data/observe.js'); for (const [c, o] of Object.entries(W_.OBSERVES || {})) { const at = 'data/observe.js ' + c; if (!(W_.CONCEPTS || []).some(x => x.id === c)) E(at, '없는 개념'); if (!(o.lines || []).length || o.lines.length > 8) W(at, `장면 줄 수 ${o.lines?.length}`); if ((W_.STAIRS || {})[c]?.lab) W(at, `LAB(${W_.STAIRS[c].lab})이 있는 개념인데 관찰도 있다`); } } catch (e) { E('data/observe.js', '읽기 실패 ' + e.message); }
   try { load('data/labs.js'); const ctx = { window: {}, toast: () => {}, records: {}, esc: x => x, $: () => null }; vm.createContext(ctx);
     vm.runInContext(fs.readFileSync(rel('engine/lab.js'), 'utf8') + ';window.Lab=Lab;', ctx); const Lab = ctx.window.Lab;
     for (const [c, g] of Object.entries(W_.LAB_GOALS || {})) { const at = 'data/labs.js ' + c, kit = Lab.KIT[g.lab];
@@ -393,8 +394,8 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
   const CONCEPT_IDS = new Set((W_.CONCEPTS || []).map(c => c.id));
   const coreOf = id => { const cs = (W_.CARDS || []).filter(c => c.concept === id); const m = cs.filter(c => c.core); if (m.length) return m; const sp = cs.find(c => c.type === 'spell' || c.type === 'convert'); if (sp) return [sp]; const tn = cs.filter(c => c.type === 'truename'); return tn.length ? tn.slice(0, 3) : cs.slice(0, 1); };
   const condCheck = (cond, w) => { for (const tok of String(cond || '').trim().split(/\s+/).filter(Boolean)) for (let c of tok.split('|')) { if (c[0] === '!') c = c.slice(1);
-    const m = c.match(/^(engraved|hunt|lab):([\w-]+)(>=\d+)?$/); if (m) { if (!CONCEPT_IDS.has(m[2])) E(w, `조건 ${c}: 없는 개념 ${m[2]}`); else if (m[1] === 'engraved' && !coreOf(m[2]).length) E(w, `조건 ${c}: 새길 카드가 없는 개념`); continue; }
-    if (/^(engraved|hunt|lab):/.test(c)) E(w, `조건 글을 읽을 수 없다 ${c}`);
+    const m = c.match(/^(engraved|hunt|lab|seen):([\w-]+)(>=\d+)?$/); if (m) { if (!CONCEPT_IDS.has(m[2])) E(w, `조건 ${c}: 없는 개념 ${m[2]}`); else if (m[1] === 'engraved' && !coreOf(m[2]).length) E(w, `조건 ${c}: 새길 카드가 없는 개념`); continue; }
+    if (/^(engraved|hunt|lab|seen):/.test(c)) E(w, `조건 글을 읽을 수 없다 ${c}`);
     if (c.startsWith('beat:') && !QKEYS.has(c.slice(5))) E(w, `조건 ${c}: 없는 문항`);
     if (c.startsWith('card:') && !CARD_IDS.has(c.slice(5))) E(w, `조건 ${c}: 없는 카드`); } };
   const cmds = (list, at) => { for (const c of list || []) { const [op, ...a] = c; const w = `${at} [${op}]`;
@@ -407,6 +408,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'item') { if (!(W_.EQUIP || {})[a[0]]) E(w, `없는 장비 ${a[0]}`); }
     else if (op === 'stat') { if (!['calc','prec','nerve','craft','talk'].includes(a[0])) E(w, `없는 능력치 ${a[0]}`); }
     else if (op === 'card') { if (a[0] !== '*' && !CARD_IDS.has(a[0])) E(w, `없는 카드 ${a[0]}`); }
+    else if (op === 'observe') { if (!(W_.OBSERVES || {})[a[0]]) E(w, `관찰 거리가 없는 개념 ${a[0]}`); cmds(a[1], w); }
     else if (op === 'lab') { if (!(W_.LAB_GOALS || {})[a[0]]) E(w, `현장 장치 목표가 없는 개념 ${a[0]}`); cmds(a[1], w); }
     else if (op === 'note' || op === 'loot') { if (!CONCEPT_IDS.has(a[0])) E(w, `없는 개념 ${a[0]}`); }
     else if (op === 'engrave') { if (!CONCEPT_IDS.has(a[0])) E(w, `없는 개념 ${a[0]}`); else if (!coreOf(a[0]).length) E(w, `${a[0]}에 새길 카드가 없다`); cmds(a[1], w); }
@@ -423,8 +425,9 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     if (mp.bgm && !BGMS.has(mp.bgm)) W(at, `없는 곡 ${mp.bgm}`);
     const seen = new Set();
     for (const e of mp.events || []) { const ea = `${at} 이벤트 ${e.id}`; if (seen.has(e.id)) E(ea, 'id 겹침'); seen.add(e.id);
-      if (!['npc', 'sign', 'save', 'chest', 'door', 'trigger', 'rune', 'lab'].includes(e.kind)) E(ea, `모르는 종류 ${e.kind}`);
+      if (!['npc', 'sign', 'save', 'chest', 'door', 'trigger', 'rune', 'lab', 'observe'].includes(e.kind)) E(ea, `모르는 종류 ${e.kind}`);
       condCheck(e.cond, ea);
+      if (e.kind === 'observe' && !e.run && !(W_.OBSERVES || {})[e.concept]) E(ea, `관찰 거리가 없는 개념 ${e.concept}`);
       if (e.kind === 'lab' && !e.run && !(W_.LAB_GOALS || {})[e.concept]) E(ea, `현장 장치 목표가 없는 개념 ${e.concept}`);
       if (e.kind === 'rune' && !e.run) { if (!CONCEPT_IDS.has(e.concept)) E(ea, `각인대 개념이 없다 ${e.concept}`); else if (!coreOf(e.concept).length) E(ea, `${e.concept}에 새길 카드가 없다`); }
       if (e.y < 0 || e.y >= mp.tiles.length || e.x < 0 || e.x >= w) E(ea, '맵 밖');

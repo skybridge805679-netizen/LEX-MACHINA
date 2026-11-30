@@ -32,7 +32,7 @@ const state=()=>G;
 function flag(k){return G?.flags[k]||0;}
 function setFlag(k,v){G.flags[k]=v;}
 // 조건 글: 'flag', 'flag>=2', '!flag', 'card:sp-hoop', 'beat:2024-1-1' — 공백으로 이으면 모두 참이어야 한다
-// 학습 장치(학습-장치-설계 ③ 문 조건): 'engraved:개념'(그 개념의 새길 카드를 각인) 'hunt:개념>=n'(그 종족 잡몹을 n마리) 'lab:개념'(LAB 목표 달성)
+// 학습 장치(학습-장치-설계 ③ 문 조건): 'engraved:개념'(그 개념의 새길 카드를 각인) 'hunt:개념>=n'(그 종족 잡몹을 n마리) 'lab:개념'(LAB 목표 달성) 'seen:개념'(현장 관찰)
 //  'quest:id'(의뢰 완료) 'item:id'(가방에 있음) · 「하나라도」는 |로 잇는다: 'hunt:stress>=3|item:key'
 function test(cond){if(!cond)return true;return String(cond).trim().split(/\s+/).every(c=>{
  if(c.includes('|'))return c.split('|').some(x=>test(x));
@@ -40,6 +40,7 @@ function test(cond){if(!cond)return true;return String(cond).trim().split(/\s+/)
  if(c.startsWith('engraved:'))return typeof Engrave!=='undefined'&&Engrave.done(c.slice(9));
  if(c.startsWith('hunt:')){const m=c.slice(5).match(/^([\w-]+)(?:>=(\d+))?$/);return !!m&&(G.hunt?.[m[1]]||0)>=+(m[2]||1);}
  if(c.startsWith('lab:'))return !!records.lab?.[c.slice(4)]?.done;
+ if(c.startsWith('seen:'))return !!records.observe?.[c.slice(5)];
  if(c.startsWith('quest:'))return !!G.quests?.[c.slice(6)];
  if(c.startsWith('item:'))return (G.items?.[c.slice(5)]||0)>0;
  if(c.startsWith('card:'))return G.cards.includes(c.slice(5));
@@ -134,6 +135,7 @@ async function run(cmds,ctx={}){
    case 'shop':await Shop.open(a[0]);break;
    case 'stat':{const S=G.stats||(G.stats={});S[a[0]]=(S[a[0]]||0)+(a[1]??1);break;}
    case 'note':await Board.open(a[0]);break;
+   case 'observe':{const r=await Observe.open(a[0]);if(r==='done'){const x=await run(a[1],ctx);if(x)return x;}break;}
    case 'lab':{const r=await Lab.open(a[0]);if(r==='done'){const x=await run(a[1],ctx);if(x)return x;}break;}
    case 'engrave':{const r=await Engrave.open(a[0]);if(r==='done'){const x=await run(a[1],ctx);if(x)return x;}break;}
    case 'quest':{(G.quests||(G.quests={}))[a[0]]=1;break;}

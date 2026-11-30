@@ -183,6 +183,31 @@ const S = {
     if (!(await p.evaluate(() => records.lab.stress.calc))) throw new Error('★ 기록이 안 남음');
     await p.evaluate(() => Field.go('test-house', 5, 7, 'up')); await wait(800); await shot('field');
   },
+  // 현장 관찰: 카메라 분석 → 도식 + 장면 → 현상 기록
+  async observe(p, shot) {
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(500);
+    await p.evaluate(() => { window._or = null; Observe.open('friction').then(r => window._or = r); }); await wait(700); await shot('scan'); await wait(1400);
+    for (let i = 0; i < 8 && (await p.evaluate(() => !!Observe._o())); i++) { if (i === 1) await shot('rec'); await p.evaluate(() => document.querySelector('[data-next],[data-end]')?.click()); await wait(350); }
+    if (await p.evaluate(() => window._or) !== 'done' || !(await p.evaluate(() => RPG.test('seen:friction')))) throw new Error('현상 기록이 안 남음');
+    await p.evaluate(() => Field.go('test-house', 5, 7, 'up')); await wait(800); await shot('field');
+  },
+  // 기초 다지기 문: 보스 장벽에서 두 번 막힘 → 명령 → 막힌 곳 고르기 → 판서 → 연습 한 문제 → 전투 그대로 복귀
+  async basics(p, shot) {
+    await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('2025-3-18', { arena: true }).then(r => window._r = r); }); await wait(1800);
+    for (let i = 0; i < 20 && !(await p.evaluate(() => Battle._b()?.state === 'cmd')); i++) await wait(400);
+    const before = await p.evaluate(() => { const B = Battle._b(); B.phaseMiss = 2; Battle._redraw(); return { i: B.i, hp: Battle._w().foes[0].hp }; }); await wait(300);
+    if (!(await p.evaluate(() => !!document.querySelector('[data-cmd="basics"]')))) throw new Error('두 번 막혔는데 기초 다지기 명령이 없음');
+    await shot('cmd');
+    await p.evaluate(() => document.querySelector('[data-cmd="basics"]').click()); await wait(500); await shot('pick');
+    await p.evaluate(() => [...document.querySelectorAll('.bs-it')].find(b => b.textContent.includes('지금 개념')).click()); await wait(600);
+    await p.evaluate(() => document.querySelector('.bo-full [data-x]').click()); await wait(500);
+    const v = await p.evaluate(() => Basics._cur()?.val); if (!isFinite(v)) throw new Error('연습 문제가 안 뜸');
+    await p.fill('#bsIn', String(+v.toPrecision(6))); await p.evaluate(() => document.querySelector('.bs-win [data-ok]').click()); await wait(300); await shot('practice');
+    await p.evaluate(() => document.querySelector('.bs-win [data-back]').click()); await wait(600);
+    const after = await p.evaluate(() => { const B = Battle._b(); return { i: B.i, hp: Battle._w().foes[0].hp, st: B.state, miss: B.phaseMiss }; });
+    if (after.i !== before.i || after.hp !== before.hp || after.st !== 'cmd' || after.miss !== 0) throw new Error('전투가 그대로 이어지지 않음 ' + JSON.stringify([before, after]));
+    await shot('back');
+  },
   async duel(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Duel.start('c09', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('hub');
     for (let n = 0; n < 12; n++) {
