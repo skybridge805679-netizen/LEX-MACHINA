@@ -31,10 +31,10 @@ const Quiz=(()=>{
  function select(arg){
   const toks=String(arg||'').trim().split(/\s+/).filter(Boolean),keys=toks.filter(isQKey),opt=Object.fromEntries(toks.filter(t=>t.includes('=')).map(t=>t.split('=')));
   if(keys.length)return keys.map(k=>QBY[k]).filter(Boolean);
-  let pool=QS.filter(real);
+  let pool=QS.filter(q=>real(q)&&!q.x);   // x = 검증에서 결함으로 뺀 문항(tools/qfix.json). 회차 통째 풀기에만 나온다
   if(opt.s)pool=pool.filter(q=>q.s===+opt.s);
   if(opt.kind)pool=pool.filter(q=>q.kind===opt.kind);
-  if(opt.round)return pool.filter(q=>q.r===opt.round).sort((a,b)=>a.n-b.n).slice(0,+opt.n||100);
+  if(opt.round)return QS.filter(q=>q.r===opt.round).sort((a,b)=>a.n-b.n).slice(0,+opt.n||100);
   return choose(pool,+opt.n||1);
  }
  // ── 실행
@@ -92,7 +92,7 @@ const Quiz=(()=>{
   const pre=R.done?'':preNote(ex),left=!fig.src;
   if(!left)note+=pre;
   const ori=R.done?say('right',R.firstOk?pick(LINES.right):'이번엔 맞혔어요. 첫 시도 점수는 다음에 꼭 가져가요!'):last?say('wrong',R.line||(R.line=pick(LINES.wrong))):say('open',R.open||(R.open=records.preNote===false?pick(LINES.solo):real(q)?pick(LINES.open):pick(LINES.drill)));
-  R.el.innerHTML=`<div class="qz-panel"><header class="qz-head"><span class="qz-no">${real(q)?q.n:'練'}.</span><span class="chip">${esc(q.subj)}</span>${R.done&&q.t?`<span class="chip gold">${esc(q.t)}</span>`:''}<span class="qz-meta">${headMeta(q)} · ${R.i+1}/${R.list.length}</span>${R.title?`<span class="qz-meta">${esc(R.title)}</span>`:''}<button class="quiet qz-exit" data-exit>그만</button></header>
+  R.el.innerHTML=`<div class="qz-panel"><header class="qz-head"><span class="qz-no">${real(q)?q.n:'練'}.</span><span class="chip">${esc(q.subj)}</span>${R.done&&q.t?`<span class="chip gold">${esc(q.t)}</span>`:''}${q.x?'<span class="chip" title="조건 부족이나 복수 정답으로 문항에 결함이 있어요. 풀고 나서 해설의 주의를 꼭 읽어 주세요.">⚠ 결함 문항</span>':''}<span class="qz-meta">${headMeta(q)} · ${R.i+1}/${R.list.length}</span>${R.title?`<span class="qz-meta">${esc(R.title)}</span>`:''}<button class="quiet qz-exit" data-exit>그만</button></header>
    <div class="qz-body"><div class="qz-left"><h2 class="qz-q">${esc(q.q)}</h2>${figure(q)}${left?pre:''}</div><div class="qz-right"><div class="qz-choices">${choiceHtml(q)}</div>${ori}${note}${R.done?`<button class="primary qz-next" data-next>${R.i+1<R.list.length?'다음 문제 ▶':'결과 보기 ▶'}</button>`:''}</div></div></div>`;
   R.el.querySelectorAll('[data-c]').forEach(b=>b.onclick=e=>{e.stopPropagation();answer(+b.dataset.c);});
   R.el.querySelector('[data-next]')?.addEventListener('click',e=>{e.stopPropagation();next();});

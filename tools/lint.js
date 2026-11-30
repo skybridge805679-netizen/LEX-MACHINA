@@ -56,7 +56,7 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
   for (const q of QS) { const k = `${q.r}-${q.n}`;
     if (seen.has(k)) E('data', `문항 키 중복 ${k}`); seen.add(k);
     if (!Array.isArray(q.ch) || !(q.a >= 1 && q.a <= q.ch.length)) E(k, `정답 번호 ${q.a}가 보기 범위 밖`);
-    if (q.audit) W(k, `레퍼런스가 정답을 의심한 기출(${q.audit}) — 이야기에 쓰기 전에 직접 풀어 확인`);
+    if (q.audit) W(k, `레퍼런스가 정답을 의심했는데 아직 검증 안 한 기출(${q.audit}) — 직접 풀어 tools/qfix.json에 결과를 적을 것`);
     if (q.r !== '연습') continue;
     if (!q.part || !q.unit || !q.step) E(k, '연습 문제에 part·unit·step이 없다');
     if (q.unit && !CID.has(q.unit)) E(k, `없는 개념 ${q.unit}`);
@@ -90,7 +90,8 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
   const used = new Map();
   for (const [c, p] of Object.entries((W_.PLAN || {}).concepts || {})) { if (!CID.has(c)) E('data/plan.js', `없는 개념 ${c}`);
     for (const k of [p.split, ...(p.real || []), ...(p.review || []).map(x => x[0]), ...(p.spare || [])].filter(Boolean)) { if (used.has(k)) E('data/plan.js', `${k}가 ${used.get(k)}와 ${c}에 두 번 배정`); used.set(k, c); if (W_.QMAP && W_.QMAP[k] !== c) E('data/plan.js', `${k}의 개념이 qmap(${W_.QMAP[k]})과 다르다(${c})`); } }
-  if (W_.PLAN && (W_.QMAP && Object.keys(W_.QMAP).length) && used.size + 180 !== Object.keys(W_.QMAP).length) W('data/plan.js', `배정 ${used.size} + 예약 180 ≠ 문항 ${Object.keys(W_.QMAP).length} → python3 tools/plan_stairs.py`);
+  for (const k of (W_.PLAN || {}).excluded || []) if (used.has(k)) E('data/plan.js', `결함으로 뺀 ${k}가 배정됐다`);
+  if (W_.PLAN && (W_.QMAP && Object.keys(W_.QMAP).length) && used.size + 180 + ((W_.PLAN || {}).excluded || []).length !== Object.keys(W_.QMAP).length) W('data/plan.js', `배정 ${used.size} + 예약 180 ≠ 문항 ${Object.keys(W_.QMAP).length} → python3 tools/plan_stairs.py`);
   for (const n of W_.CORE_NOTES || []) for (const m of n.match || []) if (!CID.has(m) && !seen.has(m)) W('data/core-notes', `${n.id}의 match ${m}이(가) 개념 id도 문항 키도 아니다`);
   for (const [k, f] of Object.entries(W_.QUESTION_FIGURES || {})) for (const src of [f.src, f.exp, ...(f.choices || []).map(c => c.src)].filter(Boolean)) if (!fs.existsSync(rel(src))) E('data/figures.js', `${k} 그림 파일 없음 ${src}`);
 }
@@ -139,7 +140,7 @@ for (const c of chapters) {
       case 'if': need(o.label, o.at); break;
       case 'choice': if (!o.opts.length) E(o.at, '선택지가 비었다'); o.opts.forEach(x => { need(x.label, x.at); if (x.set && !/^(\s*\w+\s*[+\-=]\s*-?\d+\s*,?)+$/.test(x.set)) W(x.at, `선택지 플래그 형식 {${x.set}}`); }); break;
       case 'top': o.flags.forEach(f => need(o.prefix + f, o.at)); break;
-      case 'quiz': for (const k of o.arg.split(/\s+/).filter(Boolean)) { if (!QKEYS.has(k)) E(o.at, `없는 문항 ${k}`); if (quizSeen.has(k)) E(o.at, `문항 ${k} 두 번 출제(먼저: ${quizSeen.get(k)})`); else quizSeen.set(k, o.at); } break;
+      case 'quiz': for (const k of o.arg.split(/\s+/).filter(Boolean)) { if (!QKEYS.has(k)) E(o.at, `없는 문항 ${k}`); if ((W_.QS || []).some(q => `${q.r}-${q.n}` === k && q.x)) E(o.at, `검증에서 결함으로 뺀 문항 ${k}(tools/qfix.json)`); if (quizSeen.has(k)) E(o.at, `문항 ${k} 두 번 출제(먼저: ${quizSeen.get(k)})`); else quizSeen.set(k, o.at); } break;
       case 'bg': { const [a, b] = o.arg.split('|').map(x => x.trim()); if (a === 'off') break;
         if (!ASSETS.has(a)) { if (b && ASSETS.has(b)) W(o.at, `아직 없는 그림 ${a} → 대체 ${b}`); else E(o.at, `없는 배경 ${a}${b ? ' (대체 ' + b + '도 없음)' : ''}`); } break; }
       case 'cutin': { const a = o.arg.trim(); if (a === 'off') break; const ks = CUTIN_ALL[a] || (CUTIN[a] ? [CUTIN[a]()] : [a]); ks.forEach(k => { if (!ASSETS.has(k)) E(o.at, `없는 컷인 그림 ${k}`); }); break; }

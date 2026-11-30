@@ -13,6 +13,7 @@
   · 복습: 남은 것을 그 개념 마디 뒤 +1·+3·+7 마디의 복습 칸에 1문항씩(간격 반복). 마지막 마디를 넘으면 2부 약점 보충으로.
   · 나머지: 「문제 풀기」·2부 약점 보충 풀.
   · 한 문항은 어디에도 한 번만 들어간다.
+  · 검증에서 결함으로 뺀 문항(data/qs.js의 x:1, tools/qfix.json status excluded)은 배정하지 않는다.
 """
 import json, os, re
 from collections import defaultdict
@@ -48,6 +49,11 @@ def difficulty():
     return d
 
 
+def excluded():
+    q = json.load(open(os.path.join(ROOT, 'tools', 'qfix.json'), encoding='utf-8'))
+    return {k for k, v in q.items() if not k.startswith('_') and v.get('status') == 'excluded'}
+
+
 def reserved(k):
     return k.startswith(RESERVED_ROUND + '-') or (k[0] == 'P' and k[1:].split('-')[0] in RESERVED_SETS)
 
@@ -62,9 +68,9 @@ def main():
     cs, parts = concepts()
     order = sorted(parts, key=lambda p: [int(x) for x in p.split('-')])
     qm, diff = qmap(), difficulty()
-    pool = defaultdict(list)
+    pool, ex = defaultdict(list), excluded()
     for k, c in qm.items():
-        if not reserved(k): pool[c].append(k)
+        if not reserved(k) and k not in ex: pool[c].append(k)
     plan, review_slots, spare = {}, defaultdict(list), []
     for c in cs:
         ks = pool.get(c['id'], [])
@@ -94,7 +100,7 @@ def main():
             k = rest.pop(0); rev.append([k, at]); review_slots[at].append(k)
         spare += rest
         plan[c['id']] = {'split': split, 'real': real, 'review': rev, 'spare': rest}
-    out = {'reserved': {'engineer': RESERVED_ROUND, 'public': sorted('P' + s for s in RESERVED_SETS)}, 'concepts': plan}
+    out = {'reserved': {'engineer': RESERVED_ROUND, 'public': sorted('P' + s for s in RESERVED_SETS)}, 'excluded': sorted(ex), 'concepts': plan}
     open(os.path.join(ROOT, 'data', 'plan.js'), 'w', encoding='utf-8').write(
         '// 자동 생성: python3 tools/plan_stairs.py — 개념마다 계단 5단(split)·6단(real)·복습(review: [문항, 나오는 마디])·남은 풀(spare).\n'
         '// 2부 예약: 기사 ' + RESERVED_ROUND + '회 100문항, 공기업 P13·P14(서울교통공사 실제 80문항).\nwindow.PLAN=' +
@@ -120,7 +126,7 @@ def main():
             if pl['spare']: L.append(f"- 남은 풀 {len(pl['spare'])}")
             L.append('')
             tot['split'] += bool(pl['split']); tot['real'] += len(pl['real']); tot['review'] += len(pl['review']); tot['spare'] += len(pl['spare'])
-    L[6:6] = [f"- 배정: 5단 분해 {tot['split']} · 6단 실전 {tot['real']} · 복습 {tot['review']} · 남은 풀 {tot['spare']} (합 {sum(tot.values())} = 1,210 − 예약 180)", '']
+    L[6:6] = [f"- 배정: 5단 분해 {tot['split']} · 6단 실전 {tot['real']} · 복습 {tot['review']} · 남은 풀 {tot['spare']} (합 {sum(tot.values())} = 1,210 − 예약 180 − 결함 제외 {len(ex)}: {' '.join(sorted(ex))})", '']
     open(os.path.join(ROOT, 'docs', '계단표.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     print(dict(tot), '합', sum(tot.values()))
 
