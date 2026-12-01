@@ -81,7 +81,9 @@ function loadSnap(s){if(!s)return toast('불러올 기록이 없어요.');G=JSON
 function enterPlace(){if(G.dungeon&&typeof Dungeon!=='undefined'&&Dungeon.resume())return;if(G.map)Field.enter();else World.enter();}   // 던전 쉼터에서 남긴 세이브면 그 지도로
 
 // ── 시작·이어하기·게임 오버
-function newGame(){G=fresh();savePoint('처음');enterPlace();}
+function newGame(){G=fresh();savePoint('처음');enterPlace();}   // 엔진 시험장(맵)에서 시작 — 타이틀 「엔진 시험장」·연기 시험
+// 새 모험: 진행 상태를 새로 만들고 이야기 첫 장(VN)부터. 이야기 맵이 생기면 장 사이에 맵으로 넘긴다
+function newStory(){G=fresh();stopAll();scene='vn';VN.start();}
 function hasSave(){return !!meta.point||SLOTS.some(s=>meta.slots[s]);}
 function continueGame(){const all=[meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time);loadSnap(all[0]);}
 function gameOver(){
@@ -198,6 +200,6 @@ function loadSlot(id){loadSnap(id==='point'?meta.point:meta.slots[id]);}
 function lastSave(){return [meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time)[0]||null;}
 function lastPoint(){return meta.point?.label||'';}
 
-return {hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
+return {newStory,hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
  get scene(){return scene;},set scene(v){scene=v;},get handler(){return handler;},set handler(v){handler=v;},held,isOk,isCancel,layer,HP_MAX,fill};
 })();

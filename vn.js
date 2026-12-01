@@ -864,6 +864,7 @@ const SIDE_MENU=[
 function sideOpen(id){return SIDE_MENU.filter(x=>byId[x.id]&&x.open()&&(!id||x.id===id));}
 // 타이틀: RPG 타이틀(engine/title.js)로. {legacy:true}면 옛 VN 타이틀(기록실 — 스토리 확정 전 VN 시험본).
 function title(o){
+ if(S&&!sceneCb&&!S.replay&&!curCh()?.side)autosave('타이틀로 나감');   // 이야기 도중 타이틀로 나가면 그 자리를 남겨 「이어하기」가 받는다
  if(typeof RPG!=='undefined'){RPG.scene=null;RPG.handler=null;Field.stop();}
  BGM.play('bgm_title');stopAuto();clearTimeout(typing?.t);typing=null;busy=false;skip=false;auto=false;S=null;sceneCb=null;Quiz.close();closeDialogs();document.body.classList.add('vn-mode');
  if(typeof Title!=='undefined'&&!o?.legacy)return Title.show();
@@ -871,9 +872,9 @@ function title(o){
  const art='cg_title_mech';   // 기계공학판 타이틀 그림이 아직 없으면 아래 onerror가 배경 + 스탠딩으로 바꾼다
  $('#main').innerHTML=`<section class="vn-title"><img class="vn-title-bg vn-title-art" src="${asset(art+'.webp')}" alt=""><img class="vn-emblem-title" src="${asset('emblem_gold.webp')}" alt=""><img class="vn-title-chr" src="${asset('st_orpheia_smile.webp')}" alt=""><div class="vn-title-body"><img class="vn-crest" src="${asset('emblem_gold.webp')}" alt="오르페이아의 문장"><small>機械工學 · 일반기계기사 필기</small><h1><span class="vn-title-brush">공학</span>오르페이아<span>마력 0의 지구인, 공학으로 살아남기</span></h1><span class="vn-seal big">電脳<br>侍女</span>
  <p class="vn-title-sub">기사 기출 ${st.total}문항 · 연습 문제 ${st.drills}문항 · 풀어 본 기출 ${st.seen} · 최근 정답 ${st.right}</p>
- <div class="vn-title-menu"><button class="primary" data-t="new">처음부터</button><button data-t="continue" ${cont?'':'disabled'}>이어하기</button><button data-t="load" ${cont?'':'disabled'}>💾 불러오기</button><button data-t="rpg">🗺 모험 · 맵 탐험(시험장)</button><button data-t="notebook">📐 공학 노트</button><button data-t="chsel">📖 장 선택</button>${sideOpen().map(x=>`<button data-t="side" data-s="${x.id}">${x.icon} 외전 · ${esc(byId[x.id].subtitle)}</button>`).join('')}<button data-t="gal">🎞 갤러리 · CG·음악·엔딩</button>${profileOpen()?'<button data-t="prof">👤 인물 프로필</button>':''}<button data-t="config">설정</button></div>
- <p class="vn-title-note">기초부터 한 계단씩 — 느끼고, 말로 알고, 식을 읽고, 풀어 봐요.</p></div></section>`;
- const go={new:()=>{if(Object.keys(meta.saves).length&&!confirm('처음부터 시작할까요? 기존 세이브는 남아 있어요.'))return;reach(chapters[0].id);S=fresh(chapters[0].id);log=[];shell();paint();step();},continue:()=>loadFrom(cont),drill:()=>Quiz.lobby(title),rpg:()=>{if(RPG.hasSave()&&confirm('모험을 이어서 할까요?\n(취소 = 처음부터 새로)'))RPG.continueGame();else RPG.newGame();},notebook,config,gallery:mukGallery,gal:()=>gallery(),prof:()=>profiles(),mini:()=>window.MiniGame?.open(),chsel:chapterSelect,load:()=>slots('load',true),side:id=>{S=fresh(id||'sp_aunt');log=[];shell();paint();step();}};
+ <div class="vn-title-menu"><button class="primary" data-t="back">◀ 타이틀로</button><button data-t="chsel">📖 장 다시 보기</button><button data-t="notebook">📐 공학 노트</button>${sideOpen().map(x=>`<button data-t="side" data-s="${x.id}">${x.icon} 외전 · ${esc(byId[x.id].subtitle)}</button>`).join('')}<button data-t="gal">🎞 갤러리 · CG·음악·엔딩</button>${profileOpen()?'<button data-t="prof">👤 인물 프로필</button>':''}<button data-t="config">설정</button></div>
+ <p class="vn-title-note">기록실 — 지나온 장과 그림, 노트를 다시 보는 곳이에요. 모험은 타이틀의 「새 모험」에서.</p></div></section>`;
+ const go={back:()=>title(),new:()=>{if(Object.keys(meta.saves).length&&!confirm('처음부터 시작할까요? 기존 세이브는 남아 있어요.'))return;reach(chapters[0].id);S=fresh(chapters[0].id);log=[];shell();paint();step();},continue:()=>loadFrom(cont),drill:()=>Quiz.lobby(title),rpg:()=>{if(RPG.hasSave()&&confirm('모험을 이어서 할까요?\n(취소 = 처음부터 새로)'))RPG.continueGame();else RPG.newGame();},notebook,config,gallery:mukGallery,gal:()=>gallery(),prof:()=>profiles(),mini:()=>window.MiniGame?.open(),chsel:chapterSelect,load:()=>slots('load',true),side:id=>{S=fresh(id||'sp_aunt');log=[];shell();paint();step();}};
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go[b.dataset.t](b.dataset.s));
  // 타이틀 일러스트: 있으면 그 그림을 크게 깔고 스탠딩은 숨긴다. 엔딩을 본 뒤에는 새벽 작업실 그림, 없으면 기본 그림 → 연표 터널 배경 + 스탠딩.
  const bg=$('.vn-title-art'),sec=$('.vn-title');
@@ -894,5 +895,8 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{if(e.key==='Control'&&skip){skip=false;if($('#vn'))paint();}});
 
-return {scene,defScene,_s:()=>S,_b:()=>({busy,typing:!!typing,hidden,auto,skip}),openSheets,flag:k=>S?.flags?.[k],chapter,title,splash,_pick:null,chapters,_dev:(id,pc)=>{S=fresh(id);if(pc!=null)S.pc=pc;log=[];shell();paint();step();}};
+// 「새 모험」(engine/title.js → RPG.newStory): 첫 장부터 / 「이어하기」: VN 자동 저장에서
+function start(){reach(chapters[0].id);S=fresh(chapters[0].id);log=[];autosave('처음');shell();paint();step();}
+function resume(){const c=latest();if(!c)return false;loadFrom(c);return true;}
+return {start,resume,hasSave:()=>!!latest(),lastTime:()=>meta.saves[latest()]?.time||0,scene,defScene,_s:()=>S,_b:()=>({busy,typing:!!typing,hidden,auto,skip}),openSheets,flag:k=>S?.flags?.[k],chapter,title,splash,_pick:null,chapters,_dev:(id,pc)=>{S=fresh(id);if(pc!=null)S.pc=pc;log=[];shell();paint();step();}};
 })();

@@ -1,5 +1,5 @@
 'use strict';
-// 타이틀 — RPG 첫 화면: 새 모험 · 이어하기 · 불러오기 · 훈련장 · 도감 · 설정 · 기록실(스토리 확정 전 VN 시험본)
+// 타이틀 — RPG 첫 화면: 새 모험(이야기 첫 장부터) · 이어하기 · 불러오기 · 훈련장 · 도감 · 설정 · 기록실(지나온 장·노트·그림 다시 보기) · 엔진 시험장(개발용)
 //  모양(2026.11.30 주인님 지정): 왼쪽 위 로고 + 그 아래 상자 없는 세로 메뉴(◆ 커서, 왼쪽 룬 레일) · 오른쪽은 타이틀 일러스트 자리.
 //   - 일러스트 assets/cg_title_mech.webp(새로 뽑을 예정)가 있으면 화면 전체에 깔고 왼쪽을 어둡게 덮어 글자를 살린다(.has-art).
 //   - 없으면 오른쪽에 술식진이 그 자리를 채운다. 기존 오르페이아 스탠딩은 쓰지 않는다.
@@ -11,12 +11,13 @@ const SUBJ=['기초','재료역학','기계열역학','기계유체역학','기�
 const FORMULAS=['τ = T / Zp','σ = pd / 2t','Q = A·V','η = 1 − T_L/T_H','P = T·ω','δ = PL / AE','Re = ρVD / μ','pv = RT','M = σ·Z','h = v² / 2g','F = m·a','W = ∫p dV'];
 const items=()=>[
  {k:'new',t:'새 모험',e:'NEW GAME',g:'✦',d:'폰 하나 들고, 마력 0으로 이세계에 떨어진다'},
- {k:'cont',t:'이어하기',e:'CONTINUE',g:'⟳',d:'가장 최근 기록에서 다시',off:!RPG.hasSave()},
+ {k:'cont',t:'이어하기',e:'CONTINUE',g:'⟳',d:'가장 최근 기록에서 다시',off:!RPG.hasSave()&&!VN.hasSave()},
  {k:'load',t:'불러오기',e:'LOAD',g:'▤',d:'세이브 포인트·슬롯 고르기',off:!RPG.hasSave()},
  {k:'arena',t:'훈련장',e:'ARENA',g:'⚔',d:'종족을 골라 문제 몬스터와 대전'},
  {k:'dex',t:'몬스터 도감',e:'BESTIARY',g:'◈',d:'만난 종족과 쓰러뜨린 기록'},
  {k:'cfg',t:'설정',e:'CONFIG',g:'⚙',d:'소리·대사 속도'},
- {k:'lab',t:'기록실',e:'ARCHIVE',g:'✎',d:'스토리 확정 전 VN 시험본'},
+ {k:'lab',t:'기록실',e:'ARCHIVE',g:'✎',d:'지나온 장·노트·그림 다시 보기'},
+ {k:'test',t:'엔진 시험장',e:'TEST FIELD',g:'⚙',d:'맵·전투 장치를 돌려 보는 개발용 마을'},
 ];
 const ART='cg_title_mech';
 function show(){
@@ -53,8 +54,10 @@ function keys(e){
  RPG.held.clear();
 }
 function go(k){SFX.play('confirm');
- if(k==='new'){if(RPG.hasSave()&&!confirm('새 모험을 시작할까요? 세이브 슬롯은 그대로 남아요.'))return;return RPG.newGame();}
- if(k==='cont')return RPG.continueGame();
+ if(k==='new')return RPG.newStory();
+ if(k==='test')return RPG.newGame();
+ // 이어하기: 이야기(VN 자동 저장)와 맵 세이브 중 더 최근 것 — 이야기 맵이 생기면 세이브를 하나로 모은다
+ if(k==='cont'){const v=VN.hasSave(),r=RPG.lastSave();if(v&&(!r||!RPG.hasSave()||VN.lastTime()>=r.time))return VN.resume();return RPG.continueGame();}
  if(k==='load')return sub('세이브 불러오기',slotsHtml(),wireSlots);
  if(k==='arena')return arena();
  if(k==='dex')return sub('몬스터 도감',dexHtml(),null);

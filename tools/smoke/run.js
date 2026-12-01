@@ -229,6 +229,27 @@ const S = {
     if (!(await p.evaluate(() => !!Battle._w()))) throw new Error('다시 도전 전투가 안 열림');
     await winBattle(p); await wait(800); if (!(await p.evaluate(() => !!document.querySelector('#vn')))) throw new Error('다시 이긴 뒤 VN으로 안 돌아옴');
   },
+  // 타이틀 흐름: 새 모험 = 이야기 첫 장(VN, 진짜 진행 상태) · 타이틀로 → 이어하기 = 이야기로 · 기록실 = 다시 보기만 · 엔진 시험장 = 맵
+  async title(p, shot) {
+    const menu = () => p.evaluate(() => [...document.querySelectorAll('#ttMenu [data-k]')].map(b => b.dataset.k + (b.disabled ? '-' : '')).join(','));
+    await p.evaluate(() => { localStorage.clear(); location.reload(); }); await wait(1500); await p.mouse.click(800, 450); await wait(1200);
+    const m0 = await menu(); if (!m0.includes('new') || !m0.includes('cont-') || !m0.includes('test')) throw new Error('첫 타이틀 메뉴 ' + m0);
+    await p.evaluate(() => document.querySelector('#ttMenu [data-k=new]').click()); await wait(1200);
+    const a = await p.evaluate(() => [VN._s()?.ch === VN.chapters[0].id ? 'first' : VN._s()?.ch, RPG.scene, !!RPG.state(), !!RPG.state()?.training]);
+    if (a[0] !== 'first' || a[1] !== 'vn' || !a[2] || a[3]) throw new Error('새 모험 → 이야기 ' + a);
+    for (let i = 0; i < 25; i++) { await vnStep(p); await wait(120); } await shot('story');
+    await p.evaluate(() => VN.title()); await wait(800);
+    const m1 = await menu(); if (m1.includes('cont-')) throw new Error('이야기 뒤 이어하기가 꺼져 있음 ' + m1);
+    await p.evaluate(() => document.querySelector('#ttMenu [data-k=cont]').click()); await wait(1200);
+    if (!(await p.evaluate(() => !!document.querySelector('#vn') && VN._s()?.ch === VN.chapters[0].id))) throw new Error('이어하기 → 이야기');
+    await p.evaluate(() => VN.title()); await wait(800);
+    await p.evaluate(() => document.querySelector('#ttMenu [data-k=lab]').click()); await wait(1000); await shot('archive');
+    const ar = await p.evaluate(() => [...document.querySelectorAll('.vn-title-menu [data-t]')].map(b => b.dataset.t).join(','));
+    if (/\b(new|continue|load|rpg|drill)\b/.test(ar) || !ar.includes('back')) throw new Error('기록실 메뉴 ' + ar);
+    await p.evaluate(() => document.querySelector('.vn-title-menu [data-t=back]').click()); await wait(800);
+    await p.evaluate(() => document.querySelector('#ttMenu [data-k=test]').click()); await wait(1200);
+    if (!(await p.evaluate(() => RPG.scene === 'field' && RPG.state().map === 'test-town'))) throw new Error('엔진 시험장');
+  },
   // 대본 통째로(오래 걸림 — 전투 수십 판): 서장부터 마지막 장 끝 카드까지, 모든 @quiz 전투를 이기며
   async story(p, shot) {
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); VN._dev(VN.chapters[0].id); }); await wait(800);
@@ -522,7 +543,7 @@ const S = {
     await p.goto(`http://localhost:${PORT}/`); await wait(1200);
     const shot = tag => p.screenshot({ path: path.join(OUT, `${name}-${tag}.png`) });
     try { await S[name](p, shot); if (errs.length) throw new Error('페이지 오류: ' + errs.join(' | ')); console.log('✔', name); }
-    catch (e) { bad++; console.log('✘', name, '—', e.message); await shot('fail').catch(() => {}); }
+    catch (e) { bad++; console.log('✘', name, '—', e.message, process.env.SMOKE_STACK ? e.stack : ''); await shot('fail').catch(() => {}); }
     await p.close();
   }
   await b.close(); if (srv) srv.kill();
