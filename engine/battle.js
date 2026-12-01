@@ -77,11 +77,11 @@ function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st={...Party.stats({...m,lv})}
  return {id:m.id,m,name:d.name,elem:d.elem||null,lv,...st,maxHp:st.hp,hp:arenaLv?st.hp:Math.min(st.hp,m.hp||st.hp),ct:0,guard:false,ko:false,fx:Party.fx(m),first:true};}
 
 // ── 시작 → Promise('win'|'lose'|'flee')
-//  opts: arena(훈련장) · duel(율령 결전 부위) · group:[다른 문항 키…](잡몹 무리) · first(필드에서 먼저 닿음)
+//  opts: vn(VN 대본의 @quiz에서 — 져도 게임 오버 없이 'lose'를 돌려준다) · arena(훈련장) · duel(율령 결전 부위) · group:[다른 문항 키…](잡몹 무리) · first(필드에서 먼저 닿음)
 function start(k,opts={}){return new Promise(done=>{
  const keys=[k,...(opts.group||[])].filter(x=>QBY[x]);if(!keys.length){toast('몬스터 데이터가 없어요: '+k);return done('flee');}
  Field.stop?.();RPG.scene='battle';const G=RPG.state();
- W={done,arena:!!opts.arena,duel:opts.duel||null,sync:G.sync||0,log:[],intel:true,chain:0,more:false,nextPow:1,nextCrit:false,guardUp:1,foes:[],allies:[],t:0,actor:null,target:0,round:0,exp:0,money:0,events:[],forged:null};
+ W={done,vn:!!opts.vn,arena:!!opts.arena,duel:opts.duel||null,sync:G.sync||0,log:[],intel:true,chain:0,more:false,nextPow:1,nextCrit:false,guardUp:1,foes:[],allies:[],t:0,actor:null,target:0,round:0,exp:0,money:0,events:[],forged:null};
  W.foes=keys.map(x=>{RPG.dex(x,'seen');return mkFoe(x,opts);});
  const arenaLv=W.arena?Math.max(1,Math.round(W.foes.reduce((s,f)=>s+f.info.lv,0)/W.foes.length)):0;
  W.allies=Party.members(G).map(m=>mkAlly(m,arenaLv));
@@ -180,7 +180,7 @@ function hurtFx(k=1){const st=$('.bx-stage');if(st){st.style.setProperty('--shk'
 function allyHit(a,power){let d=Math.max(1,Math.round(power*K.ehit-a.def*(a.st?.weak>0?.7:1)*K.edef*(W.guardUp||1)));if(a.guard)d=Math.ceil(d/2);if(hasRelic('r_safety')&&a.hp<a.maxHp/2)d=Math.ceil(d*.75);a.hp=Math.max(0,a.hp-d);if(a.hp<=0){a.ko=true;W.log.push({t:`${a.name} 기절!`,c:'bad'});}draw();return d;}
 function checkLose(){const sc=W.allies.find(a=>a.id==='sangcheol')||W.allies[0];if(!sc.ko)return false;
  B.state='busy';setTimeout(()=>{if(!W)return;for(const f of W.foes)if(f.solvedOnce===false&&f.pb.mistakes)logAnswer(f.k,false,true);
-  if(!W.arena)W.foes.forEach(f=>Mastery.lose(f.info.concept));if(W.arena)return arenaOut();syncField();const d=W.done;W=B=null;RPG.handler=null;d('lose');RPG.gameOver();},900);return true;}
+  if(!W.arena)W.foes.forEach(f=>Mastery.lose(f.info.concept));if(W.arena)return arenaOut();syncField();const d=W.done,vn=W.vn;last={r:'lose',first:0,total:W.foes.length};W=B=null;RPG.handler=null;d('lose');if(!vn)RPG.gameOver();},900);return true;}
 
 // ── 화면 뼈대
 function foeArt(f,i){const inf=f.info,act=i===W.target;
@@ -748,7 +748,8 @@ function victory(){
 function syncField(){const g=RPG.state();if(!g||!W)return;g.sync=W.sync;if(W.arena)return;
  for(const a of W.allies){const m=g.party.members[a.id];if(m)m.hp=a.ko?1:a.hp;}
  const sc=g.party.members.sangcheol;if(sc){g.hpMax=Party.stats(sc).hp;g.hp=Math.max(1,sc.hp);}}
-function finish(r){if(!W)return;if(typeof Hints!=='undefined')Hints.clear();syncField();const d=W.done;W=B=null;RPG.handler=null;d(r);}
+let last=null;   // 마지막 전투 결과 {r, first(첫 시도로 쓰러뜨린 수), total} — VN 다리(vn.js @quiz)가 정산 플래그에 쓴다
+function finish(r){if(!W)return;if(typeof Hints!=='undefined')Hints.clear();syncField();last={r,first:W.foes.filter(f=>f.first).length,total:W.foes.length};const d=W.done;W=B=null;RPG.handler=null;d(r);}
 
 // ── 키보드: 명령 창 ↑↓ Enter · ←→ 겨눌 적 / 패 1~5 / 약점 1~5 / 판별 O·X / Esc 뒤로
 function keys(e){
@@ -768,5 +769,5 @@ function keys(e){
  if(B.state==='call'&&/^[1-5]$/.test(e.key)){e.preventDefault();call(+e.key);return;}
  if(RPG.isCancel(e)&&B.state!=='busy'){e.preventDefault();back();}
 }
-return {start,info,title,front,missing,build,glyph,_b:()=>B,_w:()=>W,_traps:TRAPS,_trapsFor:c=>trapsFor(c),_redraw:()=>{if(W&&B)draw();}};
+return {start,get last(){return last;},info,title,front,missing,build,glyph,_b:()=>B,_w:()=>W,_traps:TRAPS,_trapsFor:c=>trapsFor(c),_redraw:()=>{if(W&&B)draw();}};
 })();
