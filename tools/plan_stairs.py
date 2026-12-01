@@ -25,7 +25,7 @@ RESERVED_ROUND = None   # 예약 없음(2026.11.30)
 RESERVED_SETS = set()
 # 5단 분해 기출을 손으로 정한 개념(카드로 쪼갤 수 없는 문항 대신): 개념 → 문항 키
 SPLIT_OVERRIDE = {
-    # 0부: 자기 기출이 없어 1부 기출에서 그 기술 단계를 떼어 낸 연습 문제가 5단 보스(data/drills-t.js 끝, data/bosses.js)
+    # 0부: 자기 기출이 없어 생활 속 상황으로 새로 만든 연습 문제가 5단 보스(data/drills-t.js 끝, data/bosses.js)
     'arith': '연습-470',
     'unit-si': '연습-471',
     'pow10': '연습-472',
