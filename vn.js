@@ -282,7 +282,7 @@ function heritage(name){
 // 학습만화식 SD 리액션 컷인: @sd idea|warn|thumbs|cry|pout|shock|love|teach|detective|cheer|think|bow — 2.4초 뒤 사라진다(세이브에 남지 않음).
 // 판서: 핵심노트(CORE_NOTES, data/core-notes/*.js)를 이야기 속 칠판으로 띄운다. @board 노트id [노트id…]
 // 노트 match: 문항 키("2024-1-3"·"연습-2"), 개념 id("unit-prefix"), 과목("재료역학") 중 하나.
-const NOTE_FILES=['foundation'];
+const NOTE_FILES=['foundation','mechanics','thermo','fluid','material-hyd','make-dyn','design'];
 async function coreNotes(){if(window.CORE_NOTES?.length)return window.CORE_NOTES;await Promise.all(NOTE_FILES.map(f=>loadOnce(`data/core-notes/${f}.js`)));return window.CORE_NOTES||[];}
 const hl=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,'<b class="bd-b">$1</b>').replace(/(\d{2}-\d{1,2})/g,'<i class="bd-q">$1</i>');
 function boardHtml(n,hide){

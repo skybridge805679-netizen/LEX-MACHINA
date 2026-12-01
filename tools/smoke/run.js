@@ -95,6 +95,16 @@ const S = {
       await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error(k + '를 못 이김');
     }
   },
+  // 판서: 필드 칠판에 손으로 쓴 핵심노트가 함께 뜨는지(0부·1부 계산·1부 개념형 하나씩)
+  async board(p, shot) {
+    await p.evaluate(() => { RPG.training(); });
+    for (const c of ['moment', 'bending-stress', 'heat-treat']) {
+      await p.evaluate(c => { window._bd = false; Board.open(c).then(() => window._bd = true); }, c); await wait(700);
+      const n = await p.evaluate(() => document.querySelectorAll('.bo-hand').length); if (!n) throw new Error(c + ' 판서에 핵심노트가 없음');
+      await shot(c); await p.evaluate(() => document.querySelector('.bo-full [data-x]').click()); await wait(300);
+      if (!(await p.evaluate(() => window._bd))) throw new Error(c + ' 판서가 닫히지 않음');
+    }
+  },
   // 진명 틀(개념형 잡몹): 풀에서 3마리 — 일부러 거짓 이름을 한 번 부른 뒤 끝까지
   async truename(p, shot) {
     const ks = await p.evaluate(() => { RPG.training(); window._r = null; const ks = Encounter.pick({ concepts: ['heat-treat', 'hyd-valve', 'casting'], n: [3, 3] }); ks[0] = '연습-' + QS.find(q => q.gen === 'name' && q.unit === 'heat-treat').n; ks[1] = '연습-' + QS.find(q => q.gen === 'pair' && q.unit === 'hyd-valve').n; Battle.start(ks[0], { arena: true, group: ks.slice(1), random: true }).then(r => window._r = r); return ks; });
