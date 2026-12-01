@@ -69,6 +69,18 @@ const S = {
     for (let n = 0; n < 20 && await p.evaluate(() => !!Battle._w() && Battle._b().state !== 'done'); n++) { if (await p.evaluate(() => Battle._b().state === 'cmd' && !!document.querySelector('[data-cmd=allout]'))) { await p.evaluate(() => document.querySelector('[data-cmd=allout]').click()); await wait(2600); continue; } await winStep(p); }
     await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('풀 무리를 못 이김');
   },
+  // 변주 잡몹에서 틀의 실수 식으로 만든 값을 넣으면 — 그 실수 설명이 나온다(숫자가 바뀌어도)
+  async trapnote(p, shot) {
+    const k = await p.evaluate(() => { RPG.training(); window._r = null; const q = QS.find(q => q.r === '연습' && q.unit === 'circular-motion' && q.traps && /rpm/.test(q.q)); const k = '연습-' + q.n; Battle.start(k, { arena: true, random: true }).then(r => window._r = r); return k; });
+    for (let i = 0; i < 12 && !(await p.evaluate(() => Battle._b()?.state === 'cmd')); i++) await wait(500);
+    const t = await p.evaluate(() => { const B = Battle._b(), ph = B.phases[0], vals = ph.vvals, [e, why] = B.q.traps[0]; return { v: Function(...Object.keys(vals), 'return (' + e + ')')(...Object.values(vals)), why, unit: ph.unit }; });
+    await p.evaluate(() => document.querySelector('[data-cmd=attack]').click()); await wait(200); await p.fill('#bxWork input', String(+t.v.toPrecision(6)));
+    await p.evaluate(u => { [...document.querySelectorAll('#bxWork [data-u]')].find(x => x.dataset.u === u)?.click(); document.querySelector('#bxWork form').requestSubmit(); }, t.unit);
+    await wait(900); await shot('trap');
+    const txt = await p.evaluate(() => document.body.innerText);
+    if (!txt.includes(t.why)) throw new Error('실수 설명이 안 나옴: ' + t.why);
+    await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('못 이김');
+  },
   // 진명 틀(개념형 잡몹): 풀에서 3마리 — 일부러 거짓 이름을 한 번 부른 뒤 끝까지
   async truename(p, shot) {
     const ks = await p.evaluate(() => { RPG.training(); window._r = null; const ks = Encounter.pick({ concepts: ['heat-treat', 'hyd-valve', 'casting'], n: [3, 3] }); ks[0] = '연습-' + QS.find(q => q.gen === 'name' && q.unit === 'heat-treat').n; ks[1] = '연습-' + QS.find(q => q.gen === 'pair' && q.unit === 'hyd-valve').n; Battle.start(ks[0], { arena: true, group: ks.slice(1), random: true }).then(r => window._r = r); return ks; });

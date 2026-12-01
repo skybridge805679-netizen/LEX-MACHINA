@@ -355,6 +355,10 @@ function weak(){const el=$('#bxWeak');if(!el)return;const ph=B.phases[B.i];
 
 // 틀린 값이 어떤 실수에서 나왔나: 원문이면 문제가 아는 오답 보기 설명 → 실수 태그 함수(변주에도) → 자릿수·배수로 짐작
 function whyWrong(v,w){
+ // 문제 틀의 실수 식(q.traps): 원문이든 숫자를 바꾼 변주든 지금 숫자로 다시 계산해 「그 숫자가 나오는 실수」를 짚는다
+ const ph=B.phases[B.i];if(B.q?.traps&&ph?.type==='input'){const vals=ph.vvals||B.q.def||{};
+  for(const [e,why] of B.q.traps){let x;try{x=Function(...Object.keys(vals),'"use strict";return ('+e+')')(...Object.values(vals));}catch{continue;}
+   if(isFinite(x)&&Math.abs(x-v)<=Math.max(Math.abs(x)*.01,1e-12)&&Math.abs(x-w)>Math.abs(w)*.01){const n=trapName(v,w);return {name:n==='계산 미끄러짐'?'함정 술식':n,note:why};}}}
  if(!B.variant){const wi=B.q.ch.findIndex((c,i)=>{const x=choiceNum(c);return i!==B.q.a-1&&x&&Math.abs(x.v-v)<=Math.abs(x.v)*.01;}),wn=wi>=0&&(B.ex.wrong||{})[wi+1];
   if(wn)return {name:W.duel?.traps?.length?W.duel.traps[B.mistakes%W.duel.traps.length]:trapName(v,w),note:wn};}
  const m=Judge.matchMistake(B.info.concept,v,w);if(m)return {name:m.name,note:m.note};
