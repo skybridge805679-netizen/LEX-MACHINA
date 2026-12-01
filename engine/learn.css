@@ -325,3 +325,30 @@
 .az .bo-eq{background:none;border:none;border-top:1px solid var(--ln3);border-radius:0;padding:8px 0;margin:0}.az .bo-math{font-size:22px}
 .az .hm-steps{margin:4px 0 8px;padding-left:20px;font-size:14px;line-height:1.75;color:var(--ln)}.az .hm-steps b{color:#fff}.az .hm-steps li::marker{color:var(--amb);font-family:var(--f-mono)}
 .az-foot{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--ln3);font:600 11px var(--f-mono);color:var(--ln2);letter-spacing:.08em}
+/* 분석 홀로그램 — 전투 위에 떠 있는 반투명 판(전투를 막지 않음) */
+.az-holo{position:fixed;right:22px;top:200px;bottom:150px;width:420px;z-index:40;pointer-events:none;opacity:0;transform:perspective(900px) rotateY(-8deg) translateX(30px) scaleY(.02);transform-origin:50% 100%;transition:opacity .35s,transform .45s cubic-bezier(.2,1.2,.3,1);font-family:var(--f-ui);--hc:#7fe8ff}
+.az-holo.on{opacity:1;transform:perspective(900px) rotateY(-8deg) translateX(0) scaleY(1);pointer-events:auto}
+.azh-beam{position:absolute;left:12%;right:12%;bottom:-36px;height:40px;background:linear-gradient(to top,#7fe8ff55,#7fe8ff00);clip-path:polygon(40% 100%,60% 100%,100% 0,0 0);filter:blur(1px)}
+.azh-in{position:relative;height:100%;display:flex;flex-direction:column;padding:14px 16px 10px;box-sizing:border-box;color:#dffaff;
+ background:linear-gradient(180deg,#38c8ff1f,#38c8ff0d 40%,#38c8ff1a),repeating-linear-gradient(0deg,#9ff0ff12 0 1px,transparent 1px 3px);
+ border:1px solid #7fe8ffaa;box-shadow:0 0 24px #38c8ff55,inset 0 0 40px #38c8ff22;backdrop-filter:blur(1.5px);
+ clip-path:polygon(0 12px,12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px));animation:azhFlick 5s infinite}
+@keyframes azhFlick{0%,92%,100%{opacity:1}93%{opacity:.75}94%{opacity:1}96%{opacity:.85}}
+.azh-in::after{content:'';position:absolute;left:0;right:0;height:40px;background:linear-gradient(180deg,#9ff0ff00,#9ff0ff22,#9ff0ff00);animation:azhSweep 4s linear infinite;pointer-events:none}
+@keyframes azhSweep{from{top:-40px}to{top:100%}}
+.azh-in header{position:relative;padding-bottom:8px;border-bottom:1px solid #7fe8ff66}
+.azh-in header small{display:flex;gap:8px;font:700 10px var(--f-mono);letter-spacing:.24em;color:var(--hc)}.azh-in header small i{font-style:normal;opacity:.5}
+.azh-in header button{position:absolute;right:0;top:-2px;background:none;border:1px solid #7fe8ff77;color:var(--hc);width:26px;height:26px;cursor:pointer}
+.azh-in h3{margin:4px 0 2px;font:400 26px var(--f-title);color:#fff;text-shadow:0 0 12px #38c8ff}
+.azh-tag{margin:0;font-size:12px;color:#bdefff}.azh-tag b{color:#ff8a9a}
+.azh-body{flex:1;min-height:0;overflow:auto;padding-top:8px;scrollbar-width:thin}
+.az-holo .hm-body{display:block}.az-holo .hm-body section{margin-bottom:12px}
+.az-holo .dw-cap{color:var(--hc);border-bottom-color:#7fe8ff44;font-size:9.5px}
+.az-holo .hm-big{font:400 18px var(--f-title);color:#fff;margin:2px 0 6px;text-shadow:0 0 10px #38c8ff88}.az-holo p{margin:0 0 6px;font-size:13px;line-height:1.6;color:#dffaff}
+.az-holo .bo-eq{background:none;border:none;border-top:1px solid #7fe8ff33;border-radius:0;padding:6px 0;margin:0}.az-holo .bo-eq>small{color:#9fdfff}
+.az-holo .bo-math{font-size:19px;color:#fff;text-shadow:0 0 8px #38c8ff}.az-holo .m-n{color:#ffd27a}.az-holo .m-eq{color:var(--hc)}
+.az-holo .bo-sym th{color:#fff}.az-holo .bo-sym td{color:#bdefff;border-bottom-color:#7fe8ff22}.az-holo .bo-sym td:last-child{color:var(--hc)}
+.az-holo .bo-trap{color:#ffb3bd}
+.az-holo .hm-steps{font-size:13px;line-height:1.65;color:#dffaff;padding-left:18px}.az-holo .hm-steps b{color:#fff}.az-holo .hm-steps li::marker{color:var(--hc)}
+.az-holo .hm-note{color:#ffd27a;font-size:11.5px}
+.azh-in footer{display:flex;justify-content:space-between;padding-top:6px;border-top:1px solid #7fe8ff44;font:600 10px var(--f-mono);color:#9fdfff;letter-spacing:.06em}

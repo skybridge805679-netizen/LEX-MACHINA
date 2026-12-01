@@ -221,7 +221,7 @@ function commands(){const ph=B.phases[B.i]||{},lock=B.info.locked,st=B.state,a=W
  // 기초 다지기 문(학습-장치-설계 ④): 보스의 같은 장벽에서 두 번 막히면 — 선수 개념 판서 + 연습 한 문제 뒤 그대로 복귀(차례 안 씀)
  if(B.info.tier==='boss'&&B.phaseMiss>=2&&typeof Basics!=='undefined'&&phaseConcept())list.push(['basics','⇄ 기초 다지기','막힌 장벽의 바탕을 다지고 돌아온다(차례 안 씀)']);
  // 애널라이저(engine/hints.js): 그 개념의 애널라이저를 가졌거나 이 전투에서 이미 분석했으면 — 쓰는 때는 플레이어 재량, 차례 안 씀, 쓰면 부서짐
- if(typeof Hints!=='undefined'&&!W.arena&&(W.memo?.[B.k]||Hints.count(B.info.concept)>0))list.push(['memo',W.memo?.[B.k]?'⌬ 분석 결과':'⌬ 애널라이저',W.memo?.[B.k]?'이 전투에서 뽑은 분석 보고서를 다시 본다':`술식 구조를 분석한다 · 일회용(가진 것 ${Hints.count(B.info.concept)}개)`]);
+ if(typeof Hints!=='undefined'&&!W.arena&&(W.memo?.[B.k]||Hints.count(B.info.concept)>0))list.push(['memo',W.memo?.[B.k]?'⌬ 분석 결과':'⌬ 애널라이저',W.memo?.[B.k]?(Hints.isOpen()?'떠 있는 홀로그램을 접는다':'분석 홀로그램을 다시 띄운다'):`술식 구조를 분석한다 · 일회용(가진 것 ${Hints.count(B.info.concept)}개)`]);
  list.push(['guard','🛡 가드','이번 차례를 지켜 받는 피해 절반']);
  if(a?.id==='sangcheol'||!W.allies.some(x=>x.id==='sangcheol'&&!x.ko)){list.push(['scan','◎ 분석','오르페이아가 적을 분석(차례 안 씀)']);if(W.sync>=100)list.push(['burst','✧ 버스트','오르페이아가 한 수 보여 준다']);list.push(['flee','↩ 후퇴','도망친다']);}
  if(W.more&&W.allies.filter(x=>!x.ko&&x!==a).length)list.push(['pass','⇄ 인계','추가 행동을 다른 파티원에게']);
@@ -368,7 +368,8 @@ function act(k){
  if(k==='pass')return passTo();
  if(k==='memo'){const g=RPG.state(),c=B.info.concept,fresh=!W.memo?.[B.k];if(fresh){if(!(g.hints?.[c]>0))return;g.hints[c]--;(W.memo||(W.memo={}))[B.k]=1;const R=records.hintUsed||(records.hintUsed={});R[B.k]=(R[B.k]||0)+1;save();}
   const cards=[...new Set(B.phases.filter(p=>p.card).map(p=>p.card))].map(id=>cardBy(id)).filter(Boolean);B.state='busy';draw();
-  return Hints.show(c,{ex:B.ex,cards,fresh,target:B.info,left:Hints.count(c)}).then(()=>{if(!W||!B)return;B.state='cmd';if(fresh)say('분석 끝 — 애널라이저는 타 버렸지만 보고서는 남았어요.','hit');draw();});}
+  if(!fresh){Hints.toggle();B.state='cmd';return draw();}
+  return Hints.show(c,{ex:B.ex,cards,fresh,target:B.info,left:Hints.count(c)}).then(()=>{if(!W||!B)return;B.state='cmd';say('분석 끝 — 애널라이저는 타 버렸지만 보고서는 홀로그램으로 띄워 둘게요.','hit');draw();});}
  if(k==='basics'){B.state='busy';draw();return Basics.open(phaseConcept()).then(r=>{if(!W||!B)return;B.state='cmd';if(r==='done'){B.phaseMiss=0;say('바탕을 다지고 왔어요. 장벽은 그대로예요 — 다시 가 봐요!','hit');}draw();});}
  if(k==='allout')return allOut();
  if(k==='attack'){if(ph.type==='spell'){return bounce();}B.state='attack';B.unit=ph.units?.length===1?ph.units[0]:null;return draw();}
@@ -699,7 +700,7 @@ function victory(){
 function syncField(){const g=RPG.state();if(!g||!W)return;g.sync=W.sync;if(W.arena)return;
  for(const a of W.allies){const m=g.party.members[a.id];if(m)m.hp=a.ko?1:a.hp;}
  const sc=g.party.members.sangcheol;if(sc){g.hpMax=Party.stats(sc).hp;g.hp=Math.max(1,sc.hp);}}
-function finish(r){if(!W)return;syncField();const d=W.done;W=B=null;RPG.handler=null;d(r);}
+function finish(r){if(!W)return;if(typeof Hints!=='undefined')Hints.clear();syncField();const d=W.done;W=B=null;RPG.handler=null;d(r);}
 
 // ── 키보드: 명령 창 ↑↓ Enter · ←→ 겨눌 적 / 패 1~5 / 약점 1~5 / 판별 O·X / Esc 뒤로
 function keys(e){
