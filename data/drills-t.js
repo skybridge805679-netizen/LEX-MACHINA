@@ -24,7 +24,7 @@ var T;   // 틀 함수(브라우저에선 전역, node에선 이 파일 안)
     : Array.isArray(t) ? t.map(x => fill(x, vals)) : t && typeof t === 'object' ? Object.fromEntries(Object.entries(t).map(([k, v]) => [k, fill(v, vals)])) : t;
   window.FILL_EXP = fill; window.FMT_NUM = num;
   T = window.T = function (o) {
-    n++;
+    n = Math.max(n, ...QS.filter(q => q.r === '연습').map(q => q.n)) + 1;   // TN(진명 틀)과 섞여도 번호가 겹치지 않게
     const vals = o.def || {}, [expr, unit = ''] = o.ans, right = ev(expr, vals), u = unit ? ' ' + unit : '';
     const traps = (o.traps || []).map(([e, why]) => ({ v: ev(e, vals), why })).filter(t => isFinite(t.v) && Math.abs(t.v - right) > Math.abs(right) * 0.02)
       .filter((t, i, a) => a.findIndex(u => Math.abs(u.v - t.v) <= Math.abs(t.v) * 0.02) === i);   // 같은 숫자가 나오는 실수는 하나만
@@ -34,6 +34,59 @@ var T;   // 틀 함수(브라우저에선 전역, node에선 이 파일 안)
     const expT = { given: o.given, find: o.find, key: o.key, reason: o.reason, steps: o.steps, mistakes: o.mistakes };
     QS.push({ r: '연습', n, part: o.part, unit: o.unit, step: o.step || 4, subj: o.subj || '기초', kind: 'calc',
       q: o.q, def: o.def, vary: o.vary, ch, a: pos + 1, calc: expr, expT, exp: { ...fill(expT, vals), wrong } });
+  };
+})();
+
+// ── 진명 틀(개념형 잡몹, 2026.12.01) — TN({part, unit, subj, form}). 문제는 마주칠 때마다 진명 카드(data/cards.js의 truename)에서 새로 뽑는다.
+//  form  name: 핵심 낱말을 듣고 참 이름 고르기(한 장벽) · ox: 「이름 — 낱말」 진술의 참·거짓 두 장벽 · pair: 이름 셋과 설명 셋 짝 맞추기(세 장벽)
+//  헷갈리는 짝은 카드의 fake 중 다른 진명 카드 이름인 것 → 같은 개념 → 같은 마디 → 같은 과목 차례로 고르고,
+//  이름이 상대 낱말에 들어 있거나 낱말이 같은 짝은 뺀다(답이 둘이 되지 않게). 낱말을 지어내지 않고 카드끼리만 섞으니 진술의 참·거짓은 카드가 보증한다.
+//  같은 틀이라도 만날 때마다 다른 카드·다른 짝이 나온다(Judge.build → window.TN_GEN). 점검 도구가 틀마다 여러 번 뽑아 본다.
+var TN;
+(function () {
+  const QS = window.QS;
+  TN = window.TN = function (o) {
+    const n = Math.max(0, ...QS.filter(q => q.r === '연습').map(q => q.n)) + 1;
+    const say = { name: '핵심 낱말이 가리키는 참 이름을 불러 봉인한다.', ox: '몬스터가 외는 진술의 참·거짓을 가린다.', pair: '이름 셋과 설명 셋을 짝지어 봉인한다.' }[o.form];
+    QS.push({ r: '연습', n, part: o.part, unit: o.unit, step: 4, subj: o.subj || '기초', kind: 'concept', gen: o.form, q: say, ch: ['진명'], a: 1,
+      exp: { key: '진명은 핵심 낱말과 짝으로 외운다 — 비슷한 이름끼리 무엇이 다른지가 약점이다.' } });
+  };
+  const base = s => String(s).split('(')[0].trim();
+  const squash = s => String(s).replace(/\s+/g, '');
+  const kt = c => c.keys.join(' · ');
+  window.TN_GEN = function (q, rnd = Math.random) {
+    const CON = window.CONCEPTS || [], tn = (window.CARDS || []).filter(c => c.type === 'truename'), meta = id => CON.find(c => c.id === id) || {};
+    const me = meta(q.unit), shuf = a => a.map(x => [rnd(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+    const own = tn.filter(c => c.concept === q.unit); if (!own.length) return [];
+    const sib = tn.filter(c => c.concept !== q.unit && meta(c.concept).part === me.part), far = tn.filter(c => c.concept !== q.unit && meta(c.concept).part !== me.part && meta(c.concept).subj === me.subj);
+    const byName = nm => tn.find(c => c.name === nm || base(c.name) === base(nm));
+    const clash = (x, y) => x === y || base(x.name) === base(y.name) || kt(x) === kt(y) || squash(kt(x)).includes(squash(base(y.name))) || squash(kt(y)).includes(squash(base(x.name)));
+    // x와 헷갈리는 짝 n개(서로도, 함께 낼 카드 with와도 부딪치지 않게)
+    const distract = (x, n, with_ = []) => { const out = [];
+      for (const y of [...(x.fake || []).map(byName).filter(Boolean), ...shuf(own), ...shuf(sib), ...shuf(far)])
+        if (out.length < n && !clash(x, y) && out.every(z => !clash(z, y)) && with_.every(z => !clash(z, y))) out.push(y);
+      return out; };
+    const why = (y, x) => `그건 「${y.name}」 — ${kt(y)}. 이 낱말은 「${x.name}」의 것이에요.`;
+    const hint = '낱말 하나하나가 어느 이름의 표식인지 — 헷갈리는 짝과 무엇이 다른지 떠올려요.';
+    if (q.gen === 'name') {
+      const x = shuf(own)[0], ds = distract(x, 3), ch = shuf([x, ...ds]), a = ch.indexOf(x) + 1;
+      return [{ type: 'name', ask: 'name', prompt: kt(x), ch: ch.map(c => c.name), a, why: Object.fromEntries(ch.map((y, i) => [i + 1, why(y, x)]).filter(([i]) => i !== a)), note: x.note || '', hint, vtext: `「${kt(x)}」 — 이 낱말들이 가리키는 참 이름은?` }];
+    }
+    if (q.gen === 'ox') {
+      const xs = shuf(own), out = [];
+      for (let i = 0; i < 2; i++) { const x = xs[i % xs.length], y = rnd() < .5 ? distract(x, 1)[0] : null;
+        out.push(y ? { type: 'ox', text: `${y.name} — ${kt(x)}`, truth: false, note: `「${kt(x)}」는 「${x.name}」이에요. 「${y.name}」은 ${kt(y)}.`, hint, vtext: '몬스터가 외는 진술 — 참인가 거짓인가?' }
+          : { type: 'ox', text: `${x.name} — ${kt(x)}`, truth: true, note: `맞아요. ${x.name}: ${kt(x)}${x.note ? ' — ' + x.note : ''}`, hint, vtext: '몬스터가 외는 진술 — 참인가 거짓인가?' }); }
+      return out;
+    }
+    if (q.gen === 'pair') {
+      const set = []; for (const c of shuf(own)) if (set.length < 3 && set.every(z => !clash(z, c))) set.push(c);
+      if (set.length < 3) set.push(...distract(set[0], 3 - set.length, set));
+      const names = shuf(set);
+      return shuf(set).map(x => { const a = names.indexOf(x) + 1;
+        return { type: 'name', ask: 'pair', prompt: kt(x), ch: names.map(c => c.name), a, why: Object.fromEntries(names.map((y, i) => [i + 1, why(y, x)]).filter(([i]) => i !== a)), note: x.note || '', hint, vtext: '이름 셋과 설명 셋 — 짝지어 봉인하라.' }; });
+    }
+    return [];
   };
 })();
 
@@ -1554,3 +1607,68 @@ T({ part: '6-4', unit: 'spring', subj: '기계설계', q: '코일 평균지름 {
   traps: [['80*d**4/(8*n*D**3)', 'GPa를 MPa로 바꾸지 않았어요'], ['80000*d**3/(8*n*D**3)', 'd를 네제곱하지 않았어요'], ['80000*d**4/(8*n*D**2)', 'D를 세제곱하지 않았어요']],
   key: 'k = P/δ = Gd⁴/(8nD³) — 소선이 굵을수록 단단하고, 코일이 클수록·감김이 많을수록 무르다.', given: [['D', '{D} mm'], ['d', '{d} mm'], ['n', '{n}'], ['G', '80000 MPa']], find: 'k',
   steps: [['Gd⁴', '80000 × {d}⁴', '= {=80000*d**4}'], ['8nD³', '8 × {n} × {D}³', '= {=8*n*D**3}'], ['k', '나누기', '≈ {=80000*d**4/(8*n*D**3)} N/mm']] });
+
+// ═══ 진명 틀 — 개념형·혼합 개념 42개 × (name · ox · pair) ═══
+// ── 0-4
+TN({ part: '0-4', unit: 'force-vector', subj: '기초', form: 'name' }); TN({ part: '0-4', unit: 'force-vector', subj: '기초', form: 'ox' }); TN({ part: '0-4', unit: 'force-vector', subj: '기초', form: 'pair' });
+// ── 0-8
+TN({ part: '0-8', unit: 'dimension', subj: '기초', form: 'name' }); TN({ part: '0-8', unit: 'dimension', subj: '기초', form: 'ox' }); TN({ part: '0-8', unit: 'dimension', subj: '기초', form: 'pair' });
+// ── 1-1
+TN({ part: '1-1', unit: 'stress-strain-diagram', subj: '재료역학', form: 'name' }); TN({ part: '1-1', unit: 'stress-strain-diagram', subj: '재료역학', form: 'ox' }); TN({ part: '1-1', unit: 'stress-strain-diagram', subj: '재료역학', form: 'pair' });
+// ── 2-1
+TN({ part: '2-1', unit: 'thermo-system', subj: '기계열역학', form: 'name' }); TN({ part: '2-1', unit: 'thermo-system', subj: '기계열역학', form: 'ox' }); TN({ part: '2-1', unit: 'thermo-system', subj: '기계열역학', form: 'pair' });
+// ── 2-4
+TN({ part: '2-4', unit: 'thermo-relations', subj: '기계열역학', form: 'name' }); TN({ part: '2-4', unit: 'thermo-relations', subj: '기계열역학', form: 'ox' }); TN({ part: '2-4', unit: 'thermo-relations', subj: '기계열역학', form: 'pair' });
+// ── 3-3
+TN({ part: '3-3', unit: 'flow-kinematics', subj: '기계유체역학', form: 'name' }); TN({ part: '3-3', unit: 'flow-kinematics', subj: '기계유체역학', form: 'ox' }); TN({ part: '3-3', unit: 'flow-kinematics', subj: '기계유체역학', form: 'pair' });
+// ── 3-6
+TN({ part: '3-6', unit: 'boundary-layer', subj: '기계유체역학', form: 'name' }); TN({ part: '3-6', unit: 'boundary-layer', subj: '기계유체역학', form: 'ox' }); TN({ part: '3-6', unit: 'boundary-layer', subj: '기계유체역학', form: 'pair' });
+// ── 4-1
+TN({ part: '4-1', unit: 'crystal', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-1', unit: 'crystal', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-1', unit: 'crystal', subj: '기계재료 및 유압기기', form: 'pair' });
+TN({ part: '4-1', unit: 'mech-property', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-1', unit: 'mech-property', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-1', unit: 'mech-property', subj: '기계재료 및 유압기기', form: 'pair' });
+TN({ part: '4-1', unit: 'material-test', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-1', unit: 'material-test', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-1', unit: 'material-test', subj: '기계재료 및 유압기기', form: 'pair' });
+// ── 4-2
+TN({ part: '4-2', unit: 'fe-c', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-2', unit: 'fe-c', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-2', unit: 'fe-c', subj: '기계재료 및 유압기기', form: 'pair' });
+TN({ part: '4-2', unit: 'heat-treat', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-2', unit: 'heat-treat', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-2', unit: 'heat-treat', subj: '기계재료 및 유압기기', form: 'pair' });
+TN({ part: '4-2', unit: 'surface-hardening', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-2', unit: 'surface-hardening', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-2', unit: 'surface-hardening', subj: '기계재료 및 유압기기', form: 'pair' });
+TN({ part: '4-2', unit: 'cast-iron', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-2', unit: 'cast-iron', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-2', unit: 'cast-iron', subj: '기계재료 및 유압기기', form: 'pair' });
+TN({ part: '4-2', unit: 'alloy-steel', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-2', unit: 'alloy-steel', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-2', unit: 'alloy-steel', subj: '기계재료 및 유압기기', form: 'pair' });
+// ── 4-3
+TN({ part: '4-3', unit: 'nonferrous', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-3', unit: 'nonferrous', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-3', unit: 'nonferrous', subj: '기계재료 및 유압기기', form: 'pair' });
+TN({ part: '4-3', unit: 'nonmetal', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-3', unit: 'nonmetal', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-3', unit: 'nonmetal', subj: '기계재료 및 유압기기', form: 'pair' });
+// ── 4-4
+TN({ part: '4-4', unit: 'hydraulic-fluid', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-4', unit: 'hydraulic-fluid', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-4', unit: 'hydraulic-fluid', subj: '기계재료 및 유압기기', form: 'pair' });
+// ── 4-5
+TN({ part: '4-5', unit: 'hyd-pump', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-5', unit: 'hyd-pump', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-5', unit: 'hyd-pump', subj: '기계재료 및 유압기기', form: 'pair' });
+TN({ part: '4-5', unit: 'hyd-valve', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-5', unit: 'hyd-valve', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-5', unit: 'hyd-valve', subj: '기계재료 및 유압기기', form: 'pair' });
+TN({ part: '4-5', unit: 'actuator', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-5', unit: 'actuator', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-5', unit: 'actuator', subj: '기계재료 및 유압기기', form: 'pair' });
+TN({ part: '4-5', unit: 'hyd-accessory', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-5', unit: 'hyd-accessory', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-5', unit: 'hyd-accessory', subj: '기계재료 및 유압기기', form: 'pair' });
+// ── 4-6
+TN({ part: '4-6', unit: 'hyd-circuit', subj: '기계재료 및 유압기기', form: 'name' }); TN({ part: '4-6', unit: 'hyd-circuit', subj: '기계재료 및 유압기기', form: 'ox' }); TN({ part: '4-6', unit: 'hyd-circuit', subj: '기계재료 및 유압기기', form: 'pair' });
+// ── 5-1
+TN({ part: '5-1', unit: 'casting', subj: '기계제작법 및 기계동력학', form: 'name' }); TN({ part: '5-1', unit: 'casting', subj: '기계제작법 및 기계동력학', form: 'ox' }); TN({ part: '5-1', unit: 'casting', subj: '기계제작법 및 기계동력학', form: 'pair' });
+// ── 5-2
+TN({ part: '5-2', unit: 'forming', subj: '기계제작법 및 기계동력학', form: 'name' }); TN({ part: '5-2', unit: 'forming', subj: '기계제작법 및 기계동력학', form: 'ox' }); TN({ part: '5-2', unit: 'forming', subj: '기계제작법 및 기계동력학', form: 'pair' });
+TN({ part: '5-2', unit: 'press', subj: '기계제작법 및 기계동력학', form: 'name' }); TN({ part: '5-2', unit: 'press', subj: '기계제작법 및 기계동력학', form: 'ox' }); TN({ part: '5-2', unit: 'press', subj: '기계제작법 및 기계동력학', form: 'pair' });
+TN({ part: '5-2', unit: 'welding', subj: '기계제작법 및 기계동력학', form: 'name' }); TN({ part: '5-2', unit: 'welding', subj: '기계제작법 및 기계동력학', form: 'ox' }); TN({ part: '5-2', unit: 'welding', subj: '기계제작법 및 기계동력학', form: 'pair' });
+// ── 5-3
+TN({ part: '5-3', unit: 'cutting', subj: '기계제작법 및 기계동력학', form: 'name' }); TN({ part: '5-3', unit: 'cutting', subj: '기계제작법 및 기계동력학', form: 'ox' }); TN({ part: '5-3', unit: 'cutting', subj: '기계제작법 및 기계동력학', form: 'pair' });
+TN({ part: '5-3', unit: 'machine-tool', subj: '기계제작법 및 기계동력학', form: 'name' }); TN({ part: '5-3', unit: 'machine-tool', subj: '기계제작법 및 기계동력학', form: 'ox' }); TN({ part: '5-3', unit: 'machine-tool', subj: '기계제작법 및 기계동력학', form: 'pair' });
+TN({ part: '5-3', unit: 'grinding', subj: '기계제작법 및 기계동력학', form: 'name' }); TN({ part: '5-3', unit: 'grinding', subj: '기계제작법 및 기계동력학', form: 'ox' }); TN({ part: '5-3', unit: 'grinding', subj: '기계제작법 및 기계동력학', form: 'pair' });
+TN({ part: '5-3', unit: 'nontraditional', subj: '기계제작법 및 기계동력학', form: 'name' }); TN({ part: '5-3', unit: 'nontraditional', subj: '기계제작법 및 기계동력학', form: 'ox' }); TN({ part: '5-3', unit: 'nontraditional', subj: '기계제작법 및 기계동력학', form: 'pair' });
+// ── 5-4
+TN({ part: '5-4', unit: 'measuring', subj: '기계제작법 및 기계동력학', form: 'name' }); TN({ part: '5-4', unit: 'measuring', subj: '기계제작법 및 기계동력학', form: 'ox' }); TN({ part: '5-4', unit: 'measuring', subj: '기계제작법 및 기계동력학', form: 'pair' });
+// ── 6-1
+TN({ part: '6-1', unit: 'fatigue', subj: '기계설계', form: 'name' }); TN({ part: '6-1', unit: 'fatigue', subj: '기계설계', form: 'ox' }); TN({ part: '6-1', unit: 'fatigue', subj: '기계설계', form: 'pair' });
+TN({ part: '6-1', unit: 'tolerance', subj: '기계설계', form: 'name' }); TN({ part: '6-1', unit: 'tolerance', subj: '기계설계', form: 'ox' }); TN({ part: '6-1', unit: 'tolerance', subj: '기계설계', form: 'pair' });
+TN({ part: '6-1', unit: 'screw', subj: '기계설계', form: 'name' }); TN({ part: '6-1', unit: 'screw', subj: '기계설계', form: 'ox' }); TN({ part: '6-1', unit: 'screw', subj: '기계설계', form: 'pair' });
+TN({ part: '6-1', unit: 'key-pin', subj: '기계설계', form: 'name' }); TN({ part: '6-1', unit: 'key-pin', subj: '기계설계', form: 'ox' }); TN({ part: '6-1', unit: 'key-pin', subj: '기계설계', form: 'pair' });
+TN({ part: '6-1', unit: 'joint', subj: '기계설계', form: 'name' }); TN({ part: '6-1', unit: 'joint', subj: '기계설계', form: 'ox' }); TN({ part: '6-1', unit: 'joint', subj: '기계설계', form: 'pair' });
+// ── 6-2
+TN({ part: '6-2', unit: 'coupling', subj: '기계설계', form: 'name' }); TN({ part: '6-2', unit: 'coupling', subj: '기계설계', form: 'ox' }); TN({ part: '6-2', unit: 'coupling', subj: '기계설계', form: 'pair' });
+TN({ part: '6-2', unit: 'bearing', subj: '기계설계', form: 'name' }); TN({ part: '6-2', unit: 'bearing', subj: '기계설계', form: 'ox' }); TN({ part: '6-2', unit: 'bearing', subj: '기계설계', form: 'pair' });
+// ── 6-3
+TN({ part: '6-3', unit: 'gear', subj: '기계설계', form: 'name' }); TN({ part: '6-3', unit: 'gear', subj: '기계설계', form: 'ox' }); TN({ part: '6-3', unit: 'gear', subj: '기계설계', form: 'pair' });
+TN({ part: '6-3', unit: 'belt-chain', subj: '기계설계', form: 'name' }); TN({ part: '6-3', unit: 'belt-chain', subj: '기계설계', form: 'ox' }); TN({ part: '6-3', unit: 'belt-chain', subj: '기계설계', form: 'pair' });
+// ── 6-4
+TN({ part: '6-4', unit: 'pipe-fitting', subj: '기계설계', form: 'name' }); TN({ part: '6-4', unit: 'pipe-fitting', subj: '기계설계', form: 'ox' }); TN({ part: '6-4', unit: 'pipe-fitting', subj: '기계설계', form: 'pair' });

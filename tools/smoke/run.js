@@ -11,7 +11,9 @@ fs.mkdirSync(OUT, { recursive: true });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const up = () => new Promise(r => http.get(`http://localhost:${PORT}/`, res => { res.resume(); r(true); }).on('error', () => r(false)));
 // 한 걸음: 지금 겨눈 적의 지금 페이즈를 정답으로(전투가 끝났으면 아무것도 안 함)
-async function winStep(p) { await wait(500); const st = await p.evaluate(() => { const B = Battle._b(); if (!B || B.state !== 'cmd') return null; const ph = B.phases[B.i]; return { type: ph?.type, val: ph?.val }; }); if (!st) return; if (st.type === 'input') { await p.evaluate(() => document.querySelector('[data-cmd=attack]').click()); await wait(150); await p.fill('#bxWork input', String(+st.val.toPrecision(6))); await p.evaluate(() => { const B = Battle._b(), want = B.phases[B.i].unit; const u = [...document.querySelectorAll('#bxWork [data-u]')].find(x => x.dataset.u === want); u?.click(); document.querySelector('#bxWork form').requestSubmit(); }); await wait(1400); } }
+async function winStep(p) { await wait(500); const st = await p.evaluate(() => { const B = Battle._b(); if (!B || B.state !== 'cmd') return null; const ph = B.phases[B.i]; return { type: ph?.type, val: ph?.val }; }); if (!st) return; if (st.type === 'input') { await p.evaluate(() => document.querySelector('[data-cmd=attack]').click()); await wait(150); await p.fill('#bxWork input', String(+st.val.toPrecision(6))); await p.evaluate(() => { const B = Battle._b(), want = B.phases[B.i].unit; const u = [...document.querySelectorAll('#bxWork [data-u]')].find(x => x.dataset.u === want); u?.click(); document.querySelector('#bxWork form').requestSubmit(); }); await wait(1400); }
+  else if (st.type === 'name') { await p.evaluate(() => document.querySelector('[data-cmd=call]').click()); await wait(150); await p.evaluate(() => { const B = Battle._b(); document.querySelector(`[data-nm="${B.phases[B.i].a}"]`).click(); }); await wait(1400); }
+  else if (st.type === 'ox') { await p.evaluate(() => document.querySelector('[data-cmd=judge]').click()); await wait(150); await p.evaluate(() => { const B = Battle._b(); document.querySelector(`[data-ox="${B.phases[B.i].truth ? 1 : 0}"]`).click(); }); await wait(1400); } }
 // 전투 한 판: 지금 페이즈에 맞춰 정답으로 끝까지(보스는 무영창, 잡몹은 값, 보기는 정답 찌르기)
 async function winBattle(p) {
   for (let n = 0; n < 30; n++) {
@@ -24,6 +26,7 @@ async function winBattle(p) {
     if (st.cmds.includes('noch') && st.ans && isFinite(st.ans.val)) { await go('noch'); await wait(200); await p.fill('#bxWork input', String(+st.ans.val.toPrecision(6))); await p.evaluate(() => document.querySelector('#bxWork form').requestSubmit()); }
     else if (st.type === 'input') { await go('attack'); await wait(200); await p.fill('#bxWork input', String(+st.val.toPrecision(6))); await p.evaluate(() => { const B = Battle._b(), want = B.phases[B.i].unit; const u = [...document.querySelectorAll('#bxWork [data-u]')].find(x => x.dataset.u === want) || document.querySelector('#bxWork [data-u]'); u?.click(); document.querySelector('#bxWork form').requestSubmit(); }); }
     else if (st.type === 'choice') { await go('strike'); await wait(200); await p.evaluate(a => document.querySelector(`[data-c="${a}"]`).click(), st.a); }
+    else if (st.type === 'name') { await go('call'); await wait(200); await p.evaluate(() => { const B = Battle._b(); document.querySelector(`[data-nm="${B.phases[B.i].a}"]`).click(); }); }
     else if (st.type === 'ox') { await go('judge'); await wait(200); await p.evaluate(() => { const B = Battle._b(); document.querySelector(`[data-ox="${B.phases[B.i].truth ? 1 : 0}"]`).click(); }); }
     else throw new Error('풀 수 없는 페이즈 ' + st.type);
     await wait(1500);
@@ -65,6 +68,19 @@ const S = {
     if (ks.length !== 3) throw new Error('풀에서 3마리를 못 뽑음 ' + ks); await wait(1800); await shot('start');
     for (let n = 0; n < 20 && await p.evaluate(() => !!Battle._w() && Battle._b().state !== 'done'); n++) { if (await p.evaluate(() => Battle._b().state === 'cmd' && !!document.querySelector('[data-cmd=allout]'))) { await p.evaluate(() => document.querySelector('[data-cmd=allout]').click()); await wait(2600); continue; } await winStep(p); }
     await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('풀 무리를 못 이김');
+  },
+  // 진명 틀(개념형 잡몹): 풀에서 3마리 — 일부러 거짓 이름을 한 번 부른 뒤 끝까지
+  async truename(p, shot) {
+    const ks = await p.evaluate(() => { RPG.training(); window._r = null; const ks = Encounter.pick({ concepts: ['heat-treat', 'hyd-valve', 'casting'], n: [3, 3] }); ks[0] = '연습-' + QS.find(q => q.gen === 'name' && q.unit === 'heat-treat').n; ks[1] = '연습-' + QS.find(q => q.gen === 'pair' && q.unit === 'hyd-valve').n; Battle.start(ks[0], { arena: true, group: ks.slice(1), random: true }).then(r => window._r = r); return ks; });
+    if (ks.length !== 3 || !(await p.evaluate(k => k.every(x => QBY[x].gen), ks))) throw new Error('진명 틀 3마리를 못 뽑음 ' + ks); await wait(1800);
+    for (let i = 0; i < 12 && !(await p.evaluate(() => Battle._b()?.state === 'cmd')); i++) await wait(500);
+    const t = await p.evaluate(() => Battle._b().phases[Battle._b().i].type);
+    if (t === 'name') { await p.evaluate(() => document.querySelector('[data-cmd=call]').click()); await wait(300); await shot('call');
+      await p.evaluate(() => { const B = Battle._b(), ph = B.phases[B.i], w = ph.ch.findIndex((_, i) => i + 1 !== ph.a) + 1; document.querySelector(`[data-nm="${w}"]`).click(); });
+      await wait(1500); await shot('miss'); }
+    else if (t === 'ox') { await p.evaluate(() => document.querySelector('[data-cmd=judge]').click()); await wait(300); await shot('judge'); await p.evaluate(() => document.querySelector('#bxWork [data-back]').click()); }
+    for (let n = 0; n < 30 && await p.evaluate(() => !!Battle._w() && Battle._b().state !== 'done'); n++) { if (await p.evaluate(() => Battle._b().state === 'cmd' && !!document.querySelector('[data-cmd=allout]'))) { await p.evaluate(() => document.querySelector('[data-cmd=allout]').click()); await wait(2600); continue; } await winStep(p); }
+    await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('진명 무리를 못 이김');
   },
   // 전술 덱: 손패 5·집중 3, 카드 쓰기(차례 안 끝남), 승리 보상 셋 중 하나 → 덱에
   async tactics(p, shot) {

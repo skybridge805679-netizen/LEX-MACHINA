@@ -414,3 +414,8 @@
 .bx-win .bx-tcard small{font:12px/1.4 var(--f-ui);letter-spacing:0;color:var(--ink2);display:block}
 .bx-win .bx-tcard b{font:400 15px var(--f-title);letter-spacing:0}
 .bx-win .bx-reward header small{font:12px var(--f-ui);letter-spacing:0}
+/* 진명 부르기·짝 맞추기(진명 틀 잡몹) — 이미 맞춘 짝 */
+.p-call .bx-chant{border-left-color:var(--gold)}
+.bx-paired{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px}
+.bx-paired li{display:flex;gap:12px;align-items:baseline;padding:4px 10px;border:1px dashed #2c5384;color:#9fb6d8;font:14px/1.5 var(--f-body)}
+.bx-paired li b{color:var(--gold);white-space:nowrap}

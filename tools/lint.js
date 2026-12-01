@@ -64,6 +64,12 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
     if (!q.part || !q.unit || !q.step) E(k, '연습 문제에 part·unit·step이 없다');
     if (q.unit && !CID.has(q.unit)) E(k, `없는 개념 ${q.unit}`);
     if (q.src && !seen.has(q.src) && !QS.some(x => `${x.r}-${x.n}` === q.src)) E(k, `분해 기출의 원래 문항 ${q.src}이(가) 없다`);
+    // 진명 틀(개념형 잡몹 TN): 여러 번 뽑아 장벽 수·보기 수·정답 번호·겹치는 이름을 본다
+    if (q.gen) { const G = W_.TN_GEN, want = { name: 1, ox: 2, pair: 3 }[q.gen];
+      if (!G || !want) E(k, `진명 틀 형식 ${q.gen}을(를) 만들 수 없다`);
+      else for (let t = 0; t < 30; t++) { const ph = G(q); const bad = !ph.length ? '진명 카드가 없다' : ph.length !== want ? `장벽 ${ph.length}개(${want}개여야)`
+          : ph.find(p => p.type === 'name' && (p.ch.length < 3 || new Set(p.ch).size !== p.ch.length || !(p.a >= 1 && p.a <= p.ch.length))) ? '보기가 3개 미만이거나 겹친다' : ph.find(p => p.type === 'ox' && !p.text) ? '진술이 비었다' : null;
+        if (bad) { E(k, `진명 틀(${q.unit}·${q.gen}): ${bad}`); break; } } }
     if (q.kind === 'calc') {
       if (!q.calc) { E(k, '계산 문제인데 calc(정답 재계산 식)가 없다'); continue; }
       // 재영창 변주(q.vary: {이름:[최소,최대,간격]}, 원문 숫자는 q.def): 원문으로 정답을 다시 계산하고, 범위 안 몇 값에서도 식이 유한한지
