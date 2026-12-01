@@ -109,38 +109,59 @@ window.BOSSES = {
   { say: '대각선 = √(가로² + 세로²)', expr: 'sqrt(q)', as: 'd', unit: 'm' },
   { say: '두 번 왕복(대각선 4번)', expr: 'd*4', as: 'L', unit: 'm' }],
   final: { value: 'L', answer: 1 } },
-'P9-37': { concept: 'unit-prefix', ask: 'true', phases: [
-  { type: 'ox', text: '10⁻¹⁵ − 나노', truth: false, note: '나노(n)는 10⁻⁹. 10⁻¹⁵는 펨토(f)' },
-  { type: 'ox', text: '10²⁴ − 페타', truth: false, note: '페타(P)는 10¹⁵. 10²⁴는 요타(Y)' },
-  { type: 'ox', text: '10⁻⁹ − 피코', truth: false, note: '피코(p)는 10⁻¹². 10⁻⁹는 나노' },
-  { type: 'ox', text: '10²¹ − 엑사', truth: false, note: '엑사(E)는 10¹⁸. 10²¹은 제타(Z)' },
-  { type: 'ox', text: '10⁻¹⁸ − 아토', truth: true, note: 'm 10⁻³ → μ 10⁻⁶ → n 10⁻⁹ → p 10⁻¹² → f 10⁻¹⁵ → a 10⁻¹⁸' }],
-  final: { type: 'choice', answer: 5 } },
-'2026-1-38': { concept: 'unit-convert', phases: [
-  { say: '① 400 N·cm를 N·m(= J)로', card: 'cv-cm', in: { Lcm: 400 }, as: 'E1', unit: 'J' },
-  { say: '② 4 cal을 J로(③ 40 J은 그대로, ④ 4000 Pa·m³ = 4000 N·m = 4000 J)', card: 'cv-cal', in: { Ecal: 4 }, as: 'E2', unit: 'J' }],
-  final: { value: 'E1', answer: 1, expect: '4' } },
-'2026-2-33': { concept: 'temperature', phases: [
-  { say: '② 284 ℉를 섭씨로', card: 'cv-fahrenheit', solve: 'Cc', in: { F: 284 }, as: 'C2', unit: '℃' },
-  { say: '③ 410 K를 섭씨로', card: 'cv-kelvin', solve: 't', in: { T: 410 }, as: 'C3', unit: '℃' },
-  { say: '④ 684 °R를 먼저 켈빈으로', card: 'cv-rankine', in: { Ra: 684 }, as: 'K4', unit: 'K' },
-  { say: '④ 그 켈빈을 섭씨로', card: 'cv-kelvin', solve: 't', in: { T: 'K4' }, as: 'C4', unit: '℃' }],
-  final: { value: '104', answer: 1 } },
-'2025-2-10': { concept: 'moment', phases: [
-  { say: '힘의 작용선까지의 수직 거리(막대 4 m, 30°)', card: 'sp-sin', in: { c: 4, th: 'pi/6' }, as: 'arm', unit: 'm' },
-  { say: 'O점 모멘트', card: 'sp-moment', in: { F: 200, x: 'arm' }, as: 'M', unit: 'N·m' }],
-  final: { value: 'M', answer: 2 } },
-'2026-1-18': { concept: 'equilibrium', phases: [
-  { say: 'B점: 두 부재 힘의 세로 성분이 하중 100 N을 나눠 든다 → 한 부재의 세로 성분 50 N', card: 'sp-fy', solve: 'F', in: { Fy: 50, th: 'pi/3' }, as: 'F', unit: 'N' }],
-  final: { value: 'F', answer: 1, expect: '100/sqrt(3)' } },
-'2025-2-4': { concept: 'centroid', phases: [
-  { say: '두 직사각형의 넓이와 도심을 넣어 합성 도심', card: 'sp-centroid', in: { A1: '80*20', y1: 10, A2: '40*60', y2: '20+30' }, as: 'y', unit: 'mm' }],
-  final: { value: 'y', answer: 2 } },
-'2025-3-40': { concept: 'power', phases: [
-  { say: '연료가 내는 열(매시간 20 kg × 43470 kJ/kg ÷ 3600 s)', card: 'sp-power', in: { W: '20*43470', t: 3600 }, as: 'Qin', unit: 'kW' },
-  { say: '열효율 = 출력 / 들어온 열', card: 'sp-eff', in: { Pout: 74, Pin: 'Qin' }, as: 'eta', unit: '' }],
-  final: { value: 'eta*100', answer: 3 } },
-
+// ── 0부 5단 보스 2차: 실제 기출이 보스였던 9개념도 새로 만든 문제로(0부에는 기출을 내지 않는다 — 그 기출은 1부 복습으로)
+'연습-492': { concept: 'unit-prefix', phases: [
+  { say: 'MN을 N으로', card: 'cv-mega', in: { xM: 2.5 }, as: 'B', unit: 'N' },
+  { say: 'kN을 N으로', card: 'cv-kilo', in: { xk: 45 }, as: 'T', unit: 'N' },
+  { say: '몇 배', expr: 'B/T', as: 'k', unit: '' }],
+  final: { value: 'k', answer: 2 } },
+'연습-493': { concept: 'unit-convert', phases: [
+  { say: '가로를 mm로', card: 'cv-len', in: { Lm: 1.2 }, as: 'a', unit: 'mm' },
+  { say: '세로를 mm로(1 cm = 10 mm)', expr: 'c*10', in: { c: 80 }, as: 'b', unit: 'mm' },
+  { say: '넓이', expr: 'a*b', as: 'A', unit: 'mm²' }],
+  final: { value: 'A', answer: 3 } },
+'연습-494': { concept: 'force-vector', ask: 'count', phases: [
+  { type: 'ox', text: '㉠ 사과의 질량', truth: false, note: '질량은 크기만 — 「어느 쪽으로?」를 물을 수 없어요.' },
+  { type: 'ox', text: '㉡ 북동쪽으로 부는 5 m/s 바람', truth: true, note: '속도는 빠르기 + 방향 — 벡터예요.' },
+  { type: 'ox', text: '㉢ 방의 온도', truth: false, note: '온도는 크기만 있는 스칼라예요.' },
+  { type: 'ox', text: '㉣ 밧줄이 당기는 힘', truth: true, note: '힘은 세기 + 당기는 쪽 — 벡터예요.' },
+  { type: 'ox', text: '㉤ 운동장을 달린 거리', truth: false, note: '거리는 크기만. 방향을 붙이면 변위(벡터)예요.' }],
+  final: { type: 'choice', answer: 2 } },
+'연습-495': { concept: 'moment', phases: [
+  { say: '끝을 누를 때 모멘트', card: 'sp-moment', in: { F: 80, x: 0.3 }, as: 'M', unit: 'N·m' },
+  { say: '0.2 m에서 같은 모멘트를 내는 힘', card: 'sp-moment', solve: 'F', in: { M: 'M', x: 0.2 }, as: 'F2', unit: 'N' }],
+  final: { value: 'F2', answer: 2 } },
+'연습-496': { concept: 'equilibrium', phases: [
+  { say: '왼쪽 아이 무게', card: 'sp-weight', in: { m: 30, g: 9.8 }, as: 'W1', unit: 'N' },
+  { say: '오른쪽에서 버텨야 할 무게(모멘트 평형)', card: 'sp-lever', in: { F1: 'W1', a: 2, b: 1.5 }, as: 'W2', unit: 'N' },
+  { say: '질량으로', card: 'sp-weight', solve: 'm', in: { W: 'W2', g: 9.8 }, as: 'm2', unit: 'kg' }],
+  final: { value: 'm2', answer: 2 } },
+'연습-497': { concept: 'centroid', phases: [
+  { say: '바닥판 넓이', expr: 'w*t', in: { w: 100, t: 20 }, as: 'A1', unit: 'mm²' },
+  { say: '바닥판 중심 높이', expr: 't/2', in: { t: 20 }, as: 'y1', unit: 'mm' },
+  { say: '세운 판 넓이', expr: 's*h', in: { s: 10, h: 100 }, as: 'A2', unit: 'mm²' },
+  { say: '세운 판 중심 높이(바닥판 위부터)', expr: 't+h/2', in: { t: 20, h: 100 }, as: 'y2', unit: 'mm' },
+  { say: '무게중심 높이', card: 'sp-centroid', in: { A1: 'A1', y1: 'y1', A2: 'A2', y2: 'y2' }, as: 'yb', unit: 'mm' }],
+  final: { value: 'yb', answer: 2 } },
+'연습-498': { concept: 'power', phases: [
+  { say: '짐의 무게', card: 'sp-weight', in: { m: 600, g: 9.8 }, as: 'Wt', unit: 'N' },
+  { say: '들어 올리는 일', card: 'sp-work', in: { F: 'Wt', s: 20 }, as: 'Wk', unit: 'J' },
+  { say: '나오는 일률', card: 'sp-power', in: { W: 'Wk', t: 30 }, as: 'Po', unit: 'W' },
+  { say: '넣어야 하는 전력(효율로 나눔)', card: 'sp-eff', solve: 'Pin', in: { eta: 0.8, Pout: 'Po' }, as: 'Pi', unit: 'W' }],
+  final: { value: 'Pi', answer: 3 } },
+'연습-499': { concept: 'temperature', phases: [
+  { say: '처음 온도를 K로', card: 'cv-kelvin', in: { t: 20 }, as: 'T1', unit: 'K' },
+  { say: '나중 온도를 K로', card: 'cv-kelvin', in: { t: 100 }, as: 'T2', unit: 'K' },
+  { say: '온도 차', expr: 'T2-T1', as: 'dT', unit: 'K' },
+  { say: '받은 열', card: 'sp-heat', in: { m: 1.5, c: 4186, dT: 'dT' }, as: 'Q', unit: 'J' }],
+  final: { value: 'Q/1000', answer: 1 } },
+'연습-500': { concept: 'dimension', ask: 'count', phases: [
+  { type: 'ox', text: '㉠ 힘 N = kg·m/s²', truth: true, note: '힘 = 질량 × 가속도 → kg × m/s².' },
+  { type: 'ox', text: '㉡ 압력 Pa = N/m', truth: false, note: '압력 = 힘 ÷ 넓이 → N/m².' },
+  { type: 'ox', text: '㉢ 일 J = N·m', truth: true, note: '일 = 힘 × 거리.' },
+  { type: 'ox', text: '㉣ 동력 W = J·s', truth: false, note: '동력 = 일 ÷ 시간 → J/s.' },
+  { type: 'ox', text: '㉤ 속도 m/s', truth: true, note: '속도 = 거리 ÷ 시간.' }],
+  final: { type: 'choice', answer: 2 } },
 // ═══ 1 재료역학 ═══
 '2025-3-18': { concept: 'stress', phases: [
   { say: '단면적 2 cm²를 mm²로', card: 'cv-area', in: { Acm: 2 }, as: 'A', unit: 'mm²' },

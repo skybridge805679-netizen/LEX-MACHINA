@@ -10,7 +10,8 @@
   · 5단 분해 기출은 한번 정하면 고정한다(data/bosses.js가 그 문항으로 손으로 만들어져 있다) — 지금 data/plan.js의 split을 그대로 읽어 잠근다.
   · 5단 분해 기출: 계산 개념은 풀이 단계가 가장 많은 기사 계산 문항 1개(같으면 최신 회차),
                    개념 식별 개념은 보기별 해설이 있는 공기업 문항 1개(보기 쪼개기 O/X), 없으면 기사.
-  · 6단 실전: 남은 것에서 기사 최대 2 + 공기업 최대 1(단계 수가 중간쯤인 것부터).
+  · 6단 실전: 남은 것에서 기사 최대 2 + 공기업 최대 1(단계 수가 중간쯤인 것부터). 0부 개념은 없음 — 0부에는 기출을 내지 않는다(그 기출은 1-1부터 복습 칸으로).
+  · 0부 5단 보스는 새로 만든 연습 문제(SPLIT_OVERRIDE의 연습-470~500).
   · 복습: 남은 것을 그 개념 마디 뒤 +1·+3·+7 마디의 복습 칸에 1문항씩(간격 반복). 마지막 마디를 넘으면 2부 약점 보충으로.
   · 나머지: 남는 풀(복습 의뢰·커뮤 어울리기·재영창 원문).
   · 한 문항은 어디에도 한 번만 들어간다.
@@ -48,6 +49,15 @@ SPLIT_OVERRIDE = {
     'graph-slope': '연습-489',
     'graph-area': '연습-490',
     'calculator': '연습-491',
+    'unit-prefix': '연습-492',
+    'unit-convert': '연습-493',
+    'force-vector': '연습-494',
+    'moment': '연습-495',
+    'equilibrium': '연습-496',
+    'centroid': '연습-497',
+    'power': '연습-498',
+    'temperature': '연습-499',
+    'dimension': '연습-500',
     'strain-energy': '2025-2-16',   # 2024-1-14(원추 자중 에너지)는 적분이 필요해 카드로 쪼갤 수 없다
     'work-heat': '2026-1-39',       # 2026-1-23(비선형 스프링 일)은 적분이 필요하다
 }
@@ -129,10 +139,12 @@ def main():
             if not lst: return []
             m = sorted(diff[k][0] for k in lst)[len(lst) // 2]
             return sorted(lst, key=lambda k: (abs(diff[k][0] - m), [-x for x in round_key(k)[1:]]))
-        real = mid_sorted(eng)[:2]; used.update(real)
-        r2 = mid_sorted(pub)[:1]; real += r2; used.update(r2)
+        # 0부에는 기출을 내지 않는다(2026.11.30 「6 실전은 1부부터」, 2026.12.01 주인님: 0부에 기출이 나오면 어렵다) — 0부 개념의 기출은 1부 복습 칸으로
+        zero = c['part'].startswith('0-')
+        real = [] if zero else mid_sorted(eng)[:2]; used.update(real)
+        r2 = [] if zero else mid_sorted(pub)[:1]; real += r2; used.update(r2)
         rest = sorted([k for k in ks if k not in used], key=lambda k: (k[0] == 'P', round_key(k)))
-        i = order.index(c['part']); rev = []
+        i = order.index('1-1') - 1 if zero else order.index(c['part']); rev = []   # 0부 개념의 복습은 1-1부터 +1·+3·+7
         for off in (1, 3, 7):
             if not rest: break
             j = i + off

@@ -109,7 +109,7 @@ window.MAPS['test-field'] = { id: 'test-field', name: '연습장 들판', bgm: '
     { id: 'm4', pool: { concepts: ['unit-convert'], n: [1, 2] }, x: 7, y: 14, move: 'wander', r: 2 },
     { id: 'm5', pool: { concepts: ['unit-prefix'], n: [1, 3] }, x: 16, y: 2, move: 'wander', r: 2 },
     { id: 'n1', q: 'P1-1', x: 16, y: 10, move: 'chase', r: 3 },
-    { id: 'ox', q: 'P8-40', x: 26, y: 5, move: 'still' },
+    { id: 'ox', q: '연습-494', x: 26, y: 5, move: 'still' },
     { id: 'boss', q: '2024-1-1', x: 26, y: 13, move: 'still' },
   ],
 };

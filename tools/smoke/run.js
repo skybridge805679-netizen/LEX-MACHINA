@@ -86,7 +86,7 @@ const S = {
     // 재영창(숫자를 바꾼 변주): 값 장벽의 in 숫자가 흔들리고, 마지막은 답 값 입력, 본문 숫자도 새 값으로
     const v = await p.evaluate(() => { const ph = Judge.build('연습-470', { vary: true }); return { types: ph.map(x => x.type).join(','), fin: ph.at(-1).val, vt: ph.at(-1).vtext, ok: ph.every(x => isFinite(x.val ?? 0)) }; });
     if (v.types !== 'input,input,input,input' || !v.ok || !v.vt) throw new Error('값 장벽 재영창 ' + JSON.stringify(v));
-    for (const k of ['연습-470', '연습-483']) {
+    for (const k of ['연습-470', '연습-483', '연습-494', '연습-497', '연습-499']) {
       await p.evaluate(k => { RPG.training(); window._r = null; Battle.start(k, { arena: true }).then(r => window._r = r); }, k); await wait(1800);
       for (let i = 0; i < 12 && !(await p.evaluate(() => Battle._b()?.state === 'cmd')); i++) await wait(500);
       const t = await p.evaluate(() => Battle._b().phases.map(x => x.type).join(','));
