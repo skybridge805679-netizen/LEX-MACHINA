@@ -151,6 +151,7 @@
 .bx.boss .bx-aura{background:radial-gradient(circle,#a98bff40,transparent 65%)}
 @keyframes aura{50%{transform:translate(-50%,-50%) scale(1.08);opacity:.7}}
 .bx-mon .ma{width:100%;height:100%;overflow:visible;animation:idle 2.4s ease-in-out infinite}
+.bx-mon img.ma-girl{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 14px 28px #000d)}
 @keyframes idle{50%{transform:translateY(-10px) scale(1.01,.99)}}
 .bx-mon .ma-eye{animation:blinkeye 5s infinite;transform-origin:center;transform-box:fill-box}
 @keyframes blinkeye{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
@@ -162,7 +163,8 @@
 @keyframes lunge{40%{transform:scale(1.28) translateY(30px)}}
 .bx-mon.barrier::after{content:'';position:absolute;inset:6%;border-radius:50%;border:4px solid #a98bff;box-shadow:0 0 40px #a98bff,inset 0 0 40px #a98bff;animation:shield .6s ease-out forwards}
 @keyframes shield{from{opacity:1;transform:scale(.8)}to{opacity:0;transform:scale(1.1)}}
-.bx-mon.dead .ma{animation:dissolve 1.4s forwards}
+.bx-mon.dead svg.ma{animation:dissolve 1.4s forwards}
+.bx-foe.dead .bx-mon img.ma-girl,.bx-mon.dead img.ma-girl{animation:none;opacity:.92;transform:translateY(14px) scale(.96);filter:drop-shadow(0 0 24px #ff8ad088) drop-shadow(0 12px 24px #000d)}
 @keyframes dissolve{30%{filter:brightness(3)}100%{opacity:0;transform:translateY(20px) scale(.9);filter:blur(8px) brightness(3)}}
 .bx-weak{position:absolute;inset:8% 10% 20%}
 .bx-weak button{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle,#f0c76a55,#3a2a0ccc);color:#fff;font:700 20px var(--f-tech);box-shadow:0 0 18px #f0c76a;animation:weakpulse 1.4s ease-in-out infinite}

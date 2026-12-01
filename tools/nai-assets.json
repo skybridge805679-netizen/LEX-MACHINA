@@ -11282,6 +11282,615 @@
       "style": "pixel art, limited palette, game asset, top-down rpg object, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "prompt": "no humans, single object, brass mechanical lever balance apparatus with iron weight and pressure dial gauge, top-down rpg device, centered",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
+    },
+    {
+      "id": "st_orpheia_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "orpheia",
+      "prompt": "large breasts, standing, full body, completely nude, nipples, pussy, blushing, shy, covering chest slightly with one hand, android maid headband only, sweat, embarrassed smile"
+    },
+    {
+      "id": "st_meiri_shy",
+      "size": "stand",
+      "transparent": true,
+      "cast": "meiri",
+      "prompt": "small breasts, standing, full body, blushing, shy, fidgeting, looking away",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_meiri_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "meiri",
+      "prompt": "small breasts, standing, full body, completely nude, nipples, pussy, blushing, embarrassed, stained-glass fairy wings, clockwork hair ornament only"
+    },
+    {
+      "id": "st_npixie_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "npixie",
+      "prompt": "flat chest, loli, standing, full body, completely nude, nipples, pussy, heart-shaped pupils, heavy blush, sweat, trembling legs, fairy wings"
+    },
+    {
+      "id": "st_leona_shy",
+      "size": "stand",
+      "transparent": true,
+      "cast": "leona",
+      "prompt": "large breasts, standing, full body, blushing, flustered, looking aside, hand on sword hilt",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_leona_dmg",
+      "size": "stand",
+      "transparent": true,
+      "cast": "leona",
+      "prompt": "large breasts, standing, full body, cracked broken silver breastplate, torn blue cape, torn bodysuit exposing cleavage and thighs, battle damage, blushing, grit teeth, sweat"
+    },
+    {
+      "id": "st_leona_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "leona",
+      "prompt": "large breasts, standing, full body, completely nude, nipples, pussy, toned athletic body, heavy blush, humiliated shy expression, covering body slightly, sweat"
+    },
+    {
+      "id": "st_charlotte_angry",
+      "size": "stand",
+      "transparent": true,
+      "cast": "charlotte",
+      "prompt": "flat chest, loli, standing, full body, angry, blushing, stomping foot, pointing fan, twin drills bouncing",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_charlotte_shy",
+      "size": "stand",
+      "transparent": true,
+      "cast": "charlotte",
+      "prompt": "flat chest, loli, standing, full body, heavy blush, teary eyes, holding skirt hem, flustered",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_charlotte_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "charlotte",
+      "prompt": "flat chest, loli, standing, full body, completely nude, nipples, pussy, hair ribbons only, intense blush, teary embarrassed eyes, trembling"
+    },
+    {
+      "id": "st_celestia_smile",
+      "size": "stand",
+      "transparent": true,
+      "cast": "celestia",
+      "prompt": "huge breasts, standing, full body, gentle saintly smile, hands clasped in prayer",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_celestia_shy",
+      "size": "stand",
+      "transparent": true,
+      "cast": "celestia",
+      "prompt": "huge breasts, standing, full body, blushing deeply, flustered, hand on own chest, steamy breath",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_celestia_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "celestia",
+      "prompt": "huge breasts, standing, full body, completely nude, nipples, pussy, white saintess veil on head only, heavy blush, ashamed pleading eyes, sweat"
+    },
+    {
+      "id": "st_lina_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "lina",
+      "prompt": "medium breasts, standing, full body, completely nude, nipples, pussy, glasses only, heavy blush, shy smile, covering pubis slightly"
+    },
+    {
+      "id": "st_elena_shy",
+      "size": "stand",
+      "transparent": true,
+      "cast": "elena",
+      "prompt": "medium breasts, standing, full body, blushing, tsundere, twirling hair curl with finger, looking away",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_elena_dmg",
+      "size": "stand",
+      "transparent": true,
+      "cast": "elena",
+      "prompt": "medium breasts, standing, full body, torn academy blouse, shredded cape, ripped skirt, garter straps, blushing, shocked embarrassed expression"
+    },
+    {
+      "id": "st_elena_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "elena",
+      "prompt": "medium breasts, standing, full body, completely nude, nipples, pussy, black hair ribbons only, heavy blush, teary defiant expression"
+    },
+    {
+      "id": "st_milly_shy",
+      "size": "stand",
+      "transparent": true,
+      "cast": "milly",
+      "prompt": "large breasts, standing, full body, blushing, warm seductive smile, hand on cheek",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_milly_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "milly",
+      "prompt": "large breasts, standing, full body, completely nude, nipples, pussy, braided blonde hair, gentle inviting blush, sweat"
+    },
+    {
+      "id": "st_mimic_overcharge",
+      "size": "stand",
+      "transparent": true,
+      "cast": "mimic",
+      "prompt": "flat chest, loli, standing, full body, glowing purple mana runes, tight crystal wrap squeezing chest, pained blushing expression, sweat",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_mimic_tamed",
+      "size": "stand",
+      "transparent": true,
+      "cast": "mimic",
+      "prompt": "flat chest, loli, standing, full body, shattered crystal wrap, torn mini skirt, heart-shaped pupils, heavy blush, sweet relieved smile, sweat"
+    },
+    {
+      "id": "st_mimic_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "mimic",
+      "prompt": "flat chest, loli, standing, full body, completely nude, nipples, pussy, dragonfly wings, heart-shaped pupils, heavy blush, trembling"
+    },
+    {
+      "id": "st_islime_overcharge",
+      "size": "stand",
+      "transparent": true,
+      "cast": "islime",
+      "prompt": "medium breasts, standing, full body, pressurized glowing cyan core, tight steel bikini armor, pained blush, metallic slime droplets",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_islime_tamed",
+      "size": "stand",
+      "transparent": true,
+      "cast": "islime",
+      "prompt": "medium breasts, standing, full body, cracked broken steel bikini, melting silver slime clothes, heart-shaped pupils, blushing, sweet expression"
+    },
+    {
+      "id": "st_islime_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "islime",
+      "prompt": "medium breasts, standing, full body, completely nude, nipples, pussy, translucent silver slime hair and skin sheen, blushing, heart-shaped pupils"
+    },
+    {
+      "id": "st_tessa_armor",
+      "size": "stand",
+      "transparent": true,
+      "cast": "tessa",
+      "prompt": "huge breasts, standing, full body, fierce pained expression, glowing red overheated chest core, steam rising from black steel armor, sweat",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_tessa_dmg",
+      "size": "stand",
+      "transparent": true,
+      "cast": "tessa",
+      "prompt": "huge breasts, standing, full body, shattered black steel breastplate, broken gauntlets and greaves, exposed cleavage and thighs, heavy blush, panting, sweat"
+    },
+    {
+      "id": "st_tessa_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "tessa",
+      "prompt": "huge breasts, standing, full body, completely nude, nipples, pussy, dragon horns and thick red dragon tail, red scales on shoulders, blushing, submissive heated gaze, sweat"
+    },
+    {
+      "id": "st_salamander_overcharge",
+      "size": "stand",
+      "transparent": true,
+      "cast": "salamander",
+      "prompt": "large breasts, standing, full body, overheated glowing ember runes, tight obsidian corset, panting, fire sparks",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_salamander_tamed",
+      "size": "stand",
+      "transparent": true,
+      "cast": "salamander",
+      "prompt": "large breasts, standing, full body, cracked obsidian corset, half-burned loincloth, blushing, relieved panting smile, sweat"
+    },
+    {
+      "id": "st_salamander_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "salamander",
+      "prompt": "large breasts, standing, full body, completely nude, nipples, pussy, flaming lizard tail, flame horns, heavy blush, sweat"
+    },
+    {
+      "id": "st_undine_overcharge",
+      "size": "stand",
+      "transparent": true,
+      "cast": "undine",
+      "prompt": "huge breasts, standing, full body, pressurized water aura, tight shell bikini, pained blush, water droplets",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_undine_tamed",
+      "size": "stand",
+      "transparent": true,
+      "cast": "undine",
+      "prompt": "huge breasts, standing, full body, cracked shell bikini, slipping wet silk pareo, blushing, ecstatic relieved expression, wet skin"
+    },
+    {
+      "id": "st_undine_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "undine",
+      "prompt": "huge breasts, standing, full body, completely nude, nipples, pussy, wet glistening skin, fin ears, aqua water hair, heavy blush"
+    },
+    {
+      "id": "st_arachne_overcharge",
+      "size": "stand",
+      "transparent": true,
+      "cast": "arachne",
+      "prompt": "large breasts, standing, full body, glowing purple crystal web aura, tight amethyst corset dress, pained blush",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_arachne_tamed",
+      "size": "stand",
+      "transparent": true,
+      "cast": "arachne",
+      "prompt": "large breasts, standing, full body, shattered amethyst corset, torn black lace dress, crystal spider legs on back, blushing, melting expression"
+    },
+    {
+      "id": "st_arachne_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "arachne",
+      "prompt": "large breasts, standing, full body, completely nude, nipples, pussy, crystal spider legs extending from back, heavy blush, seductive submissive gaze"
+    },
+    {
+      "id": "st_automata_overcharge",
+      "size": "stand",
+      "transparent": true,
+      "cast": "automata",
+      "prompt": "medium breasts, standing, full body, red hot glowing brass gears, spinning wind-up key, tight clockwork maid corset, steam, flustered",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_automata_tamed",
+      "size": "stand",
+      "transparent": true,
+      "cast": "automata",
+      "prompt": "medium breasts, standing, full body, popped open corset panels, torn apron, ball-jointed doll joints, blushing, dazed happy expression, steam"
+    },
+    {
+      "id": "st_automata_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "automata",
+      "prompt": "medium breasts, standing, full body, completely nude, nipples, pussy, ball-jointed doll seams, brass wind-up key on back, blushing"
+    },
+    {
+      "id": "st_harpy_overcharge",
+      "size": "stand",
+      "transparent": true,
+      "cast": "harpy",
+      "prompt": "medium breasts, standing, full body, turbulent wind aura, tight leather harness digging into chest, flustered pained blush",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_harpy_tamed",
+      "size": "stand",
+      "transparent": true,
+      "cast": "harpy",
+      "prompt": "medium breasts, standing, full body, snapped leather straps, torn pleated wrap, ruffled wing feathers, blushing, panting smile"
+    },
+    {
+      "id": "st_harpy_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "harpy",
+      "prompt": "medium breasts, standing, full body, completely nude, nipples, pussy, feathered winged arms, bird tail feathers, heavy blush"
+    },
+    {
+      "id": "st_raiju_overcharge",
+      "size": "stand",
+      "transparent": true,
+      "cast": "raiju",
+      "prompt": "small breasts, standing, full body, crackling blue lightning overload, tight coil crop top, trembling, pained blush",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_raiju_tamed",
+      "size": "stand",
+      "transparent": true,
+      "cast": "raiju",
+      "prompt": "small breasts, standing, full body, burst capacitor belt, torn crop top, static sparks, blushing, dazed relieved expression"
+    },
+    {
+      "id": "st_raiju_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "raiju",
+      "prompt": "small breasts, standing, full body, completely nude, nipples, pussy, wolf ears, electric tail, heavy blush, trembling"
+    },
+    {
+      "id": "st_ariana_smile",
+      "size": "stand",
+      "transparent": true,
+      "cast": "ariana",
+      "prompt": "large breasts, standing, full body, noble gentle smile, hand on own chest, royal elegance",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_ariana_shy",
+      "size": "stand",
+      "transparent": true,
+      "cast": "ariana",
+      "prompt": "large breasts, standing, full body, blushing deeply, flustered royal princess, looking away",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_ariana_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "ariana",
+      "prompt": "large breasts, standing, full body, completely nude, nipples, pussy, golden tiara only, intense blush, humiliated submissive princess gaze, sweat"
+    },
+    {
+      "id": "st_sylphia_smile",
+      "size": "stand",
+      "transparent": true,
+      "cast": "sylphia",
+      "prompt": "large breasts, standing, full body, smug haughty smile, arms crossed, magic staff",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_sylphia_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "sylphia",
+      "prompt": "large breasts, standing, full body, completely nude, nipples, pussy, pointy elf ears, golden hair ornament only, heavy blush, teary broken pride expression"
+    },
+    {
+      "id": "st_victoria_smile",
+      "size": "stand",
+      "transparent": true,
+      "cast": "victoria",
+      "prompt": "huge breasts, standing, full body, seductive mature smile, holding folding fan, ara ara aura",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_victoria_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "victoria",
+      "prompt": "huge breasts, standing, full body, completely nude, nipples, pussy, pearl necklace only, blushing, seductive inviting smile, sweat"
+    },
+    {
+      "id": "st_vivian_smug",
+      "size": "stand",
+      "transparent": true,
+      "cast": "vivian",
+      "prompt": "medium breasts, standing, full body, cold sadistic smirk, holding riding crop, adjusting monocle",
+      "outfit": "default",
+      "negative": "nude, nipples"
+    },
+    {
+      "id": "st_vivian_nude",
+      "size": "stand",
+      "transparent": true,
+      "cast": "vivian",
+      "prompt": "medium breasts, standing, full body, completely nude, nipples, pussy, monocle and leather collar only, heavy blush, teary masochistic submissive expression, wrists together"
+    },
+    {
+      "id": "px_mimic",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
+      "prompt": "flat chest, loli, chibi key-fairy monster girl, purple twin braids, dragonfly wings, full body, standing, front view, simple design, transparent background",
+      "cast": "mimic"
+    },
+    {
+      "id": "px_islime",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
+      "prompt": "medium breasts, chibi silver metallic slime girl, cyan eyes, iron bikini, full body, standing, front view, simple design, transparent background",
+      "cast": "islime"
+    },
+    {
+      "id": "px_tessa",
+      "size": "pixel_char",
+      "outSize": [
+        60,
+        80
+      ],
+      "transparent": true,
+      "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
+      "prompt": "huge breasts, chibi red dragon girl warrior, horns, tail, black steel armor, full body, standing, front view, simple design, transparent background",
+      "cast": "tessa"
+    },
+    {
+      "id": "px_salamander",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
+      "prompt": "large breasts, chibi fire salamander monster girl, orange hair, flaming tail, full body, standing, front view, simple design, transparent background",
+      "cast": "salamander"
+    },
+    {
+      "id": "px_undine",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
+      "prompt": "huge breasts, chibi blue water slime spirit girl, aqua hair, shell bikini, full body, standing, front view, simple design, transparent background",
+      "cast": "undine"
+    },
+    {
+      "id": "px_arachne",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
+      "prompt": "large breasts, chibi purple crystal spider arachne girl, spider legs on back, full body, standing, front view, simple design, transparent background",
+      "cast": "arachne"
+    },
+    {
+      "id": "px_automata",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
+      "prompt": "medium breasts, chibi blonde clockwork doll maid girl, brass wind-up key, full body, standing, front view, simple design, transparent background",
+      "cast": "automata"
+    },
+    {
+      "id": "px_harpy",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
+      "prompt": "medium breasts, chibi sky-blue harpy girl, feathered wings, aviator goggles, full body, standing, front view, simple design, transparent background",
+      "cast": "harpy"
+    },
+    {
+      "id": "px_raiju",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
+      "prompt": "small breasts, chibi yellow lightning wolf girl, electric sparks, wolf ears, full body, standing, front view, simple design, transparent background",
+      "cast": "raiju"
+    },
+    {
+      "id": "px_leona",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
+      "prompt": "large breasts, chibi blue-haired female knight captain, silver armor, blue cape, full body, standing, front view, simple design, transparent background",
+      "cast": "leona"
+    },
+    {
+      "id": "px_charlotte",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
+      "prompt": "flat chest, loli, chibi blonde twin-drill noble girl, crimson gothic dress, bonnet, full body, standing, front view, simple design, transparent background",
+      "cast": "charlotte"
+    },
+    {
+      "id": "bg_arcadia_market",
+      "size": "bg",
+      "prompt": "no humans, fantasy steampunk magitech marketplace street, brass scale weights stall, rope shop, steam pipes, lively sunlit cobblestone plaza, detailed background"
+    },
+    {
+      "id": "bg_arcadia_greenhouse",
+      "size": "bg",
+      "prompt": "no humans, cozy fantasy glass greenhouse workshop behind an inn, glowing warm lamps, lush flowers, small wooden waterwheel with copper coils, brass workbench, comfortable cushions for monster girls"
+    },
+    {
+      "id": "bg_arcadia_fortress",
+      "size": "bg",
+      "prompt": "no humans, colossal iron and stone mining fortress built into a cliff, giant steel support beams, steam hammers, glowing red forge chimneys, dramatic sky"
+    },
+    {
+      "id": "bg_arcadia_furnace",
+      "size": "bg",
+      "prompt": "no humans, underground magitech furnace chamber, giant cylindrical brass pressure boiler with glowing red mana gauges, heavy steel chains and pillars, rising steam"
+    },
+    {
+      "id": "bg_demon_castle_throne",
+      "size": "bg",
+      "prompt": "no humans, grand dark magitech demon lord throne room, black steel architecture, glowing cyan and crimson rune reactors, towering stained glass windows, luxurious red velvet carpet leading to an imposing mechanical throne"
+    },
+    {
+      "id": "cg_ch03_charlotte_catch",
+      "size": "bg",
+      "prompt": "flat chest, loli, 1boy, 1girl, princess carry, dark-haired young man catching a petite blonde twin-drill noble girl in crimson frilly dress in mid-air, runaway ornate carriage stopped behind them on cobblestone slope, intense blush, flustered teary eyes, dynamic angle",
+      "cast": "charlotte"
+    },
+    {
+      "id": "cg_ch04_tessa_break",
+      "size": "bg",
+      "prompt": "1girl, solo, monster girl, dragon girl, shattering black steel breastplate and gauntlets flying apart in glowing cyan sparks, exposed huge breasts cleavage and sweaty tanned skin, curved dragon horns, glowing red boiler chamber background, ecstatic relieved blush, steam, dramatic lighting",
+      "cast": "tessa"
     }
   ]
 }

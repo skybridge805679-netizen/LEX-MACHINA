@@ -77,7 +77,7 @@ function dexHtml(){
  for(const k of Object.keys(d)){const i=Battle.info(k);(by[i.concept]||(by[i.concept]={seen:0,beat:0,key:k})).seen++;if(d[k].beat)by[i.concept].beat++;}
  const total=Object.keys(d).length,beat=Object.keys(d).filter(k=>d[k].beat).length;
  return `<p class="tt-note">만난 몬스터 <b>${total}</b> · 쓰러뜨린 몬스터 <b>${beat}</b> · 종족 <b>${Object.keys(by).length}</b> / ${cons.length}</p>`+Elements.ids().map(el=>{const cs=cons.filter(c=>Elements.of(c.id)===el);if(!cs.length)return '';const E=Elements.get(el),m=Elements.mastery(el);
-  return `<h4 style="${Elements.vars(el)}" class="el-h"><i>${E.hanja}</i> ${esc(E.fantasy)} <small>${esc(E.domain)} · 칭호 ${esc(m.title)}</small></h4><div class="tt-dex">${cs.map(c=>{const r=by[c.id];return `<div class="tt-dex-c${r?'':' unknown'}">${r?MonsterArt.svg(r.key,{subj:c.subj,elem:el,tier:'mob',glyph:Battle.glyph(r.key)}):'<span>?</span>'}<b>${r?esc(c.name):'???'}</b><small>${r?`만남 ${r.seen} · 처치 ${r.beat}`:'아직 못 만남'}</small>${r?`<span class="bx-stage-badge s${Mastery.stage(c.id)}">${Mastery.NAMES[Mastery.stage(c.id)]}</span>`:''}</div>`;}).join('')}</div>`;}).join('');
+  return `<h4 style="${Elements.vars(el)}" class="el-h"><i>${E.hanja}</i> ${esc(E.fantasy)} <small>${esc(E.domain)} · 칭호 ${esc(m.title)}</small></h4><div class="tt-dex">${cs.map(c=>{const r=by[c.id],ms=Mastery.stage(c.id);return `<div class="tt-dex-c${r?'':' unknown'}">${r?MonsterArt.svg(r.key,{subj:c.subj,elem:el,concept:c.id,tier:'mob',tear:ms>=2?2:r.beat?1:0}):'<span>?</span>'}<b>${r?esc(c.name):'???'}</b><small>${r?`만남 ${r.seen} · 조율 ${r.beat}`:'아직 못 만남'}</small>${r?`<span class="bx-stage-badge s${ms}">${Mastery.NAMES[ms]}</span>`:''}</div>`;}).join('')}</div>`;}).join('');
 }
 
 // ── 설정(타이틀·일시정지 메뉴 공용)

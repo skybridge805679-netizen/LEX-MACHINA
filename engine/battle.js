@@ -22,8 +22,9 @@ const symCheck=(expr,truth)=>Judge.symCheck(B.k,expr,truth,symVars());
 const TIER={mob:'잡몹',boss:'보스',named:'네임드'};
 // ── 몬스터 정보(필드 이름표·도감에도 쓴다)
 function tier(k){return bossOf(k)?'boss':QBY[k]?.r==='연습'?'mob':'named';}
-function info(k){const q=QBY[k],c=CON()[conceptOf(k)];return {lv:RPG.level(k),tier:tier(k),concept:c?.id||'',cname:c?.name||q?.t||k,subj:c?.subj||q?.subj||'기초',elem:Elements.of(c?.id),form:bossOf(k)?.test?'symbol':bossOf(k)?.phases?.some(p=>p.card||p.expr!=null)?'spell':(c?.kind==='concept'||q?.kind==='concept'||tier(k)==='boss'&&!bossOf(k)?.phases?.some(p=>p.card||p.expr!=null))?'truename':'spell',locked:missing(k).length>0};}
-function title(k){const i=info(k);return `${i.cname} ${TIER[i.tier]}`;}
+function info(k){const q=QBY[k],c=CON()[conceptOf(k)],t=tier(k),cid=c?.id||'',el=Elements.of(cid),sp=typeof MonsterArt!=='undefined'&&MonsterArt.speciesOf?MonsterArt.speciesOf(k,{elem:el,concept:cid,tier:t}):null;
+ return {lv:RPG.level(k),tier:t,concept:cid,cname:c?.name||q?.t||k,mname:sp?.name||'',px:sp?.px||'npixie',subj:c?.subj||q?.subj||'기초',elem:el,form:bossOf(k)?.test?'symbol':bossOf(k)?.phases?.some(p=>p.card||p.expr!=null)?'spell':(c?.kind==='concept'||q?.kind==='concept'||t==='boss'&&!bossOf(k)?.phases?.some(p=>p.card||p.expr!=null))?'truename':'spell',locked:missing(k).length>0};}
+function title(k){const i=info(k);return `${i.mname?i.mname+' · ':''}${i.cname}`;}
 function missing(k){const b=bossOf(k);if(!b||!RPG.state())return [];return [...new Set((b.phases||[]).filter(p=>p.card).map(p=>p.card))].filter(id=>!RPG.hasCard(id));}
 function labels(c){return Object.fromEntries(Object.entries(c?.sym||{}).map(([k,v])=>[k,v.label]));}
 function front(c){if(!c?.lhs)return c?.name||'';const L=labels(c);try{return `${L[c.lhs]||c.lhs} = ${Spell.pretty(c.rhs,L)}`;}catch{return c.name;}}
@@ -183,8 +184,9 @@ function checkLose(){const sc=W.allies.find(a=>a.id==='sangcheol')||W.allies[0];
   if(!W.arena)W.foes.forEach(f=>Mastery.lose(f.info.concept));if(W.arena)return arenaOut();syncField();const d=W.done,vn=W.vn;last={r:'lose',first:0,total:W.foes.length};W=B=null;RPG.handler=null;d('lose');if(!vn)RPG.gameOver();},900);return true;}
 
 // ── 화면 뼈대
-function foeArt(f,i){const inf=f.info,act=i===W.target;
- return W.duel&&typeof LawArt!=='undefined'?LawArt.html(W.duel.id,{...W.duel.art,cls:'aim-'+W.duel.slot}):MonsterArt.svg(f.k,{subj:inf.subj,elem:inf.elem,tier:inf.tier,glyph:glyph(f.k)});}
+function foeArt(f,i){const inf=f.info,brk=f.pb?.broken?.size||0,tot=Math.max(1,f.pb?.phases?.length||1);
+ const tear=(f.dead||f.down||f.hp<=f.maxHp*.35||brk>=tot)?2:(brk>0||f.hp<f.maxHp*.75)?1:0;
+ return W.duel&&typeof LawArt!=='undefined'?LawArt.html(W.duel.id,{...W.duel.art,cls:'aim-'+W.duel.slot}):MonsterArt.svg(f.k,{subj:inf.subj,elem:inf.elem,concept:inf.concept,tier:inf.tier,glyph:glyph(f.k),tear});}
 function layout(){
  $('#main').innerHTML=`<section class="bx party ${B.info.tier}${W.arena?' arena':''} el-${B.info.elem}" style="${Elements.vars(B.info.elem)}" data-st="intro" aria-label="전투">
   <div class="bx-stage"><div class="bx-sky"></div><div class="bx-floor"></div><div class="bx-aura"></div>
@@ -202,16 +204,16 @@ function layout(){
 }
 function foesDraw(){const el=$('#bxFoes');if(!el)return;
  el.innerHTML=W.foes.map((f,i)=>`<div class="bx-foe${i===W.target?' on':''}${f.dead?' dead':''}${f.down?' down':''}" data-f="${i}" style="${Elements.vars(f.info.elem)}">
-  <div class="bx-fplate"><b>${esc(f.info.cname)}</b><em>Lv ${f.info.lv}</em><span class="bx-fel">${knownElem(f)?Elements.get(f.info.elem).hanja:'?'}</span>
+  <div class="bx-fplate"><b>${esc(f.info.mname?`${f.info.mname} · ${f.info.cname}`:f.info.cname)}</b><em>Lv ${f.info.lv}</em><span class="bx-fel">${knownElem(f)?Elements.get(f.info.elem).hanja:'?'}</span>
    <div class="bx-fhp"><b class="trail" style="width:${Math.max(0,f.hp/f.maxHp*100)}%"></b><i style="width:${Math.max(0,f.hp/f.maxHp*100)}%"></i></div><div class="bx-gauge">${[...Array(f.gaugeMax)].map((_,j)=>`<i class="${j<f.gauge?'on':''}"></i>`).join('')}</div>
-   ${f.dead?'':`<div class="bx-intent ${f.intent?.k||''}" title="다음 행동">${f.down?'💫 넉다운':`${f.intent?.icon||''} ${esc(f.intent?.name||'')}${f.intent?.mult?` <small>${Math.round(f.atk*(f.intent.mult)*K.ehit)}${f.intent.hits?` ×${f.intent.hits}`:''}${f.intent.aoe?' 전체':''}</small>`:f.intent?.aoe?' <small>전체</small>':''}`}</div>`}</div>
+   ${f.dead?'':`<div class="bx-intent ${f.intent?.k||''}" title="다음 행동">${f.down?'💫 탈진 · 무방비':`${f.intent?.icon||''} ${esc(f.intent?.name||'')}${f.intent?.mult?` <small>${Math.round(f.atk*(f.intent.mult)*K.ehit)}${f.intent.hits?` ×${f.intent.hits}`:''}${f.intent.aoe?' 전체':''}</small>`:f.intent?.aoe?' <small>전체</small>':''}`}</div>`}</div>
   <div class="bx-mon${W.duel?' law':''}" ${i===W.target?'id="bxMon"':''}>${foeArt(f,i)}${i===W.target?'<div class="bx-weak" id="bxWeak"></div>':''}</div></div>`).join('');
  el.querySelectorAll('[data-f]').forEach(d=>d.onclick=()=>{const i=+d.dataset.f;if(i!==W.target&&!W.foes[i].dead&&B.state==='cmd')retarget(i);});}
 // 약점 속성은 도감에 남는다 — 분석했거나 한 번 WEAK를 낸 종족만 이름표에 보인다
 function knownElem(f){return !!(records.dex?.[f.k]?.weak)||f.weakN>0||f.scanned||W.arena;}
 function retarget(i){closeHand();W.target=i;B=W.foes[i].pb;B.state='cmd';B.sel=0;SFX.play('select');foesDraw();draw();say(`${W.foes[i].info.cname}을(를) 겨눠요.`);}
 function plateHtml(){const f=W.foes[W.target],inf=B.info,st=Mastery.stage(inf.concept);
- return `<div class="bx-plate-top"><span class="bx-badge ${inf.tier}${W.duel?' duel':''}">${W.duel?'율령 · '+esc(W.duel.part):TIER[inf.tier]}</span><b>${esc(inf.cname)}</b><em>Lv ${inf.lv}</em><span class="bx-stage-badge s${st}" title="이 종족에 대한 주인님의 숙련도">${Mastery.NAMES[st]}</span></div>
+ return `<div class="bx-plate-top"><span class="bx-badge ${inf.tier}${W.duel?' duel':''}">${W.duel?'율령 · '+esc(W.duel.part):TIER[inf.tier]}</span><b>${esc(inf.mname?`${inf.mname} · ${inf.cname}`:inf.cname)}</b><em>Lv ${inf.lv}</em><span class="bx-stage-badge s${st}" title="이 종족에 대한 주인님의 숙련도">${Mastery.NAMES[st]}</span></div>
   <div class="bx-plate-el">${knownElem(f)?Elements.badge(inf.elem):'<span class="el-badge unknown"><i>?</i>속성 모름</span>'}<span class="bx-form">${esc((window.ATTACK_FORMS||{})[inf.form]?.name||'')}</span>${B.variant?'<span class="bx-variant-tag">재영창 — 숫자가 바뀌었다</span>':''}<small>HP ${Math.max(0,Math.round(f.hp))} / ${f.maxHp}</small></div>
   <div class="bx-hpbar"><b class="trail" style="width:${Math.max(0,f.hp/f.maxHp*100)}%"></b><i style="width:${Math.max(0,f.hp/f.maxHp*100)}%"></i></div><div class="bx-pips">${B.phases.map((p,i)=>{const el=phaseElem(f,p);return `<i class="${p.type}${B.broken.has(i)?' gone':(i===B.i||(p.type==='spell'&&ready(i)))?' now':''}" style="${Elements.vars(el)}" title="${p.type==='spell'?'술식 장벽':p.type==='ox'?'진위 장벽':p.type==='input'?'몸통':'약점'} · ${Elements.get(el).name}"><b>${knownElem(f)||p.type==='spell'?Elements.get(el).hanja:''}</b></i>`;}).join('')}</div>`;}
 function intelHtml(){const q=B.q,fig=(window.QUESTION_FIGURES||{})[B.k];
@@ -481,7 +483,7 @@ function solved(f,pb){if(f.solvedOnce||pb.variant)return;f.solvedOnce=true;const
  if(first&&typeof Codex!=='undefined'){const o=Codex.overcome(f.info.concept);if(o.length)W.events.push({t:'skill',msg:`실수 극복 — 「${o.join('」「')}」를 이번엔 피했다`});}}
 function kill(f){if(f.dead)return;f.dead=true;f.down=false;f.hp=0;RPG.dex(f.k,'beat');
  W.exp+=Math.round(f.info.lv*(f.first?1.5:1)*(1+.1*f.weakN)*1.6);W.money+=Math.round(f.info.lv*3);SFX.play('vb_ko');
- const el=document.querySelector(monSel(f));el?.classList.add('dead');W.log.push({t:`${f.info.cname} 처치!`,c:'ok'});
+ foesDraw();const el=document.querySelector(monSel(f));el?.classList.add('dead');W.log.push({t:`${f.info.mname||f.info.cname} 조율 완료!`,c:'ok'});
  if(!W.foes[W.target]||W.foes[W.target].dead){const i=W.foes.findIndex(x=>!x.dead);if(i>=0){W.target=i;B=W.foes[i].pb;}}}
 // 재영창: 문제를 다 풀었는데 HP가 남았다 → 숫자를 바꾼 변주로 다시 두른다(바꿀 수 없으면 같은 술식)
 function recast(f){const pb=problem(f.k,{},true);pb.foe=f;pb.stage=f.pb.stage;f.pb=pb;if(W.foes[W.target]===f)B=pb;

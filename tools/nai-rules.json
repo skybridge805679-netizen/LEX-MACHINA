@@ -90,7 +90,20 @@
   "elena": "medium breasts",
   "leona": "large breasts",
   "milly": "large breasts",
-  "celestia": "huge breasts"
+  "celestia": "huge breasts",
+  "mimic": "flat chest",
+  "islime": "medium breasts",
+  "tessa": "huge breasts",
+  "salamander": "large breasts",
+  "undine": "huge breasts",
+  "arachne": "large breasts",
+  "automata": "medium breasts",
+  "harpy": "medium breasts",
+  "raiju": "small breasts",
+  "ariana": "large breasts",
+  "sylphia": "large breasts",
+  "victoria": "huge breasts",
+  "vivian": "medium breasts"
  },
  "forbidden_patterns": [
   "\\b\\d+\\s*years?\\s*old\\b",
@@ -131,6 +144,7 @@
   "ullim",
   "danbi",
   "npixie",
-  "charlotte"
+  "charlotte",
+  "mimic"
  ]
 }
