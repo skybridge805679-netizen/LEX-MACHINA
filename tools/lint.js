@@ -360,12 +360,16 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
 }
 // ── 전술 카드·공학 유물(data/tactics.js): 속성·효과 이름·시작 덱
 {
-  try { load('data/tactics.js'); const T = W_.TACTICS || {}, FX = new Set(['guard','heal','atk','turns','pow','crit','react','sync','haste','def','slow','stun','gauge','reveal','focus','draw']), KW = new Set(['exhaust','retain','chain','react']), TO = new Set(['self','ally','party','foe','foes']);
+  try { load('data/tactics.js'); const T = W_.TACTICS || {}, FX = new Set(['guard','heal','atk','turns','pow','crit','react','sync','haste','def','slow','stun','gauge','reveal','focus','draw','cleanse']), KW = new Set(['exhaust','retain','chain','react']), TO = new Set(['self','ally','party','foe','foes']);
     for (const [id, c] of Object.entries(T)) { const at = 'data/tactics.js ' + id;
       if (!c.name || !(c.cost >= 0)) E(at, '이름·비용이 없다'); if (!TO.has(c.to)) E(at, `모르는 대상 ${c.to}`);
       for (const k of Object.keys(c.fx || {})) if (!FX.has(k)) E(at, `모르는 효과 ${k}`); for (const k of c.kw || []) if (!KW.has(k)) E(at, `모르는 키워드 ${k}`);
       if (c.elem && !(W_.ELEMENTS || {})[c.elem]) E(at, `없는 속성 ${c.elem}`); }
     for (const id of W_.TACTICS_START || []) if (!T[id]) E('data/tactics.js', `시작 덱에 없는 카드 ${id}`);
+    // 지역 표시: 카드·유물·장비의 region은 있는 속성이어야
+    for (const [id, c] of Object.entries(T)) if (c.region && !(W_.ELEMENTS || {})[c.region]) E('data/tactics.js ' + id, `없는 지역 ${c.region}`);
+    for (const [id, r] of Object.entries(W_.RELICS || {})) if (r.region && !(W_.ELEMENTS || {})[r.region]) E('data/tactics.js ' + id, `없는 지역 ${r.region}`);
+    for (const [id, e] of Object.entries(W_.EQUIP || {})) if (e.region && !(W_.ELEMENTS || {})[e.region]) E('data/equip.js ' + id, `없는 지역 ${e.region}`);
     const EQ = W_.EQUIP || {}; for (const [id, e] of Object.entries(EQ)) { if (!['weapon','armor','charm'].includes(e.slot)) E('data/equip.js ' + id, `모르는 슬롯 ${e.slot}`); if (!['sangcheol','law','any'].includes(e.who)) E('data/equip.js ' + id, `모르는 착용자 ${e.who}`); if (e.fx?.elem && !(W_.ELEMENTS || {})[e.fx.elem]) E('data/equip.js ' + id, `없는 속성 ${e.fx.elem}`); }
     for (const [who, sl] of Object.entries(W_.EQUIP_START || {})) for (const id of Object.values(sl)) if (!EQ[id]) E('data/equip.js', `시작 장비에 없는 장비 ${id}(${who})`);
     for (const [sid, S] of Object.entries(W_.SHOPS || {})) { for (const id of S.equip || []) if (!EQ[id]) E('상점 ' + sid, `없는 장비 ${id}`); for (const id of S.tactics || []) if (!T[id]) E('상점 ' + sid, `없는 전술 카드 ${id}`); }

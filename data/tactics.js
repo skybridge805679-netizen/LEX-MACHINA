@@ -45,6 +45,40 @@ window.TACTICS = {
   t_hooke:    { name: '훅의 탄성', cost: 1, to: 'self', fx: { pow: 1.4, guard: 1 }, kw: ['retain'], rare: 3, elem: 'steel', note: '다음 공격 ×1.4 + 가드 · 유지' },
   t_newton:   { name: '작용 반작용', cost: 2, to: 'self', fx: { pow: 2.0 }, kw: ['exhaust'], rare: 3, elem: 'wind', note: '다음 공격 ×2 · 소멸' },
   t_sync:     { name: '오르페이아 동조', cost: 1, to: 'self', fx: { sync: 30 }, kw: ['exhaust'], rare: 2, note: 'SYNC 30 · 소멸' },
+  // ── 지역 카드(7단계 2026.12.01) — region: 그 지역(속성) 몬스터와 싸운 뒤 보상에 세 배 잘 나온다. 그 지역 몬스터 패턴(data/patterns.js)에 맞서는 수단이 섞여 있다
+  //  cleanse: 대상 아군의 화상·침식을 지운다
+  // 율 — 시작 마을·길드
+  t_r_dim:    { name: '차원 검사', cost: 1, to: 'foe', fx: { reveal: 1, def: .9 }, rare: 1, region: 'rul', elem: 'rul', note: '겨눈 적의 속성을 드러내고 방어 ×0.9' },
+  t_r_round:  { name: '어림셈', cost: 0, to: 'self', fx: { pow: 1.15 }, kw: ['retain'], rare: 1, region: 'rul', note: '다음 공격 ×1.15 · 유지' },
+  t_r_sigfig: { name: '유효숫자', cost: 1, to: 'self', fx: { crit: 1, draw: 1 }, rare: 2, region: 'rul', elem: 'rul', note: '다음 공격 크리티컬 + 1장 뽑기' },
+  // 강 — 광산 성채
+  t_s_gusset: { name: '보강판', cost: 1, to: 'ally', fx: { guard: 1, heal: .1 }, rare: 1, region: 'steel', elem: 'steel', note: 'HP가 가장 낮은 아군 가드 + 회복 10%' },
+  t_s_harden: { name: '가공 경화', cost: 2, to: 'self', fx: { atk: 1.25, turns: 3 }, rare: 2, region: 'steel', elem: 'steel', note: '공격력 ×1.25(내 차례 3번)' },
+  t_s_relief: { name: '잔류응력 해소', cost: 1, to: 'party', fx: { cleanse: 1, heal: .05 }, rare: 1, region: 'steel', note: '아군 모두 상태 이상을 풀고 회복 5%' },
+  // 화 — 화산 기관 도시
+  t_f_sink:   { name: '방열판', cost: 1, to: 'party', fx: { cleanse: 1 }, kw: ['retain'], rare: 1, region: 'fire', elem: 'fire', note: '아군 모두 화상·침식 해제 · 유지' },
+  t_f_rev:    { name: '역카르노', cost: 2, to: 'foe', fx: { slow: .6, def: .85 }, rare: 2, region: 'fire', elem: 'fire', note: '겨눈 적 차례 밀기 + 방어 ×0.85' },
+  t_f_expand: { name: '단열 팽창', cost: 2, to: 'self', fx: { pow: 1.5, react: 1.3 }, rare: 2, region: 'fire', note: '다음 공격 ×1.5 · 다음 공학 반응 ×1.3' },
+  // 수 — 항구·수로
+  t_w_paint:  { name: '방청 도장', cost: 1, to: 'party', fx: { cleanse: 1, guard: 1 }, rare: 2, region: 'water', elem: 'water', note: '아군 모두 상태 이상 해제 + 가드' },
+  t_w_valve:  { name: '유량 제어', cost: 1, to: 'foe', fx: { slow: .7, draw: 1 }, rare: 1, region: 'water', elem: 'water', note: '겨눈 적 차례를 밀고 1장 뽑기' },
+  t_w_cushion:{ name: '수격 완충', cost: 1, to: 'party', fx: { guard: 1, sync: 5 }, rare: 1, region: 'water', note: '아군 모두 가드 + SYNC 5' },
+  // 풍 — 풍차 고원
+  t_a_damper: { name: '댐퍼', cost: 1, to: 'party', fx: { cleanse: 1, haste: .2 }, rare: 1, region: 'wind', elem: 'wind', note: '아군 모두 상태 이상 해제 + 조금 빨리' },
+  t_a_tail:   { name: '순풍', cost: 2, to: 'party', fx: { haste: .4 }, rare: 2, region: 'wind', elem: 'wind', note: '아군 모두 다음 차례가 빨리' },
+  t_a_inertia:{ name: '관성 질주', cost: 1, to: 'self', fx: { pow: 1.35 }, kw: ['chain'], rare: 1, region: 'wind', note: '다음 공격 ×1.35(연쇄 중 효과 두 배)' },
+  // 뇌 — 톱니 공업 도시
+  t_t_breaker:{ name: '과부하 차단기', cost: 1, to: 'foe', fx: { stun: 1 }, kw: ['exhaust'], rare: 2, region: 'thunder', elem: 'thunder', note: '겨눈 적의 다음 행동(모으기 포함)을 끊는다 · 소멸' },
+  t_t_shift:  { name: '기어 변속', cost: 1, to: 'self', fx: { haste: .6, draw: 1 }, rare: 1, region: 'thunder', note: '다음 차례가 빨리 + 1장 뽑기' },
+  t_t_cap:    { name: '축전', cost: 0, to: 'self', fx: { focus: 1 }, kw: ['retain'], rare: 1, region: 'thunder', elem: 'thunder', note: '집중 +1 · 유지' },
+  // 정 — 결정 동굴
+  t_c_seed:   { name: '종결정', cost: 1, to: 'self', fx: { crit: 1, react: 1.4 }, rare: 2, region: 'crystal', elem: 'crystal', note: '다음 공격 크리티컬 + 반응 ×1.4' },
+  t_c_grain:  { name: '결정립 미세화', cost: 2, to: 'self', fx: { atk: 1.2, turns: 3 }, rare: 1, region: 'crystal', note: '공격력 ×1.2(내 차례 3번)' },
+  t_c_flaw:   { name: '균열 탐상', cost: 1, to: 'foe', fx: { reveal: 1, gauge: 1 }, rare: 2, region: 'crystal', elem: 'crystal', note: '속성을 드러내고 보스 흔들림 1칸' },
+  // 단 — 대장간 거리
+  t_g_weld:   { name: '용접 보수', cost: 2, to: 'ally', fx: { heal: .35, cleanse: 1 }, rare: 1, region: 'forge', elem: 'forge', note: 'HP가 가장 낮은 아군 회복 35% + 상태 이상 해제' },
+  t_g_finish: { name: '정밀 가공', cost: 1, to: 'self', fx: { crit: 1, pow: 1.2 }, rare: 1, region: 'forge', elem: 'forge', note: '다음 공격 크리티컬 · ×1.2' },
+  t_g_die:    { name: '프레스 다이', cost: 1, to: 'foe', fx: { def: .75 }, kw: ['exhaust'], rare: 2, region: 'forge', note: '겨눈 적 방어 ×0.75 · 소멸' },
 };
 window.TACTICS_START = ['t_guard', 't_guard', 't_focus', 't_focus', 't_scan', 't_brace', 't_tempo', 't_safety'];
 
@@ -61,4 +95,13 @@ window.RELICS = {
   r_coolant:  { name: '냉각 코일', hook: 'win', note: '전투 뒤 아군 HP 10% 회복' },
   r_gear:     { name: '오르페이아의 톱니', hook: 'start', note: '전투 시작 SYNC +20' },
   r_blueprint:{ name: '낡은 설계도', hook: 'turn', note: '아군 차례마다 손패 +1' },
+  // ── 지역 유물(7단계 2026.12.01) — region: 그 지역 보스·결전 보상에 먼저 나온다
+  r_ruler:    { name: '황동 곧은자', hook: 'hit', region: 'rul', note: '위장된 값 조각을 되돌리면 SYNC +15' },
+  r_gusset:   { name: '보강 리브', hook: 'hurt', region: 'steel', note: '강타·모은 일격(배율 1.6 이상) 피해 ×0.8' },
+  r_heatsink: { name: '구리 방열핀', hook: 'turn', region: 'fire', note: '화상 피해 절반' },
+  r_anode:    { name: '희생 양극', hook: 'hurt', region: 'water', note: '침식(방어 ↓)에 걸리지 않는다' },
+  r_damper:   { name: '진동 흡수기', hook: 'hurt', region: 'wind', note: '차례 밀기에 걸리지 않는다' },
+  r_capacitor:{ name: '축전기', hook: 'hit', region: 'thunder', note: '추가 행동(WEAK)마다 집중 +1' },
+  r_seed:     { name: '종자 결정', hook: 'start', region: 'crystal', note: '전투 첫 공격이 크리티컬' },
+  r_anvil:    { name: '모루', hook: 'turn', region: 'forge', note: '소멸 카드를 쓰면 1장 뽑기' },
 };

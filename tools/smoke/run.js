@@ -144,6 +144,29 @@ const S = {
     }
     console.log('   traps', JSON.stringify(found));
   },
+  // 지역 전술 카드·장비·유물: 해제 카드(방열판)가 화상을 지우는지, 내열 장갑(resistBurn)·진동 흡수기(r_damper)가 막는지, 지역 상점이 열리는지
+  async regional(p, shot) {
+    const start = async () => { await p.evaluate(() => { window._r = null; Battle.start('연습-1', { arena: true }).then(r => window._r = r); }); for (let i = 0; i < 20 && !(await p.evaluate(() => Battle._b()?.state === 'cmd')); i++) await wait(250); };
+    const enemyDoes = it => p.evaluate(async it => { const W = Battle._w(), f = W.foes[0], n0 = W.log.length;
+      for (let i = 0; i < 8; i++) { f.intent = { ...it }; await new Promise(r => setTimeout(r, 300)); const b = document.querySelector('[data-cmd=guard]'); if (b && !b.disabled) b.click(); await new Promise(r => setTimeout(r, 1500));
+        if (W.log.slice(n0).some(x => x.t.includes(it.name))) return true; } return false; }, it);
+    await p.evaluate(() => RPG.training()); await start();
+    if (!(await enemyDoes({ k: 'burn', name: '복사열', icon: '🔥', turns: 3, aoe: 1 }))) throw new Error('화상을 못 걸었음');
+    await p.evaluate(async () => { const W = Battle._w(); for (let i = 0; i < 20 && !(W.actor && Battle._b().state === 'cmd'); i++) await new Promise(r => setTimeout(r, 200)); W.hand = ['t_f_sink']; W.focus = 3; Battle._redraw(); });
+    await wait(300); await p.evaluate(() => document.querySelector('[data-t="0"]').click()); await wait(400);
+    if (await p.evaluate(() => Battle._w().allies.some(a => a.st?.burn > 0))) throw new Error('방열판이 화상을 못 지움');
+    await p.evaluate(() => document.querySelector('[data-cmd=flee]')?.click()); await wait(800);
+    await p.evaluate(() => { RPG.training(); RPG.state().relics = ['r_damper']; }); await start();
+    await p.evaluate(() => Battle._w().allies.forEach(a => a.fx.resistBurn = 1));
+    if (!(await enemyDoes({ k: 'burn', name: '복사열', icon: '🔥', turns: 3, aoe: 1 }))) throw new Error('화상 행동이 안 나옴');
+    if (await p.evaluate(() => Battle._w().allies.some(a => a.st?.burn > 0))) throw new Error('내열(resistBurn)이 화상을 못 막음');
+    const ct0 = await p.evaluate(() => Battle._w().allies.map(a => a.ct));
+    if (!(await enemyDoes({ k: 'slow', name: '난기류', icon: '⏳', aoe: 1 }))) throw new Error('차례 밀기 행동이 안 나옴');
+    if (!(await p.evaluate(() => Battle._w().log.slice(-6).some(x => x.t.includes('난기류') && x.t.includes('모두 버텼다'))))) throw new Error('진동 흡수기(r_damper)가 차례 밀기를 못 막음');
+    await shot('resist');
+    await p.evaluate(() => document.querySelector('[data-cmd=flee]')?.click()); await wait(800);
+    for (const id of ['rul', 'steel', 'fire', 'water', 'wind', 'thunder', 'crystal', 'forge']) if (!(await p.evaluate(id => !!SHOPS[id] && SHOPS[id].equip.every(e => EQUIP[e]) && SHOPS[id].tactics.every(t => TACTICS[t]), id))) throw new Error('지역 상점 ' + id);
+  },
   // 진명 틀(개념형 잡몹): 풀에서 3마리 — 일부러 거짓 이름을 한 번 부른 뒤 끝까지
   async truename(p, shot) {
     const ks = await p.evaluate(() => { RPG.training(); window._r = null; const ks = Encounter.pick({ concepts: ['heat-treat', 'hyd-valve', 'casting'], n: [3, 3] }); ks[0] = '연습-' + QS.find(q => q.gen === 'name' && q.unit === 'heat-treat').n; ks[1] = '연습-' + QS.find(q => q.gen === 'pair' && q.unit === 'hyd-valve').n; Battle.start(ks[0], { arena: true, group: ks.slice(1), random: true }).then(r => window._r = r); return ks; });
