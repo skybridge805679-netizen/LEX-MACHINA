@@ -39,7 +39,7 @@ VN.chapter('ch00','서장','마력 0의 조율사, 왕도에 떨어지다',`
 귓전을 때리는 굉음 대신 깊은 물속으로 가라앉는 듯한 먹먹함이 전신을 감쌌고, 손바닥 안의 단단한 스마트폰 감촉만이 어둠 속에서 유일한 닻처럼 남았다.
 
 @bgm bgm_outing
-@bg bg_arcadia_canal | bg_riverside_day
+@bg bg_arcadia_canal
 @day 이세계 첫날 · 왕도 외곽 배수로 강변
 축축한 물안개와 쇠 냄새가 섞인 바람이 뺨을 스치자, 상철은 차가운 자갈밭 위에서 헛숨을 들이켜며 눈을 떴다.
 머리 위로는 구름을 가르고 미끄러지는 거대한 황동 비행선이 푸른 마력광을 흩뿌리고 있었고, 강 건너 지평선에는 수십 개의 시계탑과 대성당 첨탑을 거느린 웅장한 성곽 도시가 아침 햇살을 받아 번쩍이고 있었다.
@@ -70,11 +70,11 @@ VN.chapter('ch00','서장','마력 0의 조율사, 왕도에 떨어지다',`
 @flash
 @hide all
 @phone off
-@bg cg_ch00_pixie_tune | bg_riverside_day
+@bg cg_ch00_pixie_tune
 유리잔이 부서지는 듯한 맑은 파열음과 함께 픽시의 몸을 죄던 결정 코르셋이 빛 가루로 산산조각 났고, 얇은 요정 치마 자락까지 열풍에 반쯤 찢겨 나가며 땀에 젖은 하얀 허벅지와 여린 어깨가 고스란히 드러났다.
 [넘버 픽시|tamed] 히야아아앙……?! 빠, 빠져나간다아……! 꽉 막혀 있던 게 손가락 끝으로 전부 새어 나가서…… 머릿속이 하얘져어……!
 고통스러운 비명 대신 뜨거운 한숨을 토해 낸 요정 소녀는 뺨을 발갛게 물들인 채 파르르 몸을 떨더니, 순식간에 독기가 풀린 말랑한 얼굴로 상철의 손바닥 위에 풀썩 주저앉아 손가락에 뺨을 부볐다.
-@bg bg_arcadia_canal | bg_riverside_day
+@bg bg_arcadia_canal
 @phone on
 @show orpheia surprised left
 @show npixie tamed right
@@ -90,7 +90,7 @@ VN.chapter('ch00','서장','마력 0의 조율사, 왕도에 떨어지다',`
 @hide all
 
 @bgm bgm_noble
-@bg bg_arcadia_gate | bg_era_donhwamun
+@bg bg_arcadia_gate
 @day 이세계 첫날 낮 · 왕도 아르카디아 대성문
 거대한 황동 톱니바퀴와 수문 배관이 성벽을 가로지르는 왕도 정문 앞에는 상인들의 마차와 순례자 행렬이 길게 늘어서 있었고, 문지기 병사들이 통행자마다 푸른 검문 수정에 손바닥을 대게 하고 있었다.
 [성문 경비병] 다음, 신분패 없으면 검문 수정에 손 올려라!
@@ -119,7 +119,7 @@ VN.chapter('ch00','서장','마력 0의 조율사, 왕도에 떨어지다',`
 @hide all
 
 @bgm bgm_daily
-@bg bg_arcadia_guild | bg_center_lobby
+@bg bg_arcadia_guild
 @day 이세계 첫날 오후 · 왕립 공학 길드 지부 로비
 증기 파이프가 천장을 가로지르는 길드 지부 로비에 들어서자, 게시판 한가운데 톱니바퀴와 저울 문장이 찍힌 큼직한 모집 공고문이 상철의 발길을 붙잡았다.
 @show orpheia excited left
@@ -176,7 +176,7 @@ VN.chapter('ch00','서장','마력 0의 조율사, 왕도에 떨어지다',`
 @hide all
 
 @bgm bgm_orpheia
-@bg bg_arcadia_inn | bg_era_boarding_house
+@bg bg_arcadia_inn
 @day 이세계 첫날 저녁 · 제1구역 하숙집 「부러진 지렛대」
 @show orpheia smile left
 @show milly smile right
