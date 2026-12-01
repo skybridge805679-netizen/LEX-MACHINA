@@ -231,6 +231,19 @@ const S = {
     await p.evaluate(() => document.querySelector('[data-cmd="memo"]').click()); await wait(500);
     if (!(await p.evaluate(() => Hints.isOpen()))) throw new Error('분석 결과를 다시 띄울 수 없음');
   },
+  // 지식 탭: 별자리(아는 개념이 켜짐) · 실수 도감(맞은 함정 → 극복 도장) · 숫자 감각(익힌 개념 카드가 열림)
+  async codex(p, shot) {
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); records.mistakes = {}; RPG.newGame(); }); await wait(500);
+    await p.evaluate(() => { Codex.hit('지름 바꿔치기', 'stress', '넓이를 πd²로 잡아 4배 크게 했어요.'); Codex.hit('접두어 착시', 'unit-prefix', 'kN을 N으로 안 바꿨어요.'); });
+    const ov = await p.evaluate(() => Codex.overcome('stress')); if (!ov.includes('지름 바꿔치기')) throw new Error('극복이 안 찍힘');
+    await p.evaluate(() => { window._m = null; PauseMenu.open().then(() => window._m = 1); }); await wait(400);
+    await p.evaluate(() => document.querySelector('[data-t="know"]').click()); await wait(400);
+    const lit = await p.evaluate(() => document.querySelectorAll('.cx-sky .st.l1, .cx-sky .st.l2, .cx-sky .st.l3').length); if (!(lit > 0)) throw new Error('켜진 별이 없음(시험장은 0부를 각인한 채 시작)');
+    await p.evaluate(() => document.querySelector('[data-st="unit-prefix"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await wait(300); await shot('star');
+    await p.evaluate(() => document.querySelector('[data-cx="miss"]').click()); await wait(300); await shot('miss');
+    await p.evaluate(() => document.querySelector('[data-cx="num"]').click()); await wait(300); await shot('num');
+    const open = await p.evaluate(() => document.querySelectorAll('.cx-num:not(.lock)').length); if (!(open > 0)) throw new Error('열린 숫자 감각 카드가 없음');
+  },
   async duel(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Duel.start('c09', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('hub');
     for (let n = 0; n < 12; n++) {

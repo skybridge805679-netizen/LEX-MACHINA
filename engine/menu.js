@@ -2,7 +2,7 @@
 // 일시정지 메뉴(필드·월드맵에서 Esc) — 왼쪽 명령 · 가운데 내용 · 오른쪽 파티 카드.
 //  상태 · 마도서(카드 앞뒷면) · 도감 · 학습 기록(과목별 풀이 기록) · 설정 · 타이틀로
 const PauseMenu=(()=>{
-const TABS=[['status','상태'],['party','파티'],['deck','덱·유물'],['book','마도서'],['bench','작업대'],['dex','도감'],['study','학습 기록'],['cfg','설정'],['title','타이틀로'],['close','닫기']];
+const TABS=[['status','상태'],['party','파티'],['deck','덱·유물'],['book','마도서'],['bench','작업대'],['dex','도감'],['know','지식'],['study','학습 기록'],['cfg','설정'],['title','타이틀로'],['close','닫기']];
 const CT={spell:'술식',compound:'합성',convert:'변환',truename:'진명',ability:'능력',support:'보조'};
 const ctype_=c=>c.compound?'compound':c.type;
 let tab='status',sel=0,ctype='spell',card=null,pmem=null;
@@ -20,6 +20,7 @@ function open(){return new Promise(ok=>{const prev=RPG.handler;const box=RPG.lay
   if(tab==='cfg')Title.wireSettings(box);
   if(tab==='bench')Forge.benchWire(box,draw);
   if(tab==='party')partyWire(box,draw);
+  if(tab==='know')Codex.wire(box,draw);
  };
  const pick=(k,i)=>{sel=i;if(k==='close')return done();if(k==='title'){if(confirm('타이틀로 갈까요? 마지막 세이브 포인트 뒤의 진행은 사라져요.')){done();RPG.toTitle();}return;}tab=k;card=null;SFX.play('select');draw();};
  RPG.handler=e=>{e.preventDefault();if(RPG.isCancel(e))return done();
@@ -46,6 +47,7 @@ function body(){
    <h3 class="pm-h3">공학 유물 <small>지니고 있으면 늘 켜져 있어요 — 보스·결전 보상</small></h3>${(g.relics||[]).length?`<div class="pm-relics">${g.relics.map(id=>`<div><b>${esc(R[id]?.name||id)}</b><small>${esc(R[id]?.note||'')}</small></div>`).join('')}</div>`:'<p class="pm-note">아직 없어요.</p>'}
    <p class="pm-note">카드를 빼려면 상점의 「카드 빼기」에서. 돈 ${g.money||0} 냥.</p>`;}
  if(tab==='dex')return `<h2>도감</h2>${Title.dexHtml()}`;
+ if(tab==='know')return Codex.html();
  if(tab==='study'){const rec=records.quiz||{},S=['재료역학','기계열역학','기계유체역학','기계재료 및 유압기기','기계제작법 및 기계동력학','기계설계'];
   const sk=records.skill||{},ms=Mastery.summary(),rows=Object.entries(sk).sort((a,b)=>(b[1].st||0)-(a[1].st||0)||b[1].w-a[1].w);
   return `<h2>학습 기록 <small>게임 오버에도 남아요</small></h2>

@@ -352,3 +352,31 @@
 .az-holo .hm-steps{font-size:13px;line-height:1.65;color:#dffaff;padding-left:18px}.az-holo .hm-steps b{color:#fff}.az-holo .hm-steps li::marker{color:var(--hc)}
 .az-holo .hm-note{color:#ffd27a;font-size:11.5px}
 .azh-in footer{display:flex;justify-content:space-between;padding-top:6px;border-top:1px solid #7fe8ff44;font:600 10px var(--f-mono);color:#9fdfff;letter-spacing:.06em}
+/* ══ 지식(메뉴): 별자리 · 실수 도감 · 숫자 감각 */
+.cx-tabs{display:flex;gap:6px;margin:4px 0 12px}.cx-tabs button{background:transparent;border:1px solid #2c5384;color:var(--ink2);padding:6px 14px;font:500 13px var(--f-ui);cursor:pointer}
+.cx-tabs button.on{border-color:var(--cyan);color:#fff;background:#4fd8ff1a}
+.cx-star{display:grid;grid-template-columns:1fr 210px;gap:14px;align-items:start}
+.cx-sky{width:100%;height:auto;background:radial-gradient(ellipse at 50% 50%,#0f2448,#050b16 75%);border:1px solid #2c5384}
+.cx-sky .ln line{stroke:#4fd8ff22;stroke-width:1}.cx-sky .ln line.lit{stroke:#4fd8ff88}.cx-sky .ln line.x{stroke-dasharray:4 4;stroke:#ffb54733}.cx-sky .ln line.x.lit{stroke:#ffb547aa}
+.cx-sky .st{cursor:pointer}.cx-sky .st circle{fill:#3f6496}.cx-sky .st.l1 circle{fill:#9fdcff;filter:drop-shadow(0 0 3px #4fd8ff)}
+.cx-sky .st.l2 circle{fill:#dff6ff;filter:drop-shadow(0 0 5px #4fd8ff)}.cx-sky .st.l3 circle{fill:#ffd678;filter:drop-shadow(0 0 7px #ffb547)}
+.cx-sky .st .halo{fill:none!important;stroke:#4fd8ff55;stroke-width:1;filter:none!important}.cx-sky .st.l3 .halo{stroke:#ffd67877;animation:cxTw 2.4s ease-in-out infinite}
+@keyframes cxTw{50%{opacity:.3}}
+.cx-sky .st.sel circle:first-child{stroke:#fff;stroke-width:2}
+.cx-sky .st:hover circle:first-child{stroke:#ffb547;stroke-width:2}
+.cx-sky .sl{fill:#7fa6d6;font:600 12px var(--f-ui);text-anchor:middle}.cx-sky .sl tspan{fill:#ffb547;font-family:var(--f-mono)}
+.cx-sum b{font:700 34px var(--f-tech);color:#fff}.cx-sum span{font-size:13px;color:var(--ink2);margin-left:6px}.cx-sum small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.cx-pick{margin-top:12px;padding:10px 12px;border:1px solid #2c5384;background:#0a1830}.cx-pick small{font-size:11px;color:var(--muted)}.cx-pick h4{margin:4px 0;font:400 20px var(--f-title);color:#fff}
+.cx-pick em{font:700 11px var(--f-mono);font-style:normal;padding:1px 8px;border:1px solid}.cx-pick em.l0{color:#7fa6d6}.cx-pick em.l1{color:#9fdcff}.cx-pick em.l2{color:#fff}.cx-pick em.l3{color:#ffd678}
+.cx-pick p{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--ink2)}.cx-pre{color:var(--muted)!important}
+.cx-hint{font-size:13px;color:var(--muted);margin-top:12px}
+.cx-leg{list-style:none;padding:0;margin:14px 0 0;font-size:12px;color:var(--ink2);display:grid;gap:4px}.cx-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:#3f6496}.cx-leg i.l1{background:#9fdcff}.cx-leg i.l2{background:#dff6ff;box-shadow:0 0 6px #4fd8ff}.cx-leg i.l3{background:#ffd678;box-shadow:0 0 6px #ffb547}
+.cx-empty,.cx-cap{font-size:14px;color:var(--ink2)}
+.cx-miss{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cx-m{position:relative;padding:10px 14px;border:1px solid #2c5384;background:#0a1830}.cx-m b{font:500 16px var(--f-ui);color:#fff}.cx-n{margin-left:10px;font:600 12px var(--f-mono);color:var(--red)}
+.cx-m small{display:block;margin-top:4px;font-size:12px;color:var(--muted)}.cx-m p{margin:6px 0 0;font-size:13px;line-height:1.55;color:var(--ink2)}
+.cx-m.over{border-color:#5fe0a066}.cx-stamp{position:absolute;right:10px;top:8px;font:700 13px serif;font-style:normal;color:#5fe0a0;border:2px solid #5fe0a0;padding:0 8px;transform:rotate(-8deg)}
+.cx-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.cx-num{padding:10px 12px;border:1px solid #2c5384;background:linear-gradient(160deg,#0e2244,#0a1830)}.cx-num small{font-size:11px;color:var(--muted)}
+.cx-num b{display:block;margin:4px 0 2px;font:700 22px var(--f-tech);color:var(--gold)}.cx-num span{font-size:13px;color:#fff}.cx-num p{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--ink2)}
+.cx-num.lock{opacity:.5}.cx-num.lock b{color:#3f6496}

@@ -1,0 +1,31 @@
+// 숫자 감각 카드 — 「실제 세계의 크기」(재미-설계 ④). 그 개념을 익히면(각인·LAB·관찰·전투 승리 중 하나) 도감에 열린다.
+//  {id(세이브에 남지 않음 — 표시용), concept, what:무엇, v:크기, note:감 잡는 한 줄}
+//  값은 대표값(교과서·일반 자료의 어림값) — 시험 문제의 주어진 값이 우선이다.
+window.NUM_SENSE = [
+  { id: 'ns-apple', concept: 'unit-si', what: '사과 한 알(약 100 g)의 무게', v: '≈ 1 N', note: '1 N은 생각보다 작다 — 손바닥 위 사과 하나' },
+  { id: 'ns-earth', concept: 'unit-prefix', what: '지구 둘레', v: '≈ 40 Mm (4 × 10⁷ m)', note: 'M(메가) = 10⁶ — 40,000 km' },
+  { id: 'ns-kgf', concept: 'mass-weight', what: '질량 1 kg을 지구가 당기는 힘', v: '≈ 9.8 N', note: '1 kgf = 9.8 N — kg과 N 사이에는 늘 9.8이 숨어 있다' },
+  { id: 'ns-body', concept: 'mass-weight', what: '몸무게 70 kg인 사람의 무게', v: '≈ 690 N', note: '사람 한 명 ≈ 0.7 kN' },
+  { id: 'ns-g', concept: 'speed-accel', what: '중력가속도', v: '9.8 m/s²', note: '떨어지는 물체는 1초마다 약 10 m/s씩 빨라진다' },
+  { id: 'ns-walk', concept: 'speed-accel', what: '사람이 걷는 속도', v: '≈ 1.4 m/s (5 km/h)', note: 'km/h ÷ 3.6 = m/s' },
+  { id: 'ns-atm', concept: 'pressure', what: '대기압(해수면)', v: '≈ 101 kPa', note: '1 atm ≈ 0.1 MPa ≈ 1 bar' },
+  { id: 'ns-tire', concept: 'pressure', what: '승용차 타이어 공기압(게이지압)', v: '≈ 220 kPa', note: '대기압의 두 배쯤을 더 넣는다' },
+  { id: 'ns-blood', concept: 'pressure', what: '사람 혈압(수축기 120 mmHg)', v: '≈ 16 kPa', note: '대기압의 약 1/6' },
+  { id: 'ns-depth', concept: 'hydrostatic', what: '물속 10 m 내려갈 때 늘어나는 압력', v: '≈ 98 kPa', note: '물 10 m ≈ 대기압 하나' },
+  { id: 'ns-rebar', concept: 'stress', what: '철근(SD400) 항복강도', v: '≈ 400 MPa', note: '1 mm² 단면이 400 N(약 40 kg)을 버틴다' },
+  { id: 'ns-steelE', concept: 'hooke', what: '강철의 세로탄성계수', v: '≈ 200 GPa', note: '응력 200 MPa에 늘어나는 비율이 고작 0.1%' },
+  { id: 'ns-alE', concept: 'hooke', what: '알루미늄의 세로탄성계수', v: '≈ 70 GPa', note: '강철의 약 1/3 — 같은 힘에 세 배 늘어난다' },
+  { id: 'ns-alpha', concept: 'thermal-stress', what: '강철의 선팽창계수', v: '≈ 12 × 10⁻⁶ /℃', note: '10 m 레일이 50 ℃ 오르면 약 6 mm 늘어난다' },
+  { id: 'ns-water', concept: 'density', what: '물의 밀도', v: '1000 kg/m³', note: '1 L = 1 kg' },
+  { id: 'ns-air', concept: 'density', what: '공기의 밀도(상온)', v: '≈ 1.2 kg/m³', note: '물의 약 1/800' },
+  { id: 'ns-mu', concept: 'viscosity', what: '물의 점성계수(20 ℃)', v: '≈ 1 mPa·s', note: '꿀은 이보다 수천 배 끈적하다' },
+  { id: 'ns-re', concept: 'reynolds', what: '관 속 흐름이 흐트러지기 시작하는 레이놀즈수', v: '≈ 2100 ~ 2300', note: '이보다 작으면 층류, 훨씬 크면 난류' },
+  { id: 'ns-cp', concept: 'calorimetry', what: '물의 비열', v: '≈ 4.19 kJ/(kg·K)', note: '물 1 kg을 1 ℃ 올리는 데 약 4.2 kJ' },
+  { id: 'ns-R', concept: 'ideal-gas', what: '공기의 기체상수', v: '≈ 287 J/(kg·K)', note: '일반기체상수 8314 ÷ 분자량 29' },
+  { id: 'ns-engine', concept: 'power', what: '승용차 엔진 출력', v: '≈ 100 kW', note: '1 PS ≈ 0.735 kW, 1 HP ≈ 0.746 kW' },
+  { id: 'ns-eff', concept: 'gas-cycle', what: '자동차 가솔린 엔진의 열효율', v: '≈ 25 ~ 35 %', note: '연료 에너지의 3분의 2 이상이 열로 버려진다' },
+  { id: 'ns-cop', concept: 'refrigeration', what: '가정용 에어컨의 성능계수(COP)', v: '≈ 3 ~ 4', note: '전기 1을 넣어 열 3~4를 옮긴다 — 효율이 1을 넘는다' },
+  { id: 'ns-m10', concept: 'screw', what: 'M10 보통 나사의 피치', v: '1.5 mm', note: '한 바퀴 돌리면 1.5 mm 나아간다' },
+  { id: 'ns-mu-f', concept: 'friction', what: '마른 강철끼리의 마찰계수', v: '≈ 0.6', note: '기름을 치면 0.1 아래로 떨어진다' },
+  { id: 'ns-wh', concept: 'work-energy', what: '1 kWh', v: '3.6 MJ', note: '1 kW로 1시간 = 3600 kJ' },
+];

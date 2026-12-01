@@ -436,7 +436,8 @@ function solved(f,pb){if(f.solvedOnce||pb.variant)return;f.solvedOnce=true;const
  const basic=pb.phases.length,turns=Math.max(1,pb.turns),comp=Math.min(2,basic/turns),mult=Math.round((first?1.5:1)*comp*100)/100;
  f.first=first;f.mult=mult;f.had=f.k in g.defeated;if(!f.had&&!W.arena)g.defeated[f.k]=mult;logAnswer(f.k,true,first);
  const d=(records.dex||{})[f.k];if(d){d.best=Math.min(d.best||99,turns);save();}
- W.events.push(...Mastery.win(f.info.concept,{first,mistakes:pb.mistakes,noch:pb.noch,challenge:pb.challenge}));}
+ W.events.push(...Mastery.win(f.info.concept,{first,mistakes:pb.mistakes,noch:pb.noch,challenge:pb.challenge}));
+ if(first&&typeof Codex!=='undefined'){const o=Codex.overcome(f.info.concept);if(o.length)W.events.push({t:'skill',msg:`실수 극복 — 「${o.join('」「')}」를 이번엔 피했다`});}}
 function kill(f){if(f.dead)return;f.dead=true;f.down=false;f.hp=0;RPG.dex(f.k,'beat');
  W.exp+=Math.round(f.info.lv*(f.first?1.5:1)*(1+.1*f.weakN)*1.6);W.money+=Math.round(f.info.lv*3);SFX.play('vb_ko');
  const el=document.querySelector(monSel(f));el?.classList.add('dead');W.log.push({t:`${f.info.cname} 처치!`,c:'ok'});
@@ -447,6 +448,7 @@ function recast(f){const pb=problem(f.k,{},true);pb.foe=f;pb.stage=f.pb.stage;f.
 
 function hurt(scale,name,t,minor){
  B.mistakes++;B.phaseMiss++;const f=B.foe,a=W.actor;
+ if(typeof Codex!=='undefined')Codex.hit(name,B.info.concept,t);   // 실수 도감
  const safe=B.state==='noch'&&f.down;const dmg=safe?0:allyHit(a,f.atk*scale*.9);
  W.log.push({t:safe?`${name} — 넉다운 중이라 반격 없음`:`함정 기술 「${name}」 → ${a.name} −${dmg}`,c:'bad'});
  const prev=B.state;B.state='busy';SFX.play('wrong');if(W.duel)LawArt.face($('#bxMon'),'smug',1600);if(!safe)fxClass(monSel(f),'lunge');

@@ -364,6 +364,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
 }
 // ── LAB(현장 장치): 목표마다 장치가 있고, solve 값을 넣으면 목표가 이뤄지는지 다시 계산
 {
+  try { load('data/numsense.js'); for (const x of W_.NUM_SENSE || []) if (!(W_.CONCEPTS || []).some(c => c.id === x.concept)) E('data/numsense.js ' + x.id, `없는 개념 ${x.concept}`); } catch (e) { E('data/numsense.js', '읽기 실패 ' + e.message); }
   try { load('data/observe.js'); for (const [c, o] of Object.entries(W_.OBSERVES || {})) { const at = 'data/observe.js ' + c; if (!(W_.CONCEPTS || []).some(x => x.id === c)) E(at, '없는 개념'); if (!(o.lines || []).length || o.lines.length > 8) W(at, `장면 줄 수 ${o.lines?.length}`); if ((W_.STAIRS || {})[c]?.lab) W(at, `LAB(${W_.STAIRS[c].lab})이 있는 개념인데 관찰도 있다`); } } catch (e) { E('data/observe.js', '읽기 실패 ' + e.message); }
   try { load('data/labs.js'); const ctx = { window: {}, toast: () => {}, records: {}, esc: x => x, $: () => null }; vm.createContext(ctx);
     vm.runInContext(fs.readFileSync(rel('engine/lab.js'), 'utf8') + ';window.Lab=Lab;', ctx); const Lab = ctx.window.Lab;
