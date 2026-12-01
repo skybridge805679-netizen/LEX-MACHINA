@@ -318,6 +318,13 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
   try { load('data/elements.js'); const EL = W_.ELEMENTS || {}, PE = W_.PART_ELEMENT || {};
     for (const p of Object.keys(W_.PARTS || {})) { const e = PE[p]; if (!e) E('data/elements.js', `마디 ${p}에 속성이 없다`); else if (!EL[e[0]]) E('data/elements.js', `마디 ${p}의 속성 ${e[0]}이 ELEMENTS에 없다`); else if (!e[1]) W('data/elements.js', `마디 ${p}에 기술 이름이 없다`); }
     for (const [id, e] of Object.entries(EL)) if (!e.hanja || !e.glow || !(e.titles || []).length) E('data/elements.js', `속성 ${id}에 한자·빛·칭호가 없다`);
+    // 몬스터 행동 패턴(data/patterns.js): 속성마다 mob·boss, 아는 행동 종류, 모으기엔 결과 행동, 무게 > 0, 공격 행동이 하나는 있어야
+    load('data/patterns.js'); const KINDS = new Set(['atk', 'guard', 'charge', 'burn', 'weak', 'slow', 'heal', 'buff', 'regen', 'disg']);
+    for (const id of Object.keys(EL)) { const P = (W_.PATTERNS || {})[id]; if (!P) { E('data/patterns.js', `속성 ${id}의 행동 패턴이 없다`); continue; }
+      for (const t of ['mob', 'boss']) { const L = P[t] || []; if (!L.length) E('data/patterns.js', `${id}.${t}가 비었다`);
+        if (!L.some(x => x.k === 'atk' || x.k === 'charge')) E('data/patterns.js', `${id}.${t}에 공격 행동이 없다`);
+        for (const x of L) { if (!KINDS.has(x.k)) E('data/patterns.js', `${id}.${t}: 모르는 행동 ${x.k}`); if (!(x.w > 0)) E('data/patterns.js', `${id}.${t} ${x.name}: 무게가 없다`);
+          if (x.k === 'charge' && !x.then) E('data/patterns.js', `${id}.${t} ${x.name}: 모으기 뒤 행동(then)이 없다`); if (t === 'mob' && (x.k === 'regen' || x.k === 'disg')) W('data/patterns.js', `${id}.mob ${x.name}: 잡몹에는 장벽·값 조각이 없어 뽑히지 않는다`); } } }
   } catch (e) { E('data/elements.js', '읽기 실패 ' + e.message); }
 }
 // ── 챕터·율령 결전(data/chapters.js + engine/duel.js): 마디를 빠짐없이 한 번씩, 결전 문항이 있고 겹치지 않는지

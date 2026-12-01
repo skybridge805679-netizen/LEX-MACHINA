@@ -105,6 +105,22 @@ const S = {
       if (!(await p.evaluate(() => window._bd))) throw new Error(c + ' 판서가 닫히지 않음');
     }
   },
+  // 적 행동 패턴(data/patterns.js): 행동마다 예고를 강제로 걸고 가드로 차례를 넘겨 실제로 일어나는지
+  async patterns(p, shot) {
+    const kinds = [{ k: 'burn', name: '복사열', icon: '🔥', turns: 2, aoe: 1 }, { k: 'weak', name: '침식', icon: '≈', turns: 2 }, { k: 'slow', name: '난기류', icon: '⏳' }, { k: 'charge', name: '과부하', icon: '◎', then: { k: 'atk', name: '방전', icon: '⚡', mult: .9, aoe: 1 } }, { k: 'heal', name: '흐름 회복', icon: '✚', pct: .15 }, { k: 'buff', name: '증속', icon: '▲' }, { k: 'atk', name: '연속 돌풍', icon: '⚔⚔', mult: .55, hits: 2 }];
+    for (const it of kinds) {
+      await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('연습-1', { arena: true }).then(r => window._r = r); }); await wait(1500);
+      const ok = await p.evaluate(async it => { const W = Battle._w(), f = W.foes[0]; if (it.k === 'heal') f.hp = Math.round(f.maxHp * .5); const atk0 = f.atk, n0 = W.log.length;
+        for (let i = 0; i < 8; i++) { f.intent = { ...it }; await new Promise(r => setTimeout(r, 300)); const b = document.querySelector('[data-cmd=guard]'); if (b && !b.disabled) b.click(); await new Promise(r => setTimeout(r, 1500));
+          const L = W.log.slice(n0).map(x => x.t).join(' | '); if (L.includes(it.name)) { const a = W.allies;
+            const pass = it.k === 'burn' ? a.some(x => x.st?.burn > 0) : it.k === 'weak' ? a.some(x => x.st?.weak > 0) : it.k === 'charge' ? !!f.charged || L.includes('방전') : it.k === 'heal' ? f.hp > f.maxHp * .5 : it.k === 'buff' ? f.atk > atk0 : it.k === 'slow' ? L.includes('밀렸다') : (L.match(/−\d+/g) || []).length >= 2;
+            return pass ? 'ok' : 'effect-missing: ' + L; } }
+        return 'never-acted'; }, it);
+      if (ok !== 'ok') throw new Error(it.k + ' ' + ok);
+      if (it.k === 'charge') await shot('charge');
+      await p.evaluate(() => document.querySelector('[data-cmd=flee]')?.click()); await wait(600);
+    }
+  },
   // 진명 틀(개념형 잡몹): 풀에서 3마리 — 일부러 거짓 이름을 한 번 부른 뒤 끝까지
   async truename(p, shot) {
     const ks = await p.evaluate(() => { RPG.training(); window._r = null; const ks = Encounter.pick({ concepts: ['heat-treat', 'hyd-valve', 'casting'], n: [3, 3] }); ks[0] = '연습-' + QS.find(q => q.gen === 'name' && q.unit === 'heat-treat').n; ks[1] = '연습-' + QS.find(q => q.gen === 'pair' && q.unit === 'hyd-valve').n; Battle.start(ks[0], { arena: true, group: ks.slice(1), random: true }).then(r => window._r = r); return ks; });

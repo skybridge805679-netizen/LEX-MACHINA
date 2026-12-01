@@ -106,7 +106,7 @@ const alive=()=>[...W.allies.filter(a=>!a.ko),...W.foes.filter(f=>!f.dead)];
 function peek(n=7){const sim=alive().map(u=>({u,ct:u.ct}));const out=[];for(let i=0;i<n&&sim.length;i++){sim.sort((a,b)=>a.ct-b.ct||((b.u.elem!==undefined)-(a.u.elem!==undefined)));const x=sim[0];out.push(x.u);x.ct+=K.turn/x.u.spd*(x.u.down?1.6:1);}return out;}
 function nextTurn(msg){if(!W)return;
  const us=alive().sort((a,b)=>a.ct-b.ct||(W.allies.includes(b)-W.allies.includes(a)));const u=us[0];if(!u)return;
- if(W.allies.includes(u)){W.actor=u;u.guard=false;W.more=false;W.chain=0;tacTurn(u);
+ if(W.allies.includes(u)){W.actor=u;u.guard=false;W.more=false;W.chain=0;allyStatusTick(u);tacTurn(u);
   if(W.foes[W.target]?.dead)W.target=W.foes.findIndex(f=>!f.dead);B=W.foes[W.target].pb;B.state='cmd';B.sel=0;draw();
   say(msg||`${u.name}의 차례예요. ${u.elem?`(${Elements.get(u.elem).hanja} 속성 — 같은 속성 장벽에 WEAK)`:'(무속성 — 정밀한 계산으로)'}`);return;}
  enemyTurn(u);}
@@ -119,10 +119,18 @@ function endAction(kind,o={}){if(!W)return;const a=W.actor;
 const allDown=()=>W.foes.filter(f=>!f.dead).every(f=>f.down);
 
 // ── 적 차례
-function pickIntent(f){const pb=f.pb,boss=f.info.tier==='boss',r=Math.random(),brokenSp=[...pb.broken].filter(i=>pb.phases[i].type==='spell'&&i!==finalOf(pb));
- const canDisg=pb.chips.some(c=>c.from==='scan'&&!c.disg&&DISG[c.u]);
- if(boss){if(canDisg&&r<.22)return {k:'disg',name:'함정 술식: 단위 위장',icon:'☠'};if(brokenSp.length&&r<.38)return {k:'regen',name:'장벽 재생',icon:'⟲'};if(r<.62)return {k:'heavy',name:'강타',icon:'⚔⚔',mult:1.7};return {k:'atk',name:'공격',icon:'⚔',mult:1};}
- if(r<.2)return {k:'guard',name:'웅크리기',icon:'🛡'};return {k:'atk',name:'공격',icon:'⚔',mult:1};}
+// 적의 예고: 속성별 행동 표(data/patterns.js)에서 무게로 뽑는다. 모으기(charge) 다음엔 그 결과 행동(then)이 꼭 나온다.
+//  지금 쓸 수 없는 행동(깬 장벽이 없는데 장벽 재생 · 위장할 조각이 없는데 단위 위장 · 다친 데가 없는데 회복 · 버프 두 번 넘게)은 빠진다.
+function pickIntent(f){const pb=f.pb,boss=f.info.tier==='boss';
+ if(f.charged){const t=f.charged;f.charged=null;return {...t,fromCharge:1};}
+ const brokenSp=[...pb.broken].filter(i=>pb.phases[i].type==='spell'&&i!==finalOf(pb)),canDisg=pb.chips.some(c=>c.from==='scan'&&!c.disg&&DISG[c.u]);
+ const P=(window.PATTERNS||{})[f.info.elem]||(window.PATTERNS||{}).rul,list=(boss?P?.boss:P?.mob)||[{k:'atk',name:'공격',icon:'⚔',mult:1,w:1}];
+ const ok=it=>it.k==='regen'?brokenSp.length>0:it.k==='disg'?canDisg:it.k==='heal'?f.hp<f.maxHp*.8:it.k==='buff'?(f.buffs||0)<2:true;
+ const c=list.filter(ok),tot=c.reduce((a,x)=>a+(x.w||1),0);let r=Math.random()*tot;for(const it of c){r-=it.w||1;if(r<=0)return it;}return c[0]||{k:'atk',name:'공격',icon:'⚔',mult:1};}
+// 아군 상태 이상(화상·침식): 그 아군 차례가 올 때 줄고, 화상은 피해
+function allyStatusTick(a){const st=a.st||(a.st={});
+ if(st.burn>0){const d=Math.max(1,Math.round(a.maxHp*.06));a.hp=Math.max(1,a.hp-d);st.burn--;W.log.push({t:`${a.name}: 화상 −${d}`,c:'bad'});floatParty(a,'🔥-'+d);}
+ if(st.weak>0)st.weak--;}
 function finalOf(pb){let f=-1;pb.phases.forEach((p,i)=>{if(p.type==='spell')f=i;});return f;}
 function enemyTurn(f){B.state='busy';W.actor=null;draw();
  const later=()=>{f.ct+=K.turn/f.spd;f.intent=pickIntent(f);draw();setTimeout(()=>{if(W)nextTurn();},420);};
@@ -138,14 +146,22 @@ function enemyTurn(f){B.state='busy';W.actor=null;draw();
   for(const c of cs){const opt=DISG[c.u][Math.floor(Math.random()*DISG[c.u].length)];c.disg={v:c.v*opt[1],u:opt[0]};}
   SFX.play('wrong');banner('함정 술식','단위 위장',1000);W.log.push({t:`${f.info.cname}: 단위 위장 — 값 조각의 단위가 바뀌었다`,c:'bad'});say('값 조각이 다른 단위로 바뀌었어요! 끼울 때 그 장벽의 단위로 다시 바꿔 적어야 해요.','hurt');
   return setTimeout(later,1100);}
- // 공격: 살아 있는 아군 하나(상철은 덜 노린다)
- const tg=W.allies.filter(a=>!a.ko);const pick=tg.length>1&&Math.random()<.6?tg.filter(a=>a.id!=='sangcheol'):tg;const a=pick[Math.floor(Math.random()*pick.length)]||tg[0];
- const dmg=allyHit(a,f.atk*(it.mult||1));fxClass(monSel(f),'lunge');SFX.play('wrong');setTimeout(()=>hurtFx((it.mult||1)>1.2?1.4:.8),200);
- W.log.push({t:`${f.info.cname}의 ${it.name||'공격'} → ${a.name} −${dmg}`,c:'bad'});setTimeout(()=>{floatParty(a,'-'+dmg);fxClass('.bx','hurt');},220);
- if(checkLose())return;setTimeout(later,700);}
+ const tg=W.allies.filter(a=>!a.ko);const pick=tg.length>1&&Math.random()<.6?tg.filter(a=>a.id!=='sangcheol'):tg;const one=()=>pick[Math.floor(Math.random()*pick.length)]||tg[0];
+ const who=it.aoe?tg:[one()];
+ if(it.k==='charge'){f.charged=it.then||{k:'atk',name:'강타',icon:'💥',mult:2};W.log.push({t:`${f.info.cname}: ${it.name} — 다음 차례에 ${f.charged.name}!`,c:'bad'});floatAt(f,'CHARGE','block');SFX.play('hum');say(`${f.info.cname}가 ${it.name}… 다음 차례에 「${f.charged.name}」이 와요 — 가드하거나 먼저 넉다운시켜요!`,'hurt');return setTimeout(later,800);}
+ if(it.k==='heal'){const h=Math.round(f.maxHp*(it.pct||.12));f.hp=Math.min(f.maxHp,f.hp+h);W.log.push({t:`${f.info.cname}: ${it.name} +${h}`});floatAt(f,'+'+h,'block');return setTimeout(later,700);}
+ if(it.k==='buff'){f.buffs=(f.buffs||0)+1;f.atk*=1.15;W.log.push({t:`${f.info.cname}: ${it.name} — 공격력 ↑`,c:'bad'});floatAt(f,'ATK ▲','block');return setTimeout(later,700);}
+ if(it.k==='burn'||it.k==='weak'){for(const a of who){const st=a.st||(a.st={});st[it.k]=Math.max(st[it.k]||0,it.turns||2);floatParty(a,it.k==='burn'?'🔥 화상':'≈ 방어 ↓');}
+  W.log.push({t:`${f.info.cname}: ${it.name} → ${who.map(a=>a.name).join('·')} ${it.k==='burn'?'화상':'방어 ↓'}`,c:'bad'});SFX.play('wrong');return setTimeout(later,800);}
+ if(it.k==='slow'){for(const a of who){a.ct+=K.turn/a.spd*.5;floatParty(a,'⏳ 늦춤');}W.log.push({t:`${f.info.cname}: ${it.name} → ${who.map(a=>a.name).join('·')} 차례가 밀렸다`,c:'bad'});SFX.play('thud');return setTimeout(later,800);}
+ // 공격(연타 hits · 전체 aoe): 살아 있는 아군(상철은 덜 노린다)
+ fxClass(monSel(f),'lunge');SFX.play('wrong');setTimeout(()=>hurtFx((it.mult||1)*(it.aoe?1.3:1)>1.2?1.4:.8),200);
+ const parts=[];for(let h=0;h<(it.hits||1);h++)for(const a of (it.hits?[one()]:who)){if(a.ko)continue;const dmg=allyHit(a,f.atk*(it.mult||1));parts.push(`${a.name} −${dmg}`);setTimeout(()=>{floatParty(a,'-'+dmg);fxClass('.bx','hurt');},220+h*180);}
+ W.log.push({t:`${f.info.cname}의 ${it.name||'공격'} → ${parts.join(', ')}`,c:'bad'});
+ if(checkLose())return;setTimeout(later,700+((it.hits||1)-1)*180);}
 function hurtFx(k=1){const st=$('.bx-stage');if(st){st.style.setProperty('--shk',(3+k*7)+'px');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');}const fx=$('#bxFx');if(fx){const fl=document.createElement('div');fl.className='bx-flashhurt';fx.appendChild(fl);setTimeout(()=>fl.remove(),380);}}
 // 아군이 맞는다: 공격력 × 배율 − 방어. 가드면 절반
-function allyHit(a,power){let d=Math.max(1,Math.round(power*K.ehit-a.def*K.edef*(W.guardUp||1)));if(a.guard)d=Math.ceil(d/2);if(hasRelic('r_safety')&&a.hp<a.maxHp/2)d=Math.ceil(d*.75);a.hp=Math.max(0,a.hp-d);if(a.hp<=0){a.ko=true;W.log.push({t:`${a.name} 기절!`,c:'bad'});}draw();return d;}
+function allyHit(a,power){let d=Math.max(1,Math.round(power*K.ehit-a.def*(a.st?.weak>0?.7:1)*K.edef*(W.guardUp||1)));if(a.guard)d=Math.ceil(d/2);if(hasRelic('r_safety')&&a.hp<a.maxHp/2)d=Math.ceil(d*.75);a.hp=Math.max(0,a.hp-d);if(a.hp<=0){a.ko=true;W.log.push({t:`${a.name} 기절!`,c:'bad'});}draw();return d;}
 function checkLose(){const sc=W.allies.find(a=>a.id==='sangcheol')||W.allies[0];if(!sc.ko)return false;
  B.state='busy';setTimeout(()=>{if(!W)return;for(const f of W.foes)if(f.solvedOnce===false&&f.pb.mistakes)logAnswer(f.k,false,true);
   if(!W.arena)W.foes.forEach(f=>Mastery.lose(f.info.concept));if(W.arena)return arenaOut();syncField();const d=W.done;W=B=null;RPG.handler=null;d('lose');RPG.gameOver();},900);return true;}
@@ -172,7 +188,7 @@ function foesDraw(){const el=$('#bxFoes');if(!el)return;
  el.innerHTML=W.foes.map((f,i)=>`<div class="bx-foe${i===W.target?' on':''}${f.dead?' dead':''}${f.down?' down':''}" data-f="${i}" style="${Elements.vars(f.info.elem)}">
   <div class="bx-fplate"><b>${esc(f.info.cname)}</b><em>Lv ${f.info.lv}</em><span class="bx-fel">${knownElem(f)?Elements.get(f.info.elem).hanja:'?'}</span>
    <div class="bx-fhp"><b class="trail" style="width:${Math.max(0,f.hp/f.maxHp*100)}%"></b><i style="width:${Math.max(0,f.hp/f.maxHp*100)}%"></i></div><div class="bx-gauge">${[...Array(f.gaugeMax)].map((_,j)=>`<i class="${j<f.gauge?'on':''}"></i>`).join('')}</div>
-   ${f.dead?'':`<div class="bx-intent ${f.intent?.k||''}" title="다음 행동">${f.down?'💫 넉다운':`${f.intent?.icon||''} ${esc(f.intent?.name||'')}${f.intent?.mult?` <small>${Math.round(f.atk*(f.intent.mult)*K.ehit)}</small>`:''}`}</div>`}</div>
+   ${f.dead?'':`<div class="bx-intent ${f.intent?.k||''}" title="다음 행동">${f.down?'💫 넉다운':`${f.intent?.icon||''} ${esc(f.intent?.name||'')}${f.intent?.mult?` <small>${Math.round(f.atk*(f.intent.mult)*K.ehit)}${f.intent.hits?` ×${f.intent.hits}`:''}${f.intent.aoe?' 전체':''}</small>`:f.intent?.aoe?' <small>전체</small>':''}`}</div>`}</div>
   <div class="bx-mon${W.duel?' law':''}" ${i===W.target?'id="bxMon"':''}>${foeArt(f,i)}${i===W.target?'<div class="bx-weak" id="bxWeak"></div>':''}</div></div>`).join('');
  el.querySelectorAll('[data-f]').forEach(d=>d.onclick=()=>{const i=+d.dataset.f;if(i!==W.target&&!W.foes[i].dead&&B.state==='cmd')retarget(i);});}
 // 약점 속성은 도감에 남는다 — 분석했거나 한 번 WEAK를 낸 종족만 이름표에 보인다
@@ -188,7 +204,7 @@ function intelHtml(){const q=B.q,fig=(window.QUESTION_FIGURES||{})[B.k];
   <div class="bx-intel-body"><div class="bx-q${q.qh?' qz-qh':''}">${B.vtext?esc(B.vtext):q.qh||esc(q.q)}</div>${B.variant&&vals&&!B.vtext?`<div class="bx-variant"><b>재영창 — 이번 값</b><ul>${vals}</ul><small>문제의 숫자 대신 이 값으로 풀어요.</small></div>`:''}${fig?.src?`<button class="bx-fig" data-zoom><img src="${esc(fig.src)}" alt="${esc(fig.alt||'')}"><span>그림 크게 ⤢</span></button>`:''}</div>`;}
 function partyHtml(){
  return `<header><b>${esc(Elements.job().name)}</b> 파티 <em>MP 0</em></header>${W.allies.map(a=>`<div class="bx-ally${a===W.actor?' on':''}${a.ko?' ko':''}" style="${a.elem?Elements.vars(a.elem):''}"><span class="bx-ally-el">${a.elem?Elements.get(a.elem).hanja:'無'}</span><b>${esc(a.name)}</b><em>Lv ${a.lv}</em>
-   <div class="bx-bar hp"><i style="width:${Math.max(0,a.hp/a.maxHp*100)}%" class="${a.hp/a.maxHp<.3?'low':''}"></i></div><small>${a.hp}/${a.maxHp}${a.guard?' · 🛡':''}${a.ko?' · 기절':''}</small></div>`).join('')}
+   <div class="bx-bar hp"><i style="width:${Math.max(0,a.hp/a.maxHp*100)}%" class="${a.hp/a.maxHp<.3?'low':''}"></i></div><small>${a.hp}/${a.maxHp}${a.guard?' · 🛡':''}${a.st?.burn>0?` · 🔥${a.st.burn}`:''}${a.st?.weak>0?` · ≈${a.st.weak}`:''}${a.ko?' · 기절':''}</small></div>`).join('')}
   <div class="bx-ally sync${W.sync>=100?' full':''}"><span class="bx-ally-el">▣</span><b>SYNC</b><em>오르페이아</em><div class="bx-bar sync"><i style="width:${W.sync}%"></i></div><small>${W.sync>=100?'BURST!':W.sync+'%'}</small></div>`;}
 function tlHtml(){return `<small>순서</small>${peek(8).map((u,i)=>{const ally=W.allies.includes(u);return `<span class="${ally?'ally':'foe'}${i===0?' now':''}" style="${(ally?u.elem:u.info.elem)?Elements.vars(ally?u.elem:u.info.elem):''}">${ally?esc(u.name.slice(0,2)):esc(u.info.cname.slice(0,3))}</span>`;}).join('')}`;}
 function toggleIntel(){W.intel=!$('#bxIntel').classList.toggle('shut');SFX.play('select');}
