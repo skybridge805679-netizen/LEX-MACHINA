@@ -42,8 +42,12 @@ const QK={pressure:'압력·응력',force:'힘',area:'넓이',length:'길이',vo
 function dimName(d){const Q=Spell.Q;for(const k of Object.keys(QK))if(Q[k]&&Q[k].every((v,i)=>Math.abs(v-d[i])<1e-9))return QK[k];
  const S={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','.':'·'};return d.map((v,i)=>v?['M','L','T','Θ'][i]+(v===1?'':String(+v.toFixed(2)).replace(/./g,c=>S[c]||c)):'').join(' ')||'무차원';}
 function dimOf(card,side){const dims=Object.fromEntries(Object.entries(card.sym||{}).map(([k,v])=>[k,v.q]));try{return dimName(Spell.dim(side,dims));}catch{return '—';}}
-const readNum=s=>{s=String(s||'').trim().replace(/[×·]/g,'*').replace(/,/g,'').replace(/⁰|¹|²|³|⁴|⁵|⁶|⁷|⁸|⁹|⁻/g,c=>({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'})[c]);
- s=s.replace(/10\s*\^?\s*(-?\d+)$/,'10^$1');try{return Spell.evaluate(Spell.parse(s),{});}catch{return NaN;}};
+// 숫자 읽기: 위첨자 묶음(⁶, ⁻³)은 거듭제곱(^)으로 — 「10⁶」 = 10^6. 평범한 수(1000, 2100)는 그대로 둔다.
+const SUP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'};
+const readNum=s=>{s=String(s||'').trim().replace(/[×·]/g,'*').replace(/,/g,'').replace(/−/g,'-').replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^'+[...m].map(c=>SUP[c]).join(''));
+ if(!s)return NaN;try{return Spell.evaluate(Spell.parse(s),{});}catch{return NaN;}};
+// 칸이 맞는가 — 빈칸·못 읽는 값(NaN)은 틀린 칸
+const numOk=(t,v)=>Math.abs(readNum(t)-v)<=1e-9*Math.max(1,Math.abs(v));
 
 let E=null;
 // ── 화면 말(만드는 쪽 말 없이 — 제도실의 말로)
@@ -155,7 +159,7 @@ function wrong(bad,say){E.tries++;E.miss++;E.bad=bad;E.hl=card().id;SFX.play('vb
 function help(){const c=card();
  if(E.step==='name'){const i=E.rows.findIndex((k,j)=>E.place[j]!==k&&!E.locked.has(j));if(i<0)return false;E.place[i]=E.rows[i];E.locked.add(i);return true;}
  if(E.step==='rune'){const L=[...leaves(tree(c.lhs)),...leaves(tree(c.rhs))];const i=L.findIndex((k,j)=>E.place[j]!==k&&!E.locked.has(j));if(i<0)return false;E.place[i]=L[i];E.locked.add(i);return true;}
- if(E.step==='num'){const N=[...nums(tree(c.lhs)),...nums(tree(c.rhs))];const i=N.findIndex((v,j)=>Math.abs(readNum(E.place[j])-v)>1e-9*Math.abs(v));if(i<0)return false;E.place[i]=String(N[i]);return true;}
+ if(E.step==='num'){const N=[...nums(tree(c.lhs)),...nums(tree(c.rhs))];const i=N.findIndex((v,j)=>!numOk(E.place[j],v));if(i<0)return false;E.place[i]=String(N[i]);return true;}
  if(E.step==='true'){const f=E.opts.find(o=>o!==c.name&&!E.gone.has(o));if(!f)return false;E.gone.add(f);return true;}
  return false;}
 function check(){const c=card();
@@ -168,7 +172,7 @@ function check(){const c=card();
   const ok=(()=>{try{return Spell.same(l2,L,Object.keys(c.sym))&&Spell.same(r2,R,Object.keys(c.sym));}catch{return false;}})();
   if(!ok)return wrong(new Set(all.map((k,i)=>E.place[i]===k?-1:i).filter(i=>i>=0)),E.place.some(p=>p?.[0]==='~')?'이 술식에 없는 활자가 섞였어요 — 헷갈리는 짝 카드의 활자예요.':'자리가 엇갈렸어요. 분수선 위는 「나누어지는 것」, 아래는 「나누는 것」이에요.');
   E.tries++;toRes('활자가 다 박혔어요. 마지막으로 단위를 검사해요!');return;}
- if(E.step==='num'){const N=[...nums(tree(c.lhs)),...nums(tree(c.rhs))];const bad=new Set(N.map((v,i)=>Math.abs(readNum(E.place[i])-v)<=1e-9*Math.max(1,Math.abs(v))?-1:i).filter(i=>i>=0));
+ if(E.step==='num'){const N=[...nums(tree(c.lhs)),...nums(tree(c.rhs))];const bad=new Set(N.map((v,i)=>numOk(E.place[i],v)?-1:i).filter(i=>i>=0));
   if(bad.size)return wrong(bad,'몇 번 곱하는지(몇 자리인지) 다시 세어 봐요.');E.tries++;toRes('숫자가 맞았어요!');return;}
  if(E.step==='whole'){const eq=readWhole(c,E.wtext);if(!eq){E.bad=true;E.msg='식으로 읽을 수 없어요. 「=」 하나와 판서의 기호 글자로 적어 주세요.';SFX.play('wrong');return draw();}
   if(!holds(c,eq)){E.tries++;E.bad=true;E.hl=c.id;E.msg='값을 넣어 보니 등식이 서지 않아요. 판서의 밝아진 줄과 비교해 봐요.';SFX.play('vb_glitch');fx('shake');return draw();}
@@ -191,7 +195,7 @@ function seal(){if(E.sealing)return;E.sealing=true;const c=card();RPG.giveCard(c
 function finish(){const C=(window.CONCEPTS||[]).find(x=>x.id===E.concept);SFX.play('clear');
  E.box.innerHTML=`<div class="eg dw eg-end">${sheetFrame()}<div class="eg-done"><small>ENGRAVED</small><h3>${esc(C?.name||E.concept)}</h3>
   <div class="eg-fan">${E.list.map((c,i)=>`<div style="--i:${i};--n:${E.list.length}">${cardFace(c)}${records.engraved?.[c.id]?.whole?'<i class="eg-whole-badge">직필</i>':''}</div>`).join('')}</div>
-  <p>봉인된 둥지의 룬이 풀렸다. 이 종족이 사냥터에 나오기 시작한다.</p><button class="dw-go seal" data-x>계속 <kbd>Enter</kbd></button></div></div>`;
+  <p>새긴 술식이 손에 익었다. 이제 사냥터에서 이 종족과 마주치면 맞설 수 있다.</p><button class="dw-go seal" data-x>계속 <kbd>Enter</kbd></button></div></div>`;
  E.box.querySelector('[data-x]').onclick=()=>close('done');setTimeout(()=>E?.box.querySelector('[data-x]')?.focus(),50);}
 function close(r){if(!E)return;clearInterval(E.tw);const {box,prev,ok}=E;box.innerHTML='';RPG.handler=prev;E=null;ok(r);}
 function keys(e){if(!E)return;if(e.target.closest?.('input'))return;
