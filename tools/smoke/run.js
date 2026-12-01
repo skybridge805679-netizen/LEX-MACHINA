@@ -195,6 +195,32 @@ const S = {
     if (!re.ok || re.scene !== 'dungeon' || !re.same || !re.left) throw new Error('이어하기·나가기 ' + JSON.stringify(re));
     console.log('   dungeon kinds', [...seen].join(','));
   },
+  // 생활 장치(engine/life.js): 하루 칸 · 마을 발전(상점 품목) · 커뮤(숙련 잠금·코옵) · 복습 의뢰판 순서 · 공방 제작(가공 LAB 정밀도 등급) · 어울리기
+  async life(p, shot) {
+    const auto = () => p.evaluate(async () => { for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 250)); const c = document.querySelector('.rpg-choice [data-k]'), m = document.querySelector('.rpg-msg'); if (c) c.click(); else if (m) m.click(); else if (!window._busy) return; } });
+    const r1 = await p.evaluate(async () => { RPG.training(); const g = RPG.state(); g.day = { n: 1, slot: '낮' }; await Life.Day.pass(1); const a = Life.Day.label(); await Life.Day.pass(1); const b = Life.Day.label(); window._busy = 1; Life.Day.sleep().then(() => window._busy = 0); return [a, b]; });
+    await auto(); const r1b = await p.evaluate(() => Life.Day.label());
+    if (r1[0] !== '1일째 · 저녁' || r1[1] !== '2일째 · 낮' || r1b !== '3일째 · 낮') throw new Error('하루 칸 ' + r1 + ' ' + r1b);
+    await p.evaluate(() => { const g = RPG.state(); g.money = 400; window._busy = 1; RPG.run([['build', 'test-forge']]).then(() => window._busy = 0); }); await auto();
+    if (!(await p.evaluate(() => Life.Town.lv('test-forge') === 1 && Life.Town.shopExtra('test', 'equip').includes('w_micro')))) throw new Error('마을 발전');
+    const bd = await p.evaluate(async () => { const S = records.skill || (records.skill = {}); const keep = JSON.stringify(S); for (const k of Object.keys(S)) delete S[k];
+      window._busy = 1; const p1 = Life.Bonds.add('rul01', 12); await new Promise(r => setTimeout(r, 50)); const blocked = Life.Bonds.get('rul01').rank; window._keep = keep; return blocked; });
+    await auto();
+    const bd2 = await p.evaluate(async () => { records.skill['unit-prefix'] = { w: 2, f: 0, st: 1 }; window._busy = 1; Life.Bonds.add('rul01', 0).then(() => window._busy = 0); await new Promise(r => setTimeout(r, 50)); return 0; });
+    await auto(); const rk = await p.evaluate(() => [Life.Bonds.get('rul01').rank, Life.Bonds.fx('rul01').atk]);
+    if (bd !== 1 || rk[0] !== 2 || !(rk[1] > 1)) throw new Error('커뮤 잠금·랭크 ' + bd + ' ' + rk);
+    const rv = await p.evaluate(() => { records.skill['pow10'] = { w: 1, f: 0, st: 0 }; records.skill['unit-convert'] = { w: 5, f: 3, st: 1, rust: 1 }; return Life.Review.list().map(r => r.c + ':' + r.why[0]); });
+    if (!rv[0]?.startsWith('unit-convert:rust') || !rv.some(x => x.startsWith('pow10:young'))) throw new Error('복습 의뢰판 순서 ' + rv);
+    await p.evaluate(() => { const g = RPG.state(); g.money = 200; window._busy = 1; RPG.run([['craft', 'c-shaft']]).then(() => window._busy = 0); }); await wait(400);
+    await p.evaluate(() => document.querySelector('.rpg-choice [data-k="0"]').click()); await wait(600);
+    await p.evaluate(() => Lab.set('N', 636.6)); await wait(300); await shot('craft');
+    await p.evaluate(() => document.querySelector('[data-finish]').click()); await auto();
+    if (!(await p.evaluate(() => RPG.state().items.w_micro >= 1 && Lab.last.err < .005))) throw new Error('공방 제작 등급');
+    await p.evaluate(() => { window._busy = 1; RPG.run([['hangout', 'rul01']]).then(() => window._busy = 0); }); await wait(1500);
+    if (await p.evaluate(() => !!Battle._b())) await winBattle(p); await auto();
+    if (!(await p.evaluate(() => Life.Bonds.get('rul01').pts > 12))) throw new Error('어울리기 점수');
+    await p.evaluate(() => { const S = records.skill; for (const k of Object.keys(S)) delete S[k]; Object.assign(S, JSON.parse(window._keep || '{}')); save(); });
+  },
   // 진명 틀(개념형 잡몹): 풀에서 3마리 — 일부러 거짓 이름을 한 번 부른 뒤 끝까지
   async truename(p, shot) {
     const ks = await p.evaluate(() => { RPG.training(); window._r = null; const ks = Encounter.pick({ concepts: ['heat-treat', 'hyd-valve', 'casting'], n: [3, 3] }); ks[0] = '연습-' + QS.find(q => q.gen === 'name' && q.unit === 'heat-treat').n; ks[1] = '연습-' + QS.find(q => q.gen === 'pair' && q.unit === 'hyd-valve').n; Battle.start(ks[0], { arena: true, group: ks.slice(1), random: true }).then(r => window._r = r); return ks; });

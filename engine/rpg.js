@@ -44,6 +44,9 @@ function test(cond){if(!cond)return true;return String(cond).trim().split(/\s+/)
  if(c.startsWith('quest:'))return !!G.quests?.[c.slice(6)];
  if(c.startsWith('item:'))return (G.items?.[c.slice(5)]||0)>0;
  if(c.startsWith('card:'))return G.cards.includes(c.slice(5));
+ if(c.startsWith('slot:'))return (G.day?.slot||'낮')===c.slice(5);
+ if(c.startsWith('day:'))return (G.day?.n||1)>=+c.slice(4);
+ if(c.startsWith('bond:')||c.startsWith('town:')){const m=c.slice(5).match(/^([\w-]+)(?:>=(\d+))?$/);if(!m)return false;const v=c[0]==='b'?(G.bonds?.[m[1]]?.rank||0):(G.town?.[m[1]]||0);return v>=+(m[2]||1);}
  if(c.startsWith('beat:'))return !!G.defeated[c.slice(5)];
  if(c.startsWith('stat:')){const m=c.slice(5).match(/^(\w+)(>=|>|==)(\d+)$/);if(!m)return false;const v=statLv(m[1]);return m[2]==='>='?v>=+m[3]:m[2]==='>'?v>+m[3]:v===+m[3];}
  const m=c.match(/^(\w+)(>=|<=|==|>|<)?(-?\d+)?$/);if(!m)return false;const v=flag(m[1]),n=m[3]==null?1:+m[3];
@@ -140,6 +143,13 @@ async function run(cmds,ctx={}){
    case 'engrave':{const r=await Engrave.open(a[0]);if(r==='done'){const x=await run(a[1],ctx);if(x)return x;}break;}
    case 'quest':{(G.quests||(G.quests={}))[a[0]]=1;break;}
    case 'loot':await loot(a[0]);break;
+   // 생활(6단계, engine/life.js)
+   case 'time':await Life.Day.pass(a[0]??1);break;
+   case 'sleep':await Life.Day.sleep();break;
+   case 'review':{const r=await Life.Review.open();if(r==='over')return 'over';break;}
+   case 'hangout':await Life.Bonds.hangout(a[0]);if(scene==='over')return 'over';break;
+   case 'build':await Life.Town.build(a[0]);break;
+   case 'craft':await Life.Craft.open(a[0]);break;
    case 'dungeon':{const r=await Dungeon.run(a[0]);if(r==='over'||scene==='over')return 'over';return 'moved';}
    // 던전 사건·의뢰에서 쓰는 작은 명령(7단계): 돈 · 전술 카드 · 유물 · 파티 HP 비율 회복/피해
    case 'money':{G.money=Math.max(0,(G.money||0)+(a[0]||0));SFX.play('card');if(a[0])await msg('',a[0]>0?`${a[0]}냥을 얻었다.`:`${-a[0]}냥을 잃었다.`);break;}

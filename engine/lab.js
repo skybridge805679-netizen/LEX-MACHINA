@@ -84,10 +84,12 @@ const defs=`<defs><pattern id="lbH" width="7" height="7" patternUnits="userSpace
 let L=null;
 const goalOf=c=>(window.LAB_GOALS||{})[c];
 function met(g,m){const t=g.target,v=m[t.key]?.v;if(v==null)return false;if(t.eq!=null)return v===t.eq;if(t.lo!=null)return v>=t.lo&&v<=t.hi;if(t.abs!=null)return Math.abs(v-t.val)<=t.abs;return Math.abs(v-t.val)<=t.tol*Math.abs(t.val);}
-function open(concept){return new Promise(ok=>{const g=goalOf(concept),kit=g&&KIT[g.lab];if(!kit){toast('이 개념의 현장 장치가 아직 없어요');return ok('none');}
- const box=RPG.layer(),prev=RPG.handler,rec=(records.lab||{})[concept];
+// open(개념) = 계단표 LAB 목표 · open({목표 객체}) = 공방 제작 같은 바깥 쓰임(기록 records.lab에 안 남김). 목표 manual:1 = 자동 완료 없이 「완성」을 눌러 끝냄(정밀도 등급용), noGuess:1 = 예측 건너뜀
+//  끝난 뒤 Lab.last = {err(목표 계측과의 상대 오차), v(그 계측 값), p(손잡이)}
+function open(concept){return new Promise(ok=>{const g=typeof concept==='object'?concept:goalOf(concept),kit=g&&KIT[g.lab];if(!kit){toast('이 개념의 현장 장치가 아직 없어요');return ok('none');}
+ const box=RPG.layer(),prev=RPG.handler,rec=typeof concept==='string'?(records.lab||{})[concept]:null;
  const p={};for(const q of kit.params)p[q.key]=q.def;Object.assign(p,g.set||{});
- L={concept,g,kit,box,prev,ok,p,step:'guess',guess:null,again:!!rec?.done,calc:null,hit:false};
+ L={concept,g,kit,box,prev,ok,p,step:g.noGuess?'run':'guess',guess:null,again:!g.noGuess&&!!rec?.done,calc:null,hit:false};
  RPG.handler=keys;SFX.play('hum');draw();});}
 // 계측 표시: 목표(g.show — 그 개념에 쓰는 계측만 고를 때)가 있으면 그것만. 글자 계측(r.t)은 이름 그대로(조직·흐름 상태 등)
 function readouts(m,g){const ks=g?.show?new Set([...g.show,g.target.key]):null;return Object.entries(m).filter(([k,r])=>!r.hide&&(!ks||ks.has(k))).map(([k,r])=>`<div class="lb-r"><span>${esc(r.l)}</span><b>${r.t!=null?esc(r.t):f(r.v,r.d??(Math.abs(r.v)<10?2:1))}</b><em>${esc(r.u||'')}</em></div>`).join('');}
@@ -99,11 +101,11 @@ function draw(){const {g,kit,p,step}=L,m=kit.measure(p),C=(window.CONCEPTS||[]).
   <div class="lb-ch row"><button class="dw-go" data-cc>넣고 확인</button><button class="dw-btn" data-skip>그냥 실험</button></div>${L.calcMsg?`<small class="lb-s bad">${esc(L.calcMsg)}</small>`:''}</div>`;
  else if(step==='run')side=`<div class="lb-card"><div class="dw-cap">손잡이</div>${kit.params.filter(q=>!(g.set&&q.key in g.set)).map(q=>`<label class="lb-k"><span>${esc(q.label)}<b>${f(p[q.key],2)} ${esc(q.unit)}</b></span><input type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${p[q.key]}" data-k="${q.key}"></label>`).join('')}
   ${L.calc!=null?`<small class="lb-s">계산값 ${esc(String(L.calcIn))} ${esc(g.unit||'')} 넣음 — 실험으로 확인해요</small>`:''}</div>
-  <div class="lb-card"><div class="dw-cap">오르페이아 계측</div>${readouts(m,g)}</div>`;
+  <div class="lb-card"><div class="dw-cap">오르페이아 계측</div>${readouts(m,g)}</div>${g.manual?'<button class="dw-go" data-finish>완성 — 이대로 마친다</button>':''}`;
  else side=`<div class="lb-card"><div class="dw-cap">예측 ↔ 결과</div><div class="lb-vs"><div><small>예측</small><b class="${L.guess===g.guess.a?'ok':'no'}">${esc(g.guess.ch[L.guess-1]||'—')}</b></div><i>→</i><div><small>실제</small><b>${esc(g.guess.ch[g.guess.a-1])}</b></div></div>
   <p class="lb-ex">${esc(g.explain||S.talk||'')}</p>${L.calc!=null?`<p class="lb-s ${L.calc?'ok':''}">${L.calc?'★ 계산 도전 성공 — 계산이 실험과 맞았어요.':'계산값은 빗나갔지만, 실험으로 답을 찾았어요.'}</p>`:''}<button class="dw-go" data-end>정리 끝 <kbd>Enter</kbd></button></div>`;
  L.box.innerHTML=`<div class="lb dw${L.hit?' hit':''}">${Engrave.sheetFrame()}
-  <header class="eg-top"><div class="eg-ttl"><small>FIELD LAB<i>/</i>${esc(kit.name)}<i>/</i>${esc(C?.name||L.concept)}</small><h2>${esc(kit.name)}</h2></div>
+  <header class="eg-top"><div class="eg-ttl"><small>FIELD LAB<i>/</i>${esc(kit.name)}<i>/</i>${esc(typeof L.concept==='string'?(C?.name||L.concept):(g.title||'공방 제작'))}</small><h2>${esc(kit.name)}</h2></div>
    <div class="eg-phase"><small>STEP ${at+1} OF 3</small><b>${ph[at][1]}</b><div class="eg-ph-bar">${ph.map((x,i)=>`<i class="${i<at?'ok':i===at?'on':''}"></i>`).join('')}</div></div>
    <div class="eg-tools">${L.again&&step==='guess'?'<span class="lb-again">다시 만지는 장치</span>':''}<button class="dw-btn" data-x>물러나기 <kbd>Esc</kbd></button></div></header>
   <div class="lb-goal${step==='guess'?' dim':''}"><span>목표</span>${esc(g.ask)}${L.hit?'<b>달성!</b>':''}</div>
@@ -115,6 +117,7 @@ function wire(){const b=L.box;
  b.querySelector('[data-cc]')?.addEventListener('click',calcCheck);
  b.querySelector('[data-skip]')?.addEventListener('click',()=>{L.step='run';draw();});
  b.querySelector('[data-end]')?.addEventListener('click',()=>close('done'));
+ b.querySelector('[data-finish]')?.addEventListener('click',()=>close('done'));
  const ci=$('#lbCalc');if(ci){ci.value=L.calcIn||'';ci.focus();ci.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();calcCheck();}};}
  b.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{L.p[r.dataset.k]=+r.value;update();});}
 // 손잡이를 움직일 때는 그림·계측만 다시(슬라이더를 다시 그리지 않아 끌기가 끊기지 않게)
@@ -122,19 +125,21 @@ function update(){const {kit,p,g}=L,m=kit.measure(p);
  L.box.querySelector('.lb-svg').innerHTML=defs+kit.svg(p,m,g);
  L.box.querySelectorAll('.lb-k').forEach(k=>{const r=k.querySelector('input'),q=kit.params.find(x=>x.key===r.dataset.k);k.querySelector('b').textContent=`${f(p[q.key],2)} ${q.unit}`;});
  const ro=L.box.querySelectorAll('.lb-side .lb-card')[1];if(ro)ro.innerHTML=`<div class="dw-cap">오르페이아 계측</div>${readouts(m,g)}`;
- if(!L.hit&&met(g,m)){L.hit=true;SFX.play('correct');L.box.querySelector('.lb')?.classList.add('hit');const gl=L.box.querySelector('.lb-goal');if(gl)gl.insertAdjacentHTML('beforeend','<b>달성!</b>');
+ if(!g.manual&&!L.hit&&met(g,m)){L.hit=true;SFX.play('correct');L.box.querySelector('.lb')?.classList.add('hit');const gl=L.box.querySelector('.lb-goal');if(gl)gl.insertAdjacentHTML('beforeend','<b>달성!</b>');
   setTimeout(()=>{if(!L)return;L.step='sum';SFX.play('clear');draw();},1100);}}
 function pick(i){if(L.step!=='guess')return;L.guess=i;SFX.play('select');L.step=L.again?'calc':'run';draw();}
 function calcCheck(){const g=L.g,v=parseFloat(String($('#lbCalc')?.value||'').replace(',','.'));if(!isFinite(v)){L.calcMsg='숫자로 넣어 주세요.';return draw();}
  L.calcIn=v;L.calc=Math.abs(v-g.solve.val)<=Math.max(.02*Math.abs(g.solve.val),1e-9);
  if(L.calc){L.p[g.solve.key]=v;SFX.play('confirm');}else SFX.play('select');
  L.step='run';draw();if(L.calc)update();}
+let last=null;
 function close(r){if(!L)return;const {box,prev,ok,concept,guess,calc}=L;
- if(r==='done'){const R=records.lab||(records.lab={});const o=R[concept]||(R[concept]={done:false,guess:null,calc:false,at:0});o.done=true;o.guess=o.guess??guess;o.calc=o.calc||!!calc;o.at=o.at||Date.now();save();}
+ {const m=L.kit.measure(L.p),t=L.g.target,v=m[t.key]?.v;last={err:t.val?Math.abs(v-t.val)/Math.abs(t.val):Math.abs(v-(t.val||0)),v,p:{...L.p}};}
+ if(r==='done'&&typeof concept==='string'){const R=records.lab||(records.lab={});const o=R[concept]||(R[concept]={done:false,guess:null,calc:false,at:0});o.done=true;o.guess=o.guess??guess;o.calc=o.calc||!!calc;o.at=o.at||Date.now();save();}
  box.innerHTML='';RPG.handler=prev;L=null;ok(r);}
 function keys(e){if(!L)return;if(e.target.closest?.('input:not([type=range])'))return;
  if(RPG.isCancel(e)){e.preventDefault();close('quit');return;}
  if(L.step==='guess'&&/^[1-4]$/.test(e.key)){e.preventDefault();pick(+e.key);return;}
  if(L.step==='sum'&&e.key==='Enter'){e.preventDefault();close('done');}}
-return {open,KIT,met,h:{f,arrow,hatch},_l:()=>L,set:(k,v)=>{if(L){L.p[k]=v;update();}}};
+return {open,KIT,met,get last(){return last;},h:{f,arrow,hatch},_l:()=>L,set:(k,v)=>{if(L){L.p[k]=v;update();}}};
 })();

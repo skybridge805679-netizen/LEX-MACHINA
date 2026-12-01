@@ -2,7 +2,7 @@
 // 일시정지 메뉴(필드·월드맵에서 Esc) — 왼쪽 명령 · 가운데 내용 · 오른쪽 파티 카드.
 //  상태 · 마도서(카드 앞뒷면) · 도감 · 학습 기록(과목별 풀이 기록) · 설정 · 타이틀로
 const PauseMenu=(()=>{
-const TABS=[['status','상태'],['party','파티'],['deck','덱·유물'],['book','마도서'],['bench','작업대'],['dex','도감'],['know','지식'],['study','학습 기록'],['cfg','설정'],['title','타이틀로'],['close','닫기']];
+const TABS=[['status','상태'],['party','파티'],['deck','덱·유물'],['book','마도서'],['bench','작업대'],['dex','도감'],['know','지식'],['life','생활'],['study','학습 기록'],['cfg','설정'],['title','타이틀로'],['close','닫기']];
 const CT={spell:'술식',compound:'합성',convert:'변환',truename:'진명',ability:'능력',support:'보조'};
 const ctype_=c=>c.compound?'compound':c.type;
 let tab='status',sel=0,ctype='spell',card=null,pmem=null;
@@ -48,6 +48,12 @@ function body(){
    <p class="pm-note">카드를 빼려면 상점의 「카드 빼기」에서. 돈 ${g.money||0} 냥.</p>`;}
  if(tab==='dex')return `<h2>도감</h2>${Title.dexHtml()}`;
  if(tab==='know')return Codex.html();
+ // 생활(6단계 장치): 오늘 · 커뮤(랭크·다음 조건·코옵) · 마을 시설 — 인물 이야기는 스토리 뒤
+ if(tab==='life'&&typeof Life!=='undefined'){const g=RPG.state(),B=window.BONDS||{};
+  const bonds=Object.keys(g.party?.members||{}).filter(x=>Party.def(x)?.elem).map(id=>{const b=Life.Bonds.get(id),n=Life.Bonds.nextNeed(id),fx=Life.Bonds.fx(id);
+   return `<div class="pm-bond"><b>${esc(Party.def(id).name)}</b><span>랭크 ${b.rank}${b.rank>=5?' · 각성':''}</span><div class="pm-bar"><i style="width:${n?Math.min(100,b.pts/n.pts*100):100}%"></i></div><small>${n?`다음 랭크 ${n.r}: 점수 ${b.pts}/${n.pts} · 숙련 개념 ${n.have}/${n.gate}`:'최고 랭크'}</small><em>${Object.entries(B.skills||{}).filter(([r])=>b.rank>=+r).map(([,s])=>esc(s.note)).join(' · ')||'코옵 효과 없음'}</em></div>`;}).join('')||'<p>함께하는 동료가 없다.</p>';
+  const town=Object.entries(window.TOWN||{}).map(([id,T])=>`<li><b>${esc(T.name)}</b> ${Life.Town.lv(id)}/${T.levels.length}단계</li>`).join('');
+  return `<h3>생활</h3><p class="pm-day">${esc(Life.Day.label())}</p><h4>커뮤</h4>${bonds}<h4>마을</h4><ul>${town||'<li>아직 지은 것이 없다.</li>'}</ul><h4>복습 의뢰</h4><ul>${Life.Review.list().map(r=>`<li>${esc((window.CONCEPTS||[]).find(c=>c.id===r.c)?.name||r.c)} — ${esc(r.why[1])}</li>`).join('')||'<li>붙은 의뢰가 없다.</li>'}</ul>`;}
  if(tab==='study'){const rec=records.quiz||{},S=['재료역학','기계열역학','기계유체역학','기계재료 및 유압기기','기계제작법 및 기계동력학','기계설계'];
   const sk=records.skill||{},ms=Mastery.summary(),rows=Object.entries(sk).sort((a,b)=>(b[1].st||0)-(a[1].st||0)||b[1].w-a[1].w);
   return `<h2>학습 기록 <small>게임 오버에도 남아요</small></h2>

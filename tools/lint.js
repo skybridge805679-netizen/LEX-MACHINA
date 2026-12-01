@@ -439,13 +439,25 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'note' || op === 'loot') { if (!CONCEPT_IDS.has(a[0])) E(w, `없는 개념 ${a[0]}`); }
     else if (op === 'engrave') { if (!CONCEPT_IDS.has(a[0])) E(w, `없는 개념 ${a[0]}`); else if (!coreOf(a[0]).length) E(w, `${a[0]}에 새길 카드가 없다`); cmds(a[1], w); }
     else if (op === 'quest') { if (!a[0]) E(w, '의뢰 id 없음'); }
+    else if (op === 'time') { if (a[0] != null && !(a[0] >= 1)) E(w, '넘길 칸 수'); }
+    else if (op === 'hangout') { if (a[0] && !(W_.PARTY_DEFS || {})[a[0]]) E(w, `없는 동료 ${a[0]}`); }
+    else if (op === 'build') { if (!(W_.TOWN || {})[a[0]]) E(w, `없는 시설 ${a[0]}`); }
+    else if (op === 'craft') { if (!(W_.CRAFT || {})[a[0]]) E(w, `없는 제작 ${a[0]}`); }
     else if (op === 'dungeon') { if (!(W_.DUNGEONS || {})[a[0]]) E(w, `없는 던전 ${a[0]}`); }
     else if (op === 'tactic') { if (!(W_.TACTICS || {})[a[0]]) E(w, `없는 전술 카드 ${a[0]}`); }
     else if (op === 'relic') { if (!(W_.RELICS || {})[a[0]]) E(w, `없는 유물 ${a[0]}`); }
     else if (op === 'money' || op === 'hp') { if (typeof a[0] !== 'number') E(w, '숫자가 아니다'); }
     else if (op === 'choice') a[0].forEach(o => cmds(o[1], w));
     else if (op === 'if') { condCheck(a[0], w); cmds(a[1], w); cmds(a[2], w); }
-    else if (!['msg', 'set', 'add', 'heal', 'save', 'gone', 'wait', 'sfx'].includes(op)) E(w, `모르는 명령 ${op}`); } };
+    else if (!['msg', 'set', 'add', 'heal', 'save', 'gone', 'wait', 'sfx', 'sleep', 'review'].includes(op)) E(w, `모르는 명령 ${op}`); } };
+  // 생활(data/life.js): 마을 시설 단계의 상점·품목 · 공방 제작의 장치·목표·등급 장비 · 커뮤 표
+  try { load('data/party.js'); load('data/life.js'); const EQ = W_.EQUIP || {};
+    for (const [id, T] of Object.entries(W_.TOWN || {})) (T.levels || []).forEach((L1, i) => { if (!(L1.cost >= 0)) E('data/life.js ' + id, `${i + 1}단계 값`); if (L1.cond) condCheck(L1.cond, id);
+      for (const [sh, x] of Object.entries(L1.shop || {})) { if (!(W_.SHOPS || {})[sh]) E('data/life.js ' + id, `없는 상점 ${sh}`); for (const e of x.equip || []) if (!EQ[e]) E('data/life.js ' + id, `없는 장비 ${e}`); for (const t of x.tactics || []) if (!(W_.TACTICS || {})[t]) E('data/life.js ' + id, `없는 전술 카드 ${t}`); } });
+    for (const [id, C] of Object.entries(W_.CRAFT || {})) { if (!(C.grades || []).length) E('data/life.js ' + id, '등급이 없다'); for (const g of C.grades || []) if (!EQ[g[1]]) E('data/life.js ' + id, `없는 장비 ${g[1]}`); if (!C.goal?.lab || !C.goal.target) E('data/life.js ' + id, '장치·목표가 없다'); }
+    const B = W_.BONDS || {}; if ((B.pts || []).length !== 6 || (B.gate || []).length !== 6) E('data/life.js BONDS', 'pts·gate는 랭크 0~5 여섯 칸'); for (let r = 2; r <= 5; r++) if (B.pts[r] < B.pts[r - 1]) E('data/life.js BONDS', `랭크 ${r} 점수가 줄어든다`);
+    for (const e of (W_.LIFE || {}).dayEvents || []) { if (e.cond) condCheck(e.cond, e.id); cmds(e.run, 'data/life.js ' + e.id); }
+  } catch (e) { E('data/life.js', '읽기 실패 ' + e.message); }
   // 던전(data/dungeons.js): 층·칸 종류·풀·사건·상점·끝 칸·손으로 박은 칸·명령
   try { load('data/dungeons.js'); const KINDS = new Set(['battle', 'elite', 'rest', 'event', 'shop', 'treasure']);
     for (const [id, D] of Object.entries(W_.DUNGEONS || {})) { const at = 'data/dungeons.js ' + id;

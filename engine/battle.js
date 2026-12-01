@@ -73,7 +73,7 @@ function problem(k,opts={},vary=false){const q=QBY[k],inf=info(k),phases=build(k
  const bb=B;B=pb;seedChips();B=bb;return pb;}
 function mkFoe(k,opts){const pb=problem(k,opts,!!opts.random&&!!QBY[k]?.vary),s=foeStats(k,pb);if(opts.elite){s.hp=Math.round(s.hp*1.6);s.atk*=1.2;}const f={k,pb,info:pb.info,...s,maxHp:s.hp,ct:0,down:false,dead:false,gauge:0,gaugeMax:0,defMul:1,guard:false,lastElem:null,intent:null,solvedOnce:false,weakN:0};
  f.gaugeMax=f.gauge=pb.info.tier==='boss'?Math.max(2,Math.min(4,pb.phases.length-1)):1;pb.foe=f;return f;}
-function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st=Party.stats({...m,lv}),d=Party.def(m.id);
+function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st={...Party.stats({...m,lv})},d=Party.def(m.id),bf=typeof Bonds!=='undefined'&&!arenaLv?Bonds.fx(m.id):null;if(bf){st.atk*=bf.atk;st.def*=bf.def;}   // 커뮤 랭크 코옵 보정(engine/life.js)
  return {id:m.id,m,name:d.name,elem:d.elem||null,lv,...st,maxHp:st.hp,hp:arenaLv?st.hp:Math.min(st.hp,m.hp||st.hp),ct:0,guard:false,ko:false,fx:Party.fx(m),first:true};}
 
 // ── 시작 → Promise('win'|'lose'|'flee')
@@ -87,6 +87,7 @@ function start(k,opts={}){return new Promise(done=>{
  W.allies=Party.members(G).map(m=>mkAlly(m,arenaLv));
  if(!W.allies.length)W.allies=[mkAlly(Party.fresh('sangcheol'),arenaLv||1)];
  for(const u of [...W.allies,...W.foes])u.ct=K.turn/u.spd*(.4+Math.random()*.6);
+ if(!W.arena&&typeof Bonds!=='undefined')W.sync=Math.min(100,W.sync+W.allies.reduce((s,a)=>s+Bonds.fx(a.id).sync,0));
  if(opts.first)W.foes.forEach(f=>f.ct+=K.turn/f.spd);       // 필드에서 먼저 닿으면 적이 늦게 시작
  W.foes.forEach(f=>f.intent=pickIntent(f));
  tacInit(G);

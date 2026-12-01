@@ -65,3 +65,7 @@
 .dg-node .dg-cap{font:600 13px var(--f-ui);fill:#ffb547}
 @keyframes dgPulse{50%{stroke-width:4;filter:drop-shadow(0 0 6px #7fd8ff)}}
 .dg-foot{color:#9fb6d8;font-size:13px;text-align:center}
+/* 하루 칸(engine/life.js) · 메뉴 생활 탭 */
+.rpg-day{font:600 13px var(--f-ui);color:#ffd27a;background:#0b1d38cc;border:1px solid #6a5a3a;padding:3px 10px}
+.pm-bond{display:grid;grid-template-columns:auto auto 1fr;gap:4px 12px;align-items:center;margin:6px 0;padding:8px 10px;border:1px solid #2c5384}
+.pm-bond small,.pm-bond em{grid-column:1/-1;font-size:12px;color:#9fb6d8;font-style:normal}.pm-day{color:#ffd27a}

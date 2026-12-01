@@ -2,7 +2,8 @@
 // 상점 — 맵 명령 ['shop', 상점 id](data/equip.js의 SHOPS). 장비 사기·팔기, 전술 카드 사기, 덱에서 카드 빼기(재미-설계 ③, 작업 계획 3단계).
 const Shop=(()=>{
 let tab='equip';
-function open(id){return new Promise(ok=>{const S=(window.SHOPS||{})[id];if(!S){toast('없는 상점: '+id);return ok();}
+function open(id){return new Promise(ok=>{const S0=(window.SHOPS||{})[id];if(!S0){toast('없는 상점: '+id);return ok();}
+ const X=k=>typeof Life!=='undefined'?Life.Town.shopExtra(id,k):[],S={...S0,equip:[...new Set([...S0.equip,...X('equip')])],tactics:[...new Set([...S0.tactics,...X('tactics')])]};   // 마을 발전이 더한 품목
  const box=RPG.layer(),prev=RPG.handler,g=RPG.state();tab='equip';
  const done=()=>{box.innerHTML='';RPG.handler=prev;ok();};
  const E=window.EQUIP||{},T=window.TACTICS||{},tp=c=>(S.tacticPrice||[0,60,120,240])[c.rare||1];

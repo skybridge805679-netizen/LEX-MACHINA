@@ -17,16 +17,16 @@ function mental(){return UNIT.some(c=>stage(c)>=1);}
 // 이긴 뒤: {first, mistakes, noch(무영창으로 끝냄), challenge(달인 전 도전)} → 일어난 일 목록
 function win(c,{first,mistakes,noch,challenge}){
  if(!c)return [];const r={...get(c)},ev=[],had=mental();
- r.w++;if(first)r.f++;
- if(r.st===2&&mistakes>=2){r.st=1;ev.push({t:'rust',msg:`「${name(c)}」 숙련도가 녹슬었어요 — 달인 → 숙련. 첫 시도로 다시 증명해요.`});}
- else if(r.st<2&&noch&&challenge&&first){r.st=2;ev.push({t:'up',msg:`무영창 증명! 「${name(c)}」 단번에 달인이에요.`});}
+ r.w++;if(first)r.f++;r.at=Date.now();r.day=RPG.state()?.day?.n??r.day;   // 복습 의뢰판(engine/life.js)이 쓴다
+ if(r.st===2&&mistakes>=2){r.st=1;r.rust=1;ev.push({t:'rust',msg:`「${name(c)}」 숙련도가 녹슬었어요 — 달인 → 숙련. 첫 시도로 다시 증명해요.`});}
+ else if(r.st<2&&noch&&challenge&&first){r.st=2;r.rust=0;ev.push({t:'up',msg:`무영창 증명! 「${name(c)}」 단번에 달인이에요.`});}
  else{if(r.st===0&&r.w>=2){r.st=1;ev.push({t:'up',msg:`「${name(c)}」 숙련 — 이 종족은 이제 손에 익었어요.`});}
-  if(r.st===1&&r.f>=3){r.st=2;ev.push({t:'up',msg:`「${name(c)}」 달인 — 무영창이 열렸어요. 답을 바로 계산해 일격할 수 있어요.`});}}
+  if(r.st===1&&r.f>=3){r.st=2;r.rust=0;ev.push({t:'up',msg:`「${name(c)}」 달인 — 무영창이 열렸어요. 답을 바로 계산해 일격할 수 있어요.`});}}
  R()[c]=r;save();
  if(!had&&mental())ev.push({t:'skill',msg:'새 기술 「암산」 — 보스의 중간값을 카드 없이 머릿속으로 구해 적어 장벽을 깰 수 있어요.'});
  return ev;
 }
-function lose(c){if(!c)return [];const r={...get(c)};if(r.st===2){r.st=1;R()[c]=r;save();return [{t:'rust',msg:`「${name(c)}」 숙련도가 녹슬었어요 — 달인 → 숙련.`}];}return [];}
+function lose(c){if(!c)return [];const r={...get(c)};r.at=Date.now();if(r.st===2){r.st=1;r.rust=1;R()[c]=r;save();return [{t:'rust',msg:`「${name(c)}」 숙련도가 녹슬었어요 — 달인 → 숙련.`}];}return [];}
 const name=c=>(window.CONCEPTS||[]).find(x=>x.id===c)?.name||c;
 function summary(){const all=R(),n=[0,0,0];for(const v of Object.values(all))n[v.st||0]++;return {seen:Object.keys(all).length,stages:n};}
 return {stage,mental,win,lose,NAMES,summary,get};
