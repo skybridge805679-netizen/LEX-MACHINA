@@ -2,7 +2,7 @@
 // 일시정지 메뉴(필드·월드맵에서 Esc) — 왼쪽 명령 · 가운데 내용 · 오른쪽 파티 카드.
 //  상태 · 마도서(카드 앞뒷면) · 도감 · 학습 기록(과목별 풀이 기록) · 설정 · 타이틀로
 const PauseMenu=(()=>{
-const TABS=[['status','상태'],['party','파티'],['deck','덱·유물'],['book','마도서'],['bench','작업대'],['dex','도감'],['know','지식'],['life','생활'],['study','학습 기록'],['cfg','설정'],['title','타이틀로'],['close','닫기']];
+const TABS=[['status','상태'],['party','파티'],['deck','덱·유물'],['book','마도서'],['bench','작업대'],['dex','도감'],['know','지식'],['quest','의뢰'],['life','생활'],['study','학습 기록'],['cfg','설정'],['title','타이틀로'],['close','닫기']];
 const CT={spell:'술식',compound:'합성',convert:'변환',truename:'진명',ability:'능력',support:'보조'};
 const ctype_=c=>c.compound?'compound':c.type;
 let tab='status',sel=0,ctype='spell',card=null,pmem=null;
@@ -21,6 +21,7 @@ function open(){return new Promise(ok=>{const prev=RPG.handler;const box=RPG.lay
   if(tab==='bench')Forge.benchWire(box,draw);
   if(tab==='party')partyWire(box,draw);
   if(tab==='know')Codex.wire(box,draw);
+  if(tab==='quest')Quest.menuWire(box,draw);
  };
  const pick=(k,i)=>{sel=i;if(k==='close')return done();if(k==='title'){if(confirm('타이틀로 갈까요? 마지막 세이브 포인트 뒤의 진행은 사라져요.')){done();RPG.toTitle();}return;}tab=k;card=null;SFX.play('select');draw();};
  RPG.handler=e=>{e.preventDefault();if(RPG.isCancel(e))return done();
@@ -48,6 +49,7 @@ function body(){
    <p class="pm-note">카드를 빼려면 상점의 「카드 빼기」에서. 돈 ${g.money||0} 냥.</p>`;}
  if(tab==='dex')return `<h2>도감</h2>${Title.dexHtml()}`;
  if(tab==='know')return Codex.html();
+ if(tab==='quest')return Quest.menuHtml();
  // 생활(6단계 장치): 오늘 · 커뮤(랭크·다음 조건·코옵) · 마을 시설 — 인물 이야기는 스토리 뒤
  if(tab==='life'&&typeof Life!=='undefined'){const g=RPG.state(),B=window.BONDS||{};
   const bonds=Object.keys(g.party?.members||{}).filter(x=>Party.def(x)?.elem).map(id=>{const b=Life.Bonds.get(id),n=Life.Bonds.nextNeed(id),fx=Life.Bonds.fx(id);

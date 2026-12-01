@@ -195,6 +195,36 @@ const S = {
     if (!re.ok || re.scene !== 'dungeon' || !re.same || !re.left) throw new Error('이어하기·나가기 ' + JSON.stringify(re));
     console.log('   dungeon kinds', [...seen].join(','));
   },
+  // 의뢰(engine/quest.js): 게시판에서 받기 → HUD 추적 → 목표(사냥 증가분·LAB) → 달성 알림 → 의뢰인 보고(보상) → 연작 다음 편 → 아직일 때 독촉 → 건네기·완료 · 메뉴 「의뢰」 탭
+  async quest(p, shot) {
+    const auto = () => p.evaluate(async () => { for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 200)); const c = document.querySelector('.rpg-choice [data-k]'), m = document.querySelector('.rpg-msg'); if (c) c.click(); else if (m) m.click(); else if (!window._busy) return; } });
+    const go = cmds => p.evaluate(c => { window._busy = 1; RPG.run(c).then(() => window._busy = 0); }, cmds);
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); window._labKeep = JSON.stringify(records.lab || {}); }); await wait(700);
+    await p.evaluate(() => { RPG.hunted('unit-prefix', 5); });   // 받기 전 사냥은 세지 않는다
+    await go([['qboard', 'test']]); await auto();
+    const a = await p.evaluate(() => [Quest.st('q-test-1'), RPG.test('qactive:q-test-1'), Quest.goals('q-test-1').map(x => x.cur).join(','), !!document.querySelector('.rpg-quest')]);
+    if (a[0] !== 'active' || !a[1] || a[2] !== '0,0' || !a[3]) throw new Error('게시판에서 받기·HUD ' + a);
+    await shot('hud');
+    await go([['offer', 'q-test-1']]); await auto();   // 아직 — 독촉만
+    if (await p.evaluate(() => Quest.st('q-test-1') !== 'active')) throw new Error('목표 전에 끝나 버림');
+    const r = await p.evaluate(() => { RPG.hunted('unit-prefix', 2); (records.lab || (records.lab = {}))['mass-weight'] = { done: 1 }; Field.hud(); return [Quest.ready('q-test-1'), RPG.test('qready:q-test-1'), Quest.st('q-test-1')]; });
+    if (!r[0] || !r[1]) throw new Error('목표 달성 ' + r);
+    await shot('ready');
+    const m0 = await p.evaluate(() => RPG.state().money || 0);
+    await go([['offer', 'q-test-1']]); await auto();   // 보고 → 보상 → 다음 편을 받는다
+    const b = await p.evaluate(m0 => { const g = RPG.state(); return [RPG.test('quest:q-test-1'), (g.money || 0) - m0, g.deck.includes('t_scan'), Quest.st('q-test-2')]; }, m0);
+    if (!b[0] || b[1] !== 120 || !b[2] || b[3] !== 'active') throw new Error('보고·보상·연작 ' + b);
+    await p.evaluate(() => { window._busy = 1; PauseMenu.open().then(() => window._busy = 0); }); await wait(300);
+    await p.evaluate(() => document.querySelector('[data-t=quest]').click()); await wait(200); await shot('menu');
+    if (!(await p.evaluate(() => document.querySelectorAll('.pm-quest').length === 1 && /의뢰/.test(document.querySelector('.pm-body h2').textContent)))) throw new Error('메뉴 의뢰 탭');
+    await p.evaluate(() => document.querySelector('[data-t=close]').click()); await wait(200);
+    await go([['report', 'q-test-2']]); await auto();
+    if (await p.evaluate(() => Quest.st('q-test-2') !== 'active')) throw new Error('목표 전 보고가 끝나 버림');
+    await p.evaluate(() => { RPG.setFlag('dg_test_dg', 1); RPG.state().items.w_micro = 1; }); await go([['offer', 'q-test-1']]); await auto();   // 연작 첫 편으로 불러도 지금 편을 보고
+    const c = await p.evaluate(() => { const g = RPG.state(); return [Quest.st('q-test-2'), g.items.w_micro || 0, g.stats.craft, Quest.tracked(), Quest.done().length]; });
+    if (c[0] !== 'done' || c[1] !== 0 || c[2] !== 2 || c[3] !== null || c[4] !== 2) throw new Error('건네기·완료 ' + c);
+    await p.evaluate(() => { records.lab = JSON.parse(window._labKeep); save(); });
+  },
   // 생활 장치(engine/life.js): 하루 칸 · 마을 발전(상점 품목) · 커뮤(숙련 잠금·코옵) · 복습 의뢰판 순서 · 공방 제작(가공 LAB 정밀도 등급) · 어울리기
   async life(p, shot) {
     const auto = () => p.evaluate(async () => { for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 250)); const c = document.querySelector('.rpg-choice [data-k]'), m = document.querySelector('.rpg-msg'); if (c) c.click(); else if (m) m.click(); else if (!window._busy) return; } });

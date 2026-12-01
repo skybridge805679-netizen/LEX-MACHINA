@@ -423,7 +423,10 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     const m = c.match(/^(engraved|hunt|lab|seen):([\w-]+)(>=\d+)?$/); if (m) { if (!CONCEPT_IDS.has(m[2])) E(w, `조건 ${c}: 없는 개념 ${m[2]}`); else if (m[1] === 'engraved' && !coreOf(m[2]).length) E(w, `조건 ${c}: 새길 카드가 없는 개념`); continue; }
     if (/^(engraved|hunt|lab|seen):/.test(c)) E(w, `조건 글을 읽을 수 없다 ${c}`);
     if (c.startsWith('beat:') && !QKEYS.has(c.slice(5))) E(w, `조건 ${c}: 없는 문항`);
-    if (c.startsWith('card:') && !CARD_IDS.has(c.slice(5))) E(w, `조건 ${c}: 없는 카드`); } };
+    if (c.startsWith('card:') && !CARD_IDS.has(c.slice(5))) E(w, `조건 ${c}: 없는 카드`);
+    { const q = c.match(/^(qactive|qready):(.*)$/); if (q && !QUESTS[q[2]]) E(w, `조건 ${c}: 없는 의뢰`); } } };
+  try { load('data/quests.js'); } catch (e) { E('data/quests.js', '읽기 실패 ' + e.message); }
+  const QUESTS = W_.QUESTS || {};
   const cmds = (list, at) => { for (const c of list || []) { const [op, ...a] = c; const w = `${at} [${op}]`;
     if (op === 'go') { if (!MAPS[a[0]]) E(w, `없는 맵 ${a[0]}`); else if (!walk(a[0], a[1], a[2])) E(w, `${a[0]} (${a[1]},${a[2]})는 걸을 수 없는 칸`); }
     else if (op === 'world') { if (a[0] && !WORLD.nodes[a[0]]) E(w, `없는 거점 ${a[0]}`); }
@@ -439,6 +442,8 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'note' || op === 'loot') { if (!CONCEPT_IDS.has(a[0])) E(w, `없는 개념 ${a[0]}`); }
     else if (op === 'engrave') { if (!CONCEPT_IDS.has(a[0])) E(w, `없는 개념 ${a[0]}`); else if (!coreOf(a[0]).length) E(w, `${a[0]}에 새길 카드가 없다`); cmds(a[1], w); }
     else if (op === 'quest') { if (!a[0]) E(w, '의뢰 id 없음'); }
+    else if (op === 'offer' || op === 'report') { if (!QUESTS[a[0]]) E(w, `없는 의뢰 ${a[0]}`); }
+    else if (op === 'qboard') { if (!Object.values(QUESTS).some(q => q.board === a[0])) E(w, `의뢰가 하나도 없는 게시판 ${a[0]}`); }
     else if (op === 'time') { if (a[0] != null && !(a[0] >= 1)) E(w, '넘길 칸 수'); }
     else if (op === 'hangout') { if (a[0] && !(W_.PARTY_DEFS || {})[a[0]]) E(w, `없는 동료 ${a[0]}`); }
     else if (op === 'build') { if (!(W_.TOWN || {})[a[0]]) E(w, `없는 시설 ${a[0]}`); }
@@ -459,6 +464,15 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     for (const e of (W_.LIFE || {}).dayEvents || []) { if (e.cond) condCheck(e.cond, e.id); cmds(e.run, 'data/life.js ' + e.id); }
   } catch (e) { E('data/life.js', '읽기 실패 ' + e.message); }
   // 던전(data/dungeons.js): 층·칸 종류·풀·사건·상점·끝 칸·손으로 박은 칸·명령
+  // 의뢰(data/quests.js): 이름·목표 종류와 대상·보상 명령·연작(next 있는지·고리 없음)·조건
+  { try { if (!W_.DUNGEONS) load('data/dungeons.js'); } catch {} const KIND = { hunt: o => CONCEPT_IDS.has(o.c) && o.n >= 1, lab: o => !!(W_.LAB_GOALS || {})[o.c], observe: o => !!(W_.OBSERVES || {})[o.c], engraved: o => CONCEPT_IDS.has(o.c) && coreOf(o.c).length > 0,
+      beat: o => QKEYS.has(o.k), item: o => !!(W_.EQUIP || {})[o.id], money: o => o.n > 0, dungeon: o => !!(W_.DUNGEONS || {})[o.id], flag: o => !!o.f && !!o.label, cond: o => !!o.cond && !!o.label };
+    for (const [id, D] of Object.entries(QUESTS)) { const at = 'data/quests.js ' + id;
+      if (!D.name) E(at, '이름 없음'); if (!(D.goals || []).length) E(at, '목표가 없다');
+      for (const o of D.goals || []) { if (!KIND[o.t]) E(at, `모르는 목표 종류 ${o.t}`); else if (!KIND[o.t](o)) E(at, `목표 ${o.t}의 대상·수가 잘못됨 ${JSON.stringify(o)}`); if (o.t === 'cond') condCheck(o.cond, at); if (o.take && !['item', 'money'].includes(o.t)) E(at, `take는 item·money 목표에만`); }
+      if (D.cond) condCheck(D.cond, at); cmds(D.rewards, at + ' rewards'); cmds(D.accept, at + ' accept'); cmds(D.done, at + ' done');
+      if (D.next && !QUESTS[D.next]) E(at, `없는 다음 의뢰 ${D.next}`);
+      const seen = new Set([id]); for (let n = D.next; n; n = QUESTS[n]?.next) { if (seen.has(n)) { E(at, '연작이 고리를 이룬다'); break; } seen.add(n); } } }
   try { load('data/dungeons.js'); const KINDS = new Set(['battle', 'elite', 'rest', 'event', 'shop', 'treasure']);
     for (const [id, D] of Object.entries(W_.DUNGEONS || {})) { const at = 'data/dungeons.js ' + id;
       if (!(D.floors || []).length) E(at, '층이 없다');

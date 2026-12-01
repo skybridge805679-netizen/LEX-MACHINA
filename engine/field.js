@@ -44,7 +44,8 @@ function resize(){if(!cv)return;dpr=Math.min(2,window.devicePixelRatio||1);const
 window.addEventListener('resize',()=>{if(RPG.scene==='field')resize();});
 
 function hud(){const h=$('#rpgHud');if(!h)return;const g=G(),r=RPG.rank(),pct=Math.max(0,g.hp/g.hpMax*100);
- h.innerHTML=`<div class="rpg-place">${esc(map.name)}</div><div class="rpg-hp"><span>집중력</span><i><b style="width:${pct}%" class="${pct<30?'low':''}"></b></i><em>${g.hp}/${g.hpMax}</em></div><div class="rpg-rank">모험가 랭크 <b>${r.name}</b> <small>${r.pts}점</small></div>${typeof Life!=='undefined'?`<div class="rpg-day">${esc(Life.Day.label())}</div>`:''}`;}
+ h.innerHTML=`<div class="rpg-place">${esc(map.name)}</div><div class="rpg-hp"><span>집중력</span><i><b style="width:${pct}%" class="${pct<30?'low':''}"></b></i><em>${g.hp}/${g.hpMax}</em></div><div class="rpg-rank">모험가 랭크 <b>${r.name}</b> <small>${r.pts}점</small></div>${typeof Life!=='undefined'?`<div class="rpg-day">${esc(Life.Day.label())}</div>`:''}${typeof Quest!=='undefined'?Quest.hudHtml():''}`;
+ if(typeof Quest!=='undefined')Quest.check();}
 
 // ── 입력
 function keys(e){

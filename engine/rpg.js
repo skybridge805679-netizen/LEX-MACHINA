@@ -23,7 +23,8 @@ function fresh(){const s=(window.MAPS||{})._start||{};
   bonds:{},                                // 커뮤 {대상:{rank,pts}}(학습-장치 ④-2, 6단계)
   day:{n:1,slot:'낮'},town:{},             // 하루 시간 칸·마을 발전(6단계)
   stats:{calc:0,prec:0,nerve:0,craft:0,talk:0},   // 상철 다섯 능력치: 계산력·정밀함·배짱·손재주·말솜씨(3단계)
-  hunt:{},quests:{},hints:{}};               // hints: 가진 풀이 메모 {개념: 장수}(재화 조각은 materials['m:개념'])                       // 종족별 잡몹 사냥 수·끝낸 의뢰(문 조건 hunt:·quest:, 4단계)
+  hunt:{},quests:{},qs:{},qtrack:null,hints:{}};   // qs·qtrack: 의뢰 진행·추적(engine/quest.js)
+               // hints: 가진 풀이 메모 {개념: 장수}(재화 조각은 materials['m:개념'])                       // 종족별 잡몹 사냥 수·끝낸 의뢰(문 조건 hunt:·quest:, 4단계)
  // 시험장: _start.engrave = 처음부터 각인해 둔 개념·마디(그 개념의 새길 카드를 마도서에 직접 넣는다)
  for(const k of s.engrave||[])for(const c of (window.CONCEPTS||[]).filter(c=>c.id===k||c.part===k))if(typeof Engrave!=='undefined')for(const x of Engrave.core(c.id))if(!g.cards.includes(x.id))g.cards.push(x.id);
  if(typeof Party!=='undefined'){for(const id of (s.party||['sangcheol','rul01']))Party.join(g,id);if(s.lv)for(const m of Object.values(g.party.members)){m.lv=s.lv;m.hp=Party.stats(m).hp;}}
@@ -33,7 +34,7 @@ function flag(k){return G?.flags[k]||0;}
 function setFlag(k,v){G.flags[k]=v;}
 // 조건 글: 'flag', 'flag>=2', '!flag', 'card:sp-hoop', 'beat:2024-1-1' — 공백으로 이으면 모두 참이어야 한다
 // 학습 장치(학습-장치-설계 ③ 문 조건): 'engraved:개념'(그 개념의 새길 카드를 각인) 'hunt:개념>=n'(그 종족 잡몹을 n마리) 'lab:개념'(LAB 목표 달성) 'seen:개념'(현장 관찰)
-//  'quest:id'(의뢰 완료) 'item:id'(가방에 있음) · 「하나라도」는 |로 잇는다: 'hunt:stress>=3|item:key'
+//  'quest:id'(의뢰 완료) 'qactive:id'(의뢰 하는 중) 'qready:id'(보고만 남음) 'item:id'(가방에 있음) · 「하나라도」는 |로 잇는다: 'hunt:stress>=3|item:key'
 function test(cond){if(!cond)return true;return String(cond).trim().split(/\s+/).every(c=>{
  if(c.includes('|'))return c.split('|').some(x=>test(x));
  if(c[0]==='!')return !test(c.slice(1));
@@ -42,6 +43,8 @@ function test(cond){if(!cond)return true;return String(cond).trim().split(/\s+/)
  if(c.startsWith('lab:'))return !!records.lab?.[c.slice(4)]?.done;
  if(c.startsWith('seen:'))return !!records.observe?.[c.slice(5)];
  if(c.startsWith('quest:'))return !!G.quests?.[c.slice(6)];
+ if(c.startsWith('qactive:'))return typeof Quest!=='undefined'&&Quest.st(c.slice(8))==='active';
+ if(c.startsWith('qready:'))return typeof Quest!=='undefined'&&Quest.ready(c.slice(7));
  if(c.startsWith('item:'))return (G.items?.[c.slice(5)]||0)>0;
  if(c.startsWith('card:'))return G.cards.includes(c.slice(5));
  if(c.startsWith('slot:'))return (G.day?.slot||'낮')===c.slice(5);
@@ -142,6 +145,9 @@ async function run(cmds,ctx={}){
    case 'lab':{const r=await Lab.open(a[0]);if(r==='done'){const x=await run(a[1],ctx);if(x)return x;}break;}
    case 'engrave':{const r=await Engrave.open(a[0]);if(r==='done'){const x=await run(a[1],ctx);if(x)return x;}break;}
    case 'quest':{(G.quests||(G.quests={}))[a[0]]=1;break;}
+   case 'offer':{const r=await Quest.offer(a[0]);if(r==='over'||r==='moved')return r;break;}
+   case 'report':{const r=await Quest.report(a[0]);if(r==='over'||r==='moved')return r;break;}
+   case 'qboard':{const r=await Quest.board(a[0]);if(r==='over'||r==='moved')return r;break;}
    case 'loot':await loot(a[0]);break;
    // 생활(6단계, engine/life.js)
    case 'time':await Life.Day.pass(a[0]??1);break;

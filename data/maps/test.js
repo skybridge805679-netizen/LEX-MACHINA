@@ -5,9 +5,9 @@
 //              monsters:[{id, q:'문항 키' | pool:{concepts|parts, lv?, n?}(종족 풀 — engine/encounter.js), x, y, move:'wander'|'still'|'chase', r?, cond?}]}
 //  타일 글자: . 흙길 , 풀밭 ; 긴 풀 _ 돌길 w 마루 s 돌바닥 = 다리 D 문 / # 벽 H 집 벽 R 지붕 T 나무 ~ 물 F 울타리 K 책장 O 바위(막힘)
 //  명령: ['msg',이름,대사] ['choice',[[글,[명령…]]…],이름?,물음?] ['if',조건,[참…],[거짓…]] ['set',플래그,값] ['add',플래그,값]
-//        ['card',카드id|'*'] ['heal'] ['save'] ['go',맵,x,y,방향] ['world',거점] ['vn',장면id,라벨?] ['battle',문항키] ['duel',챕터id,[이기면…],[그 밖…]] ['shop',상점id] ['item',장비id,개수?] ['stat',능력치,점수?] ['gone'] ['wait',ms] ['sfx',이름]
+//        ['card',카드id|'*'] ['heal'] ['save'] ['go',맵,x,y,방향] ['world',거점] ['vn',장면id,라벨?] ['battle',문항키] ['duel',챕터id,[이기면…],[그 밖…]] ['shop',상점id] ['item',장비id,개수?] ['stat',능력치,점수?] ['gone'] ['wait',ms] ['sfx',이름] · 의뢰 ['offer',의뢰id] ['report',의뢰id] ['qboard',게시판id](engine/quest.js)
 //  조건: 'flag' 'flag>=2' '!flag' 'card:id' 'beat:문항키' 'stat:nerve>=3'(상철 능력치 단계) (공백 = 그리고)
-//        학습 장치(4단계): 'engraved:개념' 'hunt:개념>=n' 'lab:개념' 'quest:id' 'item:id', 「하나라도」는 | (예 'hunt:stress>=3|item:key')
+//        학습 장치(4단계): 'engraved:개념' 'hunt:개념>=n' 'lab:개념' 'quest:id' 'qactive:id' 'qready:id' 'item:id', 「하나라도」는 | (예 'hunt:stress>=3|item:key')
 //  학습 장치 이벤트: {kind:'rune', concept}(각인대 — 판서를 곁에 두고 카드 새기기) · 명령 ['note',개념](판서) ['engrave',개념,[끝나면…]] ['loot',개념](보스 전리품 카드) ['quest',id]
 //  잡몹 풀(pool)은 각인한 개념의 문제 틀만 낸다 — 후보가 없으면 맵에 서지 않는다(engine/encounter.js).
 window.MAPS = window.MAPS || {};
@@ -48,6 +48,9 @@ window.MAPS['test-town'] = { id: 'test-town', name: '연습장 마을', bgm: 'bg
     // 생활 장치 시험(engine/life.js, data/life.js) — 엔진 시험장용
     { id: 'life-sign', kind: 'sign', x: 4, y: 12, run: [['choice', [['하루 칸 넘기기', [['time']]], ['잠자기', [['sleep']]], ['복습 의뢰판', [['review']]], ['어울리기', [['hangout']]], ['시험 공방 짓기', [['build', 'test-forge']]], ['축 깎기(공방 제작)', [['craft', 'c-shaft']]], ['그만둔다', []]], '생활 표지판', '무엇을 시험할까?']] },
     { id: 'dg-sign', kind: 'sign', x: 4, y: 11, run: [['msg', '갱도 표지판', '「시험 갱도 — 갈림길이 많으니 조심」'], ['choice', [['들어간다', [['dungeon', 'test-dg']]], ['그만둔다', []]], '', '갱도로 들어갈까?']] },
+    // 의뢰 시험(engine/quest.js, data/quests.js) — 의뢰인(연작을 따라감)과 게시판. 엔진 시험장용
+    { id: 'q-giver', kind: 'npc', x: 15, y: 11, name: '저울 가게 주인', color: '#4f8a5a', run: [['offer', 'q-test-1']] },
+    { id: 'q-board', kind: 'sign', x: 12, y: 7, name: '의뢰 게시판', run: [['qboard', 'test']] },
     { id: 'smith', kind: 'npc', x: 13, y: 9, name: '공방 주인', color: '#a8742e', run: [['msg', '공방 주인', '공구든 법구든, 전술 카드든. 돈만 있으면 뭐든 맞춰 주지.'], ['shop', 'test']] },
   ],
   monsters: [],
