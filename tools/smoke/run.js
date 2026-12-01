@@ -474,7 +474,7 @@ const S = {
   const b = await chromium.launch();
   for (const name of names) {
     const p = await b.newPage({ viewport: { width: 1600, height: 900 } }), errs = [];
-    p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.status() >= 400 && !/favicon/.test(r.url())) errs.push(r.status() + ' ' + r.url()); });
+    p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.status() >= 400 && !/favicon|\/assets\/px_/.test(r.url())) errs.push(r.status() + ' ' + r.url()); });   // px_: 조작화면 도트 — 아직 없으면 field.js가 기본 모양으로 그린다(발주 중)
     await p.goto(`http://localhost:${PORT}/`); await wait(1200);
     const shot = tag => p.screenshot({ path: path.join(OUT, `${name}-${tag}.png`) });
     try { await S[name](p, shot); if (errs.length) throw new Error('페이지 오류: ' + errs.join(' | ')); console.log('✔', name); }
