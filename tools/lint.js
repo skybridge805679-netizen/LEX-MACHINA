@@ -379,10 +379,12 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
   try { load('data/numsense.js'); for (const x of W_.NUM_SENSE || []) if (!(W_.CONCEPTS || []).some(c => c.id === x.concept)) E('data/numsense.js ' + x.id, `없는 개념 ${x.concept}`); } catch (e) { E('data/numsense.js', '읽기 실패 ' + e.message); }
   try { load('data/observe.js'); for (const [c, o] of Object.entries(W_.OBSERVES || {})) { const at = 'data/observe.js ' + c; if (!(W_.CONCEPTS || []).some(x => x.id === c)) E(at, '없는 개념'); if (!(o.lines || []).length || o.lines.length > 8) W(at, `장면 줄 수 ${o.lines?.length}`); if ((W_.STAIRS || {})[c]?.lab) W(at, `LAB(${W_.STAIRS[c].lab})이 있는 개념인데 관찰도 있다`); } } catch (e) { E('data/observe.js', '읽기 실패 ' + e.message); }
   try { load('data/labs.js'); const ctx = { window: {}, toast: () => {}, records: {}, esc: x => x, $: () => null }; vm.createContext(ctx);
-    vm.runInContext(fs.readFileSync(rel('engine/lab.js'), 'utf8') + ';window.Lab=Lab;', ctx); const Lab = ctx.window.Lab;
+    vm.runInContext(fs.readFileSync(rel('engine/lab.js'), 'utf8') + ';window.Lab=Lab;' + fs.readFileSync(rel('engine/lab-kits.js'), 'utf8'), ctx); const Lab = ctx.window.Lab;
     for (const [c, g] of Object.entries(W_.LAB_GOALS || {})) { const at = 'data/labs.js ' + c, kit = Lab.KIT[g.lab];
       if (!(W_.CONCEPTS || []).some(x => x.id === c)) E(at, '없는 개념');
       if (!kit) { E(at, `없는 장치 ${g.lab}`); continue; }
+      for (const k of g.show || []) if (!kit.measure(Object.fromEntries(kit.params.map(q => [q.key, q.def])))[k]) E(at, `show의 계측 ${k}가 장치에 없다`);
+      for (const k of Object.keys(g.set || {})) if (!kit.params.some(q => q.key === k)) E(at, `set의 손잡이 ${k}가 장치에 없다`);
       if ((W_.STAIRS || {})[c]?.lab && W_.STAIRS[c].lab !== g.lab) W(at, `계단표의 LAB(${W_.STAIRS[c].lab})과 장치(${g.lab})가 다르다`);
       if (!g.guess || !(g.guess.a >= 1 && g.guess.a <= g.guess.ch.length)) E(at, '예측 물음의 답 번호가 보기 밖');
       const p = {}; for (const q of kit.params) p[q.key] = q.def; Object.assign(p, g.set || {}); p[g.solve.key] = g.solve.val;

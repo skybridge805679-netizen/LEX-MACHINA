@@ -235,6 +235,21 @@ const S = {
     if (!(await p.evaluate(() => records.lab.stress.calc))) throw new Error('★ 기록이 안 남음');
     await p.evaluate(() => Field.go('test-house', 5, 7, 'up')); await wait(800); await shot('field');
   },
+  // LAB 전부(목표 60): 예측 → 손잡이를 정답 값으로 → 달성 → 정리. 새 장치 몇 개는 실험 화면을 찍는다
+  async labs(p, shot) {
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(500);
+    const all = await p.evaluate(() => Object.keys(LAB_GOALS)), pics = new Set(['torsion', 'combined-stress', 'buckling', 'gas-process', 'refrigeration', 'bernoulli', 'fe-c', 'pascal', 'forced-vib', 'gear', 'plane-force', 'reynolds']);
+    for (const c of all) {
+      await p.evaluate(c => { window._lr = null; Lab.open(c).then(r => window._lr = r); }, c); await wait(250);
+      await p.evaluate(() => document.querySelector('[data-g="1"]').click()); await wait(150);
+      await p.evaluate(c => { const g = LAB_GOALS[c]; Lab.set(g.solve.key, g.solve.val); }, c); await wait(300);
+      if (pics.has(c)) await shot(c);
+      await wait(1000);
+      if (await p.evaluate(() => Lab._l()?.step) !== 'sum') throw new Error(c + ': 목표값을 넣었는데 달성되지 않음');
+      await p.evaluate(() => document.querySelector('[data-end]').click()); await wait(150);
+      if (await p.evaluate(c => !records.lab?.[c]?.done, c)) throw new Error(c + ': 기록이 안 남음');
+    }
+  },
   // 현장 관찰: 카메라 분석 → 도식 + 장면 → 현상 기록
   async observe(p, shot) {
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(500);
