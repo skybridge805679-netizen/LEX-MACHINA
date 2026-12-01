@@ -167,6 +167,34 @@ const S = {
     await p.evaluate(() => document.querySelector('[data-cmd=flee]')?.click()); await wait(800);
     for (const id of ['rul', 'steel', 'fire', 'water', 'wind', 'thunder', 'crystal', 'forge']) if (!(await p.evaluate(id => !!SHOPS[id] && SHOPS[id].equip.every(e => EQUIP[e]) && SHOPS[id].tactics.every(t => TACTICS[t]), id))) throw new Error('지역 상점 ' + id);
   },
+  // 던전 갈림길 지도(engine/dungeon.js): 지도 모양(같은 씨앗 = 같은 지도, 모든 칸이 끝까지 이어짐) · 시험 갱도를 끝까지(전투·사건·쉼터·공방·보물·보스)
+  async dungeon(p, shot) {
+    const shape = await p.evaluate(() => { const D = DUNGEONS['test-dg'], out = [];
+      for (let s = 1; s <= 30; s++) { const a = Dungeon.build(D, s * 7919), b = Dungeon.build(D, s * 7919); if (JSON.stringify(a) !== JSON.stringify(b)) return 'not-deterministic';
+        const N = a.nodes, last = N.length - 1, reach = new Set(a.rows[0]); for (const n of N) if (reach.has(n.id)) n.next.forEach(m => reach.add(m));
+        if (N.some(n => !reach.has(n.id))) return 'unreachable ' + s; const ok = id => id === last || N[id].next.some(ok); if (N.some(n => !ok(n.id))) return 'dead-end ' + s; if (N[last].kind !== 'end') return 'no-end'; }
+      return 'ok'; });
+    if (shape !== 'ok') throw new Error('지도 모양 ' + shape);
+    await p.evaluate(() => { RPG.training(); window._dg = null; RPG.run([['dungeon', 'test-dg']]).then(r => window._dg = r || 'done'); }); await wait(800);
+    await shot('map'); const seen = new Set();
+    for (let n = 0; n < 200; n++) {
+      const st = await p.evaluate(() => ({ dg: !!Dungeon._s(), scene: RPG.scene, b: !!Battle._b(), choice: !!document.querySelector('.rpg-choice'), msg: !!document.querySelector('.rpg-msg'), shop: !!document.querySelector('#rpgLayer [data-close]'), kinds: Dungeon._s() ? Dungeon.options().map(i => Dungeon._s().map.nodes[i].kind) : [] }));
+      if (!st.dg && !st.choice && !st.msg) break;
+      if (st.b) { await winBattle(p); continue; }
+      if (st.choice) { await p.evaluate(() => document.querySelector('.rpg-choice [data-k]').click()); await wait(400); continue; }
+      if (st.msg) { await p.evaluate(() => document.querySelector('.rpg-msg').click()); await wait(300); continue; }
+      if (st.shop) { await p.evaluate(() => document.querySelector('#rpgLayer [data-close]').click()); await wait(300); continue; }
+      if (st.scene === 'dungeon') { st.kinds.forEach(k => seen.add(k)); await p.evaluate(() => { Dungeon.go(Dungeon.options()[0]); }); await wait(900); continue; }
+      await wait(500);
+    }
+    if (!(await p.evaluate(() => RPG.flag('dg_test_dg')))) throw new Error('갱도 끝까지 못 감 (본 칸: ' + [...seen].join(',') + ') ' + JSON.stringify(await p.evaluate(() => ({ scene: RPG.scene, dg: RPG.state()?.dungeon, s: !!Dungeon._s(), r: window._dg, main: document.querySelector('#main')?.textContent.slice(0, 120) }))));
+    // 이어하기: 진행 상태에 던전이 남아 있으면(쉼터 세이브) 그 지도로 다시 펼친다 — 같은 씨앗이면 같은 지도
+    const re = await p.evaluate(async () => { const g = RPG.state(); g.dungeon = { id: 'test-dg', seed: 12345, at: null, done: [] }; const a = JSON.stringify(Dungeon.build(DUNGEONS['test-dg'], 12345).nodes.map(n => n.kind));
+      const ok = Dungeon.resume(); await new Promise(r => setTimeout(r, 300)); const b = JSON.stringify(Dungeon._s()?.map.nodes.map(n => n.kind)); const r = { ok, scene: RPG.scene, same: a === b };
+      document.querySelector('[data-quit]').click(); await new Promise(r => setTimeout(r, 300)); document.querySelector('.rpg-choice [data-k="0"]').click(); await new Promise(r => setTimeout(r, 400)); r.after = RPG.scene; r.left = !RPG.state().dungeon; return r; });
+    if (!re.ok || re.scene !== 'dungeon' || !re.same || !re.left) throw new Error('이어하기·나가기 ' + JSON.stringify(re));
+    console.log('   dungeon kinds', [...seen].join(','));
+  },
   // 진명 틀(개념형 잡몹): 풀에서 3마리 — 일부러 거짓 이름을 한 번 부른 뒤 끝까지
   async truename(p, shot) {
     const ks = await p.evaluate(() => { RPG.training(); window._r = null; const ks = Encounter.pick({ concepts: ['heat-treat', 'hyd-valve', 'casting'], n: [3, 3] }); ks[0] = '연습-' + QS.find(q => q.gen === 'name' && q.unit === 'heat-treat').n; ks[1] = '연습-' + QS.find(q => q.gen === 'pair' && q.unit === 'hyd-valve').n; Battle.start(ks[0], { arena: true, group: ks.slice(1), random: true }).then(r => window._r = r); return ks; });

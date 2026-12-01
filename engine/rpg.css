@@ -50,3 +50,18 @@
 .rpg-over{position:fixed;inset:0;display:grid;place-items:center;background:var(--fiber),radial-gradient(#2a0b16,#050208);color:var(--text);text-align:center}
 .rpg-over small{letter-spacing:.5em;color:var(--red);font:700 16px var(--f-tech);text-shadow:0 0 12px var(--red)}.rpg-over h2{font:400 40px var(--f-title);margin:10px 0}
 .rpg-over p{max-width:520px;color:var(--muted);line-height:1.8}.rpg-over-btns{display:flex;gap:10px;justify-content:center;margin-top:18px}
+/* ── 던전 갈림길 칸 지도(engine/dungeon.js) */
+.dg{display:block;background:radial-gradient(ellipse at 50% 30%,#13284a,#060d1c 70%);}
+.dg-wrap{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:22px 30px;box-sizing:border-box;font-family:var(--f-ui)}
+.dg-top{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--ln2,#2c5384);padding-bottom:10px}
+.dg-top small{font:700 11px var(--f-mono,monospace);letter-spacing:.24em;color:#7fd8ff}.dg-top h2{margin:0;font:400 30px var(--f-title,inherit);color:#fff}.dg-top span{color:#9fb6d8}
+.dg-leg{margin-left:auto;display:flex;gap:10px;font-size:12px;color:#9fb6d8}.dg-leg i{font-style:normal}
+.dg-map{min-height:0;display:grid;place-items:center}.dg-map svg{width:100%;height:100%;max-height:calc(100vh - 150px)}
+.dg-ln{stroke:#2c5384;stroke-width:2;stroke-dasharray:5 5}.dg-ln.on{stroke:#ffb547;stroke-dasharray:none}
+.dg-node circle{fill:#0b1d38;stroke:#4f7ab0;stroke-width:2}.dg-node text{text-anchor:middle;fill:#cfe4ff;font:16px var(--f-ui)}
+.dg-node.elite circle{stroke:#ff5a6e}.dg-node.rest circle{stroke:#8dffc0}.dg-node.event circle{stroke:#b07aff}.dg-node.shop circle{stroke:#ffd27a}.dg-node.treasure circle{stroke:#ffb547}.dg-node.end circle{stroke:#ffb547;stroke-width:3}
+.dg-node.done circle{fill:#1c2f4d;opacity:.6}.dg-node.done text{opacity:.5}.dg-node.cur circle{fill:#2a2410;stroke:#ffb547;stroke-width:3}
+.dg-node.can{cursor:pointer}.dg-node.can circle{animation:dgPulse 1.4s ease-in-out infinite}.dg-node.sel circle{fill:#2a2410;stroke:#ffb547;stroke-width:4}
+.dg-node .dg-cap{font:600 13px var(--f-ui);fill:#ffb547}
+@keyframes dgPulse{50%{stroke-width:4;filter:drop-shadow(0 0 6px #7fd8ff)}}
+.dg-foot{color:#9fb6d8;font-size:13px;text-align:center}

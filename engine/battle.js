@@ -71,7 +71,7 @@ function problem(k,opts={},vary=false){const q=QBY[k],inf=info(k),phases=build(k
  Object.assign(pb,{k,q,ex:(q?.expT&&phases[0]?.vvals&&window.FILL_EXP)?{...window.FILL_EXP(q.expT,phases[0].vvals),wrong:{}}:EX(k),info:inf,phases,i:0,cur:null,broken:new Set(),turns:0,noch:false,challenge:false,stage:Mastery.stage(inf.concept),mistakes:0,phaseMiss:0,
   state:'cmd',sel:0,hand:null,card:null,fill:{},chipSel:null,elim:new Set(),tried:new Set(),chips:[],variant:vary,vtext:phases.find(p=>p.vtext)?.vtext||null});
  const bb=B;B=pb;seedChips();B=bb;return pb;}
-function mkFoe(k,opts){const pb=problem(k,opts,!!opts.random&&!!QBY[k]?.vary),s=foeStats(k,pb),f={k,pb,info:pb.info,...s,maxHp:s.hp,ct:0,down:false,dead:false,gauge:0,gaugeMax:0,defMul:1,guard:false,lastElem:null,intent:null,solvedOnce:false,weakN:0};
+function mkFoe(k,opts){const pb=problem(k,opts,!!opts.random&&!!QBY[k]?.vary),s=foeStats(k,pb);if(opts.elite){s.hp=Math.round(s.hp*1.6);s.atk*=1.2;}const f={k,pb,info:pb.info,...s,maxHp:s.hp,ct:0,down:false,dead:false,gauge:0,gaugeMax:0,defMul:1,guard:false,lastElem:null,intent:null,solvedOnce:false,weakN:0};
  f.gaugeMax=f.gauge=pb.info.tier==='boss'?Math.max(2,Math.min(4,pb.phases.length-1)):1;pb.foe=f;return f;}
 function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st=Party.stats({...m,lv}),d=Party.def(m.id);
  return {id:m.id,m,name:d.name,elem:d.elem||null,lv,...st,maxHp:st.hp,hp:arenaLv?st.hp:Math.min(st.hp,m.hp||st.hp),ct:0,guard:false,ko:false,fx:Party.fx(m),first:true};}
@@ -689,7 +689,7 @@ function tacDraw(){const el=$('#bxTac');if(!el)return;if(!W.actor||B.state!=='cm
   return `<button class="bx-tcard r${c.rare||1}${cost>W.focus?' off':''}" data-t="${i}" style="${c.elem?Elements.vars(c.elem):''}" title="${esc(c.note||'')}"><i>${cost}</i><b>${esc(c.name)}</b><small>${esc(c.note||'')}</small>${(c.kw||[]).length?`<em>${(c.kw||[]).map(k=>({exhaust:'소멸',retain:'유지',chain:'연쇄',react:'반응'})[k]).join(' · ')}</em>`:''}${c.elem?`<span>${Elements.get(c.elem).hanja}</span>`:''}</button>`;}).join('')}`;
  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tacPlay(+b.dataset.t));}
 // 승리 보상: 전술 카드 셋 중 하나(드묾·귀함은 낮은 확률) + 보스·결전이면 공학 유물 하나
-function tacReward(){const g=RPG.state(),ids=Object.keys(TD()),here=new Set(W.foes.map(f=>f.info.elem)),w=id=>[0,6,3,1][TD()[id].rare||1]*(TD()[id].region&&here.has(TD()[id].region)?3:1);const pick=[];   // 그 지역(싸운 몬스터 속성) 카드는 세 배
+function tacReward(){const g=RPG.state(),ids=Object.keys(TD()).filter(x=>!x.endsWith('+')),here=new Set(W.foes.map(f=>f.info.elem)),w=id=>[0,6,3,1][TD()[id].rare||1]*(TD()[id].region&&here.has(TD()[id].region)?3:1);const pick=[];   // 그 지역(싸운 몬스터 속성) 카드는 세 배
  for(let n=0;n<3;n++){const pool=ids.filter(x=>!pick.includes(x)),tot=pool.reduce((s,x)=>s+w(x),0);let r=Math.random()*tot;for(const x of pool){r-=w(x);if(r<=0){pick.push(x);break;}}}
  let relic=null;if(W.foes.some(f=>f.info.tier==='boss')||W.duel){const left=Object.keys(window.RELICS||{}).filter(x=>!(g.relics||[]).includes(x)),local=left.filter(x=>here.has(RELICS[x].region)),pool=local.length?local:left;if(pool.length){relic=pool[Math.floor(Math.random()*pool.length)];g.relics=[...(g.relics||[]),relic];}}
  const R=(window.RELICS||{})[relic];

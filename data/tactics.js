@@ -80,6 +80,9 @@ window.TACTICS = {
   t_g_finish: { name: '정밀 가공', cost: 1, to: 'self', fx: { crit: 1, pow: 1.2 }, rare: 1, region: 'forge', elem: 'forge', note: '다음 공격 크리티컬 · ×1.2' },
   t_g_die:    { name: '프레스 다이', cost: 1, to: 'foe', fx: { def: .75 }, kw: ['exhaust'], rare: 2, region: 'forge', note: '겨눈 적 방어 ×0.75 · 소멸' },
 };
+// 단련(던전 쉼터)한 카드 = id + '+': 집중 −1(이미 0이면 「유지」가 붙는다). 덱엔 '+' id로 남고, 보상·상점 목록엔 나오지 않는다
+for (const [id, c] of Object.entries(window.TACTICS)) { const kw = c.kw || [], up = c.cost > 0 ? { cost: c.cost - 1 } : { kw: [...new Set([...kw, 'retain'])] };
+  window.TACTICS[id + '+'] = { ...c, ...up, name: c.name + '+', up: 1, note: c.note + (c.cost > 0 ? ' (단련: 집중 −1)' : ' (단련: 유지)') }; }
 window.TACTICS_START = ['t_guard', 't_guard', 't_focus', 't_focus', 't_scan', 't_brace', 't_tempo', 't_safety'];
 
 // 공학 유물 — 지니고 있으면 늘 켜진 효과(패시브). 보스·결전·탐색 보상. id는 세이브(G.relics)에 남는다.

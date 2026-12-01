@@ -44,6 +44,8 @@ window.MAPS['test-town'] = { id: 'test-town', name: '연습장 마을', bgm: 'bg
     { id: 'door-l', kind: 'door', x: 4, y: 4, run: [['go', 'test-house', 5, 8, 'up']] },
     { id: 'door-r', kind: 'sign', x: 18, y: 4, run: [['if', 'beat:2024-1-1', [['msg', '', '문이 열려 있다. ……안은 아직 비어 있다.']], [['msg', '', '잠겨 있다. 「들판의 보스를 쓰러뜨린 모험가만」이라고 적혀 있다.']]]] },
     { id: 'exit', kind: 'trigger', x: 9, y: 14, run: [['world', 'town']] },
+    // 던전 갈림길 지도 시험(engine/dungeon.js, data/dungeons.js test-dg) — 엔진 시험장용
+    { id: 'dg-sign', kind: 'sign', x: 4, y: 11, run: [['msg', '갱도 표지판', '「시험 갱도 — 갈림길이 많으니 조심」'], ['choice', [['들어간다', [['dungeon', 'test-dg']]], ['그만둔다', []]], '', '갱도로 들어갈까?']] },
     { id: 'smith', kind: 'npc', x: 13, y: 9, name: '공방 주인', color: '#a8742e', run: [['msg', '공방 주인', '공구든 법구든, 전술 카드든. 돈만 있으면 뭐든 맞춰 주지.'], ['shop', 'test']] },
   ],
   monsters: [],

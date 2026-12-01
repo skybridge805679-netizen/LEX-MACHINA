@@ -439,9 +439,28 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'note' || op === 'loot') { if (!CONCEPT_IDS.has(a[0])) E(w, `없는 개념 ${a[0]}`); }
     else if (op === 'engrave') { if (!CONCEPT_IDS.has(a[0])) E(w, `없는 개념 ${a[0]}`); else if (!coreOf(a[0]).length) E(w, `${a[0]}에 새길 카드가 없다`); cmds(a[1], w); }
     else if (op === 'quest') { if (!a[0]) E(w, '의뢰 id 없음'); }
+    else if (op === 'dungeon') { if (!(W_.DUNGEONS || {})[a[0]]) E(w, `없는 던전 ${a[0]}`); }
+    else if (op === 'tactic') { if (!(W_.TACTICS || {})[a[0]]) E(w, `없는 전술 카드 ${a[0]}`); }
+    else if (op === 'relic') { if (!(W_.RELICS || {})[a[0]]) E(w, `없는 유물 ${a[0]}`); }
+    else if (op === 'money' || op === 'hp') { if (typeof a[0] !== 'number') E(w, '숫자가 아니다'); }
     else if (op === 'choice') a[0].forEach(o => cmds(o[1], w));
     else if (op === 'if') { condCheck(a[0], w); cmds(a[1], w); cmds(a[2], w); }
     else if (!['msg', 'set', 'add', 'heal', 'save', 'gone', 'wait', 'sfx'].includes(op)) E(w, `모르는 명령 ${op}`); } };
+  // 던전(data/dungeons.js): 층·칸 종류·풀·사건·상점·끝 칸·손으로 박은 칸·명령
+  try { load('data/dungeons.js'); const KINDS = new Set(['battle', 'elite', 'rest', 'event', 'shop', 'treasure']);
+    for (const [id, D] of Object.entries(W_.DUNGEONS || {})) { const at = 'data/dungeons.js ' + id;
+      if (!(D.floors || []).length) E(at, '층이 없다');
+      (D.floors || []).forEach((F, i) => { if (!(F.rows > 0)) E(at, `${i}층 줄 수`); const [lo, hi] = F.width || [2, 3]; if (!(lo >= 1 && hi >= lo)) E(at, `${i}층 폭`);
+        for (const k of Object.keys(F.kinds || {})) if (!KINDS.has(k)) E(at, `${i}층 모르는 칸 ${k}`);
+        for (const ev of F.events || []) if (!(W_.DG_EVENTS || {})[ev]) E(at, `${i}층 없는 사건 ${ev}`);
+        const sh = F.shop || D.shop; if ((F.kinds || {}).shop && !(W_.SHOPS || {})[sh || 'test']) E(at, `${i}층 공방 칸의 상점 ${sh}`); });
+      for (const ev of D.events || []) if (!(W_.DG_EVENTS || {})[ev]) E(at, `없는 사건 ${ev}`);
+      for (const [k, v] of Object.entries(D.fixed || {})) { if (!KINDS.has(v.kind)) E(at, `fixed ${k}: 모르는 칸 ${v.kind}`); if (v.arg?.event && !(W_.DG_EVENTS || {})[v.arg.event]) E(at, `fixed ${k}: 없는 사건`); }
+      const e = D.end || {}; if (e.kind === 'boss' && !QKEYS.has(e.key)) E(at, `끝 보스 ${e.key}가 없다`); else if (e.kind === 'duel' && !(W_.CHAPTERS || []).some(c => c.id === e.chapter && c.duel)) E(at, `끝 결전 ${e.chapter}가 없다`); else if (e.kind === 'scene') cmds(e.run, at + ' end');
+      else if (e.kind && !['boss', 'duel', 'scene', 'none'].includes(e.kind)) E(at, `모르는 끝 칸 ${e.kind}`);
+      cmds(D.enter, at + ' enter'); cmds(D.exit, at + ' exit'); }
+    for (const [id, ev] of Object.entries(W_.DG_EVENTS || {})) { if (!(ev.choices || []).length) E('data/dungeons.js ' + id, '선택지가 없다'); for (const c of ev.choices || []) { cmds(c[1], 'data/dungeons.js ' + id); if (c[2]) condCheck(c[2], id); } }
+  } catch (e) { E('data/dungeons.js', '읽기 실패 ' + e.message); }
   const QX = new Set((W_.QS || []).filter(q => q.x).map(q => `${q.r}-${q.n}`));
   const BOSS = { ...(W_.BOSSES || {}), ...(W_.BOSSES_OX || {}) };
   for (const id of ids) { const mp = MAPS[id], at = 'data/maps ' + id;

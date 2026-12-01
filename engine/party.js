@@ -20,5 +20,6 @@ function members(G){return (G?.party?.front||[]).map(id=>G.party.members[id]).fi
 function join(G,id,front=true){const P=G.party;if(!P.members[id])P.members[id]=fresh(id,Math.max(1,...Object.values(P.members).map(m=>m.lv)));
  if(front&&!P.front.includes(id)&&P.front.length<4)P.front.push(id);else if(!P.front.includes(id)&&!P.bench.includes(id))P.bench.push(id);}
 function healAll(G){for(const m of Object.values(G.party?.members||{}))m.hp=stats(m).hp;}
-return {fresh,stats,need,gain,def,members,join,healAll,gear,fx,canWear};
+function healPct(G,p){for(const m of Object.values(G.party?.members||{})){const mx=stats(m).hp;m.hp=Math.min(mx,(m.hp??mx)+Math.round(mx*p));}}
+return {fresh,stats,need,gain,def,members,join,healAll,healPct,gear,fx,canWear};
 })();

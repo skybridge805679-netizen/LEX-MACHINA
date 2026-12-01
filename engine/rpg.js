@@ -72,7 +72,7 @@ function mapName(){return (window.MAPS||{})[G?.map]?.name||'';}
 function savePoint(label){if(G?.training)return;meta.point=snap(label);persist();}
 function saveSlot(slot){meta.slots[slot]=snap();meta.point=meta.slots[slot];persist();SFX.play('save');}
 function loadSnap(s){if(!s)return toast('불러올 기록이 없어요.');G=JSON.parse(JSON.stringify(s.g));G.hp=Math.max(1,G.hp);enterPlace();}
-function enterPlace(){if(G.map)Field.enter();else World.enter();}
+function enterPlace(){if(G.dungeon&&typeof Dungeon!=='undefined'&&Dungeon.resume())return;if(G.map)Field.enter();else World.enter();}   // 던전 쉼터에서 남긴 세이브면 그 지도로
 
 // ── 시작·이어하기·게임 오버
 function newGame(){G=fresh();savePoint('처음');enterPlace();}
@@ -140,6 +140,12 @@ async function run(cmds,ctx={}){
    case 'engrave':{const r=await Engrave.open(a[0]);if(r==='done'){const x=await run(a[1],ctx);if(x)return x;}break;}
    case 'quest':{(G.quests||(G.quests={}))[a[0]]=1;break;}
    case 'loot':await loot(a[0]);break;
+   case 'dungeon':{const r=await Dungeon.run(a[0]);if(r==='over'||scene==='over')return 'over';return 'moved';}
+   // 던전 사건·의뢰에서 쓰는 작은 명령(7단계): 돈 · 전술 카드 · 유물 · 파티 HP 비율 회복/피해
+   case 'money':{G.money=Math.max(0,(G.money||0)+(a[0]||0));SFX.play('card');if(a[0])await msg('',a[0]>0?`${a[0]}냥을 얻었다.`:`${-a[0]}냥을 잃었다.`);break;}
+   case 'tactic':{if((window.TACTICS||{})[a[0]]){G.deck.push(a[0]);SFX.play('card');await msg('',`전술 카드 「${TACTICS[a[0]].name}」을(를) 덱에 넣었다.`);}break;}
+   case 'relic':{if((window.RELICS||{})[a[0]]&&!(G.relics||[]).includes(a[0])){G.relics=[...(G.relics||[]),a[0]];SFX.play('clear');await msg('',`공학 유물 「${RELICS[a[0]].name}」 — ${RELICS[a[0]].note}`);}break;}
+   case 'hp':{const p=a[0]||0;for(const m of Object.values(G.party?.members||{})){const mx=Party.stats(m).hp;m.hp=Math.max(1,Math.min(mx,(m.hp??mx)+Math.round(mx*p)));}if(p<0){SFX.play('wrong');await msg('',`파티가 다쳤다(최대 HP의 ${Math.round(-p*100)}%).`);}else if(p>0)await msg('',`파티 HP가 ${Math.round(p*100)}% 회복되었다.`);break;}
    case 'item':{G.items[a[0]]=(G.items[a[0]]||0)+(a[1]??1);SFX.play('card');await msg('',`「${(window.EQUIP||{})[a[0]]?.name||a[0]}」를 얻었다.`);break;}
    default:console.warn('모르는 이벤트 명령',op);
   }
