@@ -58,6 +58,14 @@ const CAST={
  hanbyeol:{name:'한별',cls:'c-other',stand:{pout:'st_hanbyeol_angry',pregnant:'st_hanbyeol_pregnant',neutral:'st_hanbyeol_smile',smile:'st_hanbyeol_smile',excited:'st_hanbyeol_smile',serious:'st_hanbyeol_serious',worry:'st_hanbyeol_worry',surprised:'st_hanbyeol_surprised',teary:'st_hanbyeol_teary',shy:'st_hanbyeol_shy',angry:'st_hanbyeol_angry'}},
  saebyeok:{name:'새벽',cls:'c-other',stand:{neutral:'st_saebyeok_smile',smile:'st_saebyeok_smile',serious:'st_saebyeok_serious',teary:'st_saebyeok_teary',worry:'st_saebyeok_serious',surprised:'st_saebyeok_surprised',shy:'st_saebyeok_shy',angry:'st_saebyeok_angry'}},
  dasom:{name:'다솜',cls:'c-other',stand:{pregnant:'st_dasom_pregnant',neutral:'st_dasom_smile',smile:'st_dasom_smile',serious:'st_dasom_serious',teary:'st_dasom_teary',worry:'st_dasom_serious',surprised:'st_dasom_surprised',shy:'st_dasom_shy',angry:'st_dasom_angry'}},
+ npixie:{name:'넘버 픽시',cls:'c-other',stand:{neutral:'st_npixie_overcharge',overcharge:'st_npixie_overcharge',tamed:'st_npixie_tamed',shy:'st_npixie_tamed',smile:'st_npixie_tamed'}},
+ meiri:{name:'메이리',cls:'c-other',stand:{neutral:'st_meiri_smile',smile:'st_meiri_smile',excited:'st_meiri_smile',angry:'st_meiri_angry',pout:'st_meiri_angry',surprised:'st_meiri_surprised'}},
+ leona:{name:'레오나',cls:'c-other',stand:{neutral:'st_leona_serious',serious:'st_leona_serious'}},
+ charlotte:{name:'샤를로트',cls:'c-other',stand:{neutral:'st_charlotte_smug',smug:'st_charlotte_smug',angry:'st_charlotte_smug'}},
+ celestia:{name:'세레스티아',cls:'c-other',stand:{neutral:'st_celestia_worry',worry:'st_celestia_worry'}},
+ lina:{name:'리나',cls:'c-other',stand:{neutral:'st_lina_smile',smile:'st_lina_smile',shy:'st_lina_shy',worry:'st_lina_shy'}},
+ elena:{name:'엘레나',cls:'c-other',stand:{neutral:'st_elena_smug',smug:'st_elena_smug',smile:'st_elena_smug'}},
+ milly:{name:'밀리',cls:'c-other',stand:{neutral:'st_milly_smile',smile:'st_milly_smile'}},
  me:{name:'상철',cls:'c-player',stand:{}},
 };
 // 모브: 검은 실루엣(assets/mob_*.webp). 대사 이름표가 아래 이름이면 그 실루엣이 자동으로 선다. 장마다 @mob 이름=원형 으로 덮어쓴다.
@@ -69,10 +77,10 @@ const MOB_BY_NAME={'길드 서기':'scholar','성문 경비병':'soldier_ancient
  '농부':'farmer','농민':'farmer','만적':'farmer','대장장이':'blacksmith','송나라 상인':'merchant','강 행수':'merchant','다점 주인':'merchant',
  '늙은 내관':'elder_man','이야기꾼':'woman_elder','부여 가':'official_ancient','동예 사람':'farmer','신지의 부하':'soldier_ancient','천군':'elder_man','아낙':'woman','제사장':'elder_man','파수꾼':'soldier_ancient','상궁':'court_lady','대감':'noble_joseon','군관':'soldier_joseon','교관':'soldier_modern',
  '구경꾼':'crowd','아이들':'crowd','절 아이':'child','역부':'farmer','기와장이':'farmer','최치원':'scholar','화랑':'soldier_ancient','왕':'king_ancient','호족':'official_ancient','청년':'scholar','서경 사람':'farmer','이성계':'soldier_ancient','최영':'soldier_ancient','장인':'blacksmith','역관':'scholar','상인':'merchant','점원':'man_modern','발해 수군':'soldier_ancient','무덤지기':'elder_man','당 상인':'merchant','당 관리':'official_ancient','중년 남자':'man_modern','소손녕':'soldier_ancient','서희':'official_ancient','학생':'man_modern','의병':'soldier_joseon','기자':'man_modern',
- // 공학 오르페이아 신규 인물(전용 스탠딩 생성 전까지 이름표만 띄움)
- '메이리':'none','넘버 픽시':'none','미믹 페어리':'none','테사':'none','토르카':'none','필리아':'none','칼로리':'none','엔트로':'none','베스파':'none','메르':'none','베르나':'none','카비타':'none','마르텐':'none','파스카':'none','멜티':'none','미크라':'none','자이라':'none','레조나':'none','샤프티':'none','기어리':'none',
- '아리아나':'none','샤를로트':'none','세레스티아':'none','레오나':'none','엘레나':'none','실피아':'none','빅토리아':'none','비비안':'none','클라우디아':'none','사쿠라코':'none','리나':'none','밀리':'none','레이':'none','브룬':'none','벨라':'none','이리스':'none','노아':'none','루나':'none','솔라':'none','그란츠':'none','발트 경':'none','마법사 청년':'none'};
-const ALIAS={'셀레스트':'celeste','야화':'celeste','웅녀':'ungnyeo','츠바키':'tsubaki','춘메이':'chunmei','이랑':'irang','은실':'eunsil','사라':'sara','초아':'choa','바다':'bada','엘리':'ellie','고요':'goyo','모아':'moa','울림':'ullim','봄내':'bomnae','쇠별':'soebyeol','단비':'danbi','마루':'maru','서리':'seori','아라':'ara','가온':'gaon','도담':'dodam','하늬':'haneui','혜진':'hyejin','명월':'myeongwol','설아':'seola','매향':'maehyang','초련':'choryeon','화선':'hwaseon','다솜':'dasom','새벽':'saebyeok','한별':'hanbyeol','보리':'bori','단오':'dano','소담':'sodam','여울':'yeoul','해랑':'haerang','오르페이아':'orpheia','사연':'sayeon','묵':'muk','윤슬':'yunseul','누리':'nuri','나루':'naru','달래':'dallae','노을':'noeul','가람':'garam','나':'me','주인님':'me','상철':'me'};
+ // 공학 오르페이아 신규 인물(아직 스탠딩 주문 전인 인물만 이름표로 유지)
+ '미믹 페어리':'none','테사':'none','토르카':'none','필리아':'none','칼로리':'none','엔트로':'none','베스파':'none','메르':'none','베르나':'none','카비타':'none','마르텐':'none','파스카':'none','멜티':'none','미크라':'none','자이라':'none','레조나':'none','샤프티':'none','기어리':'none',
+ '아리아나':'none','실피아':'none','빅토리아':'none','비비안':'none','클라우디아':'none','사쿠라코':'none','레이':'none','브룬':'none','벨라':'none','이리스':'none','노아':'none','루나':'none','솔라':'none','그란츠':'none','발트 경':'none','마법사 청년':'none'};
+const ALIAS={'넘버 픽시':'npixie','메이리':'meiri','레오나':'leona','샤를로트':'charlotte','세레스티아':'celestia','리나':'lina','엘레나':'elena','밀리':'milly','셀레스트':'celeste','야화':'celeste','웅녀':'ungnyeo','츠바키':'tsubaki','춘메이':'chunmei','이랑':'irang','은실':'eunsil','사라':'sara','초아':'choa','바다':'bada','엘리':'ellie','고요':'goyo','모아':'moa','울림':'ullim','봄내':'bomnae','쇠별':'soebyeol','단비':'danbi','마루':'maru','서리':'seori','아라':'ara','가온':'gaon','도담':'dodam','하늬':'haneui','혜진':'hyejin','명월':'myeongwol','설아':'seola','매향':'maehyang','초련':'choryeon','화선':'hwaseon','다솜':'dasom','새벽':'saebyeok','한별':'hanbyeol','보리':'bori','단오':'dano','소담':'sodam','여울':'yeoul','해랑':'haerang','오르페이아':'orpheia','사연':'sayeon','묵':'muk','윤슬':'yunseul','누리':'nuri','나루':'naru','달래':'dallae','노을':'noeul','가람':'garam','나':'me','주인님':'me','상철':'me'};
 const EXPR_FX={surprised:'shake',excited:'hop',smile:'hop',shy:'hop',pout:'tilt',worry:'sink',stern:'nod'};
 const OLD={};
 const MISSING=new Set();

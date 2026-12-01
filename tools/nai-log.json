@@ -448,10 +448,10 @@
   "seed": 1866101,
   "bwh": "96 · 58 · 95",
   "breast_tier": "huge breasts",
-  "looks": "1girl, tall female, curvy, huge breasts, vampire, fangs, pink hair, strawberry blonde hair, long hair, wavy hair, drill hair, purple eyes, pale skin",
+  "looks": "1girl, tall female, curvy, huge breasts, vampire, pink hair, strawberry blonde hair, long hair, wavy hair, drill hair, purple eyes, pale skin, fangs",
   "outfits": {
-   "default": "joseon dark silk jangot cloak hood draped over head and shoulders, 19th century french aristocratic gothic black and crimson velvet corset dress underneath, black lace choker with a small silver cross pendant, deep cleavage, long layered bustle skirt, black lace gloves, holding a black lace parasol and a royal uigwe manuscript book",
-   "home": "pink blonde wavy hair let down, sheer black lace nightgown slip with crimson ribbon trim, deep cleavage, holding a crystal wine glass of red tomato juice, barefoot"
+   "default": "french aristocratic gothic black and crimson velvet corset dress, joseon dark silk jangot cloak draped over head and shoulders, black lace choker with silver cross pendant, black lace gloves, holding a black lace parasol and an ancient joseon royal uigwe book",
+   "home": "long wavy pink-blonde hair let down, sheer black lace nightgown slip with crimson ribbon trim, deep cleavage, holding a crystal wine glass of red tomato juice, barefoot, relaxed at home"
   }
  },
  "sangcheol": {
@@ -472,14 +472,76 @@
    "default": "wooden hairpin, hair flower, korean clothes, hanbok, white jeogori with red floral collar and cuffs, red goreum ribbon, long deep brown chima skirt, norigae tassel at waist, embroidered shoes, holding woven basket"
   }
  },
- "celeste": {
-  "seed": 1866101,
-  "bwh": "96 · 58 · 95",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, tall female, curvy, huge breasts, vampire, pink hair, strawberry blonde hair, long hair, wavy hair, drill hair, purple eyes, pale skin, fangs",
+ "npixie": {
+  "seed": 3001001,
+  "bwh": "74 · 51 · 76",
+  "breast_tier": "flat chest",
+  "looks": "loli, petite, skinny, flat chest, -3::mature female, huge breasts, large breasts, medium breasts, curvy, tall female::, 1girl, fairy, monster girl, pastel pink hair, short messy bob hair, glowing magenta eyes, pointed ears, translucent iridescent butterfly wings with glowing cyan number ruler markings",
   "outfits": {
-   "default": "french aristocratic gothic black and crimson velvet corset dress, joseon dark silk jangot cloak draped over head and shoulders, black lace choker with silver cross pendant, black lace gloves, holding a black lace parasol and an ancient joseon royal uigwe book",
-   "home": "long wavy pink-blonde hair let down, sheer black lace nightgown slip with crimson ribbon trim, deep cleavage, holding a crystal wine glass of red tomato juice, barefoot, relaxed at home"
+   "default": "tight purple glowing mana crystal corset squeezing chest and waist, short white petal fairy miniskirt, barefoot, glowing runes"
+  }
+ },
+ "meiri": {
+  "seed": 3001002,
+  "bwh": "80 · 53 · 81",
+  "breast_tier": "small breasts",
+  "looks": "petite, skinny, small breasts, -3::mature female, huge breasts, large breasts, medium breasts::, 1girl, fairy, monster girl, aqua hair, short hair, side braid, yellow eyes, pointed ears, four ornate stained-glass clockwork butterfly wings, brass gear hair ornament, tiny antennae",
+  "outfits": {
+   "default": "steampunk magitech navy and white frilled vest dress, brass caliper brooch, ruler-patterned ribbon sash, white thighhighs, brass buckled boots, holding a small golden vernier caliper wand"
+  }
+ },
+ "leona": {
+  "seed": 3001003,
+  "bwh": "89 · 58 · 90",
+  "breast_tier": "large breasts",
+  "looks": "tall female, toned, large breasts, -3::flat chest, small breasts::, 1girl, blue hair, short hair, swept bangs, sharp blue eyes, dignified expression",
+  "outfits": {
+   "default": "royal female knight captain, ornate silver breastplate armor over navy inner bodysuit, royal blue cape with gold trim, shoulder pauldrons, silver gauntlets, sword at waist, armored greaves"
+  }
+ },
+ "charlotte": {
+  "seed": 3001004,
+  "bwh": "75 · 51 · 77",
+  "breast_tier": "flat chest",
+  "looks": "loli, petite, skinny, flat chest, -3::mature female, huge breasts, large breasts, medium breasts, curvy, tall female::, 1girl, blonde hair, twintails, drill sidelocks, red eyes, porcelain pale skin, haughty expression",
+  "outfits": {
+   "default": "crimson and black gothic lolita noble dress, heavy white lace frills, bonnet hairband with crimson ribbons, puff sleeves, white thighhighs, Mary Jane shoes, holding an ornate lace folding fan"
+  }
+ },
+ "celestia": {
+  "seed": 3001005,
+  "bwh": "96 · 59 · 94",
+  "breast_tier": "huge breasts",
+  "looks": "tall female, curvy, huge breasts, -3::flat chest, small breasts::, 1girl, silver hair, very long hair, aqua eyes, gentle saintly face, long eyelashes",
+  "outfits": {
+   "default": "white nun-style cathedral high priestess habit veil with gold embroidery, form-fitting white and gold clerical robe accentuating huge breasts, golden holy cross emblem on chest, long white slit skirt, praying hands"
+  }
+ },
+ "lina": {
+  "seed": 3001006,
+  "bwh": "86 · 57 · 88",
+  "breast_tier": "medium breasts",
+  "looks": "medium breasts, -3::huge breasts, flat chest::, 1girl, brown hair, side ponytail, green eyes, glasses, round-frame glasses",
+  "outfits": {
+   "default": "royal engineering guild receptionist uniform, tailored navy vest and brass-buttoned jacket, crisp white collared shirt, emerald neck ribbon, navy pencil skirt, black pantyhose, holding a wooden clipboard"
+  }
+ },
+ "elena": {
+  "seed": 3001007,
+  "bwh": "87 · 56 · 88",
+  "breast_tier": "medium breasts",
+  "looks": "medium breasts, -3::huge breasts, flat chest::, 1girl, blonde hair, twin drills, drill hair, long hair, purple eyes, proud tsundere expression",
+  "outfits": {
+   "default": "royal magic academy honor student uniform, white capelet cloak with platinum gold embroidery, frilled white blouse, crimson ribbon tie, pleated dark navy miniskirt, black garter straps, black thighhighs, jeweled magic wand"
+  }
+ },
+ "milly": {
+  "seed": 3001008,
+  "bwh": "92 · 58 · 93",
+  "breast_tier": "large breasts",
+  "looks": "curvy, large breasts, -3::flat chest, small breasts::, 1girl, blonde hair, braided bun, warm brown eyes, gentle maternal smile",
+  "outfits": {
+   "default": "medieval fantasy innkeeper dress, warm beige linen long-sleeve dress with laced bodice, crisp white frilled apron, wooden room keys on waist ring"
   }
  }
 }

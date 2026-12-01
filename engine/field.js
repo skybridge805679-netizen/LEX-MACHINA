@@ -155,8 +155,14 @@ function person(x,y,color,face,label,now,bob){
  if(face!=='up'){ctx.fillRect(x+24+fx*4-4,y+12+b+fy,2,3);ctx.fillRect(x+24+fx*4+2,y+12+b+fy,2,3);}
  if(label){ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(label,x+24,y+31+b);}
 }
-function drawHero(now){person(P.px,P.py,'#d0603a',G().dir,'',now,!!P.mv);}
-// ── 학습 장치 그림(각인대) — 캔버스로 그린다
+// 도트 스프라이트(assets/px_*.webp): 있으면 최근접(무보간)으로 또렷하게 그리고, 아직 없으면 기존 도형으로 폴백
+const PX={};
+function pxImg(id){if(!id)return null;if(PX[id]!==undefined)return PX[id];const im=new Image();im.onload=()=>{PX[id]=im;};im.onerror=()=>{PX[id]=null;};PX[id]=false;im.src=`assets/px_${id}.webp`;return null;}
+function drawPx(im,x,y,w,h,bob=0){ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x+T/2,y+43,14,5,0,0,7);ctx.fill();ctx.drawImage(im,Math.round(x+(T-w)/2),Math.round(y+T-h+bob),w,h);ctx.restore();}
+const NPC_PX={'길드 접수원':'lina','리나':'lina','밀리':'milly','메이리':'meiri'};
+
+function drawHero(now){const im=pxImg('sangcheol'),b=P.mv?Math.sin(now/120)*2:0;if(im)return drawPx(im,P.px,P.py,48,64,b);person(P.px,P.py,'#d0603a',G().dir,'',now,!!P.mv);}
+// ── 학습 장치 그림(각인대) — 도트가 있으면 도트, 없으면 캔버스로 그린다
 const glow=(c,b)=>{ctx.shadowColor=c;ctx.shadowBlur=b;};
 const noGlow=()=>{ctx.shadowBlur=0;};
 function motes(cx,cy,w,h,n,now,col){for(let i=0;i<n;i++){const t=((now/1600+i/n)%1),x=cx+Math.sin(i*2.4+now/700)*w*(.4+.6*((i*37)%10)/10),y=cy-t*h;ctx.globalAlpha=(1-t)*.9;ctx.fillStyle=col;ctx.fillRect(x-1,y-1,2,2);}ctx.globalAlpha=1;}
@@ -166,8 +172,9 @@ function hazard(x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()
 function drawObserve(e,now){const x=e.x*T+24,y=e.y*T+30,seen=records.observe?.[e.concept];
  if(seen){ctx.fillStyle='rgba(214,234,255,.35)';ctx.fillRect(x-6,y-1,4,3);ctx.fillRect(x+2,y-4,4,3);return;}
  const p=(Math.sin(now/260+e.x)+1)/2;ctx.fillStyle=`rgba(255,226,140,${.35+.5*p})`;ctx.beginPath();ctx.moveTo(x,y-10-p*3);ctx.lineTo(x+3,y-1);ctx.lineTo(x+12+p*2,y);ctx.lineTo(x+3,y+3);ctx.lineTo(x,y+11+p*2);ctx.lineTo(x-3,y+3);ctx.lineTo(x-12-p*2,y);ctx.lineTo(x-3,y-1);ctx.closePath();ctx.fill();}
-// 현장 장치(LAB) = 작업대 위 장치 — 장치 종류마다 위에 놓인 것이 다르다
-function drawLab(e,now){const x=e.x*T,y=e.y*T,cx=x+24,k=(window.LAB_GOALS||{})[e.concept]?.lab,done=records.lab?.[e.concept]?.done;
+// 현장 장치(LAB) = 작업대 위 장치 — 도트가 있으면 도트, 없으면 캔버스
+function drawLab(e,now){const x=e.x*T,y=e.y*T,cx=x+24,k=(window.LAB_GOALS||{})[e.concept]?.lab,done=records.lab?.[e.concept]?.done,im=pxImg(e.sprite||'lab_lever');
+ if(im){drawPx(im,x,y,48,48,0);if(!done){const b=Math.sin(now/300)*2;ctx.fillStyle='#ffb547';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('?',cx,y-2+b);}return;}
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,y+43,21,6,0,0,7);ctx.fill();
  ctx.fillStyle='#5a4028';ctx.fillRect(x+5,y+28,38,6);ctx.fillStyle='#3a2a18';ctx.fillRect(x+8,y+34,4,10);ctx.fillRect(x+36,y+34,4,10);
  ctx.strokeStyle='#d6eaff';ctx.fillStyle='#d6eaff';ctx.lineWidth=1.6;
@@ -178,8 +185,9 @@ function drawLab(e,now){const x=e.x*T,y=e.y*T,cx=x+24,k=(window.LAB_GOALS||{})[e
  else if(k==='bar'){ctx.strokeRect(x+12,y+2,24,5);ctx.strokeRect(x+12,y+22,24,5);ctx.strokeStyle='#ffb547';ctx.strokeRect(cx-2,y+7,4,15);}
  else if(k==='beam'){ctx.fillRect(x+8,y+18,32,3);ctx.beginPath();ctx.moveTo(x+10,y+21);ctx.lineTo(x+7,y+27);ctx.lineTo(x+13,y+27);ctx.closePath();ctx.moveTo(x+38,y+21);ctx.lineTo(x+35,y+27);ctx.lineTo(x+41,y+27);ctx.closePath();ctx.fill();ctx.strokeStyle='#ffb547';ctx.beginPath();ctx.moveTo(x+22,y+6);ctx.lineTo(x+22,y+16);ctx.stroke();}
  if(!done){const b=Math.sin(now/300)*2;ctx.fillStyle='#ffb547';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('?',cx,y-2+b);}}
-// 각인대 = 작은 룬 프레스: 두 기둥 + 유압 머리 + 황동판, 압력등
-function drawRune(e,now){const x=e.x*T,y=e.y*T,cx=x+24,b=Math.max(0,Math.sin(now/700))*3,on=Math.floor(now/600)%2;
+// 각인대 = 작은 룬 프레스
+function drawRune(e,now){const x=e.x*T,y=e.y*T,im=pxImg(e.sprite||'rune_desk');if(im)return drawPx(im,x,y,48,48,0);
+ const cx=x+24,b=Math.max(0,Math.sin(now/700))*3,on=Math.floor(now/600)%2;
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,y+43,21,6,0,0,7);ctx.fill();
  ctx.fillStyle='#232933';ctx.fillRect(x+6,y+32,36,12);ctx.fillStyle='#3a4250';ctx.fillRect(x+6,y+32,36,2);
  ctx.fillStyle='#c9a25a';ctx.fillRect(x+12,y+28,24,5);ctx.fillStyle='#8a6a2e';ctx.fillRect(x+12,y+32,24,1);
@@ -192,18 +200,19 @@ function drawEvent(e,now){
  if(e.kind==='rune')return drawRune(e,now);
  if(e.kind==='lab')return drawLab(e,now);
  if(e.kind==='observe')return drawObserve(e,now);
- if(e.kind==='npc')return person(x,y,e.color||'#4a6fa5',e.face||'down',(e.name||'?')[0],now,false);
- if(e.kind==='save'){const b=Math.sin(now/300)*3;ctx.fillStyle='rgba(80,200,255,.25)';ctx.beginPath();ctx.ellipse(x+24,y+40,15,5,0,0,7);ctx.fill();ctx.fillStyle='#5fd0ff';ctx.beginPath();ctx.moveTo(x+24,y+6+b);ctx.lineTo(x+36,y+22+b);ctx.lineTo(x+24,y+38+b);ctx.lineTo(x+12,y+22+b);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(x+21,y+14+b,4,10);return;}
+ if(e.kind==='npc'){const im=pxImg(e.sprite||NPC_PX[e.name]);if(im)return drawPx(im,x,y,48,64,0);return person(x,y,e.color||'#4a6fa5',e.face||'down',(e.name||'?')[0],now,false);}
+ if(e.kind==='save'){const b=Math.sin(now/300)*3,im=pxImg('save_crystal');if(im)return drawPx(im,x,y,48,64,b);ctx.fillStyle='rgba(80,200,255,.25)';ctx.beginPath();ctx.ellipse(x+24,y+40,15,5,0,0,7);ctx.fill();ctx.fillStyle='#5fd0ff';ctx.beginPath();ctx.moveTo(x+24,y+6+b);ctx.lineTo(x+36,y+22+b);ctx.lineTo(x+24,y+38+b);ctx.lineTo(x+12,y+22+b);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(x+21,y+14+b,4,10);return;}
  if(e.kind==='sign'){ctx.fillStyle='#7a5532';ctx.fillRect(x+21,y+22,6,22);ctx.fillStyle='#b48a56';ctx.fillRect(x+8,y+8,32,18);ctx.fillStyle='#5a3d22';ctx.fillRect(x+12,y+13,24,2);ctx.fillRect(x+12,y+18,18,2);return;}
  if(e.kind==='chest'){ctx.fillStyle='#8a5a2a';ctx.fillRect(x+8,y+16,32,24);ctx.fillStyle='#d6b25a';ctx.fillRect(x+8,y+24,32,3);ctx.fillRect(x+21,y+22,6,8);return;}
  if(e.kind==='door'){ctx.fillStyle='rgba(255,230,150,.12)';ctx.fillRect(x+6,y+6,T-12,T-12);return;}
 }
-// 심볼 몬스터: 그림이 생기기 전까지는 덩어리 + 종족(개념) 첫 글자. 등급(보스·네임드)은 모양으로 구분
-// 심볼 몬스터: 전투와 같은 생성 그림(engine/monster-art.js)을 SVG → 이미지로 한 번 만들어 둔다
+// 심볼 몬스터: 도트 스프라이트(px_npixie 등)가 있으면 도트로, 없으면 SVG 생성 그림으로
 const ART={};
 function art(q){if(ART[q])return ART[q];const i=Battle.info(q),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(MonsterArt.svg(q,{subj:i.subj,elem:i.elem,tier:i.tier,glyph:Battle.glyph(q)}).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" '));return ART[q]=img;}
 function drawMon(m,now){
  const x=m.px,y=m.py,info=Battle.info(m.q),b=Math.sin(now/220+m.hx)*2,big=info.tier==='boss';
+ const pim=pxImg(m.sprite||(info.elem==='rul'&&!big?'npixie':null));
+ if(pim){drawPx(pim,x,y,48,64,b);if(performance.now()<m.stun){ctx.fillStyle='#ffe066';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('✦ ✦',x+24,y-18);}return;}
  const im=art(m.q);if(im.complete&&im.naturalWidth){const s=big?T*2:info.tier==='named'?T*1.6:T*1.35;ctx.drawImage(im,x+T/2-s/2,y+T-s*.92+b,s,s);if(performance.now()<m.stun){ctx.fillStyle='#ffe066';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('✦ ✦',x+24,y-s*.5);}return;}
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x+24,y+42,big?20:14,5,0,0,7);ctx.fill();
  ctx.fillStyle=lvColor(info.lv);ctx.beginPath();
