@@ -51,6 +51,19 @@ const RUL_REACT=['차원 정렬','단위가 맞춰졌어요 — 다음 공격 �
 // 단위 위장(적의 함정 술식): 같은 크기의 다른 접두어로
 const DISG={MPa:[['kPa',1e3],['GPa',1e-3]],kPa:[['MPa',1e-3],['Pa',1e3]],Pa:[['kPa',1e-3]],GPa:[['MPa',1e3]],N:[['kN',1e-3]],kN:[['N',1e3]],MN:[['kN',1e3]],
  mm:[['m',1e-3],['cm',.1]],m:[['mm',1e3],['cm',100]],cm:[['mm',10],['m',.01]],W:[['kW',1e-3]],kW:[['W',1e3]],MW:[['kW',1e3]],J:[['kJ',1e-3]],kJ:[['J',1e3]],'N·mm':[['N·m',1e-3]],'N·m':[['N·mm',1e3]],'mm²':[['cm²',.01],['m²',1e-6]],'m²':[['mm²',1e6]]};
+// 함정 술식(적의 위장, 7단계 2026.12.01): 값 조각(문제에서 읽은 값)을 다른 꼴로 바꿔 놓는다 — 끼울 때 원래 값으로 되돌려 적어야 들어간다.
+//  test(조각) = 이 위장을 걸 수 있나(조각의 단위 u · 기호 이름 name으로), make(조각) = {v, u, tag(덧붙는 이름표)}, hint = 되돌리는 요령(틀리면 이 말)
+//  문항마다 따로 적지 않고 조각의 단위·이름에서 「비틀 자리」를 찾는다 — 새 위장은 여기에 한 줄 더하면 모든 보스가 쓸 수 있다.
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const TRAPS=[
+ {id:'unit',name:'단위 위장',test:c=>!!DISG[c.u],make:c=>{const o=pickOne(DISG[c.u]);return {v:c.v*o[1],u:o[0]};},hint:'접두어를 되돌려요 — 한 칸에 1000배(넓이는 제곱, 부피는 세제곱).'},
+ {id:'dia',name:'지름 바꿔치기',test:c=>/지름/.test(c.name||'')&&/^(mm|cm|m)$/.test(c.u),make:c=>/반지름/.test(c.name)?{v:c.v*2,u:c.u,tag:'지름'}:{v:c.v/2,u:c.u,tag:'반지름'},hint:'반지름은 지름의 절반 — 그 장벽이 묻는 쪽으로 되돌려요.'},
+ {id:'temp',name:'온도 눈금 위장',test:c=>c.u==='K'||c.u==='℃',make:c=>c.u==='K'?{v:c.v-273,u:'℃'}:{v:c.v+273,u:'K'},hint:'K = ℃ + 273. 장벽의 눈금으로 되돌려요.'},
+ {id:'rot',name:'회전 단위 위장',test:c=>c.u==='rpm'||c.u==='rad/s',make:c=>c.u==='rpm'?{v:c.v*2*Math.PI/60,u:'rad/s'}:{v:c.v*60/(2*Math.PI),u:'rpm'},hint:'ω = 2πN/60 — rpm과 rad/s를 오가요.'},
+ {id:'grav',name:'중력 단위 위장',test:c=>c.u==='N'&&/무게|하중|힘/.test(c.name||''),make:c=>({v:c.v/9.8,u:'kgf'}),hint:'1 kgf = 9.8 N — 다시 9.8을 곱해요.'},
+ {id:'abs',name:'절대압 위장',test:c=>(c.u==='kPa'||c.u==='MPa')&&/압/.test(c.name||'')&&!/절대/.test(c.name||''),make:c=>({v:c.v+(c.u==='kPa'?101.3:.1013),u:c.u,tag:'절대압'}),hint:'절대압 = 게이지압 + 대기압(101.3 kPa) — 대기압을 빼서 되돌려요.'},
+];
+const trapsFor=c=>c.from==='scan'&&!c.disg?TRAPS.filter(t=>t.test(c)):[];
 
 // ── 문제 상태(B) 하나: 적 하나의 장벽·값 조각·술식진
 function problem(k,opts={},vary=false){const q=QBY[k],inf=info(k),phases=build(k,{vary});
@@ -123,10 +136,12 @@ const allDown=()=>W.foes.filter(f=>!f.dead).every(f=>f.down);
 //  지금 쓸 수 없는 행동(깬 장벽이 없는데 장벽 재생 · 위장할 조각이 없는데 단위 위장 · 다친 데가 없는데 회복 · 버프 두 번 넘게)은 빠진다.
 function pickIntent(f){const pb=f.pb,boss=f.info.tier==='boss';
  if(f.charged){const t=f.charged;f.charged=null;return {...t,fromCharge:1};}
- const brokenSp=[...pb.broken].filter(i=>pb.phases[i].type==='spell'&&i!==finalOf(pb)),canDisg=pb.chips.some(c=>c.from==='scan'&&!c.disg&&DISG[c.u]);
+ const brokenSp=[...pb.broken].filter(i=>pb.phases[i].type==='spell'&&i!==finalOf(pb)),canDisg=pb.chips.some(c=>trapsFor(c).length);
  const P=(window.PATTERNS||{})[f.info.elem]||(window.PATTERNS||{}).rul,list=(boss?P?.boss:P?.mob)||[{k:'atk',name:'공격',icon:'⚔',mult:1,w:1}];
  const ok=it=>it.k==='regen'?brokenSp.length>0:it.k==='disg'?canDisg:it.k==='heal'?f.hp<f.maxHp*.8:it.k==='buff'?(f.buffs||0)<2:true;
- const c=list.filter(ok),tot=c.reduce((a,x)=>a+(x.w||1),0);let r=Math.random()*tot;for(const it of c){r-=it.w||1;if(r<=0)return it;}return c[0]||{k:'atk',name:'공격',icon:'⚔',mult:1};}
+ const c=list.filter(ok),tot=c.reduce((a,x)=>a+(x.w||1),0);let r=Math.random()*tot,it=c[0];for(const x of c){r-=x.w||1;if(r<=0){it=x;break;}}
+ if(it?.k==='disg'){const ids=[...new Set(pb.chips.flatMap(ch=>trapsFor(ch).map(t=>t.id)))],want=pickOne(ids),t=TRAPS.find(x=>x.id===want);if(t)return {...it,trap:t.id,name:`함정 술식: ${t.name}`};}
+ return it||{k:'atk',name:'공격',icon:'⚔',mult:1};}
 // 아군 상태 이상(화상·침식): 그 아군 차례가 올 때 줄고, 화상은 피해
 function allyStatusTick(a){const st=a.st||(a.st={});
  if(st.burn>0){const d=Math.max(1,Math.round(a.maxHp*.06));a.hp=Math.max(1,a.hp-d);st.burn--;W.log.push({t:`${a.name}: 화상 −${d}`,c:'bad'});floatParty(a,'🔥-'+d);}
@@ -142,9 +157,9 @@ function enemyTurn(f){B.state='busy';W.actor=null;draw();
   if(cand.length){const i=cand[Math.floor(Math.random()*cand.length)];pb.broken.delete(i);pb.i=pb.phases.findIndex((_,x)=>!pb.broken.has(x));SFX.play('thud');
    banner('장벽 재생',pb.phases[i].say||'',900);W.log.push({t:`${f.info.cname}: 장벽 재생 — ${pb.phases[i].say}`,c:'bad'});}
   return setTimeout(later,1000);}
- if(it.k==='disg'){const pb=f.pb,cs=pb.chips.filter(c=>c.from==='scan'&&!c.disg&&DISG[c.u]);
-  for(const c of cs){const opt=DISG[c.u][Math.floor(Math.random()*DISG[c.u].length)];c.disg={v:c.v*opt[1],u:opt[0]};}
-  SFX.play('wrong');banner('함정 술식','단위 위장',1000);W.log.push({t:`${f.info.cname}: 단위 위장 — 값 조각의 단위가 바뀌었다`,c:'bad'});say('값 조각이 다른 단위로 바뀌었어요! 끼울 때 그 장벽의 단위로 다시 바꿔 적어야 해요.','hurt');
+ if(it.k==='disg'){const pb=f.pb,T=TRAPS.find(x=>x.id===it.trap)||TRAPS[0],cs=pb.chips.filter(c=>trapsFor(c).includes(T));
+  for(const c of cs)c.disg={...T.make(c),trap:T.id};
+  SFX.play('wrong');banner('함정 술식',T.name,1000);W.log.push({t:`${f.info.cname}: ${T.name} — 값 조각 ${cs.length}개가 바뀌었다`,c:'bad'});say(`값 조각이 「${T.name}」에 걸렸어요! 끼울 때 원래 값으로 되돌려 적어야 들어가요. ${T.hint}`,'hurt');
   return setTimeout(later,1100);}
  const tg=W.allies.filter(a=>!a.ko);const pick=tg.length>1&&Math.random()<.6?tg.filter(a=>a.id!=='sangcheol'):tg;const one=()=>pick[Math.floor(Math.random()*pick.length)]||tg[0];
  const who=it.aoe?tg:[one()];
@@ -300,11 +315,11 @@ function circleHtml(sp){
  const c=sp.card,L=labels(c),n=sp.socks.length;
  const eq=(()=>{const lab={...L};for(const k of sp.socks.map(x=>x.key))if(B.fill[k]!=null)lab[k]=`(${fmt(B.fill[k].v)})`;lab[sp.tkey]='?';try{return `${lab[c.lhs]} = ${Spell.pretty(c.rhs,lab)}`;}catch{return front(c);}})();
  const socket=(x,i)=>{const f=B.fill[x.key];return `<button class="bx-sock${f?' set':''}${B.chipSel!=null&&!f?' ready':''}" style="--a:${-90+i*360/n}deg" data-sock="${esc(x.key)}"><b>${esc(x.label)}</b><span>${f?esc(fmt(f.v)+' '+(f.u||'')):'?'}</span><small>${esc(x.name)}${x.unit?' · '+esc(x.unit):''}</small></button>`;};
- const chips=B.chips.map((ch,i)=>{const d=ch.disg||ch;return `<button class="bx-chip${B.chipSel===i?' on':''}${ch.from==='calc'?' calc':''}${ch.disg?' disg':''}" data-chip="${i}" draggable="true" title="${ch.disg?'단위 위장 — 끼울 때 그 장벽의 단위로 바꿔 적어요':''}">${esc(fmt(d.v))}<small>${esc(d.u||'')}</small></button>`;}).join('');
+ const chips=B.chips.map((ch,i)=>{const d=ch.disg||ch;return `<button class="bx-chip${B.chipSel===i?' on':''}${ch.from==='calc'?' calc':''}${ch.disg?' disg':''}" data-chip="${i}" draggable="true" title="${ch.disg?(TRAPS.find(t=>t.id===ch.disg.trap)?.name||'위장')+' — 끼울 때 원래 값으로 되돌려 적어요':''}">${esc(fmt(d.v))}<small>${esc(d.u||'')}${ch.disg?.tag?' '+esc(ch.disg.tag):''}</small></button>`;}).join('');
  const cv=B.convert&&B.chips[B.convert.ci],cx=cv&&sp.socks.find(y=>y.key===B.convert.s);
  return `${circleCore(sp,eq,sp.socks.map(socket).join(''))}
   ${B.state==='charge'?`<form class="bx-in big bx-charge" data-in><span class="bx-lbl">${esc(sp.tLabel)} =</span><input inputmode="decimal" autocomplete="off" placeholder="계산기로 구한 값" aria-label="결과"><span class="bx-unit">${esc(sp.unit)}</span><button class="bx-go rune">✦ 발동</button></form>`
-   :cv?`<form class="bx-in big bx-conv" data-conv><span class="bx-lbl">☠ ${esc(fmt(cv.disg.v))} ${esc(cv.disg.u)} → ${esc(cx.label)} [${esc(cx.unit||cv.u)}] =</span><input inputmode="decimal" autocomplete="off" placeholder="단위를 바꿔 적기"><button class="bx-go">끼우기</button></form>`
+   :cv?`<form class="bx-in big bx-conv" data-conv><span class="bx-lbl">☠ ${esc(fmt(cv.disg.v))} ${esc(cv.disg.u)}${cv.disg.tag?' ('+esc(cv.disg.tag)+')':''} → ${esc(cx.label)} [${esc(cx.unit||cv.u)}] =</span><input inputmode="decimal" autocomplete="off" placeholder="${esc((TRAPS.find(t=>t.id===cv.disg.trap)||TRAPS[0]).name)} 되돌리기"><button class="bx-go">끼우기</button></form>`
    :`<div class="bx-chips"><header>값 조각 — 골라서(또는 끌어서) 술식진의 기호 자리에</header>${chips}</div>`}`;
 }
 // 둥근 술식진: 가운데 식, 둘레에 기호 자리
@@ -578,7 +593,7 @@ function strike(n){if(B.tried.has(n)||B.elim.has(n))return;if(n===B.q.a)return h
 // 단위 위장된 조각을 끼울 때: 그 장벽 단위로 바꿔 적은 값이 진짜 값과 맞아야 끼워진다
 function convert(raw){const v=parseNum(raw),cv=B.convert,ch=cv&&B.chips[cv.ci];if(v==null||!ch){toast('숫자로 적어 주세요');return;}
  if(close(v,ch.v,2e-3)){const s=cv.s;ch.disg=null;B.convert=null;SFX.play('stamp');say('위장을 벗겼어요!','hit');return place(s,cv.ci);}
- B.convert=null;work();return hurt(.5,'단위 위장',`${fmt(v)}가 아니에요. ${fmt(ch.disg.v)} ${ch.disg.u}를 그 장벽의 단위로 다시 바꿔 봐요 — 접두어 하나에 1000배예요.`,true);}
+ const T=TRAPS.find(t=>t.id===ch.disg.trap)||TRAPS[0];B.convert=null;work();return hurt(.5,T.name,`${fmt(v)}가 아니에요. ${fmt(ch.disg.v)} ${ch.disg.u}${ch.disg.tag?' ('+ch.disg.tag+')':''}를 원래 값으로 되돌려요. ${T.hint}`,true);}
 // 경로 도우미: 남은 술식 장벽, 재료가 갖춰졌나, 약점(마지막 술식) 장벽
 function spellLeft(){return B.phases.map((p,i)=>i).filter(i=>B.phases[i].type==='spell'&&!B.broken.has(i));}
 function ready(i){return (B.phases[i].deps||[]).every(d=>B.broken.has(d));}
@@ -750,5 +765,5 @@ function keys(e){
  if(B.state==='call'&&/^[1-5]$/.test(e.key)){e.preventDefault();call(+e.key);return;}
  if(RPG.isCancel(e)&&B.state!=='busy'){e.preventDefault();back();}
 }
-return {start,info,title,front,missing,build,glyph,_b:()=>B,_w:()=>W,_redraw:()=>{if(W&&B)draw();}};
+return {start,info,title,front,missing,build,glyph,_b:()=>B,_w:()=>W,_traps:TRAPS,_trapsFor:c=>trapsFor(c),_redraw:()=>{if(W&&B)draw();}};
 })();

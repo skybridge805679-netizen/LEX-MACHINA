@@ -121,6 +121,29 @@ const S = {
       await p.evaluate(() => document.querySelector('[data-cmd=flee]')?.click()); await wait(600);
     }
   },
+  // 함정 술식 종류: 위장마다 그 위장을 걸 수 있는 보스를 찾아 예고를 강제로 걸고, 조각이 바뀌는지 · 되돌린 값(원래 값)으로 끼워지는지
+  async traps(p, shot) {
+    const ids = await p.evaluate(() => Battle._traps.map(t => t.id)), found = {};
+    for (const id of ids) {
+      const k = await p.evaluate(async id => { RPG.training();
+        for (const k of Object.keys(BOSSES)) { if (BOSSES[k].test || !BOSSES[k].phases.some(x => x.card)) continue;
+          window._r = null; Battle.start(k, { arena: true }).then(r => window._r = r);
+          for (let i = 0; i < 40 && Battle._b()?.state !== 'cmd'; i++) await new Promise(r => setTimeout(r, 150));
+          const B = Battle._b(); if (B && B.chips.some(c => Battle._trapsFor(c).some(t => t.id === id))) return k;
+          document.querySelector('[data-cmd=flee]')?.click(); for (let i = 0; i < 40 && window._r == null; i++) await new Promise(r => setTimeout(r, 100)); }
+        return null; }, id);
+      if (!k) { found[id] = '없음'; continue; }
+      const res = await p.evaluate(async id => { const W = Battle._w(), f = W.foes[0], T = Battle._traps.find(t => t.id === id);
+        for (let i = 0; i < 8; i++) { f.intent = { k: 'disg', trap: id, name: '함정 술식: ' + T.name, icon: '☠' }; await new Promise(r => setTimeout(r, 300));
+          const b = document.querySelector('[data-cmd=guard]'); if (b && !b.disabled) b.click(); await new Promise(r => setTimeout(r, 1500));
+          const c = f.pb.chips.find(c => c.disg?.trap === id); if (c) return Math.abs(c.disg.v - c.v) > Math.abs(c.v) * 1e-3 ? 'ok' : 'same-value'; }
+        return 'never'; }, id);
+      if (res !== 'ok') throw new Error(id + ' ' + k + ' ' + res);
+      found[id] = k; 
+      await p.evaluate(async () => { for (let i = 0; i < 40 && Battle._b()?.state !== 'cmd'; i++) await new Promise(r => setTimeout(r, 150)); document.querySelector('[data-cmd=flee]')?.click(); for (let i = 0; i < 40 && window._r == null; i++) await new Promise(r => setTimeout(r, 100)); });
+    }
+    console.log('   traps', JSON.stringify(found));
+  },
   // 진명 틀(개념형 잡몹): 풀에서 3마리 — 일부러 거짓 이름을 한 번 부른 뒤 끝까지
   async truename(p, shot) {
     const ks = await p.evaluate(() => { RPG.training(); window._r = null; const ks = Encounter.pick({ concepts: ['heat-treat', 'hyd-valve', 'casting'], n: [3, 3] }); ks[0] = '연습-' + QS.find(q => q.gen === 'name' && q.unit === 'heat-treat').n; ks[1] = '연습-' + QS.find(q => q.gen === 'pair' && q.unit === 'hyd-valve').n; Battle.start(ks[0], { arena: true, group: ks.slice(1), random: true }).then(r => window._r = r); return ks; });
@@ -132,7 +155,7 @@ const S = {
       await wait(1500); await shot('miss'); }
     else if (t === 'ox') { await p.evaluate(() => document.querySelector('[data-cmd=judge]').click()); await wait(300); await shot('judge'); await p.evaluate(() => document.querySelector('#bxWork [data-back]').click()); }
     for (let n = 0; n < 30 && await p.evaluate(() => !!Battle._w() && Battle._b().state !== 'done'); n++) { if (await p.evaluate(() => Battle._b().state === 'cmd' && !!document.querySelector('[data-cmd=allout]'))) { await p.evaluate(() => document.querySelector('[data-cmd=allout]').click()); await wait(2600); continue; } await winStep(p); }
-    await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('진명 무리를 못 이김');
+    await winBattle(p).catch(e => {}); const r = await p.evaluate(() => [window._r, Battle._w()?.allies.map(a => a.hp).join('/'), Battle._w()?.foes.filter(f => !f.dead).length].join(' ')); if (!r.startsWith('win')) throw new Error('진명 무리를 못 이김 ' + r);
   },
   // 전술 덱: 손패 5·집중 3, 카드 쓰기(차례 안 끝남), 승리 보상 셋 중 하나 → 덱에
   async tactics(p, shot) {
