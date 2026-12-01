@@ -24,6 +24,9 @@ function build(k,opts={}){
  if(b){const env={...(b.test||{})};
   for(const p of b.phases){
    if(p.type==='ox'){ph.push({type:'ox',text:p.text,truth:p.truth,note:p.note});continue;}
+   // 값 장벽(카드 없는 계산 단계 — 0부 산수·식 다루기 개념의 보스): expr을 in 값·앞 장벽 결과로 계산해, 값과 단위로 직접 친다
+   if(!p.card&&p.expr!=null){const kn={};for(const [s2,v] of Object.entries(p.in||{}))kn[s2]=typeof v==='number'?(vary?jiggle(v,memo,q.q):v):Spell.evaluate(Spell.parse(String(v)),env);
+    let val;try{val=Spell.evaluate(Spell.parse(String(p.expr)),{...env,...kn});}catch(e){val=NaN;}env[p.as]=val;ph.push({type:'input',say:p.say,val,unit:p.unit||'',units:unitChoices(p.unit||''),as:p.as,step:true});continue;}
    const c=cardBy(p.card);const known={},src={};
    for(const [s,v] of Object.entries(p.in||{})){known[s]=typeof v==='number'?(vary?jiggle(v,memo,q.q):v):Spell.evaluate(Spell.parse(String(v)),env);src[s]=typeof v==='number'?'given':'calc';}
    const target=p.solve||c.lhs;let val;
@@ -36,7 +39,7 @@ function build(k,opts={}){
   const fu=String(q.ch[q.a-1]||'').match(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*(.*)$/);
   const ans={val:fv,unit:b.test?'':(fu?fu[2].trim():''),expr:b.final?.value};
   // 변주에선 보기 숫자가 맞지 않으므로 마지막 일격 = 답 값 입력
-  if(vary&&ph.some(x=>x.type==='spell')&&isFinite(fv))ph.push({type:'input',final:true,val:fv,unit:ans.unit,units:unitChoices(ans.unit),ans,vtext:rewrite(q.q,memo)});
+  if(vary&&ph.some(x=>x.type==='spell'||x.step)&&isFinite(fv))ph.push({type:'input',final:true,val:fv,unit:ans.unit,units:unitChoices(ans.unit),ans,vtext:rewrite(q.q,memo)});
   else ph.push({type:'choice',final:true,test:b.test,ans});
  }else if(q.r==='연습'&&q.gen&&window.TN_GEN){ph.push(...window.TN_GEN(q));   // 진명 틀(개념형 잡몹): 만날 때마다 진명 카드에서 새로 뽑는다(data/drills-t.js)
 }else if(q.r==='연습'&&q.calc){   // 원문은 q.def(기본 숫자), 변주는 q.vary 범위에서(바뀌지 않는 숫자는 def 그대로)

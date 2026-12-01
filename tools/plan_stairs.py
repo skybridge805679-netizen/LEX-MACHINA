@@ -25,6 +25,29 @@ RESERVED_ROUND = None   # 예약 없음(2026.11.30)
 RESERVED_SETS = set()
 # 5단 분해 기출을 손으로 정한 개념(카드로 쪼갤 수 없는 문항 대신): 개념 → 문항 키
 SPLIT_OVERRIDE = {
+    # 0부: 자기 기출이 없어 1부 기출에서 그 기술 단계를 떼어 낸 연습 문제가 5단 보스(data/drills-t.js 끝, data/bosses.js)
+    'arith': '연습-470',
+    'unit-si': '연습-471',
+    'pow10': '연습-472',
+    'algebra-move': '연습-473',
+    'fraction': '연습-474',
+    'power-root': '연습-475',
+    'proportion': '연습-476',
+    'log-exp': '연습-477',
+    'circle': '연습-478',
+    'volume': '연습-479',
+    'trig': '연습-480',
+    'angle-rad': '연습-481',
+    'mass-weight': '연습-482',
+    'force-resolve': '연습-483',
+    'friction': '연습-484',
+    'work-energy': '연습-485',
+    'pressure': '연습-486',
+    'speed-accel': '연습-487',
+    'newton-law': '연습-488',
+    'graph-slope': '연습-489',
+    'graph-area': '연습-490',
+    'calculator': '연습-491',
     'strain-energy': '2025-2-16',   # 2024-1-14(원추 자중 에너지)는 적분이 필요해 카드로 쪼갤 수 없다
     'work-heat': '2026-1-39',       # 2026-1-23(비선형 스프링 일)은 적분이 필요하다
 }
@@ -92,7 +115,7 @@ def main():
         eng = [k for k in ks if k[0] != 'P']; pub = [k for k in ks if k[0] == 'P']
         used = set()
         split = None
-        if c['id'] in lock and lock[c['id']] in ks: split = lock[c['id']]
+        if c['id'] in lock and (lock[c['id']] in ks or lock[c['id']].startswith('연습-')): split = lock[c['id']]   # 0부 보스는 연습 문제(1부 기출 쪼개기)
         if split: pass
         elif c['kind'] == 'concept':
             cand = [k for k in pub if diff.get(k, (0, '', False))[2]] or pub or eng
@@ -142,10 +165,10 @@ def main():
             if pl['review']: L.append(f"- 복습: {' · '.join(f'{k}→{a}' for k, a in pl['review'])}")
             if pl['spare']: L.append(f"- 남은 풀 {len(pl['spare'])}")
             L.append('')
-            tot['split'] += bool(pl['split']); tot['real'] += len(pl['real']); tot['review'] += len(pl['review']); tot['spare'] += len(pl['spare'])
-    L[6:6] = [f"- 배정: 5단 분해 {tot['split']} · 6단 실전 {tot['real']} · 복습 {tot['review']} · 남은 풀 {tot['spare']} (합 {sum(tot.values())} = 1,210 − 결함 제외 {len(ex)}: {' '.join(sorted(ex))})", '']
+            tot['split'] += bool(pl['split']) and not pl['split'].startswith('연습-'); tot['split0'] = tot.get('split0', 0) + bool(pl['split'] and pl['split'].startswith('연습-')); tot['real'] += len(pl['real']); tot['review'] += len(pl['review']); tot['spare'] += len(pl['spare'])
+    L[6:6] = [f"- 배정: 5단 분해 {tot['split']} · 6단 실전 {tot['real']} · 복습 {tot['review']} · 남은 풀 {tot['spare']} · 0부 연습 보스 {tot.get('split0', 0)} (합 {sum(v for k, v in tot.items() if k != 'split0')} = 1,210 − 결함 제외 {len(ex)}: {' '.join(sorted(ex))})", '']
     open(os.path.join(ROOT, 'docs', '계단표.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
-    print(dict(tot), '합', sum(tot.values()))
+    print(dict(tot), '합', sum(v for k, v in tot.items() if k != 'split0'))
 
 
 if __name__ == '__main__':

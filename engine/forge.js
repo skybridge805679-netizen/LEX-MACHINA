@@ -57,7 +57,10 @@ function substituted(r){
 
 // ── 레시피 목록(보스 데이터에서) — 개념(보스의 종족)별
 let RECIPES=null;
-function bossPhases(b){const ph=[],env={...(b.test||{})};for(const p of b.phases||[]){if(p.type==='ox'||!p.card)continue;const c=cardBy(p.card);if(!c)continue;const links={},known={};
+function bossPhases(b){const ph=[],env={...(b.test||{})};for(const p of b.phases||[]){
+  // 값 장벽(카드 없는 계산 단계)은 사슬에 넣지 않고 값만 흘려보낸다 — 뒤 카드에겐 주어진 값
+  if(!p.card&&p.expr!=null){try{const kn={};for(const [s,v] of Object.entries(p.in||{}))kn[s]=typeof v==='number'?v:Spell.evaluate(Spell.parse(v),env);env[p.as]=Spell.evaluate(Spell.parse(String(p.expr)),{...env,...kn});}catch(e){}continue;}
+  if(p.type==='ox'||!p.card)continue;const c=cardBy(p.card);if(!c)continue;const links={},known={};
   for(const [s,v] of Object.entries(p.in||{})){if(typeof v==='string'&&/^[A-Za-z_]\w*$/.test(v)){const j=ph.findIndex(x=>x.as===v);if(j>=0)links[s]=j;}
    try{known[s]=typeof v==='number'?v:Spell.evaluate(Spell.parse(v),env);}catch(e){}}
   const target=p.solve||c.lhs;let val;try{val=p.solve?Spell.solve(c,target,known):Spell.evaluate(Spell.parse(c.rhs),known);}catch(e){val=NaN;}env[p.as]=val;

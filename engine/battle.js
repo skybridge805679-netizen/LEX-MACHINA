@@ -22,7 +22,7 @@ const symCheck=(expr,truth)=>Judge.symCheck(B.k,expr,truth,symVars());
 const TIER={mob:'잡몹',boss:'보스',named:'네임드'};
 // ── 몬스터 정보(필드 이름표·도감에도 쓴다)
 function tier(k){return bossOf(k)?'boss':QBY[k]?.r==='연습'?'mob':'named';}
-function info(k){const q=QBY[k],c=CON()[conceptOf(k)];return {lv:RPG.level(k),tier:tier(k),concept:c?.id||'',cname:c?.name||q?.t||k,subj:c?.subj||q?.subj||'기초',elem:Elements.of(c?.id),form:bossOf(k)?.test?'symbol':(c?.kind==='concept'||q?.kind==='concept'||tier(k)==='boss'&&!bossOf(k)?.phases?.some(p=>p.card))?'truename':'spell',locked:missing(k).length>0};}
+function info(k){const q=QBY[k],c=CON()[conceptOf(k)];return {lv:RPG.level(k),tier:tier(k),concept:c?.id||'',cname:c?.name||q?.t||k,subj:c?.subj||q?.subj||'기초',elem:Elements.of(c?.id),form:bossOf(k)?.test?'symbol':bossOf(k)?.phases?.some(p=>p.card||p.expr!=null)?'spell':(c?.kind==='concept'||q?.kind==='concept'||tier(k)==='boss'&&!bossOf(k)?.phases?.some(p=>p.card||p.expr!=null))?'truename':'spell',locked:missing(k).length>0};}
 function title(k){const i=info(k);return `${i.cname} ${TIER[i.tier]}`;}
 function missing(k){const b=bossOf(k);if(!b||!RPG.state())return [];return [...new Set((b.phases||[]).filter(p=>p.card).map(p=>p.card))].filter(id=>!RPG.hasCard(id));}
 function labels(c){return Object.fromEntries(Object.entries(c?.sym||{}).map(([k,v])=>[k,v.label]));}
@@ -87,7 +87,8 @@ function start(k,opts={}){return new Promise(done=>{
 function opening(){const t=B.info.tier,a=W.allies[0];
  if(B.info.locked)return `술식 장벽이 너무 단단해요. 마도서에 장벽을 깰 카드가 없어요 (${missing(B.k).map(id=>cardBy(id)?.name||id).join(', ')}). 그 개념을 배운 뒤에 다시 와요.`;
  if(W.foes.length>1)return `${W.foes.length}마리 무리예요! 같은 속성 율령으로 첫 시도에 맞히면 WEAK — 쓰러뜨리고 한 번 더. 전부 쓰러뜨리면 총공격이에요.`;
- if(t==='boss'){const n=B.phases.filter(x=>x.type==='spell'||x.type==='ox').length,sp=B.phases.some(x=>x.type==='spell');
+ if(t==='boss'){const n=B.phases.filter(x=>x.type==='spell'||x.type==='ox'||x.step).length,sp=B.phases.some(x=>x.type==='spell'),st=B.phases.filter(x=>x.step).length;
+  if(!sp&&st)return `보스 「${B.info.cname}」! 값 장벽 ${st}겹 — 단계마다 계산기로 값을 구해 【공격】으로 깨요. 결정타(답)가 들어가야 쓰러져요.`;
   if(!sp)return `보스 「${B.info.cname}」! 진위 장벽 ${n}겹 — 진술을 하나씩 판별해요.`;
   if(isSym())return `문자로 된 보스예요(답이 식). 숫자 대신 기호식으로 영창해요. 장벽 ${n}겹.`;
   return `보스 「${B.info.cname}」! 술식 장벽 ${n}겹. 장벽마다 속성이 있어요 — 같은 속성 율령으로 첫 시도에 깨면 WEAK, 흔들림 게이지가 깎여요. 결정타(답)가 들어가야 쓰러져요.`;}
@@ -205,7 +206,7 @@ function draw(){
 // 내 차례에 무대 아래 가운데: 지금 깰 수 있는 장벽(룬 띠)
 function next(){const el=$('#bxNext');if(!el)return;const ph=B.phases[B.i];
  if(B.state!=='cmd'||!ph||B.info.locked){el.innerHTML='';return;}
- const f=W.foes[W.target],ws=ph.type==='spell'?spellLeft().filter(ready).map(i=>[B.phases[i].say,phaseElem(f,B.phases[i])]):[[ph.type==='name'?(ph.ask==='pair'?'짝 장벽 — 이름과 설명':'진명 장벽 — 참 이름'):ph.type==='ox'?'진위 장벽 — 몬스터의 진술':ph.type==='free'?'자유 영창 — 공식을 골라 답까지':ph.type==='choice'?(ph.final?'마지막 일격 — 약점':'약점 찌르기'):(ph.final?'결정타 — 답 값':'몸통 — 값과 단위'),f.info.elem]];
+ const f=W.foes[W.target],ws=ph.type==='spell'?spellLeft().filter(ready).map(i=>[B.phases[i].say,phaseElem(f,B.phases[i])]):[[ph.type==='name'?(ph.ask==='pair'?'짝 장벽 — 이름과 설명':'진명 장벽 — 참 이름'):ph.type==='ox'?'진위 장벽 — 몬스터의 진술':ph.type==='free'?'자유 영창 — 공식을 골라 답까지':ph.type==='choice'?(ph.final?'마지막 일격 — 약점':'약점 찌르기'):(ph.final?'결정타 — 답 값':ph.say||'몸통 — 값과 단위'),f.info.elem]];
  el.innerHTML=`<small>${ph.type==='spell'?'깰 수 있는 장벽':'지금 노릴 곳'}</small>${ws.map(([w,e])=>`<span style="${Elements.vars(e)}"><i>${knownElem(f)||ph.type==='spell'?Elements.get(e).hanja:'?'}</i>${esc(w)}</span>`).join('')}`;}
 function logDraw(){const el=$('#bxLog');if(!el)return;el.innerHTML=W.log.slice(-4).map((l,i,a)=>`<p class="${l.c||''}" style="opacity:${.45+.55*(i+1)/a.length}">${esc(l.t)}</p>`).join('');}
 // ── 명령 창: 지금 아군이 겨눈 적의 페이즈에 맞는 풀이 + 파티 행동
@@ -234,7 +235,7 @@ function work(){const el=$('#bxWork');if(!el)return;const ph=B.phases[B.i];
  if(B.state==='done')return;
  if(!ph||['cmd','busy','intro','hand'].includes(B.state)){el.innerHTML='';el.className='bx-pop';return;}
  const box=(cls,title,body,back='← 명령으로')=>{el.className='bx-pop show '+cls;el.innerHTML=`<div class="bx-pop-in"><header><b>${title}</b><span>PHASE ${Math.min(B.i+1,B.phases.length)} / ${B.phases.length}</span><button class="bx-back" data-back>${back} <kbd>Esc</kbd></button></header>${body}</div>`;};
- if(B.state==='attack')box('p-attack','⚔ 공격 — 값과 단위',`<p class="bx-hint">계산기로 구한 값을 넣고, 단위를 골라 쳐요.</p><form class="bx-in big" data-in><input inputmode="decimal" autocomplete="off" placeholder="값" aria-label="값"><div class="bx-units">${(ph.units.length?ph.units:['—']).map(u=>`<button type="button" data-u="${esc(u)}" class="${B.unit===u?'on':''}">${esc(u)}</button>`).join('')}</div><button class="bx-go">⚔ 공격</button></form>`);
+ if(B.state==='attack')box('p-attack','⚔ 공격 — 값과 단위',`${ph.say?`<blockquote class="bx-chant">${esc(ph.say)}</blockquote>`:''}<p class="bx-hint">계산기로 구한 값을 넣고, 단위를 골라 쳐요.</p><form class="bx-in big" data-in><input inputmode="decimal" autocomplete="off" placeholder="값" aria-label="값"><div class="bx-units">${(ph.units.length?ph.units:['—']).map(u=>`<button type="button" data-u="${esc(u)}" class="${B.unit===u?'on':''}">${esc(u)}</button>`).join('')}</div><button class="bx-go">⚔ 공격</button></form>`);
  else if((B.state==='circle'||B.state==='charge')&&B.spec?.free){el.className='bx-pop show p-circle';el.innerHTML=freeHtml(B.spec);}
  else if(B.state==='circle'||B.state==='charge'){el.className='bx-pop show p-circle';el.innerHTML=circleHtml(B.spec);}
  else if(B.state==='write')box('p-write','✍ 자작 영창',writeHtml(),B.wt==null?'← 명령으로':'← 장벽 다시 고르기');

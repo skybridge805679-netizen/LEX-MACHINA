@@ -104,9 +104,9 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
   for (const [k, c] of Object.entries(W_.QMAP || {})) if (!CID.has(c)) E('data/qmap.js', `${k} → 없는 개념 ${c}`);
   const used = new Map();
   for (const [c, p] of Object.entries((W_.PLAN || {}).concepts || {})) { if (!CID.has(c)) E('data/plan.js', `없는 개념 ${c}`);
-    for (const k of [p.split, ...(p.real || []), ...(p.review || []).map(x => x[0]), ...(p.spare || [])].filter(Boolean)) { if (used.has(k)) E('data/plan.js', `${k}가 ${used.get(k)}와 ${c}에 두 번 배정`); used.set(k, c); if (W_.QMAP && W_.QMAP[k] !== c) E('data/plan.js', `${k}의 개념이 qmap(${W_.QMAP[k]})과 다르다(${c})`); } }
+    for (const k of [p.split, ...(p.real || []), ...(p.review || []).map(x => x[0]), ...(p.spare || [])].filter(Boolean)) { if (used.has(k)) E('data/plan.js', `${k}가 ${used.get(k)}와 ${c}에 두 번 배정`); used.set(k, c); if (W_.QMAP && (k.startsWith('연습-') ? QS.find(q => `${q.r}-${q.n}` === k)?.unit : W_.QMAP[k]) !== c) E('data/plan.js', `${k}의 개념이 qmap(${W_.QMAP[k]})과 다르다(${c})`); } }
   for (const k of (W_.PLAN || {}).excluded || []) if (used.has(k)) E('data/plan.js', `결함으로 뺀 ${k}가 배정됐다`);
-  if (W_.PLAN && (W_.QMAP && Object.keys(W_.QMAP).length) && used.size + ((W_.PLAN || {}).excluded || []).length !== Object.keys(W_.QMAP).length) W('data/plan.js', `배정 ${used.size} + 결함 제외 ≠ 문항 ${Object.keys(W_.QMAP).length} → python3 tools/plan_stairs.py`);
+  if (W_.PLAN && (W_.QMAP && Object.keys(W_.QMAP).length) && [...used.keys()].filter(k => !k.startsWith('연습-')).length + ((W_.PLAN || {}).excluded || []).length !== Object.keys(W_.QMAP).length) W('data/plan.js', `배정 ${used.size} + 결함 제외 ≠ 문항 ${Object.keys(W_.QMAP).length} → python3 tools/plan_stairs.py`);
   // 영창 카드(docs/배틀-설계.md §4-0): id 중복, 개념, 기호 정의, 차원 공명, 변형·미끼 대상, 진명 룬
   { const SP = require(rel('spell.js')), CARDS = W_.CARDS || [], cid = new Set();
     for (const c of CARDS) {
@@ -147,6 +147,8 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
       const env = { ...(b.test || {}) };
       try {
         for (const [i, ph] of b.phases.entries()) {
+          if (!ph.card && ph.expr != null) { const kn = {}; for (const [sym, ex] of Object.entries(ph.in || {})) kn[sym] = SP.evaluate(SP.parse(String(ex)), env);   // 값 장벽
+            const v = SP.evaluate(SP.parse(String(ph.expr)), { ...env, ...kn }); if (!isFinite(v)) E(at, `페이즈 ${i + 1}: 값 장벽 식이 계산되지 않는다`); if (!ph.as) E(at, `페이즈 ${i + 1}: as가 없다`); env[ph.as] = v; continue; }
           const card = CK[ph.card]; if (!card) { E(at, `페이즈 ${i + 1}: 없는 카드 ${ph.card}`); break; }
           if (card.concept && byId[card.concept] && !le(byId[card.concept].part, part)) E(at, `페이즈 ${i + 1}: 카드 ${ph.card}(${byId[card.concept].part})를 아직 못 얻은 마디(${part})`);
           const target = ph.solve || card.lhs, need = new Set([...SP.vars(card.lhs), ...SP.vars(card.rhs)]); need.delete(target);

@@ -8,6 +8,111 @@
 //  보기 쪼개기 보스(손으로): {concept, ask:'true'|'false'|'count', phases:[{type:'ox', text, truth, note}], final:{type:'choice', answer}}
 window.BOSSES = {
 // ═══ 0부 ═══
+// ── 0부 5단 보스(1부 기출에서 그 기술이 쓰이는 단계를 떼어 낸 연습 문제, data/drills-t.js 끝). 카드가 없는 산수·식 다루기 개념은 값 장벽(expr)으로
+//  값 장벽: {say, expr, in?, as, unit} — expr을 in 값과 앞 장벽 결과(as)로 계산, 플레이어는 값과 단위로 직접 친다(재영창 땐 in 숫자가 흔들린다)
+'연습-470': { concept: 'arith', phases: [
+  { say: '지름이 늘어난 비율', expr: 'a/b', in: { a: 0.0006, b: 20 }, as: 'r1', unit: '' },
+  { say: '길이가 줄어든 비율', expr: 'c/L', in: { c: 0.0057, L: 40 }, as: 'r2', unit: '' },
+  { say: '두 비율의 비', expr: 'r1/r2', as: 'nu', unit: '' }],
+  final: { value: 'nu', answer: 2 } },
+'연습-471': { concept: 'unit-si', phases: [
+  { say: 'kN을 N으로', card: 'cv-kilo', in: { xk: 8 }, as: 'F', unit: 'N' },
+  { say: 'N ÷ mm² = MPa', card: 'cv-mpa', in: { F: 'F', A: 78.54 }, as: 'sig', unit: 'MPa' }],
+  final: { value: 'sig', answer: 2 } },
+'연습-472': { concept: 'pow10', phases: [
+  { say: '넓이를 m²로(mm² = 10⁻⁶ m²)', expr: 'Amm/10^6', in: { Amm: 78.54 }, as: 'A', unit: 'm²' },
+  { say: '세로탄성계수를 Pa로(G = 10⁹)', expr: 'EG*10^9', in: { EG: 210 }, as: 'E', unit: 'Pa' },
+  { say: '늘어난 길이 δ = PL/(AE)', expr: 'P*L/(A*E)', in: { P: 8000, L: 15 }, as: 'dl', unit: 'm' }],
+  final: { value: 'dl', answer: 2, expect: '0.007276' } },
+'연습-473': { concept: 'algebra-move', phases: [
+  { say: '양변에 2t를 곱하고 σ로 나눈 2t', expr: 'p*D/sg', in: { p: 1, D: 2000, sg: 100 }, as: 't2', unit: 'mm' },
+  { say: '두께 t', expr: 't2/2', as: 't', unit: 'mm' }],
+  final: { value: 't', answer: 2 } },
+'연습-474': { concept: 'fraction', phases: [
+  { say: '1/k = 1/k₁ + 1/k₂', expr: '1/k1+1/k2', in: { k1: 200, k2: 300 }, as: 'inv', unit: '' },
+  { say: '뒤집어 k', expr: '1/inv', as: 'k', unit: 'N/m' }],
+  final: { value: 'k', answer: 1 } },
+'연습-475': { concept: 'power-root', phases: [
+  { say: 'm/k(k는 N/m로)', expr: 'm/k', in: { m: 20, k: 2000 }, as: 'q', unit: '' },
+  { say: '√(m/k)', expr: 'sqrt(q)', as: 'rt', unit: '' },
+  { say: '× 2π', expr: '2*pi*rt', as: 'T', unit: 's' }],
+  final: { value: 'T', answer: 2 } },
+'연습-476': { concept: 'proportion', phases: [
+  { say: 'd³은 몇 배', expr: 'k^3', in: { k: 2 }, as: 'c', unit: '' },
+  { say: 'τ는 d³에 반비례', expr: '1/c', as: 'r', unit: '' }],
+  final: { value: 'r', answer: 3 } },
+'연습-477': { concept: 'log-exp', phases: [
+  { say: '부피 비 V₂/V₁', expr: 'V2/V1', in: { V2: 1.0, V1: 0.5 }, as: 'rv', unit: '' },
+  { say: 'ln(V₂/V₁)', expr: 'ln(rv)', as: 'l', unit: '' },
+  { say: 'W = P₁V₁ ln(V₂/V₁)', expr: 'P1*V1*l', in: { P1: 100, V1: 0.5 }, as: 'W', unit: 'kJ' }],
+  final: { value: 'W', answer: 2 } },
+'연습-478': { concept: 'circle', phases: [
+  { say: '속이 빈 원의 넓이', card: 'sp-annulus', in: { d2: 500, d1: 400 }, as: 'A', unit: 'mm²' },
+  { say: 'kN을 N으로', card: 'cv-kilo', in: { xk: 500 }, as: 'F', unit: 'N' },
+  { say: '압축응력', card: 'cv-mpa', in: { F: 'F', A: 'A' }, as: 'sig', unit: 'MPa' }],
+  final: { value: 'sig', answer: 2 } },
+'연습-479': { concept: 'volume', phases: [
+  { say: '원기둥 부피', card: 'sp-cylvol', in: { d: 0.2, h: 0.4 }, as: 'V', unit: 'm³' },
+  { say: '질량 = 밀도 × 부피', expr: 'rho*V', in: { rho: 2400 }, as: 'm', unit: 'kg' }],
+  final: { value: 'm', answer: 2 } },
+'연습-480': { concept: 'trig', phases: [
+  { say: '오르는 높이', card: 'sp-sin', in: { c: 10, th: 'pi/6' }, as: 'y', unit: 'm' },
+  { say: '수평으로 간 거리', card: 'sp-cos', in: { c: 10, th: 'pi/6' }, as: 'x', unit: 'm' },
+  { say: '높이 ÷ 수평', expr: 'y/x', as: 'g', unit: '' }],
+  final: { value: 'g', answer: 2 } },
+'연습-481': { concept: 'angle-rad', phases: [
+  { say: '각속도 ω = v/r', card: 'sp-tanv', solve: 'w', in: { v: 4, r: 0.5 }, as: 'w', unit: 'rad/s' },
+  { say: 'rpm으로', expr: 'w*60/(2*pi)', as: 'N', unit: 'rpm' }],
+  final: { value: 'N', answer: 2 } },
+'연습-482': { concept: 'mass-weight', phases: [
+  { say: 't를 kg으로', expr: 'mt*1000', in: { mt: 1 }, as: 'm', unit: 'kg' },
+  { say: '무게 W = mg', card: 'sp-weight', in: { m: 'm', g: 9.8 }, as: 'W', unit: 'N' },
+  { say: 'kN으로', expr: 'W/1000', as: 'Wk', unit: 'kN' }],
+  final: { value: 'Wk', answer: 2 } },
+'연습-483': { concept: 'force-resolve', phases: [
+  { say: '비스듬한 힘의 수평 성분', card: 'sp-fx', in: { F: 200, th: 'pi/3' }, as: 'Fx', unit: 'N' },
+  { say: '비스듬한 힘의 수직 성분', card: 'sp-fy', in: { F: 200, th: 'pi/3' }, as: 'Fy', unit: 'N' },
+  { say: '수평 성분의 합', expr: 'F1+Fx', in: { F1: 300 }, as: 'Rx', unit: 'N' },
+  { say: '합력', card: 'sp-resultant', in: { Fx: 'Rx', Fy: 'Fy' }, as: 'R', unit: 'N' }],
+  final: { value: 'R', answer: 3 } },
+'연습-484': { concept: 'friction', phases: [
+  { say: '바닥이 받치는 힘(= 무게)', card: 'sp-weight', in: { m: 20, g: 9.8 }, as: 'Nn', unit: 'N' },
+  { say: '마찰력', card: 'sp-friction', in: { mu: 0.3, Nn: 'Nn' }, as: 'Ff', unit: 'N' }],
+  final: { value: 'Ff', answer: 2 } },
+'연습-485': { concept: 'work-energy', phases: [
+  { say: '떨어지기 전 위치에너지', card: 'sp-pe', in: { m: 1000, g: 9.8, h: 1.2 }, as: 'Ep', unit: 'J' },
+  { say: '그 에너지가 모두 운동에너지로 — 속도', card: 'sp-ke', solve: 'v', in: { Ek: 'Ep', m: 1000 }, as: 'v', unit: 'm/s' }],
+  final: { value: 'v', answer: 2 } },
+'연습-486': { concept: 'pressure', phases: [
+  { say: '피스톤 넓이', card: 'sp-circle', in: { d: 50 }, as: 'Amm', unit: 'mm²' },
+  { say: 'm²로', expr: 'Amm/10^6', as: 'A', unit: 'm²' },
+  { say: '압력', card: 'sp-pressure', in: { F: 2000, A: 'A' }, as: 'p', unit: 'Pa' },
+  { say: 'kPa로', expr: 'p/1000', as: 'pk', unit: 'kPa' }],
+  final: { value: 'pk', answer: 2 } },
+'연습-487': { concept: 'speed-accel', phases: [
+  { say: '5초 뒤 속도', card: 'sp-v-at', in: { v0: 0, a: 2, t: 5 }, as: 'v', unit: 'm/s' },
+  { say: '5초 동안 간 거리', card: 'sp-s-at', in: { v0: 0, a: 2, t: 5 }, as: 's', unit: 'm' }],
+  final: { value: 's', answer: 2 } },
+'연습-488': { concept: 'newton-law', phases: [
+  { say: '알짜힘(끄는 힘 − 마찰)', expr: 'F-f', in: { F: 200, f: 40 }, as: 'Fn', unit: 'N' },
+  { say: '가속도', card: 'sp-fma', solve: 'a', in: { F: 'Fn', m: 50 }, as: 'a', unit: 'm/s²' },
+  { say: '4초 뒤 속도', card: 'sp-v-at', in: { v0: 0, a: 'a', t: 4 }, as: 'v', unit: 'm/s' }],
+  final: { value: 'v', answer: 2 } },
+'연습-489': { concept: 'graph-slope', phases: [
+  { say: '세로 변화 Δv', expr: 'v2-v1', in: { v2: 16, v1: 4 }, as: 'dv', unit: 'm/s' },
+  { say: '가로 변화 Δt', expr: 't2-t1', in: { t2: 6, t1: 2 }, as: 'dt', unit: 's' },
+  { say: '기울기 = 가속도', expr: 'dv/dt', as: 'a', unit: 'm/s²' }],
+  final: { value: 'a', answer: 2 } },
+'연습-490': { concept: 'graph-area', phases: [
+  { say: '처음 4초 — 삼각형 넓이', expr: 't1*v/2', in: { t1: 4, v: 8 }, as: 's1', unit: 'm' },
+  { say: '나머지 6초 — 직사각형 넓이', expr: 't2*v', in: { t2: 6, v: 8 }, as: 's2', unit: 'm' },
+  { say: '모두 더한 거리', expr: 's1+s2', as: 's', unit: 'm' }],
+  final: { value: 's', answer: 2 } },
+'연습-491': { concept: 'calculator', phases: [
+  { say: '각진동수 ω', card: 'sp-omega', in: { N: 480 }, as: 'w', unit: 'rad/s' },
+  { say: '진폭 A = a/ω²(a는 m/s²)', expr: 'acc/w^2', in: { acc: 6.8 }, as: 'Am', unit: 'm' },
+  { say: 'mm로', expr: 'Am*1000', as: 'A', unit: 'mm' }],
+  final: { value: 'A', answer: 2 } },
 'P9-37': { concept: 'unit-prefix', ask: 'true', phases: [
   { type: 'ox', text: '10⁻¹⁵ − 나노', truth: false, note: '나노(n)는 10⁻⁹. 10⁻¹⁵는 펨토(f)' },
   { type: 'ox', text: '10²⁴ − 페타', truth: false, note: '페타(P)는 10¹⁵. 10²⁴는 요타(Y)' },

@@ -81,6 +81,20 @@ const S = {
     if (!txt.includes(t.why)) throw new Error('실수 설명이 안 나옴: ' + t.why);
     await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('못 이김');
   },
+  // 0부 보스(연습 문제 + 값 장벽): 값 장벽만으로 된 보스(산수)와 카드·값 장벽이 섞인 보스(힘의 분해)
+  async boss0(p, shot) {
+    // 재영창(숫자를 바꾼 변주): 값 장벽의 in 숫자가 흔들리고, 마지막은 답 값 입력, 본문 숫자도 새 값으로
+    const v = await p.evaluate(() => { const ph = Judge.build('연습-470', { vary: true }); return { types: ph.map(x => x.type).join(','), fin: ph.at(-1).val, vt: ph.at(-1).vtext, ok: ph.every(x => isFinite(x.val ?? 0)) }; });
+    if (v.types !== 'input,input,input,input' || !v.ok || !v.vt) throw new Error('값 장벽 재영창 ' + JSON.stringify(v));
+    for (const k of ['연습-470', '연습-483']) {
+      await p.evaluate(k => { RPG.training(); window._r = null; Battle.start(k, { arena: true }).then(r => window._r = r); }, k); await wait(1800);
+      for (let i = 0; i < 12 && !(await p.evaluate(() => Battle._b()?.state === 'cmd')); i++) await wait(500);
+      const t = await p.evaluate(() => Battle._b().phases.map(x => x.type).join(','));
+      if (k === '연습-470' && t !== 'input,input,input,choice') throw new Error('값 장벽 구성 ' + t);
+      if (k === '연습-470') { await p.evaluate(() => document.querySelector('[data-cmd=attack]').click()); await wait(300); await shot('step'); await p.evaluate(() => document.querySelector('#bxWork [data-back]').click()); await wait(200); }
+      await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error(k + '를 못 이김');
+    }
+  },
   // 진명 틀(개념형 잡몹): 풀에서 3마리 — 일부러 거짓 이름을 한 번 부른 뒤 끝까지
   async truename(p, shot) {
     const ks = await p.evaluate(() => { RPG.training(); window._r = null; const ks = Encounter.pick({ concepts: ['heat-treat', 'hyd-valve', 'casting'], n: [3, 3] }); ks[0] = '연습-' + QS.find(q => q.gen === 'name' && q.unit === 'heat-treat').n; ks[1] = '연습-' + QS.find(q => q.gen === 'pair' && q.unit === 'hyd-valve').n; Battle.start(ks[0], { arena: true, group: ks.slice(1), random: true }).then(r => window._r = r); return ks; });
