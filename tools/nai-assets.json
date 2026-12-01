@@ -10973,6 +10973,315 @@
           "y": 0.52
         }
       ]
+    },
+    {
+      "id": "cg_title_mech",
+      "size": "bg",
+      "seed": 161008233,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "orpheia",
+      "outfit": "default",
+      "prompt": "large breasts, 1girl, solo, composition on right side, subject on right third, dark empty navy blueprint space on left side for title logo, glowing cyan magitech holographic formula circles and golden brass clockwork gears floating around her, reaching one hand warmly toward viewer through a glowing smartphone glass frame, gentle enchanting smile, dramatic rim lighting, starry royal capital clocktower night sky in background, no text",
+      "negative": "text, title text, logo, watermark, letters, multiple girls, 2girls, centered composition"
+    },
+    {
+      "id": "bg_arcadia_canal",
+      "size": "bg",
+      "seed": 3002001,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "no humans, scenery, outdoors, morning mist, stone riverbank with large brass drainage sluice valve and wild grass, giant steampunk magitech brass airship with glowing blue mana crystals floating across bright blue sky with clouds, magnificent fantasy royal capital city on horizon with giant clocktowers, grand white cathedral spires, and fortress walls, vibrant anime background art",
+      "negative": "1girl, 1boy, people, modern cars, asphalt, telephone poles, text"
+    },
+    {
+      "id": "bg_arcadia_gate",
+      "size": "bg",
+      "seed": 3002002,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "no humans, scenery, outdoors, daytime, grand entrance gate of a massive magitech royal capital fortress wall, giant interlocking brass cogwheels and aqueduct pipes built into white stone archway, glowing blue mana inspection crystal pillar at checkpoint booth, cobblestone road, horse-drawn carriages in distance, grand cathedral spire visible beyond the wall",
+      "negative": "modern cars, traffic lights, neon signs, text"
+    },
+    {
+      "id": "bg_arcadia_guild",
+      "size": "bg",
+      "seed": 3002003,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "no humans, scenery, indoors, grand magitech royal engineering guild lobby, polished stone floor with brass inlays, copper steam pipes and pressure gauges along vaulted ceiling, wooden quest bulletin board with parchment notices, reception counter, octagonal glowing blue crystal pillar monument standing in hall, warm brass lamps",
+      "negative": "1girl, 1boy, modern computers, plastic chairs, fluorescent lights, text"
+    },
+    {
+      "id": "bg_arcadia_inn",
+      "size": "bg",
+      "seed": 3002004,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "no humans, scenery, warm sunset, cozy fantasy magitech lower-district boarding house courtyard and wooden entrance, warm glowing windows, wooden sign with lever motif, cobblestone alley, spacious sunlit glass greenhouse conservatory workshop attached to the backyard with glowing mana plants, inviting atmosphere",
+      "negative": "1girl, 1boy, modern cars, neon signs, text"
+    },
+    {
+      "id": "cg_ch00_pixie_tune",
+      "size": "bg",
+      "seed": 3002005,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "1girl, 1boy, close-up, outdoors by misty riverbank grass, nsfw, wardrobe malfunction, clothes burst, glowing purple mana crystal corset shattering into sparkling light shards as a young man's hand from edge of frame touches the brass valve on her chest, glowing cyan energy streaming out, sweet ecstasy",
+      "chars": [
+        {
+          "cast": "npixie",
+          "prompt": "loli, petite, skinny, flat chest, -3::mature female, huge breasts, large breasts, medium breasts, curvy, tall female::, 1girl, fairy, monster girl, pastel pink short bob hair, glowing magenta heart-shaped eyes, pointed ears, iridescent butterfly wings with cyan ruler markings, shattered purple crystal corset bursting apart, torn white petal miniskirt, exposed bare shoulders and pale thighs, sweat, full-face blush, open mouth panting in intense relief and pleasure, sitting slumped on grass",
+          "x": 0.52,
+          "y": 0.54
+        }
+      ],
+      "negative": "nude, explicit genitalia, penetration, multiple girls, 2girls, gore, blood, pain, crying in pain, text"
+    },
+    {
+      "id": "st_npixie_overcharge",
+      "size": "stand",
+      "transparent": true,
+      "seed": 3001001,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "npixie",
+      "outfit": "default",
+      "prompt": "flat chest, loli, floating slightly, full body, looking at viewer, overcharged red-violet mana heat aura, blushing feverish face, panting, hands clutching tight glowing crystal corset on chest, distressed cute expression",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, clone, duplicate, border, frame, panel, nude, nipples, pedestal, simple background"
+    },
+    {
+      "id": "st_npixie_tamed",
+      "size": "stand",
+      "transparent": true,
+      "seed": 3001001,
+      "init": "assets/st_npixie_overcharge.webp",
+      "strength": 0.56,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "npixie",
+      "prompt": "flat chest, loli, torn clothes, broken crystal corset fragments gone, white petal top slipping off one bare shoulder, torn miniskirt hem exposing pale thighs, heart-shaped eyes, deep happy blush, sweet melted smile, relaxed floating pose, full body, looking at viewer",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, clone, duplicate, border, frame, panel, nude, nipples, pedestal, simple background"
+    },
+    {
+      "id": "st_meiri_smile",
+      "size": "stand",
+      "transparent": true,
+      "seed": 3001002,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "meiri",
+      "outfit": "default",
+      "prompt": "small breasts, standing, full body, looking at viewer, smug confident grin, one hand on own hip, pointing golden vernier caliper wand",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, clone, duplicate, border, frame, panel, nude, nipples, pedestal, simple background"
+    },
+    {
+      "id": "st_meiri_angry",
+      "size": "stand",
+      "transparent": true,
+      "seed": 3001002,
+      "init": "assets/st_meiri_smile.webp",
+      "strength": 0.54,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "meiri",
+      "outfit": "default",
+      "prompt": "small breasts, standing, full body, looking at viewer, angry pout, furrowed brows, puffy cheeks, open mouth arguing, waving caliper wand",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, clone, duplicate, border, frame, panel, nude, nipples, pedestal, simple background"
+    },
+    {
+      "id": "st_meiri_surprised",
+      "size": "stand",
+      "transparent": true,
+      "seed": 3001002,
+      "init": "assets/st_meiri_smile.webp",
+      "strength": 0.54,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "meiri",
+      "outfit": "default",
+      "prompt": "small breasts, standing, full body, looking at viewer, surprised, wide eyes, open mouth, wings perked up",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, clone, duplicate, border, frame, panel, nude, nipples, pedestal, simple background"
+    },
+    {
+      "id": "st_leona_serious",
+      "size": "stand",
+      "transparent": true,
+      "seed": 3001003,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "leona",
+      "outfit": "default",
+      "prompt": "large breasts, standing, full body, looking at viewer, cold stern expression, one hand resting on sword pommel, proud posture",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, clone, duplicate, border, frame, panel, nude, nipples, pedestal, simple background"
+    },
+    {
+      "id": "st_charlotte_smug",
+      "size": "stand",
+      "transparent": true,
+      "seed": 3001004,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "charlotte",
+      "outfit": "default",
+      "prompt": "flat chest, loli, standing, full body, looking down at viewer, arrogant ojou-sama smirk, holding open lace folding fan partially covering mouth, chin raised",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, clone, duplicate, border, frame, panel, nude, nipples, pedestal, simple background"
+    },
+    {
+      "id": "st_celestia_worry",
+      "size": "stand",
+      "transparent": true,
+      "seed": 3001005,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "celestia",
+      "outfit": "default",
+      "prompt": "huge breasts, standing, full body, looking at viewer, clasped hands in prayer at chest, gentle worried expression, furrowed brows, serene holy aura",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, clone, duplicate, border, frame, panel, nude, nipples, pedestal, simple background"
+    },
+    {
+      "id": "st_lina_smile",
+      "size": "stand",
+      "transparent": true,
+      "seed": 3001006,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "lina",
+      "outfit": "default",
+      "prompt": "medium breasts, standing, full body, looking at viewer, polite warm receptionist smile, holding clipboard against chest",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, clone, duplicate, border, frame, panel, nude, nipples, pedestal, simple background"
+    },
+    {
+      "id": "st_lina_shy",
+      "size": "stand",
+      "transparent": true,
+      "seed": 3001006,
+      "init": "assets/st_lina_smile.webp",
+      "strength": 0.55,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "lina",
+      "outfit": "default",
+      "prompt": "medium breasts, standing, full body, looking at viewer, flustered apologetic blush, teary eyes, wavy mouth, adjusting glasses with one hand, bowing slightly",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, clone, duplicate, border, frame, panel, nude, nipples, pedestal, simple background"
+    },
+    {
+      "id": "st_elena_smug",
+      "size": "stand",
+      "transparent": true,
+      "seed": 3001007,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "elena",
+      "outfit": "default",
+      "prompt": "medium breasts, standing, full body, looking at viewer, arms crossed, smug mocking laugh, chin tilted up, proud expression",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, clone, duplicate, border, frame, panel, nude, nipples, pedestal, simple background"
+    },
+    {
+      "id": "st_milly_smile",
+      "size": "stand",
+      "transparent": true,
+      "seed": 3001008,
+      "model": "nai-diffusion-5-full-medium",
+      "cast": "milly",
+      "outfit": "default",
+      "prompt": "large breasts, standing, full body, looking at viewer, warm welcoming smile, hands clasped over white apron, cozy homey vibe",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, clone, duplicate, border, frame, panel, nude, nipples, pedestal, simple background"
+    },
+    {
+      "id": "px_sangcheol",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "seed": 3003001,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "prompt": "1boy, solo, chibi, black messy short hair, dark hoodie jacket with brass tool belt and wrench, dark pants, holding glowing cyan smartphone, full body, front view, standing, simple design",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
+    },
+    {
+      "id": "px_meiri",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "seed": 3003002,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "prompt": "1girl, solo, chibi, fairy girl, aqua short hair, butterfly wings, navy steampunk vest dress, holding tiny golden ruler wand, floating, full body, front view, simple design",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
+    },
+    {
+      "id": "px_npixie",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "seed": 3003003,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "prompt": "1girl, solo, chibi, monster girl, pink short hair, glowing butterfly wings, purple crystal top and white petal skirt, cute monster sprite, full body, front view, simple design",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
+    },
+    {
+      "id": "px_lina",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "seed": 3003004,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "prompt": "1girl, solo, chibi, brown side ponytail, glasses, navy guild receptionist uniform, holding clipboard, full body, front view, standing, simple design",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
+    },
+    {
+      "id": "px_milly",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "seed": 3003005,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "prompt": "1girl, solo, chibi, blonde braided bun, beige innkeeper dress and white apron, warm smile, full body, front view, standing, simple design",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
+    },
+    {
+      "id": "px_save_crystal",
+      "size": "pixel_obj",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "seed": 3003006,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, game asset, top-down rpg object, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "prompt": "no humans, single object, glowing cyan octagonal mana crystal pillar on a small brass ring base, floating runes, rpg save point crystal, centered",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
+    },
+    {
+      "id": "px_rune_desk",
+      "size": "pixel_obj",
+      "outSize": [
+        48,
+        48
+      ],
+      "transparent": true,
+      "seed": 3003007,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, game asset, top-down rpg object, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "prompt": "no humans, single object, steampunk magitech brass engraving workbench with glowing cyan blueprint tablet and chisel, top-down rpg furniture, centered",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
+    },
+    {
+      "id": "px_lab_lever",
+      "size": "pixel_obj",
+      "outSize": [
+        48,
+        48
+      ],
+      "transparent": true,
+      "seed": 3003008,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, game asset, top-down rpg object, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "prompt": "no humans, single object, brass mechanical lever balance apparatus with iron weight and pressure dial gauge, top-down rpg device, centered",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
     }
   ]
 }

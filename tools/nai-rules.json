@@ -82,7 +82,15 @@
   "maehyang": "huge breasts",
   "saebyeok_mom": "huge breasts",
   "noeul": "huge breasts",
-  "celeste": "huge breasts"
+  "celeste": "huge breasts",
+  "npixie": "flat chest",
+  "charlotte": "flat chest",
+  "meiri": "small breasts",
+  "lina": "medium breasts",
+  "elena": "medium breasts",
+  "leona": "large breasts",
+  "milly": "large breasts",
+  "celestia": "huge breasts"
  },
  "forbidden_patterns": [
   "\\b\\d+\\s*years?\\s*old\\b",
@@ -121,6 +129,8 @@
  "loli_characters": [
   "seola",
   "ullim",
-  "danbi"
+  "danbi",
+  "npixie",
+  "charlotte"
  ]
 }

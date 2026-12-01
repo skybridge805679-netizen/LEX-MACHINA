@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from nai import generate, sanitize_prompt, STYLE
 
 ROOT = Path(__file__).resolve().parents[1]
-SIZES = {"bg": (1216, 832), "stand": (832, 1216), "square": (1024, 1024)}
+SIZES = {"bg": (1216, 832), "stand": (832, 1216), "square": (1024, 1024), "pixel_char": (384, 512), "pixel_obj": (512, 512)}
 items = json.loads((ROOT / "tools/nai-assets.json").read_text(encoding="utf-8"))["items"]
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 pick = set(args)
@@ -60,9 +60,9 @@ for it in items:
     png = gen / f"{it['id']}.png"
     if not pick and (png.exists() or (missing_only and (ROOT / f"assets/{it['id']}.webp").exists())):
         print("건너뜀", png.name); continue
-    w, h = SIZES[it.get("size", "bg")]
+    w, h = (it["w"], it["h"]) if ("w" in it and "h" in it) else SIZES[it.get("size", "bg")]
     seed = it.get("seed") or default_seed(it.get("cast")) or random.randint(1, 2**32 - 1)
-    prompt = sanitize_prompt(join(looks(it.get("cast"), it.get("outfit")), it.get("prompt", ""), "transparent background" if it.get("transparent") else ""), it.get("cast"))
+    prompt = sanitize_prompt(join("transparent background" if it.get("transparent") else "", looks(it.get("cast"), it.get("outfit")), it.get("prompt", "")), it.get("cast"))
     init = it.get("init")
     chars = [dict(c, prompt=sanitize_prompt(join(looks(c.get("cast"), c.get("outfit")), c.get("prompt", "")), c.get("cast"))) for c in it["chars"]] if it.get("chars") else None
     try:
@@ -83,7 +83,7 @@ for it in items:
         print("실패", it["id"], e); failed = True; continue
     print("생성", png.name, "seed", seed)
     try:
-        from PIL import Image
+        from PIL import Image, ImageChops, ImageDraw
         im = Image.open(png)
         if it.get("silhouette"):
             # 모브용 검은 실루엣: 알파만 살려 먹빛 단색으로 칠하고, 선이 무르지 않게 2배로 키운다
@@ -94,10 +94,36 @@ for it in items:
             sil.save(ROOT / f"assets/{it['id']}.webp", "WEBP", quality=90, method=5)
             print("  실루엣:", "알파 있음" if a.getextrema()[0] < 255 else "알파 없음(배경 지우기 필요)")
         elif it.get("transparent"):
-            alpha = im.mode == "RGBA" and im.getchannel("A").getextrema()[0] < 255
+            rgba = im.convert("RGBA")
+            alpha = im.mode == "RGBA" and rgba.getchannel("A").getextrema()[0] < 255
+            if not alpha:
+                # 도트 화풍 등에서 단색 배경으로 나왔을 때 모서리 연결 배경을 투명으로 제거
+                rgb = rgba.convert("RGB"); W0, H0 = rgb.size; bgc = rgb.getpixel((0, 0))
+                diff = ImageChops.BoxBlur(0) if False else None
+                mask = Image.new("L", (W0, H0), 0)
+                px_rgb = rgb.load(); px_m = mask.load()
+                for yy in range(H0):
+                    for xx in range(W0):
+                        r0, g0, b0 = px_rgb[xx, yy]
+                        if abs(r0 - bgc[0]) + abs(g0 - bgc[1]) + abs(b0 - bgc[2]) <= 36:
+                            px_m[xx, yy] = 255
+                for sx, sy in [(0, 0), (W0 - 1, 0), (0, H0 - 1), (W0 - 1, H0 - 1)]:
+                    if mask.getpixel((sx, sy)) == 255:
+                        ImageDraw.floodfill(mask, (sx, sy), 128)
+                a_ch = mask.point(lambda v: 0 if v == 128 else 255)
+                rgba.putalpha(a_ch)
+                alpha = a_ch.getextrema()[0] < 255
             print("  투명 배경:", "있음" if alpha else "없음(배경 지우기 필요)")
-            im.convert("RGBA").save(ROOT / f"assets/{it['id']}.webp", "WEBP", quality=88, method=5)
+            if it.get("outSize"):
+                ow, oh = it["outSize"]
+                rgba = rgba.resize((ow, oh), Image.NEAREST)
+                rgba.save(ROOT / f"assets/{it['id']}.webp", "WEBP", lossless=True)
+            else:
+                rgba.save(ROOT / f"assets/{it['id']}.webp", "WEBP", quality=88, method=5)
         else:
+            if it.get("outSize"):
+                ow, oh = it["outSize"]
+                im = im.resize((ow, oh), Image.NEAREST)
             im.convert("RGB").save(ROOT / f"assets/{it['id']}.webp", "WEBP", quality=85, method=5)
     except ImportError:
         pass
