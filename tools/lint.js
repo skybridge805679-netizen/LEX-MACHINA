@@ -41,7 +41,7 @@ const NAMES = new Set(Object.values(CAST).map(c => c.name));
 
 // ── 3. 데이터
 const W_ = {}; const load = f => vm.runInNewContext(fs.readFileSync(rel(f), 'utf8'), { window: W_, console });
-['data/qs.js', 'data/qs-public.js', 'data/drills.js', 'data/figures.js', 'data/figures-public.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/cards.js', 'data/bosses.js', 'data/bosses-ox.js', 'data/chapters.js', 'data/equip.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
+['data/qs.js', 'data/qs-public.js', 'data/drills.js', 'data/drills-t.js', 'data/figures.js', 'data/figures-public.js', 'data/concepts.js', 'data/stairs.js', 'data/qmap.js', 'data/plan.js', 'data/levels.js', 'data/cards.js', 'data/bosses.js', 'data/bosses-ox.js', 'data/chapters.js', 'data/equip.js', 'data/muk-skins.js', 'data/sayeon-skins.js', 'data/profiles.js', 'data/stands.js'].forEach(f => { try { load(f); } catch (e) { E(f, '읽기 실패 ' + e.message); } });
 fs.readdirSync(rel('data/core-notes')).forEach(f => load('data/core-notes/' + f));
 const QKEYS = new Set((W_.QS || []).map(q => `${q.r}-${q.n}`));
 const NOTES = new Set((W_.CORE_NOTES || []).map(n => n.id));
@@ -53,6 +53,9 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
 
 // ── 3-1. 기계공학판 데이터 점검
 { const QS = W_.QS || [], C = W_.CONCEPTS || [], CID = new Set(C.map(c => c.id)), seen = new Set();
+  // 보기 숫자 읽기: 3200 · 0.25 · -4 · 3.2 × 10⁵ · 3.2e5
+  const SUPN = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9 };
+  const chNum = c => { const t = String(c || '').replace(/,/g, '').replace(/−/g, '-'); const m = t.match(/(-?\d+(?:\.\d+)?)(?:\s*×\s*10([⁻-]?[⁰¹²³⁴⁵⁶⁷⁸⁹\d]+)|e(-?\d+))?/i); if (!m) return null; let e = 0; if (m[2]) e = +m[2].replace('⁻', '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, d => SUPN[d]); else if (m[3]) e = +m[3]; return +m[1] * 10 ** e; };
   for (const q of QS) { const k = `${q.r}-${q.n}`;
     if (seen.has(k)) E('data', `문항 키 중복 ${k}`); seen.add(k);
     if (!Array.isArray(q.ch) || !(q.a >= 1 && q.a <= q.ch.length)) E(k, `정답 번호 ${q.a}가 보기 범위 밖`);
@@ -67,12 +70,13 @@ const photoOk = n => { const H = W_.HERITAGE || {}; if (H[n] || FIGNAMES.has(n))
       if (q.vary) { if (!q.def) { E(k, 'vary가 있는데 def(원문 숫자)가 없다'); continue; }
         for (const n of Object.keys(q.vary)) if (!(n in q.def)) E(k, `vary의 ${n}이 def에 없다`);
         for (let t = 0; t < 5; t++) { const o = {}; for (const [n, [a, b, st]] of Object.entries(q.vary)) o[n] = a + (st || 1) * Math.floor(Math.random() * (Math.round((b - a) / (st || 1)) + 1));
-          let x; try { x = vm.runInNewContext(q.calc, { Math, ...o }); } catch (e) { x = NaN; } if (!isFinite(x)) { E(k, `vary 값 ${JSON.stringify(o)}에서 calc가 계산되지 않는다`); break; } } }
+          let x; try { x = vm.runInNewContext(q.calc, { Math, ...(q.def || {}), ...o }); } catch (e) { x = NaN; } if (!isFinite(x)) { E(k, `vary 값 ${JSON.stringify(o)}에서 calc가 계산되지 않는다`); break; } } }
       let v; try { v = vm.runInNewContext(q.calc, { Math, ...(q.def || {}) }); } catch (e) { E(k, `calc 식 오류: ${e.message}`); continue; }
-      const m = String(q.ch[q.a - 1] || '').replace(/,/g, '').match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/i);
-      if (!m) { E(k, `정답 보기에서 숫자를 못 읽음: ${q.ch[q.a - 1]}`); continue; }
-      const want = +m[0]; if (Math.abs(v - want) > Math.max(1e-9, Math.abs(want) * 0.005)) E(k, `정답 재계산 불일치: calc=${v}, 정답 보기=${want}`);
-      q.ch.forEach((c, i) => { if (i + 1 !== q.a) { const n = String(c).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/); if (n && Math.abs(+n[0] - v) <= Math.abs(v) * 0.005) E(k, `오답 보기 ${i + 1}도 정답 값과 같다: ${c}`); } });
+      const want = chNum(q.ch[q.a - 1]);
+      if (want == null) { E(k, `정답 보기에서 숫자를 못 읽음: ${q.ch[q.a - 1]}`); continue; } if (Math.abs(v - want) > Math.max(1e-9, Math.abs(want) * 0.005)) E(k, `정답 재계산 불일치: calc=${v}, 정답 보기=${want}`);
+      { const xs = q.ch.map(chNum); xs.forEach((x, i) => { if (x != null && xs.findIndex(y => y != null && Math.abs(y - x) <= Math.abs(x) * 0.005) !== i) E(k, `보기 ${i + 1}의 숫자가 다른 보기와 겹친다: ${q.ch[i]}`); }); }
+      q.ch.forEach((c, i) => { if (i + 1 !== q.a) { const x = chNum(c); if (x != null && Math.abs(x - v) <= Math.abs(v) * 0.005) E(k, `오답 보기 ${i + 1}도 정답 값과 같다: ${c}`); } });
+      if (q.expT && q.vary) { const ks = Object.keys(q.vary); const txt = JSON.stringify(q.expT); for (const m of txt.matchAll(/\{=([^}]+)\}/g)) { try { vm.runInNewContext(m[1], { Math, ...q.def }); } catch (e) { E(k, `풀이 식 {=${m[1]}} 계산 실패: ${e.message}`); } } }
     }
   }
   const byId = Object.fromEntries(C.map(c => [c.id, c]));

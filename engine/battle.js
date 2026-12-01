@@ -55,7 +55,7 @@ const DISG={MPa:[['kPa',1e3],['GPa',1e-3]],kPa:[['MPa',1e-3],['Pa',1e3]],Pa:[['k
 // ── 문제 상태(B) 하나: 적 하나의 장벽·값 조각·술식진
 function problem(k,opts={},vary=false){const q=QBY[k],inf=info(k),phases=build(k,{vary});
  const pb=Object.create(W);
- Object.assign(pb,{k,q,ex:EX(k),info:inf,phases,i:0,cur:null,broken:new Set(),turns:0,noch:false,challenge:false,stage:Mastery.stage(inf.concept),mistakes:0,phaseMiss:0,
+ Object.assign(pb,{k,q,ex:(q?.expT&&phases[0]?.vvals&&window.FILL_EXP)?{...window.FILL_EXP(q.expT,phases[0].vvals),wrong:{}}:EX(k),info:inf,phases,i:0,cur:null,broken:new Set(),turns:0,noch:false,challenge:false,stage:Mastery.stage(inf.concept),mistakes:0,phaseMiss:0,
   state:'cmd',sel:0,hand:null,card:null,fill:{},chipSel:null,elim:new Set(),tried:new Set(),chips:[],variant:vary,vtext:phases.find(p=>p.vtext)?.vtext||null});
  const bb=B;B=pb;seedChips();B=bb;return pb;}
 function mkFoe(k,opts){const pb=problem(k,opts,!!opts.random&&!!QBY[k]?.vary),s=foeStats(k,pb),f={k,pb,info:pb.info,...s,maxHp:s.hp,ct:0,down:false,dead:false,gauge:0,gaugeMax:0,defMul:1,guard:false,lastElem:null,intent:null,solvedOnce:false,weakN:0};

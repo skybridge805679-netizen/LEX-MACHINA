@@ -28,7 +28,7 @@
 | 장 하나 | `story/chNN-이름.js` → `index.html` 스크립트 목록에 등록(목록 순서 = 장 순서). 장 id는 세이브 호환 때문에 한번 정하면 바꾸지 않는다. 본보기: `story/ch01-units.js`(계단 6단 시제품) |
 | 기출 600문항 | `data/qs.js`·`data/explanations.js`·`data/figures.js`·`assets/qfig/eng/*.svg` — **자동 생성**: `python3 tools/import_engineer.py`. 손으로 고치지 않는다(원본 `기계공부-학습사이트/site/engineer-data.json`) |
 | 공기업 610제 | `data/qs-public.js`·`data/explanations-public.js`·`data/figures-public.js`·`assets/qfig/pub/` — **자동 생성**: `python3 tools/import_public.py`(원본 `기계공부-학습사이트/site/` data.js·question-text.js·claude-explanations.js). 문제 HTML(수식·<보기>·표)은 `qh`·`chh`, 과목 6 = 기계설계. 고칠 때는 `tools/qfix.json`(키 `P세트-번호`) |
-| 연습 문제(계단 4·5단) | `data/drills.js` — 오르페이아가 만든 문제. 키 `연습-N`, 새 문항은 **맨 뒤에** 붙인다. **계산 문제는 문제 틀(함수)로**: `q`에 `{변수}` + `def`(원문 숫자) + `vary`(범위·간격) + `calc`(정답 식) — 잡몹 종족 풀(`engine/encounter.js`)이 마주칠 때마다 무작위 틀·새 숫자로 낸다(파티-설계 §8-4-1) |
+| 연습 문제(계단 4·5단) | `data/drills.js` + `data/drills-t.js`(줄인 문법 `T({part, unit, q, def, vary, ans:[정답 식, 단위], traps:[[실수 식, 설명]…], key, given, steps})` — 보기·정답 번호·오답 설명 자동, 풀이 글 `{이름}`·`{=식}`은 변주 숫자로 다시 채움, 새 틀은 맨 뒤에만) — 오르페이아가 만든 문제. 키 `연습-N`, 새 문항은 **맨 뒤에** 붙인다. **계산 문제는 문제 틀(함수)로**: `q`에 `{변수}` + `def`(원문 숫자) + `vary`(범위·간격) + `calc`(정답 식) — 잡몹 종족 풀(`engine/encounter.js`)이 마주칠 때마다 무작위 틀·새 숫자로 낸다(파티-설계 §8-4-1) |
 | 개념 목록·선수 관계 | `data/concepts.js`(`CONCEPTS` 138, 마디 이름 `PARTS` 47). 선수 개념은 같거나 앞 마디에만 |
 | 계단표(개념마다 할 수 있게 되는 것·느끼기·비유·식·LAB·대표 실수) | `data/stairs.js`(`STAIRS`, `LABS`, `MISTAKES`) |
 | 문항 → 개념 | `data/qmap.js`·`docs/개념-문항표.md` — **자동 생성** `python3 tools/map_concepts.py`. 분류를 고칠 때는 도구의 `OVERRIDE`에 |

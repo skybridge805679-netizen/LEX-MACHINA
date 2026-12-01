@@ -52,9 +52,11 @@ def main():
         tr = tier.get(k) or ('exam' if k not in plan['excluded'] else 'spare')
         q[k] = lv(c, max(1, steps.get(k, 3)), tr)
     # 연습 문제(4단 잡몹): data/drills.js의 unit·step
-    ds = open(os.path.join(ROOT, 'data', 'drills.js'), encoding='utf-8').read()
-    for m in re.finditer(r"\{r:'연습',n:(\d+),part:'[^']+',unit:'([^']+)',step:(\d)", ds):
-        q[f'연습-{m[1]}'] = lv(m[2], 1, 'wave' if m[3] == '4' else 'boss')
+    # drills.js + drills-t.js(줄인 문법 T(...))를 node로 읽어 번호·개념·단을 얻는다
+    import subprocess, json as _json
+    js = "global.window={};require('./data/drills.js');require('./data/drills-t.js');console.log(JSON.stringify(window.QS.filter(q=>q.r==='연습').map(q=>[q.n,q.unit,q.step])))"
+    for n_, unit_, step_ in _json.loads(subprocess.check_output(['node', '-e', js], cwd=ROOT, text=True)):
+        q[f'연습-{n_}'] = lv(unit_, 1, 'wave' if step_ == 4 else 'boss')
     total = sum(v for k, v in q.items() if k in tier or k.startswith('연습-')) * 1.5
     ranks = [[r, round(total * f)] for r, f in RANKS]
     conc = {c: {'depth': depth[c], 'base': lv(c, 2, 'wave')} for c in cs}
