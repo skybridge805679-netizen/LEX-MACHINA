@@ -223,8 +223,8 @@ const S = {
     await p.evaluate(() => { RPG.state().hints.stress = 1; window._r = null; Battle.start('2025-3-18', {}).then(r => window._r = r); }); await wait(1800);
     for (let i = 0; i < 20 && !(await p.evaluate(() => Battle._b()?.state === 'cmd')); i++) await wait(400);
     if (!(await p.evaluate(() => !!document.querySelector('[data-cmd="memo"]')))) throw new Error('메모를 가졌는데 명령이 없음');
-    await p.evaluate(() => document.querySelector('[data-cmd="memo"]').click()); await wait(500); await shot('memo');
-    await p.evaluate(() => document.querySelector('.hm [data-x]').click()); await wait(400);
+    await p.evaluate(() => document.querySelector('[data-cmd="memo"]').click()); await wait(700); await shot('scan'); await wait(1100); await shot('broke'); await wait(1200); await shot('memo');
+    await p.evaluate(() => document.querySelector('.az [data-x]').click()); await wait(400);
     if (await p.evaluate(() => Hints.count('stress')) !== 0 || await p.evaluate(() => Battle._b().state) !== 'cmd') throw new Error('메모 사용 뒤 상태가 이상함');
     if (!(await p.evaluate(() => !!document.querySelector('[data-cmd="memo"]')))) throw new Error('한 번 펼친 메모를 다시 볼 수 없음');
   },
