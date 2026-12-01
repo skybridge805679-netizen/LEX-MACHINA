@@ -28,7 +28,8 @@ window.EQUIP = {
 // 시작 장비
 window.EQUIP_START = { sangcheol: { weapon: 'w_wrench' }, rul01: { weapon: 'w_scale' } };
 // 상점 — 맵 명령 ['shop', 상점 id]. 장비·전술 카드를 사고, 전술 카드를 덱에서 뺀다(빼기 값 remove).
+//  hints: {money, mats}가 있으면 「풀이 메모」 탭 — 돈 + 그 개념 조각(잡몹에게서)으로 메모를 판다(engine/hints.js).
 window.SHOPS = {
   test: { name: '연습장 마을 공방', equip: ['w_vernier', 'w_torque', 'w_drafter', 'w_ingot', 'w_ember', 'w_flow', 'a_coat', 'a_leather', 'a_plate', 'c_gear', 'c_battery', 'c_gasket'],
-          tactics: ['t_draft', 't_safety', 't_lever', 't_coolant', 't_interrupt', 't_wall', 't_torque', 't_preheat'], tacticPrice: [0, 60, 120, 240], remove: 50 },
+          tactics: ['t_draft', 't_safety', 't_lever', 't_coolant', 't_interrupt', 't_wall', 't_torque', 't_preheat'], tacticPrice: [0, 60, 120, 240], remove: 50, hints: { money: 40, mats: 3 } },
 };

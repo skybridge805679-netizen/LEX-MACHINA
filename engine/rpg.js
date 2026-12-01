@@ -23,7 +23,7 @@ function fresh(){const s=(window.MAPS||{})._start||{};
   bonds:{},                                // 커뮤 {대상:{rank,pts}}(학습-장치 ④-2, 6단계)
   day:{n:1,slot:'낮'},town:{},             // 하루 시간 칸·마을 발전(6단계)
   stats:{calc:0,prec:0,nerve:0,craft:0,talk:0},   // 상철 다섯 능력치: 계산력·정밀함·배짱·손재주·말솜씨(3단계)
-  hunt:{},quests:{}};                       // 종족별 잡몹 사냥 수·끝낸 의뢰(문 조건 hunt:·quest:, 4단계)
+  hunt:{},quests:{},hints:{}};               // hints: 가진 풀이 메모 {개념: 장수}(재화 조각은 materials['m:개념'])                       // 종족별 잡몹 사냥 수·끝낸 의뢰(문 조건 hunt:·quest:, 4단계)
  // 시험장: _start.engrave = 처음부터 각인해 둔 개념·마디(그 개념의 새길 카드를 마도서에 직접 넣는다)
  for(const k of s.engrave||[])for(const c of (window.CONCEPTS||[]).filter(c=>c.id===k||c.part===k))if(typeof Engrave!=='undefined')for(const x of Engrave.core(c.id))if(!g.cards.includes(x.id))g.cards.push(x.id);
  if(typeof Party!=='undefined'){for(const id of (s.party||['sangcheol','rul01']))Party.join(g,id);if(s.lv)for(const m of Object.values(g.party.members)){m.lv=s.lv;m.hp=Party.stats(m).hp;}}

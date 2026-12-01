@@ -208,6 +208,26 @@ const S = {
     if (after.i !== before.i || after.hp !== before.hp || after.st !== 'cmd' || after.miss !== 0) throw new Error('전투가 그대로 이어지지 않음 ' + JSON.stringify([before, after]));
     await shot('back');
   },
+  // 풀이 메모: 잡몹 → 그 유형 조각 → 상점에서 돈 + 조각으로 메모 → 전투에서 「📜 풀이 메모」(차례 안 씀)
+  async hints(p, shot) {
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(600);
+    await p.evaluate(() => { window._r = null; const ks = Encounter.pick({ concepts: ['unit-prefix'], n: [1, 1] }); window._ks = ks; Battle.start(ks[0], { random: true }).then(r => window._r = r); }); await wait(1600);
+    await winBattle(p); await wait(400);
+    const got = await p.evaluate(() => Hints.mats('unit-prefix')); if (!(got >= 1)) throw new Error('잡몹을 잡았는데 조각이 안 나옴');
+    await p.evaluate(() => { Hints.give('unit-prefix', 3); RPG.state().money = 200; Field.enter(); }); await wait(500);
+    await p.evaluate(() => { window._s = 0; Shop.open('test').then(() => window._s = 1); }); await wait(400);
+    await p.evaluate(() => document.querySelector('[data-tab="hints"]').click()); await wait(300); await shot('shop');
+    await p.evaluate(() => document.querySelector('[data-hbuy="unit-prefix"]').click()); await wait(300);
+    if (await p.evaluate(() => Hints.count('unit-prefix')) !== 1) throw new Error('메모를 못 삼');
+    await p.evaluate(() => document.querySelector('.sh [data-close]').click()); await wait(300);
+    await p.evaluate(() => { RPG.state().hints.stress = 1; window._r = null; Battle.start('2025-3-18', {}).then(r => window._r = r); }); await wait(1800);
+    for (let i = 0; i < 20 && !(await p.evaluate(() => Battle._b()?.state === 'cmd')); i++) await wait(400);
+    if (!(await p.evaluate(() => !!document.querySelector('[data-cmd="memo"]')))) throw new Error('메모를 가졌는데 명령이 없음');
+    await p.evaluate(() => document.querySelector('[data-cmd="memo"]').click()); await wait(500); await shot('memo');
+    await p.evaluate(() => document.querySelector('.hm [data-x]').click()); await wait(400);
+    if (await p.evaluate(() => Hints.count('stress')) !== 0 || await p.evaluate(() => Battle._b().state) !== 'cmd') throw new Error('메모 사용 뒤 상태가 이상함');
+    if (!(await p.evaluate(() => !!document.querySelector('[data-cmd="memo"]')))) throw new Error('한 번 펼친 메모를 다시 볼 수 없음');
+  },
   async duel(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Duel.start('c09', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('hub');
     for (let n = 0; n < 12; n++) {
