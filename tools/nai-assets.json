@@ -781,9 +781,9 @@
       "transparent": true,
       "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
-      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, short legs, stubby arms, round face, red dragon girl warrior, horns, tail, black steel armor, full body, front view, standing, simple design, huge breasts",
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, red dragon girl warrior, horns, tail, black steel armor, full body, front view, standing, simple design, huge breasts",
       "cast": "tessa",
-      "seed": 3003306
+      "seed": 3003206
     },
     {
       "id": "px_salamander",
