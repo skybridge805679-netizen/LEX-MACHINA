@@ -16,13 +16,16 @@ window.LIFE = {
 window.BONDS = {
   pts: [0, 0, 10, 25, 45, 70], gate: [0, 0, 1, 2, 4, 6], hangout: 6, bonus: 3,
   skills: { 2: { atk: 1.05, note: '공격력 ×1.05' }, 3: { sync: 10, note: '전투 시작 SYNC +10' }, 4: { def: 1.08, note: '방어력 ×1.08' }, 5: { awaken: 1, atk: 1.05, note: '각성(자리) · 공격력 ×1.05 더' } },
+  scenes: { rul01: { 2: 'sc_bond_meiri_2', 5: 'h_mon_npixie' }, c04: { 2: 'sc_bond_tessa_2', 5: 'h_mon_tessa' } },
 };
 // 마을 시설 — ['build', id]로 한 단계씩. 단계마다 값·조건, 그 단계가 상점에 더하는 품목 {상점 id: {equip, tactics}}. 조건 글 'town:id>=n'
-//  지금은 엔진 시험용 하나 — 진짜 시설은 이야기 마을이 서면
 window.TOWN = {
   'test-forge': { name: '시험 공방', levels: [
     { cost: 100, note: '공구 진열대', shop: { test: { equip: ['w_micro'], tactics: ['t_s_gusset'] } } },
     { cost: 250, cond: 'stat:craft>=1', note: '정밀 가공대(손재주 1 이상)', shop: { test: { equip: ['w_dial'], tactics: ['t_g_finish'] } } }] },
+  'arcadia-sanctuary': { name: '별채 몬무스 온실 · 조율실 증축', levels: [
+    { cost: 120, note: '온수 배관 · 마력 배출 침상 설치(제1구역 상점 품목 확장)', shop: { rul: { equip: ['w_drafter'], tactics: ['t_lever'] } } },
+    { cost: 280, cond: 'stat:craft>=1', note: '정밀 조율 구속대 · 가공 선반 증설(강철 공방 품목 확장)', shop: { steel: { equip: ['w_micro'], tactics: ['t_g_finish'] } } }] },
 };
 // 공방 제작 = 가공 LAB(재미-설계 ③ 「공방 = 가공 LAB」). LAB 장치를 manual로 열어 목표에 얼마나 정밀하게 맞췄는지로 등급
 //  {name, cost(냥), goal:{lab, set, show, ask, target:{key, val}, solve:{key, val}}, grades:[[상대 오차 ≤, 얻는 장비 id]…](앞이 더 좋은 것), stat:'craft'}

@@ -1,0 +1,318 @@
+'use strict';
+// 본편 마법공학 왕도 아르카디아(제1구역 하층 거리·하숙집·별채 몬무스 온실·수문 배수로 ~ 제2구역 강철 광산 성채)
+//  - MAPS._start(test-town)는 엔진 시험장·연기 시험 호환을 위해 그대로 두고, 새 모험(RPG.newStory)은 MAPS._storyStart에서 출발한다.
+//  - WORLD.nodes는 test.js 거점들과 병합하여 어느 순서로 로드되어도 양쪽 거점이 모두 유지된다.
+window.MAPS = window.MAPS || {};
+window.MAPS._storyStart = { map: 'arcadia-inn', x: 7, y: 7, dir: 'up', node: 'arcadia-d1', money: 100 };
+
+// ── 1. 제1구역 하숙집 「부러진 지렛대」 1층 (16×11)
+window.MAPS['arcadia-inn'] = { id: 'arcadia-inn', name: '하숙집 「부러진 지렛대」', bgm: 'bgm_daily',
+  tiles: [
+    '################',
+    '#KKKK#wwww#KKKK#',
+    '#wwwwwwwwwwwwww#',
+    '#wwwwwwwwwwwwww#',
+    '#wwwwwwwwwwwwww#',
+    '#wwwwwwwwwwwwww#',
+    '#wwwwwwwwwwwwwwD',
+    '#wwwwwwwwwwwwww#',
+    '#wwwwwwwwwwwwww#',
+    '#wwwwwwwwwwwwww#',
+    '#######D########',
+  ],
+  onEnter: [['if', '!arcArrived', [['set', 'arcArrived', 1], ['vn', 'sc_arc_arrival']]]],
+  events: [
+    { id: 'save', kind: 'save', x: 10, y: 2 },
+    { id: 'milly', kind: 'npc', x: 7, y: 3, name: '밀리', color: '#c96f4a', run: [
+      ['if', 'slot:저녁',
+        [['msg', '밀리|shy', '어머, 상철 씨. 저녁 바람이 꽤 차죠? 따뜻한 스튜 끓여 뒀는데… 쉬기 전에 잠깐 말동무라도 해 줄래요?'],
+         ['choice', [
+           ['침대에서 푹 잔다 (다음 날 낮으로)', [['sleep'], ['heal'], ['msg', '밀리|smile', '잘 잤어요? 오늘도 다치지 말고 다녀와요!']]],
+           ['밀리와 늦은 밤 단둘이 잔을 기울인다', [['vn', 'h_heroine_milly'], ['stat', 'talk', 1]]],
+           ['별채 몬무스 온실을 증축한다', [['build', 'arcadia-sanctuary']]],
+           ['그만둔다', []]], '밀리|smile', '이 밤엔 뭘 할까요, 우리 조율사님?']],
+        [['msg', '밀리|smile', '어서 와요, 상철 씨! 동쪽 문으로 나가면 별채 몬무스 온실이고, 남쪽 문으로 나가면 제1구역 시장 거리예요.'],
+         ['choice', [
+           ['저녁까지 쉬며 시간을 보낸다', [['time', 1], ['heal']]],
+           ['아침까지 푹 잔다', [['sleep'], ['heal']]],
+           ['별채 몬무스 온실을 증축한다', [['build', 'arcadia-sanctuary']]],
+           ['괜찮아요', []]], '밀리|smile', '필요한 게 있으면 사양 말고 말해요♪']]]] },
+    { id: 'meiri', kind: 'npc', x: 4, y: 4, name: '메이리', color: '#4fa37a', run: [
+      ['msg', '메이리|smile', '주인님! 제 날개 눈금은 오늘도 주인님 호흡이랑 딱 맞춰 뒀어요!'],
+      ['choice', [
+        ['메이리와 어울린다 (유대 상승)', [['hangout', 'rul01']]],
+        ['전투 속성 상성을 물어본다', [['msg', '메이리|smile', '저는 「율(律)」 속성이에요! 단위·기초 장벽을 첫 시도에 치면 WEAK가 터져서 한 번 더 움직일 수 있어요!']]],
+        ['그만둔다', []]], '메이리|smile', '어디부터 손볼까요?']] },
+    { id: 'desk', kind: 'sign', x: 2, y: 2, name: '상철의 작전 책상', run: [
+      ['msg', '오르페이아|explain', '주인님의 현장 작전 책상이에요. 틀렸거나 오래된 문제를 복습해서 은화를 벌거나, 식어 가는 찻잔을 관찰할 수 있어요.'],
+      ['choice', [
+        ['복습 의뢰판 열기 (은화 벌이)', [['review']]],
+        ['식어 가는 찻잔 온도 관찰하기', [['observe', 'log-exp']]],
+        ['오르페이아와 심야 점검 대화', [['vn', 'sc_arc_orpheia_talk']]],
+        ['닫는다', []]], '오르페이아|smile', '무엇을 확인하실래요?']] },
+    { id: 'door-gh', kind: 'door', x: 15, y: 6, run: [['go', 'arcadia-greenhouse', 1, 5, 'right']] },
+    { id: 'door-out', kind: 'door', x: 7, y: 10, run: [['go', 'arcadia-d1', 4, 5, 'down']] },
+  ],
+  monsters: [],
+};
+
+// ── 2. 하숙집 별채 · 몬무스 온실 사육동 & 정밀 공방 (18×11)
+window.MAPS['arcadia-greenhouse'] = { id: 'arcadia-greenhouse', name: '별채 · 몬무스 온실 & 공방', bgm: 'bgm_daily',
+  tiles: [
+    '##################',
+    '#ssss#,,,,,,#ssss#',
+    '#ssss,,,,,,,,ssss#',
+    '#ssss,,,,,,,,ssss#',
+    '#wwww,,,,,,,,wwww#',
+    'Dwwwwwwwwwwwwwwww#',
+    '#wwww,,,,,,,,wwww#',
+    '#ssss,,,,,,,,ssss#',
+    '#ssss,,,~~,,,ssss#',
+    '#ssss,,,~~,,,ssss#',
+    '##################',
+  ],
+  events: [
+    { id: 'door-inn', kind: 'door', x: 0, y: 5, run: [['go', 'arcadia-inn', 14, 6, 'left']] },
+    { id: 'gh-sign', kind: 'sign', x: 3, y: 5, name: '온실 안내판', run: [
+      ['msg', '오르페이아|explain', '밀리 씨가 내어 준 별채 온실이에요! 왼쪽은 주인님의 실험 장치(LAB), 오른쪽은 가공 선반, 가운데 화단은 조율된 몬무스들의 보금자리예요.']] },
+    // 현장 실험 장치(LAB) 3종 + 선반 공방
+    { id: 'lab-mass', kind: 'lab', x: 2, y: 2, concept: 'mass-weight' },
+    { id: 'lab-moment', kind: 'lab', x: 4, y: 2, concept: 'moment' },
+    { id: 'lab-stress', kind: 'lab', x: 2, y: 8, concept: 'stress' },
+    { id: 'craft-bench', kind: 'sign', x: 15, y: 2, name: '정밀 가공 선반', run: [
+      ['choice', [
+        ['축 깎기 — 선반 정밀 가공 (은화 60)', [['craft', 'c-shaft']]],
+        ['스프링 감기 — 고유진동수 맞춤 (은화 40)', [['craft', 'c-spring']]],
+        ['온실 · 조율실 증축하기', [['build', 'arcadia-sanctuary']]],
+        ['그만둔다', []]], '오르페이아|smile', '정밀하게 깎을수록 더 높은 등급의 공구가 나와요!']] },
+    // 사육동 입주 몬무스들(조율·사냥 조건 달성 시 입주, 심화 조율 시 전라 스탠딩 이벤트)
+    { id: 'mon-npixie', kind: 'npc', x: 7, y: 3, name: '넘버 픽시', sprite: 'npixie', color: '#5ec48a', run: [
+      ['msg', '넘버 픽시|tamed', '히히, 조율사님 손끝은 마력이 하나도 없어서 만져 주실 때마다 날개 열기가 살살 녹아요…♥'],
+      ['choice', [
+        ['과충전 잔열을 밀착 배출해 준다 (전라 조율)', [['vn', 'h_mon_npixie']]],
+        ['날개 눈금 상태를 점검한다', [['msg', '넘버 픽시|nude', '앗, 거기 눈금은 민감한데…! 1000 kPa = 1 MPa, 이제 절대 안 헷갈리시죠?']]],
+        ['그만둔다', []]], '넘버 픽시|tamed', '오늘도 저부터 조율해 주실 거죠?']] },
+    { id: 'mon-mimic', kind: 'npc', x: 10, y: 3, name: '미믹 페어리', sprite: 'mimic', cond: 'hunt:unit-convert>=1|hunt:circle>=1', color: '#d4a24c', run: [
+      ['msg', '미믹 페어리|tamed', '으으… 상자 뚜껑 경첩까지 기름칠해 주셔서 이제 안 삐걱거려요…♥'],
+      ['choice', [
+        ['상자 속살까지 정밀 점검한다 (전라 조율)', [['vn', 'h_mon_mimic']]],
+        ['머리를 쓰다듬는다', [['msg', '미믹 페어리|nude', '히익♥ 자물쇠 구멍 건드리시면 저 진짜로 다 열려 버려요…!']]],
+        ['그만둔다', []]], '미믹 페어리|tamed', '보물 대신 저를 가방에 넣어 가실래요?']] },
+    { id: 'mon-islime', kind: 'npc', x: 7, y: 7, name: '아이언 슬라임걸', sprite: 'islime', cond: 'hunt:stress>=1', color: '#6b82a8', run: [
+      ['msg', '아이언 슬라임걸|tamed', '주인님이 응력을 풀어 주신 덕분에… 딱딱하던 금속 점액이 이렇게 말랑해졌어요…♥'],
+      ['choice', [
+        ['점액 코어의 잔류 응력을 풀어 준다 (전라 조율)', [['vn', 'h_mon_islime']]],
+        ['표면 장력을 확인한다', [['msg', '아이언 슬라임걸|nude', '하으읏…♥ 너무 세게 쥐시면 주인님 손가락 모양대로 변형률이 남아 버려요…!']]],
+        ['그만둔다', []]], '아이언 슬라임걸|tamed', '더 말랑하게 반죽해 주세요…']] },
+    { id: 'mon-tessa', kind: 'npc', x: 11, y: 7, name: '테사', sprite: 'tessa', cond: 'arcTessaJoined', color: '#c84b6a', run: [
+      ['msg', '테사|dmg', '흥… 제4율령인 이 몸이 왜 평민 하숙집 온실에서 온수 샤워나 받고 있어야 하는 거냐고…!'],
+      ['choice', [
+        ['테사와 어울린다 (유대 상승)', [['hangout', 'c04']]],
+        ['용린 갑주 아래의 열응력을 직접 식혀 준다 (전라 조율)', [['vn', 'h_mon_tessa']]],
+        ['그만둔다', []]], '테사|dmg', '뭘 빤히 쳐다봐, 내 계약자…!']] },
+  ],
+  monsters: [],
+};
+
+// ── 3. 왕도 제1구역 · 하층 시장·길드 거리 (26×16)
+window.MAPS['arcadia-d1'] = { id: 'arcadia-d1', name: '왕도 제1구역 · 하층 길드 거리', bgm: 'bgm_daily',
+  tiles: [
+    '##########################',
+    '#,RRRRR,,,RRRRR,,,RRRRR,,#',
+    '#,HHHHH,,,HHHHH,,,HHHHH,,#',
+    '#,HHHHH,,,HHHHH,,,HHHHH,,#',
+    '#,HHDHH,,,HHDHH,,,HHDHH,,#',
+    '#,,,_,,,,,,,_,,,,,,,_,,,,#',
+    '#________________________#',
+    '#,,,_,,,,,,,_,,,,,,,_,,,,#',
+    '#,ssss,,_____,_____,ssss,#',
+    '#,ssss,,_,,,_,,,,,_,ssss,D',
+    '#,,,,,,,_,,,~~~~,,_,,,,,,#',
+    '#,,FF,,,_,,,~~~~,,_,,,FF,#',
+    '#,,,,,,,_________,,,,,,,,#',
+    '#,,,,,,,,,,,_,,,,,,,,,,,,#',
+    '#,,,,,,,,,,,_,,,,,,,,,,,,#',
+    '############_#############',
+  ],
+  events: [
+    { id: 'door-inn', kind: 'door', x: 4, y: 4, run: [['go', 'arcadia-inn', 7, 9, 'up']] },
+    { id: 'guild-sign', kind: 'door', x: 12, y: 4, run: [['msg', '왕립 공학 길드 현판', '「마법공학 왕도 아르카디아 제1지부 — 접수·의뢰·기초 각인 광장」']] },
+    { id: 'shop-door', kind: 'door', x: 20, y: 4, run: [['shop', 'rul']] },
+    { id: 'save', kind: 'save', x: 14, y: 7 },
+    // 길드 접수원 리나(의뢰 연작 + 저녁 비밀 잔업 이벤트)
+    { id: 'lina', kind: 'npc', x: 12, y: 5, name: '리나', color: '#7a4fa5', run: [
+      ['if', '!arcLinaMet', [['set', 'arcLinaMet', 1], ['vn', 'sc_arc_lina_guild']]],
+      ['if', 'slot:저녁 quest:q-arc-01',
+        [['msg', '리나|shy', '앗, 상철 님…! 마감 시간 지났는데 서류 정리 도와주시러 오신 거예요? 지금 길드에 저희 둘뿐인데…'],
+         ['choice', [
+           ['의뢰 진행 상황을 확인한다', [['offer', 'q-arc-01']]],
+           ['마감한 접수 창구 안쪽에서 단둘이 남는다', [['vn', 'h_heroine_lina'], ['stat', 'talk', 1]]],
+           ['모험가 랭크를 묻는다', [['msg', '리나|smile', '지금 상철 님의 모험가 랭크는 {rank}예요! 첫 시도로 조율하시면 점수가 1.5배로 올라요!']]],
+           ['인사만 하고 나온다', []]], '리나|shy', '어, 어떤 용무신가요…?']],
+        [['choice', [
+           ['길드 의뢰를 받거나 보고한다', [['offer', 'q-arc-01']]],
+           ['모험가 랭크와 시험 안내를 듣는다', [['msg', '리나|smile', '현재 랭크는 {rank}예요! 서쪽 각인대에서 공식 카드를 새기면 동쪽 수문 배수로의 과충전 몬무스들을 조율하실 수 있어요!']]],
+           ['괜찮아요', []]], '리나|smile', '왕립 공학 길드 제1지부에 오신 걸 환영해요, 상철 님!']]]] },
+    { id: 'q-board', kind: 'sign', x: 10, y: 5, name: '길드 의뢰 게시판', run: [['qboard', 'arcadia']] },
+    { id: 'merchant', kind: 'npc', x: 20, y: 5, name: '만물상 아저씨', color: '#a8742e', run: [
+      ['msg', '만물상 아저씨', '버니어 캘리퍼스부터 보조 배터리, 애널라이저 조립까지! 제1구역 조율사 장비는 다 있소!'],
+      ['shop', 'rul']] },
+    // 길드 야외 각인 광장(왼쪽 돌바닥) + 현장 관찰(오른쪽 돌바닥)
+    { id: 'rune-prefix', kind: 'rune', x: 2, y: 8, concept: 'unit-prefix' },
+    { id: 'rune-convert', kind: 'rune', x: 3, y: 8, concept: 'unit-convert' },
+    { id: 'rune-circle', kind: 'rune', x: 2, y: 9, concept: 'circle' },
+    { id: 'board-d1', kind: 'sign', x: 4, y: 9, name: '기초 공학 칠판', run: [
+      ['choice', [
+        ['단위 접두어 (k·M·G·m·μ) 판서 읽기', [['note', 'unit-prefix']]],
+        ['단위 환산 판서 읽기', [['note', 'unit-convert']]],
+        ['원의 넓이 (πd²/4) 판서 읽기', [['note', 'circle']]],
+        ['힘의 분해 각인하기', [['engrave', 'force-resolve']]],
+        ['닫는다', []]], '오르페이아|explain', '각인하기 전에 칠판 판서를 한 번 읽어 두시면 훨씬 쉬워요!']] },
+    { id: 'ob-circle', kind: 'observe', x: 19, y: 8, concept: 'circle' },
+    { id: 'ob-friction', kind: 'observe', x: 21, y: 8, concept: 'friction' },
+    // 공작 영애 샤를로트(폭주 증기 마차 구조 + q-arc-02)
+    { id: 'charlotte', kind: 'npc', x: 8, y: 12, name: '샤를로트', color: '#e0a83a', run: [
+      ['if', '!arcCharlotteSaved',
+        [['set', 'arcCharlotteSaved', 1], ['vn', 'sc_arc_charlotte_rescue']],
+        [['if', 'quest:q-arc-01',
+          [['offer', 'q-arc-02']],
+          [['msg', '샤를로트|smug', '흥! 아까 구해 준 건 우연일지도 모르니까, 먼저 길드의 배수로 기초 의뢰부터 끝내고 제 앞에 서도록 하세요!']]]]]] },
+    // 근위기사단장 레오나(남쪽 대성문 · 제2구역 통행 시험)
+    { id: 'leona', kind: 'npc', x: 13, y: 13, name: '레오나', color: '#3b6ea8', run: [
+      ['if', 'slot:저녁 quest:q-arc-03',
+        [['msg', '레오나|shy', '…야간 순찰 중에 마주치는군, 상철. 마력도 없는 사내가 제2구역 강철 성채까지 뚫어낼 줄은 몰랐다.'],
+         ['choice', [
+           ['제2구역 임무 보고 · 다음 지령 받기', [['offer', 'q-arc-03']]],
+           ['초소 막사에서 레오나의 갑주 조임쇠를 손봐 준다', [['vn', 'h_heroine_leona'], ['stat', 'nerve', 1]]],
+           ['경례하고 물러난다', []]], '레오나|shy', '무슨 볼일이지?']],
+        [['if', 'quest:q-arc-02',
+          [['offer', 'q-arc-03']],
+          [['msg', '레오나|serious', '이 남문 너머는 왕도 전역으로 통하는 가도다. 제2구역 강철 성채에 도전할 생각이라면 기초 실력과 샤를로트 영애의 추천부터 받아 오도록.']]]]]] },
+    { id: 'to-sluice', kind: 'door', x: 25, y: 9, run: [['go', 'arcadia-sluice', 1, 6, 'right']] },
+    { id: 'to-world', kind: 'trigger', x: 12, y: 15, run: [['world', 'arcadia-d1']] },
+  ],
+  monsters: [],
+};
+
+// ── 4. 제1구역 외곽 · 수문 배수로 사냥터 (24×13)
+window.MAPS['arcadia-sluice'] = { id: 'arcadia-sluice', name: '제1구역 외곽 · 수문 배수로', bgm: 'bgm_outing',
+  tiles: [
+    '########################',
+    '#,,,,,,;;;;,,,,~~,,,,,,#',
+    '#,,,,,,;;;;,,,,~~,,,,,,#',
+    '#,ssss,,,,,,,,,~~,,;;,,#',
+    '#,ssss,,,,,,,,,~~,,;;,,#',
+    '#,,,,,,,,,,,,,,==,,,,,,#',
+    'D______________==______#',
+    '#,,,,,,,,,,,,,,==,,,,,,#',
+    '#,,,;;,,,,,,,,,~~,,,,,,#',
+    '#,,,;;,,,,OO,,,~~,,ssss#',
+    '#,,,,,,,,,,,,,,~~,,ssss#',
+    '#,,,,,,,,,,,,,,~~,,,,,,#',
+    '########################',
+  ],
+  events: [
+    { id: 'back-d1', kind: 'door', x: 0, y: 6, run: [['go', 'arcadia-d1', 24, 9, 'left']] },
+    { id: 'save', kind: 'save', x: 2, y: 4 },
+    { id: 'lab-prefix', kind: 'lab', x: 3, y: 3, concept: 'unit-prefix' },
+    { id: 'sluice-sign', kind: 'sign', x: 2, y: 7, run: [
+      ['msg', '배수로 경고판', '「수문 배수로 — 고압 마력 역류 주의! 다리 건너편 수문 밸브에 대장 개체가 둥지를 틀었음.」']] },
+  ],
+  monsters: [
+    { id: 'sp1', pool: { concepts: ['unit-prefix'], n: [1, 2] }, x: 8, y: 2, move: 'wander', r: 2 },
+    { id: 'sp2', pool: { concepts: ['unit-prefix'], n: [1, 3] }, x: 7, y: 9, move: 'wander', r: 2 },
+    { id: 'sp3', pool: { concepts: ['unit-convert'], n: [1, 2] }, x: 11, y: 4, move: 'wander', r: 2 },
+    { id: 'sp4', pool: { concepts: ['circle', 'mass-weight'], n: [1, 2] }, x: 19, y: 3, move: 'wander', r: 2 },
+    { id: 'sn1', q: 'P9-37', x: 18, y: 8, move: 'chase', r: 3 },
+    { id: 'sboss', q: '연습-492', x: 20, y: 10, move: 'still' },
+  ],
+};
+
+// ── 5. 왕도 제2구역 · 강철 광산 성채 (26×15)
+window.MAPS['arcadia-d2'] = { id: 'arcadia-d2', name: '왕도 제2구역 · 강철 광산 성채', bgm: 'bgm_outing',
+  tiles: [
+    '##########################',
+    '#sssss,,,,######,,,,#####T',
+    '#sssss,,,,#wwww#,,,,#sss#T',
+    '#sssss,,,,#wwww#,,,,#sss#T',
+    '#,,_,,,,,,##D###,,,,##_##T',
+    '#,,___________________,__T',
+    '___,______,,,,,,;;,,,,_,,T',
+    '#,,,,,,,,_,,,,,,;;,,,,_,,T',
+    '#,ssss,,,_,,,,,,,,,,,,_,,T',
+    '#,ssss,,,_,,,,OO,,,,,,_,,T',
+    '#,,,,,,,,_,,,,,,;;,,,,,,,T',
+    '#,,,;;,,,_,,,,,,;;,,,ssssT',
+    '#,,,;;,,,_,,,,,,,,,,,ssssT',
+    '#,,,,,,,,_,,,,,,,,,,,,,,,T',
+    '##########################',
+  ],
+  onEnter: [['if', '!arcD2Visited', [['set', 'arcD2Visited', 1], ['vn', 'sc_c04_tessa_meet']]]],
+  events: [
+    { id: 'to-world', kind: 'trigger', x: 0, y: 6, run: [['world', 'arcadia-d2']] },
+    { id: 'save', kind: 'save', x: 3, y: 2 },
+    { id: 'steel-shop-door', kind: 'door', x: 12, y: 4, run: [['shop', 'steel']] },
+    { id: 'steel-smith', kind: 'npc', x: 12, y: 5, name: '성채 대장장이', color: '#8a6240', run: [
+      ['msg', '성채 대장장이', '강철 성채 공방에 잘 왔네! 토크 렌치와 마이크로미터, 강철 속성 법구는 여기서만 취급하지!'],
+      ['shop', 'steel']] },
+    // 재료역학 학습·각인 구역
+    { id: 'rune-stress', kind: 'rune', x: 2, y: 8, concept: 'stress' },
+    { id: 'rune-vessel', kind: 'rune', x: 4, y: 8, concept: 'thin-vessel' },
+    { id: 'lab-d2-stress', kind: 'lab', x: 2, y: 9, concept: 'stress' },
+    { id: 'lab-d2-beam', kind: 'lab', x: 4, y: 9, concept: 'beam-reaction' },
+    { id: 'steel-tablet', kind: 'sign', x: 5, y: 2, name: '강철 성채 각인 비석', run: [
+      ['choice', [
+        ['응력 (σ = P/A) 판서 & 각인', [['note', 'stress'], ['engrave', 'stress']]],
+        ['변형률 · 후크 법칙 각인', [['engrave', 'strain'], ['engrave', 'hooke']]],
+        ['푸아송비 · 안전율 각인', [['engrave', 'poisson'], ['engrave', 'safety-factor']]],
+        ['열응력 · 부정정 봉 · 변형에너지 각인', [['engrave', 'thermal-stress'], ['engrave', 'indeterminate-bar'], ['engrave', 'strain-energy']]],
+        ['얇은 압력용기 판서 & 각인', [['note', 'thin-vessel'], ['engrave', 'thin-vessel']]],
+        ['닫는다', []]], '오르페이아|explain', '제4율령 「응력의 테사」와 맞서려면 재료역학 전반부 술식을 여기서 단단히 새겨 두세요!']] },
+    // 갈림길 던전: 강철 광산 갱도 입구
+    { id: 'mine-gate', kind: 'sign', x: 21, y: 3, name: '강철 광산 갱도 입구', run: [
+      ['msg', '갱도 표지판', '「제2구역 강철 광산 심층 갱도 — 고압 증기 보일러 및 아이언 슬라임 군락지」'],
+      ['choice', [
+        ['갱도로 진입한다 (갈림길 던전)', [['dungeon', 'arcadia-mine-dg']]],
+        ['물러선다', []]], '오르페이아|worry', '안쪽 끝에 얇은 압력용기 보스가 도사리고 있어요. 들어가실래요?']] },
+    // 결계 수호 보스 연전 비석(c04 결계 개방용 5단 분해 기출 보스 도전대)
+    { id: 'seal-altar', kind: 'sign', x: 20, y: 11, name: '성채 봉인 수련석', run: [
+      ['msg', '오르페이아|explain', '테사의 결계를 지탱하는 강철 수호 보스들의 파동이 모여 있는 수련석이에요. 아직 쓰러뜨리지 못한 수호 보스를 골라 바로 조율할 수 있어요!'],
+      ['choice', [
+        ['변형률 · 후크 수호자 (2024-1-2 / 2026-1-12)', [['battle', '2024-1-2', 1], ['battle', '2026-1-12', 1]]],
+        ['푸아송 · 선도 · 안전율 수호자 (2026-1-10 / P2-5 / 2026-1-11)', [['battle', '2026-1-10', 1], ['battle', 'P2-5', 1], ['battle', '2026-1-11', 1]]],
+        ['열응력 · 부정정 · 에너지 수호자 (2024-1-5 / 2026-1-19 / 2025-2-16)', [['battle', '2024-1-5', 1], ['battle', '2026-1-19', 1], ['battle', '2025-2-16', 1]]],
+        ['물러선다', []]], '성채 봉인 수련석', '어느 봉인 기둥을 깰까?']] },
+    // 제4율령 「응력의 테사」 결계의 문
+    { id: 'tessa-duel', kind: 'npc', x: 23, y: 12, name: '응력의 테사', sprite: 'tessa', color: '#c84b6a', run: [
+      ['if', 'arcTessaJoined',
+        [['msg', '테사|dmg', '흥, 이미 내 핵까지 다 꿰뚫어 놓고선 또 재대결이라도 신청하러 온 거냐?'],
+         ['choice', [
+           ['다시 결전(부위 파괴)을 치른다', [['duel', 'c04', [['msg', '테사|shy', '으으… 몇 번을 해도 네 계산 손끝엔 못 당하겠어…!']], []]]],
+           ['그만둔다', []]], '테사|dmg', '어쩔 셈이야, 계약자?']],
+        [['msg', '테사|armor', '감히 마력 0의 맨손으로 내 강철 성채까지 기어오르다니! 내 용린 갑주가 몇 메가파스칼까지 버티는지 몸으로 부딪쳐 봐라!'],
+         ['duel', 'c04',
+           [['set', 'arcTessaJoined', 1], ['vn', 'sc_c04_tessa_tamed'], ['join', 'c04'], ['relic', 'r_gusset']],
+           [['msg', '오르페이아|explain', '결계가 남아 있다면 옆의 「성채 봉인 수련석」과 「강철 광산 갱도」, 마당의 응력 보스를 먼저 제압해 보세요!']]]]]] },
+  ],
+  monsters: [
+    { id: 'd2m1', pool: { concepts: ['stress'], n: [1, 2] }, x: 14, y: 7, move: 'wander', r: 2 },
+    { id: 'd2m2', pool: { parts: ['1-1'], n: [1, 3] }, x: 15, y: 11, move: 'wander', r: 2 },
+    { id: 'd2m3', pool: { parts: ['1-2'], n: [1, 2] }, x: 19, y: 8, move: 'wander', r: 2 },
+    { id: 'd2boss', q: '2025-3-18', x: 11, y: 12, move: 'still' },
+  ],
+};
+
+// ── 왕도 아르카디아 월드맵 거점(기존 시험장 거점과 병합)
+window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_outing', nodes: {
+  ...(window.WORLD?.nodes || {}),
+  'arcadia-d1': { name: '제1구역 · 하층 길드 거리', x: 22, y: 44, map: 'arcadia-d1', at: [12, 14, 'up'], links: ['arcadia-sluice', 'arcadia-d2'],
+    note: '하숙집 「부러진 지렛대」·별채 몬무스 온실·왕립 공학 길드 지부가 모인 출발 거점.' },
+  'arcadia-sluice': { name: '외곽 · 수문 배수로', x: 34, y: 54, map: 'arcadia-sluice', at: [1, 6, 'right'], links: ['arcadia-d1'],
+    note: '마력 체증에 걸린 넘버 픽시와 미믹 페어리가 출몰하는 제1구역 수로.' },
+  'arcadia-d2': { name: '제2구역 · 강철 광산 성채', x: 42, y: 32, map: 'arcadia-d2', at: [1, 6, 'right'], links: ['arcadia-d1', 'arcadia-d3'],
+    note: '아이언 슬라임걸과 강철 광산 갱도, 제4율령 「응력의 테사」가 기다리는 성채.' },
+  'arcadia-d3': { name: '제3구역 · 화산 용광로 기관구', x: 60, y: 24, links: ['arcadia-d2', 'arcadia-palace'], cond: 'arcTessaJoined',
+    note: '살라만더 걸과 열역학 용광로가 타오르는 제3구역(다음 확장 구역).', lockNote: '제2구역에서 「응력의 테사」와 계약하면 성문이 열린다.' },
+  'arcadia-palace': { name: '왕성 · 마력추진 시계탑', x: 80, y: 18, links: ['arcadia-d3'], cond: 'arcFinalOpen',
+    note: '제1왕녀 아리아나와 대신관 세레스티아, 그리고 왕도 심장부 마왕좌로 이어지는 최상층.', lockNote: '8구역의 법칙과 여왕들을 정복한 자만이 왕성 심장부에 오를 수 있다.' },
+} };

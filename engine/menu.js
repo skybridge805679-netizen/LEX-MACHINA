@@ -12,8 +12,10 @@ function open(){return new Promise(ok=>{const prev=RPG.handler;const box=RPG.lay
   box.innerHTML=`<div class="pm"><nav class="pm-cmd"><header>MENU</header>${TABS.map(([k,t],i)=>`<button data-t="${k}" class="${tab===k?'on':''}${i===sel?' cur':''}">${t}</button>`).join('')}<footer>${esc((window.MAPS||{})[g.map]?.name||(window.WORLD||{}).name||'')}<br><span>${playTime(g.playTime)}</span></footer></nav>
    <main class="pm-body">${body()}</main>
    <aside class="pm-party"><div class="pm-rank"><small>ADVENTURER RANK</small><b>${r.name}</b><div class="pm-rbar"><i style="width:${pct}%"></i></div><span>${r.pts}점${r.next?` · ${r.nextName}까지 ${r.next-r.pts}`:' · 최고 랭크'}</span></div>
-    ${Party.members(g).map(m=>{const d=Party.def(m.id),st=Party.stats(m);return `<div class="pm-pc"><div class="pm-face me" style="${d.elem?Elements.vars(d.elem):''}">${d.elem?Elements.get(d.elem).hanja:'無'}</div><div><b>${esc(d.name)} <em style="font-style:normal;color:var(--gold);font-size:12px">Lv ${m.lv}</em></b><small>${m.id==='sangcheol'?esc(Elements.job().name)+' · MP 0':esc(d.title||'')}</small><div class="pm-bar hp"><i style="width:${m.hp/st.hp*100}%"></i></div><span>HP ${m.hp} / ${st.hp}</span></div></div>`;}).join('')}
-    <div class="pm-pc"><div class="pm-face orp"><span class="pm-phone"><i></i></span></div><div><b>오르페이아</b><small>폰 속 전뇌시녀</small><div class="pm-bar sync"><i style="width:${g.sync||0}%"></i></div><span>SYNC ${g.sync||0}%</span></div></div></aside></div>`;
+    ${Party.members(g).map(m=>{const d=Party.def(m.id),st=Party.stats(m),low=m.hp<=st.hp*.4,p=RPG.portrait(m.id,low?'dmg':'smile');
+     const face=p?`<img src="${esc(p.src)}"${p.fb?` data-fb="${esc(p.fb)}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}"`:''} style="--py:${p.py}" alt="">`:(d.elem?Elements.get(d.elem).hanja:'無');
+     return `<div class="pm-pc"><div class="pm-face me${p?' art':''}" style="${d.elem?Elements.vars(d.elem):''}">${face}</div><div><b>${esc(d.name)} <em style="font-style:normal;color:var(--gold);font-size:12px">Lv ${m.lv}</em></b><small>${m.id==='sangcheol'?esc(Elements.job().name)+' · MP 0':esc(d.title||'')}</small><div class="pm-bar hp"><i style="width:${m.hp/st.hp*100}%"></i></div><span>HP ${m.hp} / ${st.hp}</span></div></div>`;}).join('')}
+    ${(()=>{const op=RPG.portrait('orpheia','smile');return `<div class="pm-pc"><div class="pm-face orp${op?' art':''}">${op?`<img src="${esc(op.src)}" style="--py:${op.py}" alt="">`:'<span class="pm-phone"><i></i></span>'}</div><div><b>오르페이아</b><small>${g.flags?.orpheiaBody?'전뇌시녀 안드로이드':'폰 속 전뇌시녀'}</small><div class="pm-bar sync"><i style="width:${g.sync||0}%"></i></div><span>SYNC ${g.sync||0}%</span></div></div>`;})()}</aside></div>`;
   box.querySelectorAll('[data-t]').forEach((b,i)=>b.onclick=()=>pick(TABS[i][0],i));
   box.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{ctype=b.dataset.ct;card=null;draw();});
   box.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{card=b.dataset.card;draw();});
@@ -46,7 +48,7 @@ function body(){
  if(tab==='deck'){const T=window.TACTICS||{},R=window.RELICS||{},cnt={};for(const id of g.deck)cnt[id]=(cnt[id]||0)+1;
   return `<h2>덱 <small>전술 카드 ${g.deck.length}장 · 전투에서 아군 차례마다 5장, 집중 3</small></h2><div class="pm-deck">${Object.entries(cnt).map(([id,n])=>{const c=T[id]||{};return `<div class="pm-tcard r${c.rare||1}" style="${c.elem?Elements.vars(c.elem):''}"><i>${c.cost}</i><b>${esc(c.name||id)}${n>1?` ×${n}`:''}</b><small>${esc(c.note||'')}</small>${(c.kw||[]).length?`<em>${(c.kw||[]).map(k=>({exhaust:'소멸',retain:'유지',chain:'연쇄',react:'반응'})[k]).join(' · ')}</em>`:''}</div>`;}).join('')}</div>
    <h3 class="pm-h3">공학 유물 <small>지니고 있으면 늘 켜져 있어요 — 보스·결전 보상</small></h3>${(g.relics||[]).length?`<div class="pm-relics">${g.relics.map(id=>`<div><b>${esc(R[id]?.name||id)}</b><small>${esc(R[id]?.note||'')}</small></div>`).join('')}</div>`:'<p class="pm-note">아직 없어요.</p>'}
-   <p class="pm-note">카드를 빼려면 상점의 「카드 빼기」에서. 돈 ${g.money||0} 냥.</p>`;}
+   <p class="pm-note">카드를 빼려면 상점의 「카드 빼기」에서. 소지금 은화 ${g.money||0}닢.</p>`;}
  if(tab==='dex')return `<h2>도감</h2>${Title.dexHtml()}`;
  if(tab==='know')return Codex.html();
  if(tab==='quest')return Quest.menuHtml();
@@ -70,8 +72,8 @@ function body(){
 function partyHtml(){const g=RPG.state(),P=g.party,E=window.EQUIP||{},ids=[...P.front,...P.bench];pmem=pmem&&P.members[pmem]?pmem:ids[0];
  const m=P.members[pmem],d=Party.def(pmem),st=Party.stats(m),inv=Object.entries(g.items||{}).filter(([,n])=>n>0);
  const S=g.stats||{},sl=k=>RPG.statLv(k);
- return `<h2>파티 <small>전열 ${P.front.length}/4 · 돈 ${g.money||0} 냥</small></h2>
-  <div class="pm-party-list">${ids.map(id=>{const x=P.members[id],dd=Party.def(id),xs=Party.stats(x),front=P.front.includes(id);return `<button class="pm-mem${id===pmem?' on':''}" data-mem="${id}" style="${dd.elem?Elements.vars(dd.elem):''}"><i>${dd.elem?Elements.get(dd.elem).hanja:'無'}</i><b>${esc(dd.name)}</b><small>Lv ${x.lv} · ${front?'전열':'대기'}</small><span>HP ${x.hp}/${xs.hp}</span></button>`;}).join('')}</div>
+ return `<h2>파티 <small>전열 ${P.front.length}/4 · 소지금 은화 ${g.money||0}닢</small></h2>
+  <div class="pm-party-list">${ids.map(id=>{const x=P.members[id],dd=Party.def(id),xs=Party.stats(x),front=P.front.includes(id),p=RPG.portrait(id,'smile');return `<button class="pm-mem${id===pmem?' on':''}" data-mem="${id}" style="${dd.elem?Elements.vars(dd.elem):''}">${p?`<span class="pm-mem-face"><img src="${esc(p.src)}"${p.fb?` data-fb="${esc(p.fb)}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}"`:''} style="--py:${p.py}" alt=""></span>`:`<i>${dd.elem?Elements.get(dd.elem).hanja:'無'}</i>`}<b>${esc(dd.name)}</b><small>Lv ${x.lv} · ${front?'전열':'대기'}</small><span>HP ${x.hp}/${xs.hp}</span></button>`;}).join('')}</div>
   <div class="pm-mem-detail"><h3>${esc(d.name)} <small>${esc(d.title||'')} · Lv ${m.lv} · 다음 레벨까지 ${Party.need(m.lv)-m.exp}</small></h3>
    <div class="pm-stats">${[['HP',st.hp],['공격',st.atk],['방어',st.def],['속도',st.spd]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
    ${pmem!=='sangcheol'?`<button class="pm-btn" data-swap>${P.front.includes(pmem)?'대기로 빼기':'전열로 넣기'}</button>`:'<p class="pm-note">상철은 늘 전열 — 식을 세우는 지휘예요.</p>'}

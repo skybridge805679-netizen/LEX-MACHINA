@@ -21,7 +21,7 @@ function goal(id,o){const g=G(),s=qs()[id]||{};let cur=0,need=1,label='';
   case 'engraved':cur=typeof Engrave!=='undefined'&&Engrave.done(o.c)?1:0;label=`각인 — ${cname(o.c)}`;break;
   case 'beat':cur=g.defeated?.[o.k]?1:0;label='표적 쓰러뜨리기';break;
   case 'item':need=o.n||1;cur=Math.min(need,g.items?.[o.id]||0);label=`「${iname(o.id)}」${o.take?' 가져오기':' 가지고 있기'}`;break;
-  case 'money':need=o.n||0;cur=Math.min(need,g.money||0);label=`${need}냥${o.take?' 내기':' 모으기'}`;break;
+  case 'money':need=o.n||0;cur=Math.min(need,g.money||0);label=`은화 ${need}닢${o.take?' 내기':' 모으기'}`;break;
   case 'dungeon':cur=RPG.flag('dg_'+String(o.id).replace(/\W/g,'_'))?1:0;label=`${(window.DUNGEONS||{})[o.id]?.name||o.id} 끝까지`;break;
   case 'flag':need=o.n||1;cur=Math.min(need,RPG.flag(o.f));break;
   case 'cond':cur=RPG.test(o.cond)?1:0;break;
@@ -34,7 +34,7 @@ const active=()=>Object.keys(qs()).filter(id=>qs()[id].st==='active'&&def(id));
 const done=()=>Object.keys(Q()).filter(id=>st(id)==='done');
 // 보상 미리보기: reward 글이 없으면 rewards 명령에서
 function rewardText(id){const D=def(id);if(D.reward)return D.reward;
- return (D.rewards||[]).map(([op,...a])=>op==='money'?`${a[0]}냥`:op==='item'?`「${iname(a[0])}」`:op==='tactic'?`전술 카드 「${(window.TACTICS||{})[a[0]]?.name||a[0]}」`:op==='relic'?`유물 「${(window.RELICS||{})[a[0]]?.name||a[0]}」`:op==='card'?'영창 카드':op==='stat'?`${RPG.STAT_NAMES[a[0]]||a[0]} +${a[1]??1}`:'').filter(Boolean).join(' · ')||'—';}
+ return (D.rewards||[]).map(([op,...a])=>op==='money'?`은화 ${a[0]}닢`:op==='item'?`「${iname(a[0])}」`:op==='tactic'?`전술 카드 「${(window.TACTICS||{})[a[0]]?.name||a[0]}」`:op==='relic'?`유물 「${(window.RELICS||{})[a[0]]?.name||a[0]}」`:op==='card'?'영창 카드':op==='stat'?`${RPG.STAT_NAMES[a[0]]||a[0]} +${a[1]??1}`:'').filter(Boolean).join(' · ')||'—';}
 const goalLine=x=>`${x.ok?'✓':'·'} ${x.label}${x.need>1?` ${x.cur}/${x.need}`:''}`;
 
 // ── 받기

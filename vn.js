@@ -12,16 +12,29 @@ const persist=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));}catc
 
 // ── 등장인물. 스탠딩은 NovelAI로 새로 만든 st_* 그림(tools/nai-assets.json).
 const CAST={
- orpheia:{name:'오르페이아',cls:'c-orpheia',stand:{neutral:'st_orpheia_neutral',smile:'st_orpheia_smile',excited:'st_orpheia_excited',worry:'st_orpheia_worry',explain:'st_orpheia_explain',surprised:'st_orpheia_surprised',pout:'st_orpheia_pout',shy:'st_orpheia_shy',serious:'st_orpheia_serious',teary:'st_orpheia_teary'},
+ orpheia:{name:'오르페이아',cls:'c-orpheia',stand:{neutral:'st_orpheia_neutral',smile:'st_orpheia_smile',excited:'st_orpheia_excited',worry:'st_orpheia_worry',explain:'st_orpheia_explain',surprised:'st_orpheia_surprised',pout:'st_orpheia_pout',shy:'st_orpheia_shy',serious:'st_orpheia_serious',teary:'st_orpheia_teary',nude:'st_orpheia_nude'},
   face:{neutral:'neutral',smile:'smile',excited:'smile',worry:'worry',explain:'serious',surprised:'serious',pout:'worry',shy:'relief',serious:'serious',teary:'worry'}},
- npixie:{name:'넘버 픽시',cls:'c-other',stand:{neutral:'st_npixie_overcharge',overcharge:'st_npixie_overcharge',tamed:'st_npixie_tamed',shy:'st_npixie_tamed',smile:'st_npixie_tamed'}},
- meiri:{name:'메이리',cls:'c-other',stand:{neutral:'st_meiri_smile',smile:'st_meiri_smile',excited:'st_meiri_smile',angry:'st_meiri_angry',pout:'st_meiri_angry',surprised:'st_meiri_surprised'}},
- leona:{name:'레오나',cls:'c-other',stand:{neutral:'st_leona_serious',serious:'st_leona_serious'}},
- charlotte:{name:'샤를로트',cls:'c-other',stand:{neutral:'st_charlotte_smug',smug:'st_charlotte_smug',angry:'st_charlotte_smug'}},
- celestia:{name:'세레스티아',cls:'c-other',stand:{neutral:'st_celestia_worry',worry:'st_celestia_worry'}},
- lina:{name:'리나',cls:'c-other',stand:{neutral:'st_lina_smile',smile:'st_lina_smile',shy:'st_lina_shy',worry:'st_lina_shy'}},
- elena:{name:'엘레나',cls:'c-other',stand:{neutral:'st_elena_smug',smug:'st_elena_smug',smile:'st_elena_smug'}},
- milly:{name:'밀리',cls:'c-other',stand:{neutral:'st_milly_smile',smile:'st_milly_smile'}},
+ npixie:{name:'넘버 픽시',cls:'c-other',stand:{neutral:'st_npixie_overcharge',overcharge:'st_npixie_overcharge',tamed:'st_npixie_tamed',shy:'st_npixie_tamed',smile:'st_npixie_tamed',nude:'st_npixie_nude'}},
+ mimic:{name:'미믹 페어리',cls:'c-other',stand:{neutral:'st_mimic_overcharge',overcharge:'st_mimic_overcharge',tamed:'st_mimic_tamed',shy:'st_mimic_tamed',smile:'st_mimic_tamed',nude:'st_mimic_nude'}},
+ islime:{name:'아이언 슬라임걸',cls:'c-other',stand:{neutral:'st_islime_overcharge',overcharge:'st_islime_overcharge',tamed:'st_islime_tamed',shy:'st_islime_tamed',smile:'st_islime_tamed',nude:'st_islime_nude'}},
+ salamander:{name:'샐러맨더 걸',cls:'c-other',stand:{neutral:'st_salamander_overcharge',overcharge:'st_salamander_overcharge',tamed:'st_salamander_tamed',shy:'st_salamander_tamed',smile:'st_salamander_tamed',nude:'st_salamander_nude'}},
+ undine:{name:'운디네 슬라임',cls:'c-other',stand:{neutral:'st_undine_overcharge',overcharge:'st_undine_overcharge',tamed:'st_undine_tamed',shy:'st_undine_tamed',smile:'st_undine_tamed',nude:'st_undine_nude'}},
+ arachne:{name:'크리스탈 아라크네',cls:'c-other',stand:{neutral:'st_arachne_overcharge',overcharge:'st_arachne_overcharge',tamed:'st_arachne_tamed',shy:'st_arachne_tamed',smile:'st_arachne_tamed',nude:'st_arachne_nude'}},
+ automata:{name:'태엽 오토마타걸',cls:'c-other',stand:{neutral:'st_automata_overcharge',overcharge:'st_automata_overcharge',tamed:'st_automata_tamed',shy:'st_automata_tamed',smile:'st_automata_tamed',nude:'st_automata_nude'}},
+ harpy:{name:'스톰 하피걸',cls:'c-other',stand:{neutral:'st_harpy_overcharge',overcharge:'st_harpy_overcharge',tamed:'st_harpy_tamed',shy:'st_harpy_tamed',smile:'st_harpy_tamed',nude:'st_harpy_nude'}},
+ raiju:{name:'라이주 걸',cls:'c-other',stand:{neutral:'st_raiju_overcharge',overcharge:'st_raiju_overcharge',tamed:'st_raiju_tamed',shy:'st_raiju_tamed',smile:'st_raiju_tamed',nude:'st_raiju_nude'}},
+ tessa:{name:'테사',cls:'c-other',stand:{neutral:'st_tessa_armor',armor:'st_tessa_armor',dmg:'st_tessa_dmg',shy:'st_tessa_dmg',smile:'st_tessa_dmg',nude:'st_tessa_nude'}},
+ meiri:{name:'메이리',cls:'c-other',stand:{neutral:'st_meiri_smile',smile:'st_meiri_smile',excited:'st_meiri_smile',angry:'st_meiri_angry',pout:'st_meiri_angry',surprised:'st_meiri_surprised',shy:'st_meiri_shy',nude:'st_meiri_nude'}},
+ leona:{name:'레오나',cls:'c-other',stand:{neutral:'st_leona_serious',serious:'st_leona_serious',shy:'st_leona_shy',dmg:'st_leona_dmg',nude:'st_leona_nude'}},
+ charlotte:{name:'샤를로트',cls:'c-other',stand:{neutral:'st_charlotte_smug',smug:'st_charlotte_smug',angry:'st_charlotte_angry',shy:'st_charlotte_shy',nude:'st_charlotte_nude'}},
+ celestia:{name:'세레스티아',cls:'c-other',stand:{neutral:'st_celestia_smile',smile:'st_celestia_smile',worry:'st_celestia_worry',shy:'st_celestia_shy',nude:'st_celestia_nude'}},
+ lina:{name:'리나',cls:'c-other',stand:{neutral:'st_lina_smile',smile:'st_lina_smile',shy:'st_lina_shy',worry:'st_lina_shy',nude:'st_lina_nude'}},
+ elena:{name:'엘레나',cls:'c-other',stand:{neutral:'st_elena_smug',smug:'st_elena_smug',smile:'st_elena_smug',shy:'st_elena_shy',dmg:'st_elena_dmg',nude:'st_elena_nude'}},
+ milly:{name:'밀리',cls:'c-other',stand:{neutral:'st_milly_smile',smile:'st_milly_smile',shy:'st_milly_shy',nude:'st_milly_nude'}},
+ ariana:{name:'아리아나',cls:'c-other',stand:{neutral:'st_ariana_smile',smile:'st_ariana_smile',shy:'st_ariana_shy',nude:'st_ariana_nude'}},
+ sylphia:{name:'실피아',cls:'c-other',stand:{neutral:'st_sylphia_smile',smile:'st_sylphia_smile',smug:'st_sylphia_smile',nude:'st_sylphia_nude'}},
+ victoria:{name:'빅토리아',cls:'c-other',stand:{neutral:'st_victoria_smile',smile:'st_victoria_smile',nude:'st_victoria_nude'}},
+ vivian:{name:'비비안',cls:'c-other',stand:{neutral:'st_vivian_smug',smug:'st_vivian_smug',smile:'st_vivian_smug',nude:'st_vivian_nude'}},
  me:{name:'상철',cls:'c-player',stand:{}},
 };
 // 모브: 검은 실루엣(assets/mob_*.webp). 대사 이름표가 아래 이름이면 그 실루엣이 자동으로 선다. 장마다 @mob 이름=원형 으로 덮어쓴다.
@@ -34,9 +47,9 @@ const MOB_BY_NAME={'길드 서기':'scholar','성문 경비병':'soldier_ancient
  '늙은 내관':'elder_man','이야기꾼':'woman_elder','부여 가':'official_ancient','동예 사람':'farmer','신지의 부하':'soldier_ancient','천군':'elder_man','아낙':'woman','제사장':'elder_man','파수꾼':'soldier_ancient','상궁':'court_lady','대감':'noble_joseon','군관':'soldier_joseon','교관':'soldier_modern',
  '구경꾼':'crowd','아이들':'crowd','절 아이':'child','역부':'farmer','기와장이':'farmer','최치원':'scholar','화랑':'soldier_ancient','왕':'king_ancient','호족':'official_ancient','청년':'scholar','서경 사람':'farmer','이성계':'soldier_ancient','최영':'soldier_ancient','장인':'blacksmith','역관':'scholar','상인':'merchant','점원':'man_modern','발해 수군':'soldier_ancient','무덤지기':'elder_man','당 상인':'merchant','당 관리':'official_ancient','중년 남자':'man_modern','소손녕':'soldier_ancient','서희':'official_ancient','학생':'man_modern','의병':'soldier_joseon','기자':'man_modern',
  // 공학 오르페이아 신규 인물(아직 스탠딩 주문 전인 인물만 이름표로 유지)
- '미믹 페어리':'none','테사':'none','토르카':'none','필리아':'none','칼로리':'none','엔트로':'none','베스파':'none','메르':'none','베르나':'none','카비타':'none','마르텐':'none','파스카':'none','멜티':'none','미크라':'none','자이라':'none','레조나':'none','샤프티':'none','기어리':'none',
- '아리아나':'none','실피아':'none','빅토리아':'none','비비안':'none','클라우디아':'none','사쿠라코':'none','레이':'none','브룬':'none','벨라':'none','이리스':'none','노아':'none','루나':'none','솔라':'none','그란츠':'none','발트 경':'none','마법사 청년':'none'};
-const ALIAS={'넘버 픽시':'npixie','메이리':'meiri','레오나':'leona','샤를로트':'charlotte','세레스티아':'celestia','리나':'lina','엘레나':'elena','밀리':'milly','셀레스트':'celeste','야화':'celeste','웅녀':'ungnyeo','츠바키':'tsubaki','춘메이':'chunmei','이랑':'irang','은실':'eunsil','사라':'sara','초아':'choa','바다':'bada','엘리':'ellie','고요':'goyo','모아':'moa','울림':'ullim','봄내':'bomnae','쇠별':'soebyeol','단비':'danbi','마루':'maru','서리':'seori','아라':'ara','가온':'gaon','도담':'dodam','하늬':'haneui','혜진':'hyejin','명월':'myeongwol','설아':'seola','매향':'maehyang','초련':'choryeon','화선':'hwaseon','다솜':'dasom','새벽':'saebyeok','한별':'hanbyeol','보리':'bori','단오':'dano','소담':'sodam','여울':'yeoul','해랑':'haerang','오르페이아':'orpheia','사연':'sayeon','묵':'muk','윤슬':'yunseul','누리':'nuri','나루':'naru','달래':'dallae','노을':'noeul','가람':'garam','나':'me','주인님':'me','상철':'me'};
+ '토르카':'none','필리아':'none','칼로리':'none','엔트로':'none','베스파':'none','메르':'none','베르나':'none','카비타':'none','마르텐':'none','파스카':'none','멜티':'none','미크라':'none','자이라':'none','레조나':'none','샤프티':'none','기어리':'none',
+ '클라우디아':'none','사쿠라코':'none','레이':'none','브룬':'none','벨라':'none','이리스':'none','노아':'none','루나':'none','솔라':'none','그란츠':'none','발트 경':'none','마법사 청년':'none','광산 감독':'blacksmith','하숙집 손님':'man_modern'};
+const ALIAS={'넘버 픽시':'npixie','미믹 페어리':'mimic','아이언 슬라임걸':'islime','샐러맨더 걸':'salamander','운디네 슬라임':'undine','크리스탈 아라크네':'arachne','태엽 오토마타걸':'automata','스톰 하피걸':'harpy','라이주 걸':'raiju','테사':'tessa','응력의 테사':'tessa','메이리':'meiri','눈금의 율령':'meiri','레오나':'leona','샤를로트':'charlotte','세레스티아':'celestia','리나':'lina','엘레나':'elena','밀리':'milly','아리아나':'ariana','실피아':'sylphia','빅토리아':'victoria','비비안':'vivian','셀레스트':'celeste','야화':'celeste','웅녀':'ungnyeo','츠바키':'tsubaki','춘메이':'chunmei','이랑':'irang','은실':'eunsil','사라':'sara','초아':'choa','바다':'bada','엘리':'ellie','고요':'goyo','모아':'moa','울림':'ullim','봄내':'bomnae','쇠별':'soebyeol','단비':'danbi','마루':'maru','서리':'seori','아라':'ara','가온':'gaon','도담':'dodam','하늬':'haneui','혜진':'hyejin','명월':'myeongwol','설아':'seola','매향':'maehyang','초련':'choryeon','화선':'hwaseon','다솜':'dasom','새벽':'saebyeok','한별':'hanbyeol','보리':'bori','단오':'dano','소담':'sodam','여울':'yeoul','해랑':'haerang','오르페이아':'orpheia','오르페이아(폰)':'orpheia','사연':'sayeon','묵':'muk','윤슬':'yunseul','누리':'nuri','나루':'naru','달래':'dallae','노을':'noeul','가람':'garam','나':'me','주인님':'me','상철':'me'};
 const EXPR_FX={surprised:'shake',excited:'hop',smile:'hop',shy:'hop',pout:'tilt',worry:'sink',stern:'nod'};
 const OLD={};
 const MISSING=new Set();
@@ -136,9 +149,10 @@ function step(){
  stopAuto();
  while(S&&!busy){
   const ch=curCh(),op=ch.ops[S.pc];
-  if(S.replay&&(!op||(S.pc>S.replay.from&&(['dive','quiz','battle','end','ending'].includes(op.t)||(op.t==='bg'&&!/^cg_/.test(op.arg))))))return endReplay();
+  if(S.replay&&(!op||(S.pc>S.replay.from&&(['dive','quiz','battle','end','ending','return','rpg'].includes(op.t)||(op.t==='bg'&&!/^cg_/.test(op.arg))))))return endReplay();
   if(!op)return finishChapter();
   if(op.t==='return')return sceneCb?sceneEnd():finishChapter();
+  if(op.t==='rpg'){if(typeof RPG!=='undefined'&&RPG.state()?.storyMode){const [m,x,y,d]=op.arg.trim().split(/\s+/);meta.flags={...S.flags};persist();return RPG.enterStoryMap(m||'arcadia-inn',+(x||6),+(y||7),d||'up',S.flags);}S.pc++;continue;}
   switch(op.t){
    case 'label':S.pc++;break;
    case 'jump':S.pc=ch.labels[op.arg]??S.pc+1;break;
@@ -603,7 +617,9 @@ function finishChapter(next){
  if(curCh().side){busy=true;S.line=null;paint();const c=$('#vnCard');c._tok=(c._tok||0)+1;c.onclick=null;c.className='vn-card chapter';c.hidden=false;$('#vnBox').classList.add('quiet');
   c.innerHTML=`<img class="vn-crest end" src="${asset('emblem_gold.webp')}" alt=""><small>SIDE STORY · END</small><h2>${esc(curCh().subtitle||curCh().title)}</h2><p>본편과 상관없는 어느 하루였어요. ……아마도요.</p><button class="primary">타이틀로</button>`;
   c.querySelector('button').onclick=e=>{e.stopPropagation();busy=false;title();};return;}
- const i=chapters.indexOf(curCh()),nx=next?byId[next]:chapters[i+1];meta.flags={...S.flags};persist();
+ meta.flags={...S.flags};persist();
+ if(curCh().id==='ch00'&&typeof RPG!=='undefined'&&RPG.state()?.storyMode&&window.MAPS?.['arcadia-inn']){return RPG.enterStoryMap('arcadia-inn',7,7,'up',S.flags);}
+ const i=chapters.indexOf(curCh()),nx=next?byId[next]:chapters[i+1];
  if(nx){reach(nx.id);S={...fresh(nx.id),flags:S.flags,day:S.day,phone:S.phone};autosave('장 시작');paint();return step();}
  busy=true;S.line=null;paint();const c=$('#vnCard');c._tok=(c._tok||0)+1;c.onclick=null;c.className='vn-card chapter';c.hidden=false;$('#vnBox').classList.add('quiet');
  const done=curCh().id==='ep';c.innerHTML=done?`<img class="vn-crest end" src="${asset('emblem_gold.webp')}" alt=""><small>THE END${S.ending?` · ${esc(S.ending.t)}`:''}</small><h2>설계도의 끝에서</h2>${S.ending?.d?`<p><b>${esc(S.ending.d)}</b></p>`:''}<p>본 엔딩 ${(records.endings||[]).length}/${endingCount()}. 이야기 속에서 처음 맞힌 문제 ${S.flags.quizAll||0}문항. RPG 타이틀의 「훈련장」에서 그 종족과 언제든 다시 겨뤄 주세요.</p><button class="primary">타이틀로</button>`:`<small>TO BE CONTINUED</small><h2>다음 의뢰는 준비 중이에요</h2><p>주인님, 여기까지 함께해 주셔서 고마워요. RPG 타이틀의 「훈련장」에서 배운 종족과 언제든 다시 겨룰 수 있어요.</p><button class="primary">타이틀로</button>`;
@@ -650,9 +666,12 @@ function seeCg(src){const k=String(src||'').split('/').pop().replace(/\.(webp|pn
 BGM.onplay=n=>{if(!n||n==='bgm_title')return;const a=records.bgmHeard||(records.bgmHeard=[]);if(!a.includes(n)){a.push(n);save();}};
 const SONG_TITLE={song_ch01:'돌덩이 러브레터',song_ch02:'다섯 나라 페스티벌',song_ch03:'한강의 깃발',song_ch04:'칠십 년의 전쟁',song_ch05:'바다 건너 등주로',song_ch06:'천 년의 저녁',song_ch07:'왕들의 배틀',song_ch08:'칼과 말발굽',song_ch09:'여울 상단',song_ch10:'상순이의 궁궐',song_ch11:'격군의 노래',song_ch12:'상복 3년 대 1년',song_ch13:'장터의 노래',song_ch14:'하늘은 안 없어져요',song_ch15:'전차가 달리는 거리',song_ch16:'빼앗길 때마다',song_ch17:'만세의 봄',song_ch18:'여러 갈래의 길',song_ch19:'경성 시티팝',song_ch20:'광복의 새벽',song_ch21:'천막 교실의 노래',song_ch22:'4월의 교복, 6월의 거리',song_ch23:'선을 넘는 걸음',song_ep:'연표 (앨범 타이틀곡)',song_end_orpheia:'이유와 함께',song_end_fail:'노래는 남았다',song_end_hero:'한 줄을 남기고',song_end_muk:'이번엔 틀린 거 말고'};
 const BGM_TITLE={bgm_title:'타이틀',bgm_daily:'작업실 낮',bgm_night_shift:'새벽 세 시의 작업실',bgm_outing:'연표 다이브',bgm_orpheia:'오르페이아 테마',bgm_exam:'기출 풀기',bgm_result:'발매 정산',bgm_challenge:'먹물과의 배틀',bgm_comedy:'러브코미디 사건',bgm_romance:'설렘',bgm_tragic:'비극의 현장',bgm_yunseul:'윤슬 테마',bgm_ending:'전원 집합',bgm_sayeon:'사관의 시험',bgm_jealous:'질투 소동',bgm_horror:'남겨진 밤',bgm_exorcist:'야간 근무',bgm_babies:'고모의 육아지옥',bgm_family:'오늘을 산다',bgm_noble:'담장 너머 아가씨',bgm_clinic:'도담의 진료소',bgm_tension:'긴장',bgm_muk:'묵 테마',bgm_era_ancient:'연표 다이브 · 고대',bgm_era_goryeo:'연표 다이브 · 고려',bgm_era_joseon:'연표 다이브 · 조선 전기',bgm_era_joseon_late:'연표 다이브 · 조선 후기',bgm_era_modern:'연표 다이브 · 개항기',bgm_era_colonial:'연표 다이브 · 일제 강점기',bgm_era_contemporary:'연표 다이브 · 현대'};
+function defScenes(){return Object.values(byId).filter(c=>c.scene);}
 function galleryCgs(){
  const groups=[],seen=new Set();
  for(const c of [...chapters,...sides]){const list=[];for(const o of c.ops){const ks=o.t==='bg'?[o.arg.split('|')[0].trim()]:o.t==='cutin'?(CUTIN_ALL[o.arg.trim()]||[CUTIN[o.arg.trim()]?CUTIN[o.arg.trim()]():o.arg.trim()]):[];for(const k of ks)if(/^cg_/.test(k)&&!/^cg_(ink_spread|comment_flame)$/.test(k)&&!seen.has(k)){seen.add(k);list.push(k);}}if(list.length)groups.push({t:c.side?`${c.title} · ${c.subtitle}`:c.title,list});}
+ const rpgList=[];for(const c of defScenes())for(const o of c.ops){const ks=o.t==='bg'?[o.arg.split('|')[0].trim()]:[];for(const k of ks)if(/^cg_/.test(k)&&!seen.has(k)){seen.add(k);rpgList.push(k);}}
+ if(rpgList.length)groups.push({t:'왕도 모험 · 사육동 · 인연 이벤트',list:rpgList});
  const battle=['cg_orp_b1','cg_orp_b2','cg_orp_b3','cg_sayeon_b0','cg_sayeon_b1','cg_sayeon_b2','cg_sayeon_b3'];
  for(const k of Object.keys(window.SAYEON_SKINS||{}))for(let i=0;i<4;i++)battle.push(`cg_sayeon_${k}_b${i}`);
  groups.push({t:'배틀 — 오르페이아·사연',list:battle.filter(k=>!seen.has(k))});
@@ -669,7 +688,7 @@ function gallery(tab='cg'){
  if(tab==='cg')body=groups.map(g=>{const sets=[];for(const k of g.list){const b=varBase(k),last=sets[sets.length-1];if(last&&last.b===b)last.v.push(k);else sets.push({b,v:[k]});}
   return `<h3 class="gl-h">${esc(g.t)}</h3><div class="mg-grid">${sets.map(st=>{const own=st.v.filter(k=>got.has(k));return `<figure class="mg-card${own.length?'':' locked'}"><div class="mg-main" data-set="${own.join(',')}">${own.length?`<img loading="lazy" src="${asset(own[0]+'.webp')}" alt="">`:'<span class="gl-lock">?</span>'}</div>${st.v.length>1?`<figcaption><small>차분</small><b>${own.length} / ${st.v.length}</b></figcaption>`:''}</figure>`;}).join('')}</div>`;}).join('');
  if(tab==='old'){const oldSet=new Set(OLD_CGS);body=`<p class="mg-sum">교정 전 초기 버전 (구)CG 보관함입니다. 본편에서 해당 장면을 보면 함께 열립니다.</p>`+groups.map(g=>{const xs=g.list.filter(k=>oldSet.has(k));return xs.length?`<h3 class="gl-h">${esc(g.t)}</h3><div class="mg-grid">${xs.map(k=>{const on=got.has(k);return `<figure class="mg-card${on?'':' locked'}"><div class="mg-main" ${on?`data-set="${k}_old"`:''}>${on?`<img loading="lazy" src="${asset(k+'_old.webp')}" alt="">`:'<span class="gl-lock">?</span>'}</div><figcaption><small>(구)CG</small><b>${esc(k.replace(/^cg_/,'').replace(/_h\d$/,''))}</b></figcaption></figure>`;}).join('')}</div>`:'';}).join('');}
- if(tab==='scene'){const L=sceneList();body=`<p class="mg-sum">본 장면을 그 CG가 뜨는 곳부터 다시 봐요. 장면이 끝나면 여기로 돌아와요.</p>`+[...chapters,...sides].map(c=>{const xs=L.filter(x=>x.ch===c.id);return xs.length?`<h3 class="gl-h">${esc(c.side?`${c.title} · ${c.subtitle}`:c.title)}</h3><div class="mg-grid">${xs.map(x=>`<figure class="mg-card${got.has(x.k)?'':' locked'}"><div class="mg-main gl-replay" data-rp="${got.has(x.k)?L.indexOf(x):''}">${got.has(x.k)?`<img loading="lazy" src="${asset(x.k+'.webp')}" alt=""><span class="gl-play">▶ 회상</span>`:'<span class="gl-lock">?</span>'}</div></figure>`).join('')}</div>`:'';}).join('');}
+ if(tab==='scene'){const L=sceneList(),rpgXs=L.filter(x=>byId[x.ch]?.scene);body=`<p class="mg-sum">본 장면을 그 CG가 뜨는 곳부터 다시 봐요. 장면이 끝나면 여기로 돌아와요.</p>`+[...chapters,...sides].map(c=>{const xs=L.filter(x=>x.ch===c.id);return xs.length?`<h3 class="gl-h">${esc(c.side?`${c.title} · ${c.subtitle}`:c.title)}</h3><div class="mg-grid">${xs.map(x=>`<figure class="mg-card${got.has(x.k)?'':' locked'}"><div class="mg-main gl-replay" data-rp="${got.has(x.k)?L.indexOf(x):''}">${got.has(x.k)?`<img loading="lazy" src="${asset(x.k+'.webp')}" alt=""><span class="gl-play">▶ 회상</span>`:'<span class="gl-lock">?</span>'}</div></figure>`).join('')}</div>`:'';}).join('')+(rpgXs.length?`<h3 class="gl-h">왕도 모험 · 사육동 · 인연 이벤트</h3><div class="mg-grid">${rpgXs.map(x=>`<figure class="mg-card${got.has(x.k)?'':' locked'}"><div class="mg-main gl-replay" data-rp="${got.has(x.k)?L.indexOf(x):''}">${got.has(x.k)?`<img loading="lazy" src="${asset(x.k+'.webp')}" alt=""><span class="gl-play">▶ 회상</span>`:'<span class="gl-lock">?</span>'}</div></figure>`).join('')}</div>`:'');}
  if(tab==='music'){const row=(n,t)=>{const on=heard.has(n)||n==='bgm_title';return `<li class="${on?'':'locked'}"><button data-play="${n}" ${on?'':'disabled'}>▶</button><span>${on?esc(t):'？？？'}</span><small>${n.startsWith('song_ch')?'TRACK '+n.slice(-2):''}</small></li>`;};
   body=`<p class="mg-sum">이야기에서 한 번 들은 곡이 열려요. 다시 누르면 멈춰요.</p><h3 class="gl-h">노래</h3><ul class="gl-music">${songs.map(n=>row(n,SONG_TITLE[n]||n)).join('')}</ul><h3 class="gl-h">배경 음악</h3><ul class="gl-music">${bgms.map(n=>row(n,BGM_TITLE[n])).join('')}</ul>`;}
  if(tab==='end')body=`<p class="mg-sum">본 엔딩 ${ends.length} / ${endingCount()}</p><ul class="gl-end">${ends.map(e=>`<li>✦ ${esc(typeof e==='string'?e:e.t||'')}</li>`).join('')||'<li class="locked">아직 본 엔딩이 없어요.</li>'}${Array.from({length:Math.max(0,endingCount()-ends.length)},()=>'<li class="locked">？？？</li>').join('')}</ul>`;
@@ -769,7 +788,7 @@ function slots(mode,fromTitle){
   close();loadFrom(k);});
  if(!d.open)d.showModal();}
 // ── 회상: 갤러리에서 본 CG 장면을 그 CG가 뜨는 줄부터 다시 본다. 장면이 바뀌면(다이브·문제·배틀·CG 아닌 배경) 갤러리로 돌아간다.
-function sceneList(){const out=[],seen=new Set();for(const c of [...chapters,...sides])c.ops.forEach((o,i)=>{if(o.t!=='bg')return;const k=o.arg.split('|')[0].trim();if(!/^cg_/.test(k)||/^cg_(ink_spread|comment_flame|ev_|mv_)/.test(k)||seen.has(k))return;seen.add(k);out.push({k,ch:c.id,t:c.title,pc:i});});return out;}
+function sceneList(){const out=[],seen=new Set();for(const c of [...chapters,...sides,...defScenes()])c.ops.forEach((o,i)=>{if(o.t!=='bg')return;const k=o.arg.split('|')[0].trim();if(!/^cg_/.test(k)||/^cg_(ink_spread|comment_flame|ev_|mv_)/.test(k)||seen.has(k))return;seen.add(k);out.push({k,ch:c.id,t:c.title||'왕도 모험',pc:i});});return out;}
 function replay(sc){closeDialogs();$('#vnLog').className='';S={...fresh(sc.ch),pc:sc.pc,replay:{from:sc.pc}};log=[];shell();paint();step();}
 function endReplay(){busy=false;S=null;title();gallery('scene');}
 // ── 차분: 같은 CG의 단계(…_b0~b3 등)를 한 묶음으로 보고, 확대 화면에서 ←/→·클릭으로 넘긴다(본 것만).
@@ -866,5 +885,9 @@ document.addEventListener('keyup',e=>{if(e.key==='Control'&&skip){skip=false;if(
 // 「새 모험」(engine/title.js → RPG.newStory): 첫 장부터 / 「이어하기」: VN 자동 저장에서
 function start(){reach(chapters[0].id);S=fresh(chapters[0].id);log=[];autosave('처음');shell();paint();step();}
 function resume(){const c=latest();if(!c)return false;loadFrom(c);return true;}
-return {start,resume,hasSave:()=>!!latest(),lastTime:()=>meta.saves[latest()]?.time||0,scene,defScene,_s:()=>S,_b:()=>({busy,typing:!!typing,hidden,auto,skip}),openSheets,flag:k=>S?.flags?.[k],chapter,title,splash,_pick:null,chapters,_dev:(id,pc)=>{S=fresh(id);if(pc!=null)S.pc=pc;log=[];shell();paint();step();}};
+function castInfo(who,expr='smile'){const raw=String(who||'').trim();if(!raw)return null;const id=ALIAS[raw]||raw,c=CAST[id];if(!c||id==='me'||!c.stand)return null;
+ const s=c.stand,f=s[expr]||s.smile||s.neutral||Object.values(s)[0];if(!f)return null;
+ const fb=s.smile||s.tamed||s.dmg||s.neutral||Object.values(s)[0];
+ return {id,name:c.name||raw,src:asset(f+'.webp'),fb:fb&&fb!==f?asset(fb+'.webp'):'',phone:id==='orpheia'};}
+return {start,resume,hasSave:()=>!!latest(),lastTime:()=>meta.saves[latest()]?.time||0,scene,defScene,castInfo,_s:()=>S,_b:()=>({busy,typing:!!typing,hidden,auto,skip}),openSheets,flag:k=>S?.flags?.[k],chapter,title,splash,_pick:null,chapters,_dev:(id,pc)=>{S=fresh(id);if(pc!=null)S.pc=pc;log=[];shell();paint();step();}};
 })();

@@ -343,8 +343,7 @@
       "transparent": true,
       "cast": "meiri",
       "prompt": "small breasts, standing, full body, blushing, shy, fidgeting, looking away",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_meiri_nude",
@@ -366,8 +365,7 @@
       "transparent": true,
       "cast": "leona",
       "prompt": "large breasts, standing, full body, blushing, flustered, looking aside, hand on sword hilt",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_leona_dmg",
@@ -389,8 +387,7 @@
       "transparent": true,
       "cast": "charlotte",
       "prompt": "flat chest, loli, standing, full body, angry, blushing, stomping foot, pointing fan, twin drills bouncing",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_charlotte_shy",
@@ -398,8 +395,7 @@
       "transparent": true,
       "cast": "charlotte",
       "prompt": "flat chest, loli, standing, full body, heavy blush, teary eyes, holding skirt hem, flustered",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_charlotte_nude",
@@ -414,8 +410,7 @@
       "transparent": true,
       "cast": "celestia",
       "prompt": "huge breasts, standing, full body, gentle saintly smile, hands clasped in prayer",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_celestia_shy",
@@ -423,8 +418,7 @@
       "transparent": true,
       "cast": "celestia",
       "prompt": "huge breasts, standing, full body, blushing deeply, flustered, hand on own chest, steamy breath",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_celestia_nude",
@@ -446,8 +440,7 @@
       "transparent": true,
       "cast": "elena",
       "prompt": "medium breasts, standing, full body, blushing, tsundere, twirling hair curl with finger, looking away",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_elena_dmg",
@@ -469,8 +462,7 @@
       "transparent": true,
       "cast": "milly",
       "prompt": "large breasts, standing, full body, blushing, warm seductive smile, hand on cheek",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_milly_nude",
@@ -485,8 +477,7 @@
       "transparent": true,
       "cast": "mimic",
       "prompt": "flat chest, loli, standing, full body, glowing purple mana runes, tight crystal wrap squeezing chest, pained blushing expression, sweat",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_mimic_tamed",
@@ -508,8 +499,7 @@
       "transparent": true,
       "cast": "islime",
       "prompt": "medium breasts, standing, full body, pressurized glowing cyan core, tight steel bikini armor, pained blush, metallic slime droplets",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_islime_tamed",
@@ -530,9 +520,9 @@
       "size": "stand",
       "transparent": true,
       "cast": "tessa",
-      "prompt": "huge breasts, standing, full body, fierce pained expression, glowing red overheated chest core, steam rising from black steel armor, sweat",
+      "prompt": "huge breasts, standing, full body, fierce pained expression, full heavy black steel dragon plate armor covering chest and waist, glowing red overheated chestplate core, rising steam, sweat",
       "outfit": "default",
-      "negative": "nude, nipples"
+      "rating": "sfw"
     },
     {
       "id": "st_tessa_dmg",
@@ -553,9 +543,9 @@
       "size": "stand",
       "transparent": true,
       "cast": "salamander",
-      "prompt": "large breasts, standing, full body, overheated glowing ember runes, tight obsidian corset, panting, fire sparks",
+      "prompt": "large breasts, standing, full body, overheated glowing ember runes, opaque obsidian and bronze bodice top covering chest, brass steam valve belt, panting, fire sparks",
       "outfit": "default",
-      "negative": "nude, nipples"
+      "rating": "sfw"
     },
     {
       "id": "st_salamander_tamed",
@@ -577,8 +567,7 @@
       "transparent": true,
       "cast": "undine",
       "prompt": "huge breasts, standing, full body, pressurized water aura, tight shell bikini, pained blush, water droplets",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_undine_tamed",
@@ -600,8 +589,7 @@
       "transparent": true,
       "cast": "arachne",
       "prompt": "large breasts, standing, full body, glowing purple crystal web aura, tight amethyst corset dress, pained blush",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_arachne_tamed",
@@ -623,8 +611,7 @@
       "transparent": true,
       "cast": "automata",
       "prompt": "medium breasts, standing, full body, red hot glowing brass gears, spinning wind-up key, tight clockwork maid corset, steam, flustered",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_automata_tamed",
@@ -645,9 +632,9 @@
       "size": "stand",
       "transparent": true,
       "cast": "harpy",
-      "prompt": "medium breasts, standing, full body, turbulent wind aura, tight leather harness digging into chest, flustered pained blush",
+      "prompt": "medium breasts, standing, full body, turbulent wind aura, white cropped aviator top under tight leather harness, short pleated miniskirt, flustered pained blush",
       "outfit": "default",
-      "negative": "nude, nipples"
+      "rating": "sfw"
     },
     {
       "id": "st_harpy_tamed",
@@ -669,8 +656,7 @@
       "transparent": true,
       "cast": "raiju",
       "prompt": "small breasts, standing, full body, crackling blue lightning overload, tight coil crop top, trembling, pained blush",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_raiju_tamed",
@@ -693,7 +679,7 @@
       "cast": "ariana",
       "prompt": "large breasts, standing, full body, noble gentle smile, hand on own chest, royal elegance",
       "outfit": "default",
-      "negative": "nude, nipples"
+      "rating": "sfw"
     },
     {
       "id": "st_ariana_shy",
@@ -702,7 +688,7 @@
       "cast": "ariana",
       "prompt": "large breasts, standing, full body, blushing deeply, flustered royal princess, looking away",
       "outfit": "default",
-      "negative": "nude, nipples"
+      "rating": "sfw"
     },
     {
       "id": "st_ariana_nude",
@@ -717,8 +703,7 @@
       "transparent": true,
       "cast": "sylphia",
       "prompt": "large breasts, standing, full body, smug haughty smile, arms crossed, magic staff",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_sylphia_nude",
@@ -733,8 +718,7 @@
       "transparent": true,
       "cast": "victoria",
       "prompt": "huge breasts, standing, full body, seductive mature smile, holding folding fan, ara ara aura",
-      "outfit": "default",
-      "negative": "nude, nipples"
+      "outfit": "default"
     },
     {
       "id": "st_victoria_nude",
@@ -750,7 +734,7 @@
       "cast": "vivian",
       "prompt": "medium breasts, standing, full body, cold sadistic smirk, holding riding crop, adjusting monocle",
       "outfit": "default",
-      "negative": "nude, nipples"
+      "rating": "sfw"
     },
     {
       "id": "st_vivian_nude",
@@ -930,14 +914,16 @@
     {
       "id": "cg_ch03_charlotte_catch",
       "size": "bg",
-      "prompt": "flat chest, loli, 1boy, 1girl, princess carry, dark-haired young man catching a petite blonde twin-drill noble girl in crimson frilly dress in mid-air, runaway ornate carriage stopped behind them on cobblestone slope, intense blush, flustered teary eyes, dynamic angle",
-      "cast": "charlotte"
+      "prompt": "flat chest, loli, 1boy, 1girl, princess carry, faceless dark-haired young man in black hoodie catching a petite blonde twin-drill noble girl in crimson gothic lolita dress and white frilly bloomers, fully clothed, runaway ornate carriage stopped behind them on cobblestone slope, intense blush, flustered teary eyes, dynamic angle",
+      "cast": "charlotte",
+      "rating": "sfw"
     },
     {
       "id": "cg_ch04_tessa_break",
       "size": "bg",
       "prompt": "1girl, solo, monster girl, dragon girl, shattering black steel breastplate and gauntlets flying apart in glowing cyan sparks, exposed huge breasts cleavage and sweaty tanned skin, curved dragon horns, glowing red boiler chamber background, ecstatic relieved blush, steam, dramatic lighting",
-      "cast": "tessa"
+      "cast": "tessa",
+      "rating": "sensitive"
     }
   ]
 }

@@ -15,16 +15,16 @@ let handler=null;           // 지금 키 입력을 받는 함수(메시지 창�
 const held=new Set();       // 누르고 있는 방향키(필드가 매 프레임 읽는다)
 
 // ── 상태
-function fresh(){const s=(window.MAPS||{})._start||{};
+function fresh(story=false){const s=(story?(window.MAPS||{})._storyStart:null)||(window.MAPS||{})._start||{};
  const g={map:s.map,x:s.x,y:s.y,dir:s.dir||'down',node:s.node||null,hp:HP_MAX,hpMax:HP_MAX,flags:{},defeated:{},cards:[...(s.cards||[])],gone:[],playTime:0,started:Date.now(),
+  ...(story?{storyMode:1}:{}),
   // v2: 파티(docs/파티-설계.md) — 상철 + 첫 율령(율)은 처음부터
-  party:{members:{},front:[],bench:[]},money:0,items:{},materials:{},
+  party:{members:{},front:[],bench:[]},money:s.money||0,items:{...(s.items||{})},materials:{},
   deck:[...(window.TACTICS_START||[])],relics:[],cardUse:{},   // 전술 덱·공학 유물·공식 숙달(재미-설계 ③, 2단계)
   bonds:{},                                // 커뮤 {대상:{rank,pts}}(학습-장치 ④-2, 6단계)
   day:{n:1,slot:'낮'},town:{},             // 하루 시간 칸·마을 발전(6단계)
   stats:{calc:0,prec:0,nerve:0,craft:0,talk:0},   // 상철 다섯 능력치: 계산력·정밀함·배짱·손재주·말솜씨(3단계)
   hunt:{},quests:{},qs:{},qtrack:null,hints:{}};   // qs·qtrack: 의뢰 진행·추적(engine/quest.js)
-               // hints: 가진 풀이 메모 {개념: 장수}(재화 조각은 materials['m:개념'])                       // 종족별 잡몹 사냥 수·끝낸 의뢰(문 조건 hunt:·quest:, 4단계)
  // 시험장: _start.engrave = 처음부터 각인해 둔 개념·마디(그 개념의 새길 카드를 마도서에 직접 넣는다)
  for(const k of s.engrave||[])for(const c of (window.CONCEPTS||[]).filter(c=>c.id===k||c.part===k))if(typeof Engrave!=='undefined')for(const x of Engrave.core(c.id))if(!g.cards.includes(x.id))g.cards.push(x.id);
  if(typeof Party!=='undefined'){for(const id of (s.party||['sangcheol','rul01']))Party.join(g,id);if(s.lv)for(const m of Object.values(g.party.members)){m.lv=s.lv;m.hp=Party.stats(m).hp;}}
@@ -72,6 +72,20 @@ function giveCard(id){if(id==='*'){if(!G.cards.includes('*'))G.cards.push('*');r
 // 도감(학습 기록 — 되돌리지 않음)
 function dex(key,what){const d=records.dex||(records.dex={});const r=d[key]||(d[key]={seen:0,beat:0});r[what]=(r[what]||0)+1;save();}
 
+// ── 초상화(스탠딩 상반신 스마트 크롭 — 추가 Anlas 0, 표정·반파·전라 차분 자동 연동)
+const PORT_Y={tessa:'10%',salamander:'10%',raiju:'10%',npixie:'9%',mimic:'9%',meiri:'9%',charlotte:'9%',celestia:'6%',ariana:'7%'};
+function portrait(who,expr='smile'){
+ if(!who||typeof VN==='undefined'||!VN.castInfo)return null;
+ const [raw,ex]=String(who).split('|'),key=((window.PARTY_DEFS||{})[raw.trim()]?.face)||raw.trim();
+ const info=VN.castInfo(key,ex||expr);if(!info)return null;
+ return {...info,phone:info.phone&&!G?.flags?.orpheiaBody,py:PORT_Y[info.id]||'7%'};
+}
+function portraitHtml(who,expr='smile',cls=''){
+ const p=portrait(who,expr);if(!p)return '';
+ const onerr=p.fb?`if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.parentElement.remove()`:`this.parentElement.remove()`;
+ return `<span class="rpg-port${cls?' '+cls:''}${p.phone?' phone':''}" style="--py:${p.py}"><img src="${esc(p.src)}"${p.fb?` data-fb="${esc(p.fb)}"`:''} onerror="${onerr}" alt=""></span>`;
+}
+
 // ── 세이브 포인트(그 밖에서는 저장하지 않는다 — 퀵 세이브로 게임 오버를 피해 가지 못하게)
 function snap(label){return {g:JSON.parse(JSON.stringify(G)),time:Date.now(),label:label||mapName(),rank:rank().name};}
 function mapName(){return (window.MAPS||{})[G?.map]?.name||'';}
@@ -81,9 +95,15 @@ function loadSnap(s){if(!s)return toast('불러올 기록이 없어요.');G=JSON
 function enterPlace(){if(G.dungeon&&typeof Dungeon!=='undefined'&&Dungeon.resume())return;if(G.map)Field.enter();else World.enter();}   // 던전 쉼터에서 남긴 세이브면 그 지도로
 
 // ── 시작·이어하기·게임 오버
-function newGame(){G=fresh();savePoint('처음');enterPlace();}   // 엔진 시험장(맵)에서 시작 — 타이틀 「엔진 시험장」·연기 시험
-// 새 모험: 진행 상태를 새로 만들고 이야기 첫 장(VN)부터. 이야기 맵이 생기면 장 사이에 맵으로 넘긴다
-function newStory(){G=fresh();stopAll();scene='vn';VN.start();}
+function newGame(){G=fresh(false);savePoint('처음');enterPlace();}   // 엔진 시험장(맵)에서 시작 — 타이틀 「엔진 시험장」·연기 시험
+// 새 모험: 본편 RPG 진행 상태를 새로 만들고 서장(ch00) 오프닝 뒤 왕도 제1구역 타일 맵으로 진입한다
+function newStory(){G=fresh(true);stopAll();scene='vn';VN.start();}
+function enterStoryMap(map,x,y,dir,flags){
+ if(!G)G=fresh(true);if(flags)G.flags={...G.flags,...flags};
+ G.map=map||'arcadia-inn';if(x!=null)G.x=x;if(y!=null)G.y=y;if(dir)G.dir=dir;
+ if((window.MAPS||{})._storyStart?.node)G.node=window.MAPS._storyStart.node;
+ stopAll();scene='field';savePoint(mapName()||'왕도 아르카디아');Field.enter();
+}
 function hasSave(){return !!meta.point||SLOTS.some(s=>meta.slots[s]);}
 function continueGame(){const all=[meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time);loadSnap(all[0]);}
 function gameOver(){
@@ -91,7 +111,7 @@ function gameOver(){
  $('#main').innerHTML=`<section class="rpg-over"><div><small>GAME OVER</small><h2>집중력이 바닥났어요</h2>
   <p>마지막 세이브 포인트(${esc(meta.point?.label||'처음')})로 돌아가요.<br>맵의 위치·HP·그 뒤에 쓰러뜨린 몬스터는 되돌아가지만, <b>풀이 기록과 도감은 그대로 남아요.</b></p>
   <div class="rpg-over-btns"><button class="primary" data-r>세이브 포인트에서 다시</button><button class="quiet" data-t>타이틀로</button></div></div></section>`;
- $('[data-r]').onclick=()=>loadSnap(meta.point||{g:fresh()});$('[data-t]').onclick=()=>Title.show();
+ $('[data-r]').onclick=()=>loadSnap(meta.point||{g:fresh(false)});$('[data-t]').onclick=()=>Title.show();
  handler=e=>{if(e.key==='Enter'||e.key===' ')$('[data-r]').click();};}
 function stopAll(){Field.stop?.();handler=null;held.clear();}
 
@@ -106,14 +126,16 @@ window.addEventListener('blur',()=>held.clear());
 const isOk=e=>e.key==='Enter'||e.key===' '||e.key==='z'||e.key==='Z';
 const isCancel=e=>e.key==='Escape'||e.key==='x'||e.key==='X';
 
-// ── 메시지 창(필드 위 짧은 대사 — 긴 장면은 VN으로 넘긴다)
+// ── 메시지 창(필드 위 짧은 대사 — 초상화 자동 연동, '리나|shy'처럼 표정 지정 가능)
 function msg(who,text){return new Promise(ok=>{const box=layer();const prev=handler;
- box.innerHTML=`<div class="rpg-msg">${who?`<b>${esc(who)}</b>`:''}<p>${esc(text)}</p><span class="rpg-caret">▼</span></div>`;
+ const [wName,wExpr]=String(who||'').split('|'),ph=portraitHtml(wName,wExpr||'smile');
+ box.innerHTML=`<div class="rpg-msg${ph?' has-port':''}">${ph}${wName?`<b>${esc(wName)}</b>`:''}<p>${esc(text)}</p><span class="rpg-caret">▼</span></div>`;
  const done=()=>{box.innerHTML='';handler=prev;ok();};
  box.querySelector('.rpg-msg').onclick=done;handler=e=>{if(isOk(e)||isCancel(e)){e.preventDefault();if(!e.repeat)done();}};});}
 // 선택지: opts = 글 목록 → 고른 번호(취소면 -1)
 function choice(opts,who,text){return new Promise(ok=>{const box=layer();const prev=handler;let i=0;
- const draw=()=>{box.innerHTML=`<div class="rpg-msg rpg-choice">${who?`<b>${esc(who)}</b>`:''}${text?`<p>${esc(text)}</p>`:''}<div class="rpg-opts">${opts.map((o,k)=>`<button class="${k===i?'on':''}" data-k="${k}">${k===i?'▶ ':''}${esc(o)}</button>`).join('')}</div></div>`;
+ const [wName,wExpr]=String(who||'').split('|'),ph=portraitHtml(wName,wExpr||'smile');
+ const draw=()=>{box.innerHTML=`<div class="rpg-msg rpg-choice${ph?' has-port':''}">${ph}${wName?`<b>${esc(wName)}</b>`:''}${text?`<p>${esc(text)}</p>`:''}<div class="rpg-opts">${opts.map((o,k)=>`<button class="${k===i?'on':''}" data-k="${k}">${k===i?'▶ ':''}${esc(o)}</button>`).join('')}</div></div>`;
   box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>done(+b.dataset.k));};
  const done=k=>{box.innerHTML='';handler=prev;ok(k);};
  handler=e=>{e.preventDefault();if(e.key==='ArrowUp'||e.key==='w')i=(i+opts.length-1)%opts.length;else if(e.key==='ArrowDown'||e.key==='s')i=(i+1)%opts.length;else if(isOk(e)&&!e.repeat)return done(i);else if(isCancel(e))return done(-1);else if(/^[1-9]$/.test(e.key)&&+e.key<=opts.length)return done(+e.key-1);held.clear();draw();};
@@ -130,6 +152,7 @@ async function run(cmds,ctx={}){
    case 'set':setFlag(a[0],a[1]??1);break;
    case 'add':setFlag(a[0],flag(a[0])+(a[1]??1));break;
    case 'card':{giveCard(a[0]);const c=(window.CARDS||[]).find(x=>x.id===a[0]);SFX.play('card');await msg('',a[0]==='*'?'마도서에 모든 영창 카드가 새겨졌다.':`영창 카드 「${c?.name||a[0]}」를 얻었다.`);break;}
+   case 'join':{if(typeof Party!=='undefined'&&(window.PARTY_DEFS||{})[a[0]]&&!G.party?.members?.[a[0]]){Party.join(G,a[0]);SFX.play('clear');const d=Party.def(a[0]);await msg(d.name,`「${d.name}」(${d.title})이(가) 파티에 합류했다!`);}break;}
    case 'heal':G.hp=G.hpMax;Party.healAll(G);Field.hud?.();break;
    case 'save':await savePrompt();break;
    case 'go':Field.go(a[0],a[1],a[2],a[3]);return 'moved';
@@ -160,7 +183,7 @@ async function run(cmds,ctx={}){
    case 'craft':await Life.Craft.open(a[0]);break;
    case 'dungeon':{const r=await Dungeon.run(a[0]);if(r==='over'||scene==='over')return 'over';return 'moved';}
    // 던전 사건·의뢰에서 쓰는 작은 명령(7단계): 돈 · 전술 카드 · 유물 · 파티 HP 비율 회복/피해
-   case 'money':{G.money=Math.max(0,(G.money||0)+(a[0]||0));SFX.play('card');if(a[0])await msg('',a[0]>0?`${a[0]}냥을 얻었다.`:`${-a[0]}냥을 잃었다.`);break;}
+   case 'money':{G.money=Math.max(0,(G.money||0)+(a[0]||0));SFX.play('card');if(a[0])await msg('',a[0]>0?`은화 ${a[0]}닢을 얻었다.`:`은화 ${-a[0]}닢을 잃었다.`);break;}
    case 'tactic':{if((window.TACTICS||{})[a[0]]){G.deck.push(a[0]);SFX.play('card');await msg('',`전술 카드 「${TACTICS[a[0]].name}」을(를) 덱에 넣었다.`);}break;}
    case 'relic':{if((window.RELICS||{})[a[0]]&&!(G.relics||[]).includes(a[0])){G.relics=[...(G.relics||[]),a[0]];SFX.play('clear');await msg('',`공학 유물 「${RELICS[a[0]].name}」 — ${RELICS[a[0]].note}`);}break;}
    case 'hp':{const p=a[0]||0;for(const m of Object.values(G.party?.members||{})){const mx=Party.stats(m).hp;m.hp=Math.max(1,Math.min(mx,(m.hp??mx)+Math.round(mx*p)));}if(p<0){SFX.play('wrong');await msg('',`파티가 다쳤다(최대 HP의 ${Math.round(-p*100)}%).`);}else if(p>0)await msg('',`파티 HP가 ${Math.round(p*100)}% 회복되었다.`);break;}
@@ -194,12 +217,12 @@ function vn(id,label){return new Promise(ok=>{const back=scene;scene='vn';Field.
 function menu(){return PauseMenu.open();}
 function toTitle(){stopAll();scene=null;Title.show();}
 // 훈련장: 저장하지 않는 진행 상태(모든 카드)
-function training(){G={...fresh(),cards:['*'],training:true};}
+function training(){G={...fresh(false),cards:['*'],training:true};}
 function saves(){return [{id:'point',snap:meta.point},...SLOTS.map(s=>({id:s,snap:meta.slots[s]||null}))];}
 function loadSlot(id){loadSnap(id==='point'?meta.point:meta.slots[id]);}
 function lastSave(){return [meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time)[0]||null;}
 function lastPoint(){return meta.point?.label||'';}
 
-return {newStory,hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
+return {newStory,enterStoryMap,portrait,portraitHtml,hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
  get scene(){return scene;},set scene(v){scene=v;},get handler(){return handler;},set handler(v){handler=v;},held,isOk,isCancel,layer,HP_MAX,fill};
 })();
