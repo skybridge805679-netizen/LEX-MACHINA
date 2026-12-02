@@ -415,7 +415,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
   const CARD_IDS = new Set((W_.CARDS || []).map(c => c.id));
   const MAPS = M.MAPS || {}, WORLD = M.WORLD || { nodes: {} };
   const ids = Object.keys(MAPS).filter(k => !k.startsWith('_'));
-  const walk = (m, x, y) => { const mp = MAPS[m]; if (!mp) return false; const row = mp.tiles[y]; if (row == null || x < 0 || x >= row.length) return false; const ch = row[x]; const lg = (mp.legend || {})[ch]; return lg ? !lg.solid : !SOLID.has(ch); };
+  const walk = (m, x, y) => { const mp = MAPS[m]; if (!mp) return false; if (mp.side) return x >= 0 && x <= mp.w && !(mp.blocks || []).some(([bx, by, bw, bh]) => x > bx && x < bx + bw && (y ?? mp.ground) > by && (y ?? mp.ground) < by + bh); const row = mp.tiles[y]; if (row == null || x < 0 || x >= row.length) return false; const ch = row[x]; const lg = (mp.legend || {})[ch]; return lg ? !lg.solid : !SOLID.has(ch); };
   // 학습 장치(4단계): 새길 카드(core) · 조건 글
   const CONCEPT_IDS = new Set((W_.CONCEPTS || []).map(c => c.id));
   const coreOf = id => { const cs = (W_.CARDS || []).filter(c => c.concept === id); const m = cs.filter(c => c.core); if (m.length) return m; const sp = cs.find(c => c.type === 'spell' || c.type === 'convert'); if (sp) return [sp]; const tn = cs.filter(c => c.type === 'truename'); return tn.length ? tn.slice(0, 3) : cs.slice(0, 1); };
@@ -491,8 +491,14 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
   const BOSS = { ...(W_.BOSSES || {}), ...(W_.BOSSES_OX || {}) };
   for (const id of ids) { const mp = MAPS[id], at = 'data/maps ' + id;
     if (mp.id !== id) E(at, `id가 키와 다르다 (${mp.id})`);
-    if (!mp.tiles?.length) { E(at, '타일 없음'); continue; }
-    const w = mp.tiles[0].length; mp.tiles.forEach((r, y) => { if (r.length !== w) E(at, `${y}번째 줄 길이 ${r.length} ≠ ${w}`); for (const ch of r) if (!TILESET.has(ch) && !(mp.legend || {})[ch]) E(at, `${y}번째 줄 모르는 타일 「${ch}」`); });
+    if (mp.side) {   // 횡스크롤 맵(engine/side.js)
+      if (!(mp.w > 0 && mp.h > 0)) E(at, '횡스크롤 맵에 w·h가 없다');
+      if (!(mp.ground > 0 && mp.ground <= mp.h)) E(at, `바닥 ground(${mp.ground})가 맵 높이 밖`);
+      for (const b of mp.bg || []) if (!fs.existsSync(`assets/${b}.webp`)) E(at, `없는 배경 그림 ${b}`);
+      for (const [k, v] of Object.entries(mp.exits || {})) { if (!['left', 'right'].includes(k)) E(at, `모르는 출구 ${k}`); else if (!MAPS[v[0]]) E(at, `출구 ${k}: 없는 맵 ${v[0]}`); else if (!walk(v[0], v[1], v[2])) E(at, `출구 ${k}: ${v[0]} (${v[1]},${v[2]})는 설 수 없는 자리`); }
+      for (const l of mp.ladders || []) if (!(l[1] < l[2])) E(at, `사다리 ${l} 위·아래가 거꾸로`);
+    } else if (!mp.tiles?.length) { E(at, '타일 없음'); continue; }
+    const w = mp.side ? mp.w : mp.tiles[0].length; if (!mp.side) mp.tiles.forEach((r, y) => { if (r.length !== w) E(at, `${y}번째 줄 길이 ${r.length} ≠ ${w}`); for (const ch of r) if (!TILESET.has(ch) && !(mp.legend || {})[ch]) E(at, `${y}번째 줄 모르는 타일 「${ch}」`); });
     if (mp.bgm && !BGMS.has(mp.bgm)) W(at, `없는 곡 ${mp.bgm}`);
     const seen = new Set();
     for (const e of mp.events || []) { const ea = `${at} 이벤트 ${e.id}`; if (seen.has(e.id)) E(ea, 'id 겹침'); seen.add(e.id);
@@ -501,7 +507,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
       if (e.kind === 'observe' && !e.run && !(W_.OBSERVES || {})[e.concept]) E(ea, `관찰 거리가 없는 개념 ${e.concept}`);
       if (e.kind === 'lab' && !e.run && !(W_.LAB_GOALS || {})[e.concept]) E(ea, `현장 장치 목표가 없는 개념 ${e.concept}`);
       if (e.kind === 'rune' && !e.run) { if (!CONCEPT_IDS.has(e.concept)) E(ea, `각인대 개념이 없다 ${e.concept}`); else if (!coreOf(e.concept).length) E(ea, `${e.concept}에 새길 카드가 없다`); }
-      if (e.y < 0 || e.y >= mp.tiles.length || e.x < 0 || e.x >= w) E(ea, '맵 밖');
+      if (mp.side ? (e.x < 0 || e.x > w || (e.y != null && (e.y < 0 || e.y > mp.h))) : (e.y < 0 || e.y >= mp.tiles.length || e.x < 0 || e.x >= w)) E(ea, '맵 밖');
       cmds(e.run, ea); cmds(mp.onEnter, at + ' onEnter'); }
     for (const m of mp.monsters || []) { const ma = `${at} 몬스터 ${m.id}`; if (seen.has(m.id)) E(ma, 'id 겹침'); seen.add(m.id);
       if (m.pool) { const cs = new Set(m.pool.concepts || []), ps = new Set(m.pool.parts || []);
@@ -509,7 +515,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
         const n = (W_.QS || []).filter(q => q.r === '연습' && q.step === 4 && q.calc && (cs.has(q.unit) || ps.has(q.part))).length; if (!n) E(ma, '종족 풀에 문제 틀(4단 연습 문제)이 하나도 없다'); }
       else if (!QKEYS.has(m.q)) E(ma, `없는 문항 ${m.q}`); else if (QX.has(m.q)) E(ma, `결함 문항 ${m.q}(x:1)는 몬스터로 쓰지 않는다`);
       if (!walk(id, m.x, m.y)) E(ma, `(${m.x},${m.y})는 걸을 수 없는 칸`);
-      if (!['wander', 'still', 'chase'].includes(m.move)) E(ma, `모르는 움직임 ${m.move}`);
+      if (!(mp.side ? ['patrol', 'fly', 'hang', 'chase', 'still'] : ['wander', 'still', 'chase']).includes(m.move)) E(ma, `모르는 움직임 ${m.move}`);
       for (const p of BOSS[m.q]?.phases || []) if (p.card && !CARD_IDS.has(p.card)) E(ma, `보스 페이즈 카드 없음 ${p.card}`); } }
   const st = MAPS._start; if (!st || !MAPS[st.map]) E('data/maps', '_start 맵 없음'); else if (!walk(st.map, st.x, st.y)) E('data/maps', '_start 자리가 걸을 수 없는 칸');
   for (const [id, n] of Object.entries(WORLD.nodes)) { const at = 'WORLD ' + id;

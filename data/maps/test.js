@@ -34,6 +34,7 @@ window.MAPS['test-town'] = { id: 'test-town', name: '연습장 마을', bgm: 'bg
   events: [
     { id: 'board', kind: 'sign', x: 10, y: 7, run: [['msg', '안내판', '연습장 마을. 남쪽 길로 나가면 월드맵, 왼쪽 집에는 연습용 마도서 상자.'], ['msg', '안내판', '방향키로 걷고, Shift로 달리고, Enter(또는 Z)로 조사해요. Esc는 메뉴.']] },
     { id: 'save', kind: 'save', x: 11, y: 5 },
+    { id: 'side', kind: 'sign', x: 12, y: 7, run: [['msg', '안내판', '오른쪽 길 → 횡스크롤 시험 거리(새 필드 엔진).'], ['choice', [['가 본다', [['go', 'side-plaza', 2, 9, 'right']]], ['나중에', []]]]] },
     { id: 'clerk', kind: 'npc', x: 6, y: 8, name: '길드 접수원', color: '#7a4fa5', run: [
       ['msg', '길드 접수원', '어서 오세요, 모험가님. 지금 랭크는 {rank}예요.'],
       ['choice', [

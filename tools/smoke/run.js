@@ -59,6 +59,25 @@ const S = {
     if (JSON.stringify(g.front) !== '["sangcheol","rul01"]') throw new Error('파티 시작 구성 ' + JSON.stringify(g.front));
     await shot('field');
   },
+  // 횡스크롤 필드(engine/side.js): 걷기 → 공구로 치기(선제) → 전투 이기기 → 필드로 돌아와 무리가 사라짐 → 오른쪽 출구로 다음 맵
+  async side(p, shot) {
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(900);
+    await p.evaluate(() => Field.go('side-plaza', 2, 9, 'right')); await wait(900);
+    if (!await p.evaluate(() => Side.on)) throw new Error('횡스크롤 필드로 안 넘어감');
+    await p.evaluate(() => RPG.held.add('right')); await wait(700); await p.evaluate(() => RPG.held.delete('right'));
+    if (await p.evaluate(() => Side._p().x) < 4) throw new Error('오른쪽으로 안 걸어짐'); await shot('walk');
+    await p.evaluate(() => { const m = Side._m().find(x => x.id === 'm1'); const P = Side._p(); P.x = m.x - 1; P.y = 9; P.face = 1; Side._m().forEach(x => x.stun = performance.now() + 60000); });
+    await p.evaluate(() => RPG.handler({ key: 'z', repeat: false, preventDefault() {} })); await wait(1200);
+    await wait(600);
+    if (await p.evaluate(() => RPG.scene) !== 'battle') { await shot('stuck'); throw new Error('공구로 쳐도 전투가 안 열림 ' + JSON.stringify(await p.evaluate(() => ({ s: RPG.scene, vn: VN._s() && [VN._s().ch, VN._s().pc, document.querySelector('#vnText')?.textContent] })))); }
+    await winBattle(p); await wait(900);
+    const st = await p.evaluate(() => ({ on: Side.on, map: RPG.state().map, ids: Side._m().map(m => m.id) }));
+    if (!st.on || st.map !== 'side-plaza') throw new Error('전투 뒤 횡스크롤 필드로 안 돌아옴 ' + JSON.stringify(st));
+    if (st.ids.includes('m1')) throw new Error('이긴 몬스터가 그대로 있음'); await shot('after');
+    await p.evaluate(() => { Side._m().forEach(x => x.stun = performance.now() + 60000); const P = Side._p(); P.x = 43.5; P.y = 9; });
+    await p.evaluate(() => RPG.held.add('right')); await wait(500); await p.evaluate(() => RPG.held.delete('right')); await wait(900);
+    if (await p.evaluate(() => RPG.state().map) !== 'side-canal') throw new Error('오른쪽 출구로 안 넘어감 ' + JSON.stringify(await p.evaluate(() => ({ s: RPG.scene, map: RPG.state().map, on: Side.on, busy: Side._busy(), P: Side._p(), h: [...RPG.held], layer: document.querySelector('#rpgLayer')?.innerHTML.slice(0,200) })))); await shot('canal');
+  },
   // 잡몹(연습 문제 직접 입력)
   async mob(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('연습-1', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('start');

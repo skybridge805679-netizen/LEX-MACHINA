@@ -25,6 +25,7 @@ const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 
 function enter(){
  const g=G();map=(window.MAPS||{})[g.map];if(!map){toast('맵이 없어요: '+g.map);return World.enter();}
+ if(map.side&&typeof Side!=='undefined'){cancelAnimationFrame(raf);raf=0;return Side.enter(map);}   // 횡스크롤 맵(engine/side.js)
  RPG.scene='field';busy=false;cancelAnimationFrame(raf);
  document.body.classList.add('vn-mode');
  $('#main').innerHTML=`<section class="rpg" aria-label="필드"><canvas id="rpgCv"></canvas><div class="rpg-hud" id="rpgHud"></div><div class="rpg-keys">방향키 이동 · Shift 달리기 · Enter/Z 조사·대화 · Esc 메뉴</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
@@ -39,7 +40,7 @@ function enter(){
  if(map.onEnter&&!g.gone.includes(map.id+':enter'))later(async()=>{busy=true;await RPG.run(map.onEnter,{id:map.id+':enter'});busy=false;});
 }
 function later(f){setTimeout(f,60);}
-function stop(){cancelAnimationFrame(raf);raf=0;}
+function stop(){cancelAnimationFrame(raf);raf=0;if(typeof Side!=='undefined')Side.stop();}
 function resize(){if(!cv)return;dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);}
 window.addEventListener('resize',()=>{if(RPG.scene==='field')resize();});
 
