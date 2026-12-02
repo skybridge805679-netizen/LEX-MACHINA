@@ -334,18 +334,23 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_outing',
       ['pxf_fireplace', 15.9], ['pxf_walllamp', 17, 4.3], ['pxf_door', 18.1], ['pxf_stairs', 20.1], ['pxf_desk', 21.6, 4.05], ['pxf_window', 22.6, 2.9], ['pxf_bed', 23, 4.05]],
     plats: [[20.6, 4.05, 3.4]], ladders: [[20.4, 4.05, 6.4, 'hidden']] },
     { 'door-out': 1.6, milly: 10.2, meiri: 14.2, save: 17, desk: [21.7, 4.05], 'door-gh': 18.1 },
-    [{ id: 'bed', kind: 'sign', x: 23, y: 4.05, name: '다락방 침대', run: [['choice', [['푹 잔다 (다음 날로)', [['sleep'], ['heal'], ['nextch']]], ['아직 안 잔다', []]], '', '삐걱거리는 다락방 침대다. 누울까?']] }],
-    { 'door-out': { name: '거리로', run: [['go', 'arcadia-d1', 12.8, 6, 'right']] }, 'door-gh': { name: '별채 온실', run: [['go', 'arcadia-greenhouse', 1, 5, 'right']] } });
+    [{ id: 'bed', kind: 'sign', hide: 1, x: 23, y: 4.05, name: '다락방 침대', run: [['choice', [['푹 잔다 (다음 날로)', [['sleep'], ['heal'], ['nextch']]], ['아직 안 잔다', []]], '', '삐걱거리는 다락방 침대다. 누울까?']] }],
+    { desk: { hide: 1 }, 'door-out': { name: '거리로', run: [['go', 'arcadia-d1', 12.8, 6, 'right']] }, 'door-gh': { name: '별채 온실', run: [['go', 'arcadia-greenhouse', 2.8, 6.4, 'right']] } });
   // 제1구역 하층 길드 거리 — 역마차 정류장 · 집 · 하숙집 · 기초 각인 광장 · 길드 지부 · 시장 노점 · 만물상 → 오른쪽 끝 수문 배수로
-  side('arcadia-d1', { w: 70, h: 7, ground: 6, bg: ['pxl_town_far'], floor: 'pxg_cobble',
+  side('arcadia-d1', { w: 70, h: 7, ground: 6, bg: ['pxl_town_far'], bgNight: ['pxl_town_dusk'], floor: 'pxg_cobble',
     props: [['pxb_lamp', 2.6], ['pxb_house', 6.2], ['pxb_inn', 12.8], ['pxb_lamp', 16.6], ['pxb_guild', 28.6], ['pxb_lamp', 33], ['pxb_crates', 36.2],
       ['pxb_stall', 44], ['pxb_stall', 48.4, null, { flip: 1 }], ['pxb_crates', 51], ['pxb_shop', 56.6], ['pxb_house', 63.2, null, { flip: 1 }], ['pxb_lamp', 67.4]],
-    exits: { right: ['arcadia-sluice', 1, 6, 'right'] } },
+    exits: { right: ['arcadia-sluice', 1, 6, 'right'] }, exitLock: { right: ['slot:낮', '해가 져서 수문 배수로로 내려가는 철문이 잠겼다. 날이 밝으면 다시 오자.'] } },
     { 'to-world': 1.4, 'door-inn': 12.8, 'board-d1': 18.4, 'rune-prefix': 19.9, 'rune-convert': 21.3, 'rune-circle': 22.7, lina: 24.4, 'guild-sign': 28.6, 'q-board': 32.2, save: 34.4,
       charlotte: 38.2, leona: 40.6, 'ob-circle': 46.2, 'ob-friction': 50.4, merchant: 53, 'shop-door': 56.6 },
     [],
-    { 'to-world': { kind: 'sign', name: '역마차 정류장' }, 'door-inn': { name: '하숙집', run: [['go', 'arcadia-inn', 2.6, 6.4, 'right']] }, 'guild-sign': { name: '길드 지부' }, 'shop-door': { name: '만물상' } });
-  M._storyStart = { ...M._storyStart, map: 'arcadia-inn', x: 4, y: 6.4, dir: 'right' };
+    { 'to-world': { kind: 'sign', name: '역마차 정류장' }, 'q-board': { img: 'pxf_noticeboard' }, 'board-d1': { img: 'pxf_blackboard' }, 'door-inn': { name: '하숙집', run: [['go', 'arcadia-inn', 2.6, 6.4, 'right']] }, 'guild-sign': { name: '길드 지부' }, 'shop-door': { name: '만물상' } });
+  // 별채 · 몬무스 온실 & 공방 — 유리 벽 너머 저녁 하늘, 실험 장치(LAB) · 화단(조율된 요정들) · 수차 · 정밀 가공 선반
+  side('arcadia-greenhouse', { w: 27, h: 7, view: 300, ground: 6.4, wall: 'pxl_gh_wall', look: { floor: '#4a4036', ceil: '#2a2620', under: '#2a221a' },
+    props: [['pxf_door', 1.6], ['pxf_potted', 3], ['pxf_planter', 12.4], ['pxf_planter', 16.8, null, { flip: 1 }], ['pxf_potted', 19.6], ['pxf_waterwheel', 21.8], ['pxf_lathe', 25]] },
+    { 'door-inn': 1.6, 'gh-sign': 4.4, 'lab-mass': 6.2, 'lab-moment': 7.8, 'lab-stress': 9.4, 'mon-npixie': 11.6, 'mon-mimic': 13.4, 'mon-islime': 15.8, 'mon-tessa': 17.8, 'craft-bench': 25 },
+    [], { 'door-inn': { name: '하숙집으로' }, 'craft-bench': { hide: 1 } });
+  M._storyStart = { ...M._storyStart, map: 'arcadia-inn', x: 4, y: 6.4, dir: 'right', slot: '저녁' };
   // 위 탑뷰 맵에서 하숙집·제1구역으로 들어오던 길의 좌표도 새 자리로
   const fix = (mid, eid, cmd) => { const e = (M[mid]?.events || []).find(x => x.id === eid); if (e) e.run = cmd; };
   fix('arcadia-greenhouse', 'door-inn', [['go', 'arcadia-inn', 18.1, 6.4, 'left']]);

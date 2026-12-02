@@ -22,7 +22,7 @@ function fresh(story=false){const s=(story?(window.MAPS||{})._storyStart:null)||
   party:{members:{},front:[],bench:[]},money:s.money||0,items:{...(s.items||{})},materials:{},
   deck:[...(window.TACTICS_START||[])],relics:[],cardUse:{},   // 전술 덱·공학 유물·공식 숙달(재미-설계 ③, 2단계)
   bonds:{},                                // 커뮤 {대상:{rank,pts}}(학습-장치 ④-2, 6단계)
-  day:{n:1,slot:'낮'},town:{},             // 하루 시간 칸·마을 발전(6단계)
+  day:{n:1,slot:s?.slot||'낮'},town:{},             // 하루 시간 칸·마을 발전(6단계)
   stats:{calc:0,prec:0,nerve:0,craft:0,talk:0},   // 상철 다섯 능력치: 계산력·정밀함·배짱·손재주·말솜씨(3단계)
   hunt:{},quests:{},qs:{},qtrack:null,hints:{}};   // qs·qtrack: 의뢰 진행·추적(engine/quest.js)
  // 시험장: _start.engrave = 처음부터 각인해 둔 개념·마디(그 개념의 새길 카드를 마도서에 직접 넣는다)

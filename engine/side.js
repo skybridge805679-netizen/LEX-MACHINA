@@ -18,8 +18,11 @@ const IMG={};
 function img(id){if(!id)return null;if(IMG[id]!==undefined)return IMG[id]||null;const im=new Image();im.onload=()=>{IMG[id]=im;};im.onerror=()=>{IMG[id]=null;};IMG[id]=false;im.src=asset(id+'.webp');return null;}
 const px=id=>id?img('px_'+id):null;
 const G=()=>RPG.state();
-const NPC_PX={'길드 접수원':'lina','리나':'lina','밀리':'milly','메이리':'meiri','레오나':'leona','샤를로트':'charlotte','테사':'tessa','넘버 픽시':'npixie'};
+const NPC_PX={'만물상 아저씨':'merchant','길드 접수원':'lina','리나':'lina','밀리':'milly','메이리':'meiri','레오나':'leona','샤를로트':'charlotte','테사':'tessa','넘버 픽시':'npixie'};
 const groundY=()=>map.ground??(map.h-1);
+// 빛 나는 소품: [가로 위치 비율, 위에서부터 높이 비율, 색, 반지름(원본 px)]
+const GLOW={pxb_lamp:[.5,.1,'#7fe9ff',70],pxf_walllamp:[.5,.35,'#ffcf7a',56],pxf_fireplace:[.5,.82,'#ff9a3c',80],pxf_window:[.5,.5,'#ffe2a0',30],pxb_inn:[.5,.62,'#ffc870',90],pxb_shop:[.5,.7,'#ffd890',70]};
+const isDusk=()=>!map.noDusk&&typeof Life!=='undefined'&&RPG.state()&&Life.Day.now().slot==='저녁';
 const feetOf=e=>e.y??groundY();
 
 function enter(m){
@@ -131,7 +134,8 @@ function loop(now){
  near=busy?null:evs.find(e=>e.kind!=='trigger'&&Math.abs(e.x-P.x)<.9&&Math.abs(feetOf(e)-P.y)<1.3)||null;
  // trigger(가로 너비 w)·출구
  if(!busy){for(const e of evs)if(e.kind==='trigger'&&P.x>=e.x&&P.x<=e.x+(e.w||1)&&Math.abs(feetOf(e)-P.y)<2){fire(e);break;}
-  const ex=map.exits||{};if(P.x<=HW+.15&&ex.left&&RPG.held.has('left')){busy=true;return Field.go(...ex.left);}if(P.x>=map.w-HW-.15&&ex.right&&RPG.held.has('right')){busy=true;return Field.go(...ex.right);}}
+  const ex=map.exits||{},side_=P.x<=HW+.15&&ex.left&&RPG.held.has('left')?'left':P.x>=map.w-HW-.15&&ex.right&&RPG.held.has('right')?'right':null;
+  if(side_){const lk=(map.exitLock||{})[side_];if(lk&&!RPG.test(lk[0])){busy=true;RPG.held.clear();P.x+=side_==='left'?.6:-.6;RPG.msg('',lk[1]).then(()=>{busy=false;});}else{busy=true;return Field.go(...ex[side_]);}}}
  swing=Math.max(0,swing-dt*4);
  draw(now);if(raf)raf=requestAnimationFrame(loop);
 }
@@ -157,12 +161,13 @@ function draw(now){
  // 배경 층: 그림 한 장을 화면 높이에 맞추고, 맵 끝에서 끝까지 걸으면 그림 끝에서 끝까지 흐르게(먼 층은 덜 움직인다)
  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,lk.sky||'#0b1a33');sky.addColorStop(1,'#050b16');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
  ctx.imageSmoothingEnabled=!map.pixel;
- (map.bg||[]).forEach((id,i,a)=>{const im=img(id);if(!im)return;const r=im.width/im.height,base=(groundY()-camY)*S+S*.1;let ih=base,iw=ih*r;
+ const dusk=isDusk(),bgs=dusk&&map.bgNight?map.bgNight:map.bg||[];
+ bgs.forEach((id,i,a)=>{const im=img(id);if(!im)return;const r=im.width/im.height,base=(groundY()-camY)*S+S*.1;let ih=base,iw=ih*r;
   if(iw<W*1.3){iw=W*1.3;ih=iw/r;}const top=base-ih;   // 바닥선에 그림 아래쪽을 맞추고, 화면보다 넉넉히(30%) 넓혀 걸을 때 흐를 여백을 둔다
   const k=map.w<=viewW?.5:cam/(map.w-viewW),depth=a.length>1?(i+1)/a.length:1,ox=-(iw-W)*k*depth;
   ctx.globalAlpha=i===0?1:.9;ctx.drawImage(im,ox,top,iw,ih);ctx.globalAlpha=1;});
  // 먼 배경은 대기 안개로 뒤로 물린다(haze, 도트 맵 기본 .32)
- {const hz=map.haze??(map.pixel&&map.bg?.length?.32:0);if(hz){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(196,214,236,${hz*.6})`);g.addColorStop(1,`rgba(214,226,240,${hz})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}}
+ {const hz=(map.haze??(map.pixel&&map.bg?.length?.32:0))*(dusk?.35:1);if(hz){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(196,214,236,${hz*.6})`);g.addColorStop(1,`rgba(214,226,240,${hz})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}}
  // 바닥 쪽으로 어둡게(인물이 잘 보이게)
  const sh=ctx.createLinearGradient(0,H*.45,0,H);sh.addColorStop(0,'rgba(5,11,22,0)');sh.addColorStop(1,'rgba(5,11,22,.55)');ctx.fillStyle=sh;ctx.fillRect(0,0,W,H);
  ctx.save();ctx.translate(-cam*S,-camY*S);
@@ -192,6 +197,11 @@ function draw(now){
  for(const m of mons)if(!m.dead)drawMon(m,now,S,X,Y);
  drawHero(now,S,X,Y);
  ctx.imageSmoothingEnabled=false;for(const pr of map.props||[])if(pr[3]?.front)prop(pr);
+ // 저녁 빛(곱하기로 물들이고) + 등불·벽난로·창 빛(더하기) — 실내(wall)는 늘 등불을 켠다
+ if(dusk||map.wall){ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle=map.wall?(dusk?'rgb(232,196,170)':'rgb(246,228,210)'):'rgb(150,128,190)';ctx.fillRect(X(cam)-2,camY*S-2,W+4,H+4);
+  ctx.globalCompositeOperation='lighter';for(const pr of map.props||[]){const gl=GLOW[pr[0]];if(!gl)continue;const im=img(pr[0]);if(!im)continue;const w=im.width*PS,h=im.height*PS,gx=X(pr[1])+(gl[0]-.5)*w*(pr[3]?.flip?-1:1),gy2=Y(pr[2]??groundY())-h*(1-gl[1]),r=gl[3]*PS*(dusk?1:.7);
+   const g=ctx.createRadialGradient(gx,gy2,0,gx,gy2,r);g.addColorStop(0,gl[2]+(dusk?'aa':'66'));g.addColorStop(1,gl[2]+'00');ctx.fillStyle=g;ctx.fillRect(gx-r,gy2-r,r*2,r*2);}
+  ctx.restore();}
  // 알림 말풍선
  const mm=mons.find(m=>!m.dead&&front(m,1.5));if(mm&&!busy)bubble('Z 공구로 치기(선제)',X(mm.x),Y(mm.y)-S*1.75,S,'#ffb547');
  else if(near&&!busy){const t=near.kind==='door'?`↑ ${near.name||'들어가기'}`:near.kind==='npc'?'Z 말 걸기':near.kind==='save'?'Z 기록하기':'Z 살펴보기';bubble(t,X(near.x),Y(feetOf(near))-S*1.75,S);}
@@ -218,17 +228,19 @@ function drawMon(m,now,S,X,Y){const info=Battle.info(m.q),x=X(m.x),y=Y(m.y),big=
  ctx.fillStyle='rgba(20,16,12,.78)';ctx.fillRect(x-tw/2,y-h-S*.42,tw,S*.32);ctx.fillStyle=lvColor(info.lv);ctx.fillText(t,x,y-h-S*.18);}
 function lvColor(lv){return lv<=20?'#7bd389':lv<=40?'#e8d35a':lv<=60?'#f0a04b':lv<=80?'#e8665a':'#c86bd6';}
 function drawEvent(e,now,S,X,Y){const x=X(e.x),y=Y(feetOf(e));
+ if(e.hide)return;   // 가구·소품 그림이 대신하는 조사 지점
  if(e.kind==='door'&&!e.arch)return;   // 문은 건물·문 그림의 문을 그대로 쓴다(가까이 가면 말풍선만)
  if(e.kind==='door'){const w=S*.95,h=S*1.7;ctx.fillStyle='rgba(10,18,34,.75)';ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2,y-h+w/2);ctx.arc(x,y-h+w/2,w/2,Math.PI,0);ctx.lineTo(x+w/2,y);ctx.closePath();ctx.fill();
   ctx.strokeStyle=(map.look||{}).trim||'#c9a24e';ctx.lineWidth=Math.max(2,S*.06);ctx.stroke();const p=(Math.sin(now/400)+1)/2;ctx.fillStyle=`rgba(255,220,140,${.08+.12*p})`;ctx.fill();
   if(e.name){ctx.font=`600 ${Math.max(11,S*.24)}px "IBM Plex Sans KR",sans-serif`;ctx.textAlign='center';ctx.fillStyle='#f0d68a';ctx.fillText(e.name,x,y-h-S*.12);}return;}
  if(e.kind==='npc'){shadow(x,y,S);const im=px(e.sprite||NPC_PX[e.name]);if(im)return sprite(im,x,y,S*im.width/48,S*im.height/48,e.x<P.x?1:-1);ctx.fillStyle=e.color||'#4a6fa5';ctx.fillRect(x-S*.3,y-S*1.1,S*.6,S*.8);ctx.fillStyle='#f3dcc0';ctx.beginPath();ctx.arc(x,y-S*1.2,S*.24,0,7);ctx.fill();return;}
  if(e.kind==='save'){const b=Math.sin(now/300)*S*.06,im=px('save_crystal');shadow(x,y,S,.3);if(im)return sprite(im,x,y,S*1,S*1.35,1,b);ctx.fillStyle='#5fd0ff';ctx.beginPath();ctx.moveTo(x,y-S*1.3+b);ctx.lineTo(x+S*.3,y-S*.8+b);ctx.lineTo(x,y-S*.3+b);ctx.lineTo(x-S*.3,y-S*.8+b);ctx.closePath();ctx.fill();return;}
+ if(e.img){const im=img(e.img);if(im){const PS=S/48;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x-im.width*PS/2,y-im.height*PS,im.width*PS,im.height*PS);ctx.restore();return;}}
  if(e.kind==='sign'){ctx.fillStyle='#7a5532';ctx.fillRect(x-S*.06,y-S*.9,S*.12,S*.9);ctx.fillStyle='#b48a56';ctx.fillRect(x-S*.4,y-S*1.25,S*.8,S*.45);ctx.fillStyle='#5a3d22';ctx.fillRect(x-S*.3,y-S*1.12,S*.6,S*.05);ctx.fillRect(x-S*.3,y-S*1,S*.45,S*.05);return;}
  if(e.kind==='chest'){ctx.fillStyle='#8a5a2a';ctx.fillRect(x-S*.35,y-S*.55,S*.7,S*.55);ctx.fillStyle='#d6b25a';ctx.fillRect(x-S*.35,y-S*.38,S*.7,S*.06);return;}
  if(e.kind==='rune'||e.kind==='lab'){const im=px(e.sprite||(e.kind==='rune'?'rune_desk':'lab_lever'));shadow(x,y,S,.45);if(im)sprite(im,x,y,S*1.1,S*1.1,1);else{ctx.fillStyle='#3a4250';ctx.fillRect(x-S*.45,y-S*.5,S*.9,S*.5);ctx.fillStyle='#4fd8ff';ctx.fillRect(x-S*.3,y-S*.62,S*.6,S*.1);}
   const done=e.kind==='lab'?records.lab?.[e.concept]?.done:(typeof Engrave!=='undefined'&&Engrave.done(e.concept));if(!done){ctx.fillStyle='#ffb547';ctx.font=`bold ${S*.3}px sans-serif`;ctx.textAlign='center';ctx.fillText('?',x,y-S*1.25+Math.sin(now/300)*S*.05);}return;}
  if(e.kind==='observe'){if(records.observe?.[e.concept])return;const p=(Math.sin(now/260+e.x)+1)/2;ctx.fillStyle=`rgba(255,226,140,${.35+.5*p})`;ctx.beginPath();const cy=y-S*.4;ctx.moveTo(x,cy-S*.25);ctx.lineTo(x+S*.07,cy);ctx.lineTo(x+S*.25,cy);ctx.lineTo(x+S*.07,cy+S*.07);ctx.lineTo(x,cy+S*.25);ctx.lineTo(x-S*.07,cy+S*.07);ctx.lineTo(x-S*.25,cy);ctx.lineTo(x-S*.07,cy);ctx.closePath();ctx.fill();}
 }
-return {enter,stop,get on(){return on;},get map(){return map;},_p:()=>P,_m:()=>mons,_busy:()=>busy};
+return {enter,stop,get on(){return on;},get map(){return map;},_p:()=>P,_m:()=>mons,_busy:()=>busy,_e:()=>evs};
 })();

@@ -1043,26 +1043,26 @@
       "w": 512,
       "h": 1024,
       "outSize": [
-        64,
+        48,
         128
       ],
       "model": "nai-diffusion-5-full-medium",
-      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
-      "prompt": "no humans, single tall iron street lamp post with a glowing cyan magic crystal lamp, seen from the side, isolated object, plain white background, front view, flat lighting, no text",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "prompt": "no humans, one tall black iron street lamp post with a glowing cyan magic crystal in a brass lantern at the top, thin pole, small square base, side view, simple, plain white background, no text",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
       "transparent": true
     },
     {
       "id": "pxb_crates",
-      "w": 512,
+      "w": 768,
       "h": 512,
       "outSize": [
-        96,
-        96
+        80,
+        56
       ],
       "model": "nai-diffusion-5-full-medium",
-      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
-      "prompt": "no humans, small pile of wooden crates and barrels, seen from the front, isolated object, plain white background, front view, flat lighting, no text",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "prompt": "no humans, a small stack of three wooden crates and one barrel, front view, simple, plain white background, no text",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
       "transparent": true
     },
@@ -1285,6 +1285,130 @@
       "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
       "prompt": "no humans, one small framed painting of a mountain landscape hanging on a nail, front view, simple, plain white background, no text"
+    },
+    {
+      "id": "pxl_town_dusk",
+      "w": 1216,
+      "h": 832,
+      "outSize": [
+        608,
+        416
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, side-scrolling game background, distant steampunk magitech city skyline with clock towers, domes and smokestacks at dusk, orange and purple sunset sky, first stars, warm lit windows far away, glowing blue magic furnace pillar in the center of the city, far away, parallax background layer, wide"
+    },
+    {
+      "id": "pxl_gh_wall",
+      "w": 1024,
+      "h": 896,
+      "outSize": [
+        384,
+        336
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling game tileset texture, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, inside of a greenhouse, back wall made of many glass panes in a brass frame, evening sky seen through the glass, low brick wall at the bottom, no plants, no furniture, flat front view, evenly lit, fills the whole image"
+    },
+    {
+      "id": "pxf_planter",
+      "w": 1024,
+      "h": 512,
+      "outSize": [
+        112,
+        48
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, one long wooden planter box full of green leafy plants and small glowing blue flowers, side view, simple, plain white background, no text"
+    },
+    {
+      "id": "pxf_lathe",
+      "w": 1024,
+      "h": 768,
+      "outSize": [
+        96,
+        64
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, one small steampunk metal lathe machine on a wooden workbench with tools, side view, simple, plain white background, no text"
+    },
+    {
+      "id": "pxf_waterwheel",
+      "w": 1024,
+      "h": 1024,
+      "outSize": [
+        80,
+        80
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, one small wooden water wheel with brass axle turning in a stone water channel, side view, simple, plain white background, no text"
+    },
+    {
+      "id": "pxf_blackboard",
+      "w": 512,
+      "h": 768,
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, one standing wooden chalkboard easel with simple chalk diagrams of arrows and numbers, front view, simple, plain white background, no text"
+    },
+    {
+      "id": "pxf_noticeboard",
+      "w": 768,
+      "h": 768,
+      "outSize": [
+        64,
+        64
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, one wooden notice board on two posts covered with pinned paper requests, front view, simple, plain white background, no text"
+    },
+    {
+      "id": "pxf_potted",
+      "w": 512,
+      "h": 768,
+      "outSize": [
+        32,
+        44
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, one large potted fern in a brass pot, front view, simple, plain white background, no text"
+    },
+    {
+      "id": "px_merchant",
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "seed": 3003120,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "1boy, solo, chibi, plump middle-aged merchant, brown mustache, flat cap, leather apron over a vest, holding a small brass gadget, full body, front view, standing, simple design"
     }
   ]
 }
