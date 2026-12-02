@@ -1,0 +1,82 @@
+{
+  "id": "sangcheol",
+  "ref": "px_sangcheol_side",
+  "base": "assets/gen/px_sangcheol_side.png",
+  "size": [
+    48,
+    64
+  ],
+  "n": 3,
+  "seed": 5100,
+  "prompt": "1boy, solo, chibi, black messy short hair, dark hoodie jacket with brass tool belt, dark pants, dark brown leather boots, holding glowing cyan smartphone in one hand and a steel wrench in the other hand, full body, side view, facing right, profile, no ground, no shadow, no floor",
+  "anims": {
+    "idle": {
+      "mask": [
+        [
+          32,
+          392,
+          352,
+          512
+        ]
+      ],
+      "frames": [
+        "standing still, feet slightly apart, relaxed stance"
+      ]
+    },
+    "walk": {
+      "mask": [
+        [
+          32,
+          392,
+          352,
+          512
+        ]
+      ],
+      "frames": [
+        "walking, right leg stepping forward, left leg behind",
+        "walking, legs passing each other, both feet close together",
+        "walking, left leg stepping forward, right leg behind",
+        "walking, legs passing each other, one knee slightly bent"
+      ]
+    },
+    "run": {
+      "mask": [
+        [
+          16,
+          232,
+          368,
+          512
+        ]
+      ],
+      "frames": [
+        "running fast, leaning forward, right leg forward and left leg kicked back high, arms swinging",
+        "running fast, leaning forward, legs under the body mid-stride, both feet off the ground",
+        "running fast, leaning forward, left leg forward and right leg kicked back high, arms swinging",
+        "running fast, leaning forward, legs crossing mid-stride, one foot touching the ground"
+      ]
+    },
+    "attack": {
+      "mask": [
+        [
+          0,
+          232,
+          384,
+          512
+        ],
+        [
+          224,
+          56,
+          384,
+          232
+        ]
+      ],
+      "frames": [
+        "raising the steel wrench high above the head with the back hand, winding up a swing, feet planted",
+        "swinging the steel wrench down forward in a big arc, motion blur arc, stepping forward",
+        "steel wrench thrust forward low after the swing, follow-through pose, body leaning forward"
+      ]
+    }
+  },
+  "body": 60,
+  "picked": "walk1=1 walk2=0 walk3=2 walk4=1 run1=1 run2=2 run3=1 run4=0 attack1=1 attack2=0 attack3=1"
+}

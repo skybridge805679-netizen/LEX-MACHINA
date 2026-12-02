@@ -13,7 +13,7 @@
 //   한 칸 = 48px(그림 기준). 화면은 맵 높이(h칸)가 꽉 차게 늘인다. 진행 상태 g.x·g.y는 칸 단위 소수(발 가운데).
 const Side=(()=>{
 const U=48, GRAV=40, WALK=5.4, RUN=8.4, JUMP=13.2, CLIMB=4.2, HW=.34, HH=1.25;
-let map=null,cv=null,ctx=null,raf=0,last=0,busy=false,P=null,evs=[],mons=[],cam=0,camY=0,sc=1,dpr=1,fade=0,blink=0,swing=0,near=null,on=false;
+let swingT=0,map=null,cv=null,ctx=null,raf=0,last=0,busy=false,P=null,evs=[],mons=[],cam=0,camY=0,sc=1,dpr=1,fade=0,blink=0,swing=0,near=null,on=false;
 const IMG={};
 function img(id){if(!id)return null;if(IMG[id]!==undefined)return IMG[id]||null;const im=new Image();im.onload=()=>{IMG[id]=im;};im.onerror=()=>{IMG[id]=null;};IMG[id]=false;im.src=asset(id+'.webp');return null;}
 const px=id=>id?img('px_'+id):null;
@@ -76,7 +76,8 @@ function jump(){if(P.climb){P.climb=false;P.vy=-JUMP*.6;return;}if(P.ground){P.v
 const front=(o,r=1.3)=>(o.x-P.x)*P.face>-.2&&Math.abs(o.x-P.x)<r&&Math.abs(o.y-P.y)<1.4;
 function interact(){
  const m=mons.find(m=>!m.dead&&front(m,1.5));
- if(m){swing=1;SFX.play('vb_hit');return setTimeout(()=>encounter(m,true),180);}
+ if(m){swing=1;swingT=1;SFX.play('vb_hit');return setTimeout(()=>encounter(m,true),360);}
+ if(!near||near.kind==='door'||near.kind==='trigger'){swingT=1;SFX.play('select');return;}   // 허공에 휘두르기(동작만) — 문은 ↑로 연다
  const e=near;if(e&&e.kind!=='door'&&e.kind!=='trigger')fire(e);
 }
 async function fire(e){
@@ -136,7 +137,7 @@ function loop(now){
  if(!busy){for(const e of evs)if(e.kind==='trigger'&&P.x>=e.x&&P.x<=e.x+(e.w||1)&&Math.abs(feetOf(e)-P.y)<2){fire(e);break;}
   const ex=map.exits||{},side_=P.x<=HW+.15&&ex.left&&RPG.held.has('left')?'left':P.x>=map.w-HW-.15&&ex.right&&RPG.held.has('right')?'right':null;
   if(side_){const lk=(map.exitLock||{})[side_];if(lk&&!RPG.test(lk[0])){busy=true;RPG.held.clear();P.x+=side_==='left'?.6:-.6;RPG.msg('',lk[1]).then(()=>{busy=false;});}else{busy=true;return Field.go(...ex[side_]);}}}
- swing=Math.max(0,swing-dt*4);
+ swing=Math.max(0,swing-dt*4);swingT=Math.max(0,swingT-dt/0.36);
  draw(now);if(raf)raf=requestAnimationFrame(loop);
 }
 function hero(dt){
@@ -214,10 +215,13 @@ function bubble(t,x,y,S,col='#bff3ff'){ctx.font=`600 ${Math.max(12,S*.28)}px "IB
  ctx.fillStyle='rgba(6,14,28,.85)';ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-h,w,h,6):ctx.rect(x-w/2,y-h,w,h);ctx.fill();ctx.stroke();ctx.fillStyle=col;ctx.fillText(t,x,y-h*.3);}
 function sprite(im,x,y,w,h,face,bob=0){ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,y+bob);if(face<0)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();}
 function shadow(x,y,S,r=.42){ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(x,y,S*r,S*.1,0,0,7);ctx.fill();}
-function drawHero(now,S,X,Y){const x=X(P.x),y=Y(P.y),moving=P.ground&&P.vx,fr=moving&&Math.floor(P.run*7)%2?'sangcheol_walk':'sangcheol_side',im=px(fr)||px('sangcheol'),bob=0;
+// 상철 동작 프레임(px_sangcheol_<동작><n>, 규격은 엔진-설계 §11-2): 서기 · 걷기 4장(초당 8) · 달리기 4장(초당 12) · 공중(달리기 2번 장) · 공구 휘두르기 3장
+function heroFrame(){if(swingT>0){const k=Math.min(2,Math.floor((1-swingT)*3));return 'sangcheol_attack'+(k+1);}
+ if(!P.ground&&!P.climb)return 'sangcheol_run2';if(P.ground&&P.vx){const run=Math.abs(P.vx)>WALK+.1;return run?'sangcheol_run'+(Math.floor(P.run*12/1.6)%4+1):'sangcheol_walk'+(Math.floor(P.run*8)%4+1);}return 'sangcheol_side';}
+function drawHero(now,S,X,Y){const x=X(P.x),y=Y(P.y),im=px(heroFrame())||px('sangcheol_side')||px('sangcheol'),bob=0;
  shadow(x,Y(P.ground||P.climb?P.y:groundY()),S);
  if(im)sprite(im,x,y,S*im.width/48,S*im.height/48,P.face,bob);else{ctx.fillStyle='#d0603a';ctx.fillRect(x-S*.3,y-S*1.1+bob,S*.6,S*.8);ctx.fillStyle='#f3dcc0';ctx.beginPath();ctx.arc(x,y-S*1.2+bob,S*.24,0,7);ctx.fill();}
- if(swing>0){ctx.strokeStyle=`rgba(255,220,140,${swing})`;ctx.lineWidth=S*.08;ctx.beginPath();const a0=P.face>0?-1.2:Math.PI+1.2,a1=P.face>0?.6:Math.PI-.6;ctx.arc(x+P.face*S*.3,y-S*.7,S*.75,Math.min(a0,a1)+(1-swing)*.4,Math.max(a0,a1));ctx.stroke();}}
+ if(swing>0&&!px('sangcheol_attack2')){ctx.strokeStyle=`rgba(255,220,140,${swing})`;ctx.lineWidth=S*.08;ctx.beginPath();const a0=P.face>0?-1.2:Math.PI+1.2,a1=P.face>0?.6:Math.PI-.6;ctx.arc(x+P.face*S*.3,y-S*.7,S*.75,Math.min(a0,a1)+(1-swing)*.4,Math.max(a0,a1));ctx.stroke();}}
 function drawMon(m,now,S,X,Y){const info=Battle.info(m.q),x=X(m.x),y=Y(m.y),big=info.tier==='boss',im=px(m.sprite||info.px)||px('npixie');
  if(m.move!=='fly'&&!m.hang)shadow(x,y,S,big?.6:.4);else shadow(x,Y(groundY()),S,.3);
  const bob=m.move==='fly'?0:Math.sin(now/220+m.hx)*S*.03,k=big?1.4:1,w=im?S*im.width/48*k:S,h=im?S*im.height/48*k:S*1.3;
