@@ -316,3 +316,35 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_outing',
   'arcadia-palace': { name: '왕성 · 마력추진 시계탑', x: 80, y: 18, links: ['arcadia-d3'], cond: 'arcFinalOpen',
     note: '제1왕녀 아리아나와 대신관 세레스티아, 그리고 왕도 심장부 마왕좌로 이어지는 최상층.', lockNote: '8구역의 법칙과 여왕들을 정복한 자만이 왕성 심장부에 오를 수 있다.' },
 } };
+
+// ── 횡스크롤 도트 맵으로 다시 짓기(2026.12.02 주인님: 「도트 배경에 도트 건물을 늘어놓은 횡스크롤 마을」)
+//  위 탑뷰 정의의 이벤트·몬스터(대사·명령)는 그대로 두고, 자리(x·y)만 옮겨 side:true 맵으로 바꾼다. 다 옮긴 맵부터 차례로.
+//  pos: {이벤트 id: x 또는 [x, y]} — 적지 않은 이벤트는 뺀다(drop). add: 새 이벤트. 그림은 도트(px_·pxb_·pxl_·pxg_), 원본 48px = 한 칸.
+(function () {
+  const M = window.MAPS;
+  function side(id, def, pos, add = [], patch = {}) {
+    const old = M[id], keep = (list) => (list || []).filter(e => pos[e.id] != null).map(e => { const p = pos[e.id], o = { ...e, ...(patch[e.id] || {}) }; o.x = Array.isArray(p) ? p[0] : p; if (Array.isArray(p) && p[1] != null) o.y = p[1]; else delete o.y; return o; });
+    M[id] = { id, name: old.name, bgm: old.bgm, onEnter: old.onEnter, side: true, pixel: true, h: 10, ground: 9, ...def, events: [...keep(old.events), ...add], monsters: keep(old.monsters) };
+  }
+  // 하숙집 「부러진 지렛대」 1층 식당 — 장이 끝나면 저녁에 돌아오는 곳, 침대에서 자면 다음 날(다음 장)
+  side('arcadia-inn', { w: 20, bg: ['pxl_inn_in'], look: { floor: '#5a3a22', trim: '#c9a24e' } },
+    { 'door-out': 1.6, milly: 6.5, meiri: 9.5, save: 12.5, desk: 15, 'door-gh': 18.6 },
+    [{ id: 'bed', kind: 'sign', x: 16.8, name: '다락방 침대', run: [['choice', [['푹 잔다 (다음 날로)', [['sleep'], ['heal'], ['nextch']]], ['아직 안 잔다', []]], '', '삐걱거리는 다락방 침대다. 누울까?']] }],
+    { 'door-out': { name: '거리로', run: [['go', 'arcadia-d1', 11.8, 9, 'right']] }, 'door-gh': { name: '별채 온실', run: [['go', 'arcadia-greenhouse', 1, 5, 'right']] } });
+  // 제1구역 하층 길드 거리 — 역마차 정류장 · 하숙집 · 기초 각인 광장 · 길드 지부 · 시장 노점 · 만물상 → 오른쪽 끝 수문 배수로
+  side('arcadia-d1', { w: 68, bg: ['pxl_town_far'], floor: 'pxg_cobble',
+    props: [['pxb_lamp', 2.8], ['pxb_house', 6], ['pxb_inn', 12.6], ['pxb_lamp', 16.2], ['pxb_guild', 27], ['pxb_lamp', 32.6], ['pxb_crates', 34.4],
+      ['pxb_stall', 44], ['pxb_stall', 48.4, null, { flip: 1 }], ['pxb_crates', 51], ['pxb_shop', 56], ['pxb_house', 62, null, { flip: 1 }], ['pxb_lamp', 65.5]],
+    plats: [[10.2, 4.4, 4.6]], ladders: [[14.9, 4.4, 9]],
+    exits: { right: ['arcadia-sluice', 1, 6, 'right'] } },
+    { 'to-world': 1.4, 'door-inn': 11.8, 'board-d1': 18, 'rune-prefix': 19.6, 'rune-convert': 21, 'rune-circle': 22.4, lina: 24.6, 'guild-sign': 27, 'q-board': 29.6, save: 31,
+      charlotte: 37, leona: 40, 'ob-circle': 45.6, 'ob-friction': 49.6, merchant: 53, 'shop-door': 56 },
+    [{ id: 'roof-chest', kind: 'chest', x: 12.4, y: 4.4, once: 1, run: [['msg', '', '하숙집 지붕 용마루 틈에 누가 숨겨 둔 꾸러미가 있다.'], ['money', 50]] }],
+    { 'to-world': { kind: 'door', name: '역마차 정류장' }, 'door-inn': { name: '하숙집', run: [['go', 'arcadia-inn', 2.4, 9, 'right']] }, 'guild-sign': { name: '길드 지부' }, 'shop-door': { name: '만물상' } });
+  M._storyStart = { ...M._storyStart, map: 'arcadia-inn', x: 4, y: 9, dir: 'right' };
+  // 위 탑뷰 맵에서 하숙집·제1구역으로 들어오던 길의 좌표도 새 자리로
+  const fix = (mid, eid, cmd) => { const e = (M[mid]?.events || []).find(x => x.id === eid); if (e) e.run = cmd; };
+  fix('arcadia-greenhouse', 'door-inn', [['go', 'arcadia-inn', 17.6, 9, 'left']]);
+  fix('arcadia-sluice', 'back-d1', [['go', 'arcadia-d1', 66.8, 9, 'left']]);
+  const W = window.WORLD?.nodes || {}; if (W['arcadia-d1']) W['arcadia-d1'].at = [3, 9, 'right'];
+})();

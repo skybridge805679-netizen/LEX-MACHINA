@@ -924,6 +924,186 @@
       "prompt": "1girl, solo, monster girl, dragon girl, shattering black steel breastplate and gauntlets flying apart in glowing cyan sparks, exposed huge breasts cleavage and sweaty tanned skin, curved dragon horns, glowing red boiler chamber background, ecstatic relieved blush, steam, dramatic lighting",
       "cast": "tessa",
       "rating": "sensitive"
+    },
+    {
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "id": "px_sangcheol_side",
+      "seed": 3003101,
+      "prompt": "1boy, solo, chibi, black messy short hair, dark hoodie jacket with brass tool belt and wrench, dark pants, holding glowing cyan smartphone, full body, side view, facing right, standing still, profile, simple design"
+    },
+    {
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "id": "px_sangcheol_walk",
+      "seed": 3003102,
+      "prompt": "1boy, solo, chibi, black messy short hair, dark hoodie jacket with brass tool belt and wrench, dark pants, holding glowing cyan smartphone, full body, side view, facing right, walking, mid-stride, one leg forward, profile, simple design"
+    },
+    {
+      "id": "bg_arcadia_noble",
+      "size": "bg",
+      "prompt": "no humans, fantasy steampunk magitech noble district, wide cobblestone avenue sloping gently downhill to the right, elegant white mansions with brass ornaments, wrought iron street lamps, brass carriage rails in the road, clear sky, side view street, detailed background"
+    },
+    {
+      "id": "bg_arcadia_archive",
+      "size": "bg",
+      "prompt": "no humans, underground guild archive library, rows of tall wooden bookshelves, brass rolling ladders, glowing cyan rune lamps, stacks of scrolls and blueprints, stone arches, dim warm light, side view interior, detailed background"
+    },
+    {
+      "id": "bg_arcadia_wall",
+      "size": "bg",
+      "prompt": "no humans, huge stone outer city wall under repair, wooden scaffolding, fallen boulders on the ground, brass gear cranes with chains, dusty construction site, steampunk magitech city, daytime, side view, detailed background"
+    },
+    {
+      "id": "pxb_inn",
+      "w": 1024,
+      "h": 1024,
+      "outSize": [
+        256,
+        256
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "prompt": "no humans, single building, two-story timber-frame inn with warm lit windows, hanging wooden sign shaped like a broken lever, brass pipes on the wall, chimney, wooden front door at ground level, building facade seen from the front, isolated object, plain white background, front view, flat lighting, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxb_guild",
+      "w": 1024,
+      "h": 1024,
+      "outSize": [
+        256,
+        256
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "prompt": "no humans, single building, grand stone guild hall with a big brass gear emblem above an arched double door, blue banners, steampunk magitech, building facade seen from the front, door at ground level, isolated object, plain white background, front view, flat lighting, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxb_shop",
+      "w": 1024,
+      "h": 1024,
+      "outSize": [
+        256,
+        256
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "prompt": "no humans, single building, small general store with striped awning, tools and crates in the shop window, brass lantern, wooden door at ground level, building facade seen from the front, isolated object, plain white background, front view, flat lighting, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxb_house",
+      "w": 1024,
+      "h": 1024,
+      "outSize": [
+        256,
+        256
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "prompt": "no humans, single building, narrow three-story townhouse, plaster and dark timber, small balcony with flowers, copper pipes, building facade seen from the front, isolated object, plain white background, front view, flat lighting, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxb_stall",
+      "w": 1024,
+      "h": 1024,
+      "outSize": [
+        192,
+        192
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "prompt": "no humans, single market stall, striped canopy, brass scale weights and coils of rope on the counter, wooden crates, seen from the front, isolated object, plain white background, front view, flat lighting, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxb_lamp",
+      "w": 512,
+      "h": 1024,
+      "outSize": [
+        64,
+        128
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "prompt": "no humans, single tall iron street lamp post with a glowing cyan magic crystal lamp, seen from the side, isolated object, plain white background, front view, flat lighting, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxb_crates",
+      "w": 512,
+      "h": 512,
+      "outSize": [
+        96,
+        96
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "prompt": "no humans, small pile of wooden crates and barrels, seen from the front, isolated object, plain white background, front view, flat lighting, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxl_town_far",
+      "w": 1216,
+      "h": 832,
+      "outSize": [
+        608,
+        416
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "prompt": "no humans, side-scrolling game background, distant steampunk magitech city skyline with clock towers, domes and smokestacks under a bright blue sky with puffy clouds, far away, parallax background layer, wide",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
+    },
+    {
+      "id": "pxl_inn_in",
+      "w": 1216,
+      "h": 832,
+      "outSize": [
+        608,
+        416
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "prompt": "no humans, side-scrolling game background, inside a cozy inn dining hall, wooden plank walls, bar counter with bottles, shelves, warm lamps, wooden floor line at the bottom, flat side view interior background",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
+    },
+    {
+      "id": "pxg_cobble",
+      "w": 1024,
+      "h": 256,
+      "outSize": [
+        256,
+        64
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "prompt": "no humans, horizontal strip of cobblestone street ground, side view cross-section of the road surface, curb stones along the top edge, dark soil below, flat, repeating pattern, fills the whole image",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
     }
   ]
 }

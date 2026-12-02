@@ -618,7 +618,9 @@ function finishChapter(next){
   c.innerHTML=`<img class="vn-crest end" src="${asset('emblem_gold.webp')}" alt=""><small>SIDE STORY · END</small><h2>${esc(curCh().subtitle||curCh().title)}</h2><p>본편과 상관없는 어느 하루였어요. ……아마도요.</p><button class="primary">타이틀로</button>`;
   c.querySelector('button').onclick=e=>{e.stopPropagation();busy=false;title();};return;}
  meta.flags={...S.flags};persist();
- if(curCh().id==='ch00'&&typeof RPG!=='undefined'&&RPG.state()?.storyMode&&window.MAPS?.['arcadia-inn']){return RPG.enterStoryMap('arcadia-inn',7,7,'up',S.flags);}
+ // 이야기 모드(맵이 있는 판): 장을 마치면 표시를 남기고 그 장의 거점 맵으로(기본 하숙집) — 다음 장은 맵에서 잠들면(nextch) 시작
+ if(typeof RPG!=='undefined'&&RPG.state()?.storyMode&&!curCh().side&&window.MAPS?._storyStart){S.flags['chDone_'+curCh().id]=1;meta.flags={...S.flags};persist();
+  const hub=(window.MAPS._chapterHub||{})[curCh().id]||[window.MAPS._storyStart.map,window.MAPS._storyStart.x,window.MAPS._storyStart.y,window.MAPS._storyStart.dir];return RPG.enterStoryMap(hub[0],hub[1],hub[2],hub[3],S.flags);}
  const i=chapters.indexOf(curCh()),nx=next?byId[next]:chapters[i+1];
  if(nx){reach(nx.id);S={...fresh(nx.id),flags:S.flags,day:S.day,phone:S.phone};autosave('장 시작');paint();return step();}
  busy=true;S.line=null;paint();const c=$('#vnCard');c._tok=(c._tok||0)+1;c.onclick=null;c.className='vn-card chapter';c.hidden=false;$('#vnBox').classList.add('quiet');
@@ -884,11 +886,14 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>{if(e.key==='Control'&&skip){skip=false;if($('#vn'))paint();}});
 
 // 「새 모험」(engine/title.js → RPG.newStory): 첫 장부터 / 「이어하기」: VN 자동 저장에서
+// 맵에서 다음 장 시작(RPG 명령 nextch): 아직 마치지 않은 첫 본편 장
+function nextChapter(flags){return chapters.find(c=>!flags?.['chDone_'+c.id]&&c.id!==chapters[0].id)?.id||null;}
+function playChapter(id,flags){const ch=byId[id];if(!ch)return false;reach(id);S={...fresh(id),flags:{...meta.flags,...(flags||{})}};log=[];autosave('장 시작');shell();paint();step();return true;}
 function start(){reach(chapters[0].id);S=fresh(chapters[0].id);log=[];autosave('처음');shell();paint();step();}
 function resume(){const c=latest();if(!c)return false;loadFrom(c);return true;}
 function castInfo(who,expr='smile'){const raw=String(who||'').trim();if(!raw)return null;const id=ALIAS[raw]||raw,c=CAST[id];if(!c||id==='me'||!c.stand)return null;
  const s=c.stand,f=s[expr]||s.smile||s.neutral||Object.values(s)[0];if(!f)return null;
  const fb=s.smile||s.tamed||s.dmg||s.neutral||Object.values(s)[0];
  return {id,name:c.name||raw,src:asset(f+'.webp'),fb:fb&&fb!==f?asset(fb+'.webp'):'',phone:id==='orpheia'};}
-return {start,resume,hasSave:()=>!!latest(),lastTime:()=>meta.saves[latest()]?.time||0,scene,defScene,castInfo,_s:()=>S,_b:()=>({busy,typing:!!typing,hidden,auto,skip}),openSheets,flag:k=>S?.flags?.[k],chapter,title,splash,_pick:null,chapters,_dev:(id,pc)=>{S=fresh(id);if(pc!=null)S.pc=pc;log=[];shell();paint();step();}};
+return {start,resume,nextChapter,playChapter,hasSave:()=>!!latest(),lastTime:()=>meta.saves[latest()]?.time||0,scene,defScene,castInfo,_s:()=>S,_b:()=>({busy,typing:!!typing,hidden,auto,skip}),openSheets,flag:k=>S?.flags?.[k],chapter,title,splash,_pick:null,chapters,_dev:(id,pc)=>{S=fresh(id);if(pc!=null)S.pc=pc;log=[];shell();paint();step();}};
 })();

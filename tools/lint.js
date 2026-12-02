@@ -454,7 +454,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'money' || op === 'hp') { if (typeof a[0] !== 'number') E(w, '숫자가 아니다'); }
     else if (op === 'choice') a[0].forEach(o => cmds(o[1], w));
     else if (op === 'if') { condCheck(a[0], w); cmds(a[1], w); cmds(a[2], w); }
-    else if (!['msg', 'set', 'add', 'heal', 'save', 'gone', 'wait', 'sfx', 'sleep', 'review'].includes(op)) E(w, `모르는 명령 ${op}`); } };
+    else if (!['msg', 'set', 'add', 'heal', 'save', 'gone', 'wait', 'sfx', 'sleep', 'review', 'nextch'].includes(op)) E(w, `모르는 명령 ${op}`); } };
   // 생활(data/life.js): 마을 시설 단계의 상점·품목 · 공방 제작의 장치·목표·등급 장비 · 커뮤 표
   try { load('data/party.js'); load('data/life.js'); const EQ = W_.EQUIP || {};
     for (const [id, T] of Object.entries(W_.TOWN || {})) (T.levels || []).forEach((L1, i) => { if (!(L1.cost >= 0)) E('data/life.js ' + id, `${i + 1}단계 값`); if (L1.cond) condCheck(L1.cond, id);
