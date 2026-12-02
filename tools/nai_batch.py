@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/nai-assets.json 의 에셋을 한꺼번에 생성한다(이미 있는 파일은 건너뜀).
+"""tools/nai-assets.json 의 에셋을 한꺼번에 생성한다(이미 있는 파일은 조용히 건너뛰고 끝에 개수만 알린다).
 
 NAI_TOKEN=pst-... python3 tools/nai_batch.py            # 전부
 NAI_TOKEN=pst-... python3 tools/nai_batch.py bg_lecture_room cg_ch01_dolmen   # 골라서
@@ -54,12 +54,13 @@ def join(*parts):
 
 gen = ROOT / "assets/gen"; gen.mkdir(parents=True, exist_ok=True)
 failed = False
+skipped = 0  # 이미 있는 그림 — 한 줄씩 찍지 않고 끝에 개수만
 for it in items:
     if pick and it["id"] not in pick:
         continue
     png = gen / f"{it['id']}.png"
     if not pick and (png.exists() or (missing_only and (ROOT / f"assets/{it['id']}.webp").exists())):
-        print("건너뜀", png.name); continue
+        skipped += 1; continue
     w, h = (it["w"], it["h"]) if ("w" in it and "h" in it) else SIZES[it.get("size", "bg")]
     seed = it.get("seed") or default_seed(it.get("cast")) or random.randint(1, 2**32 - 1)
     prompt = sanitize_prompt(join("transparent background" if it.get("transparent") else "", looks(it.get("cast"), it.get("outfit")), it.get("prompt", "")), it.get("cast"))
@@ -128,5 +129,7 @@ for it in items:
     except ImportError:
         pass
     time.sleep(4)
+if skipped:
+    print(f"이미 있는 그림 {skipped}장은 건너뜀")
 if failed:
     sys.exit("일부 에셋 생성 실패")

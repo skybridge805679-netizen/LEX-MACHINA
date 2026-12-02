@@ -1,12 +1,13 @@
 'use strict';
-// Background music: tracks live in assets/bgm/<name>.mp3 (prompts in docs/suno/BGM.md, songs in docs/suno/노래-*.md).
+// Background music: tracks live in assets/bgm/<name>.mp3.
 // Scenes pick a track from their background; quizzes switch to the exam theme;
 // a script can override with "@bgm name" until the next background change.
 const BGM=(()=>{
  const KEY='orpheia-bgm-v1';
  const SONGS=['song_ch01','song_ch02','song_ch03','song_ch04','song_ch05','song_ch06','song_ch07','song_ch08','song_ch09','song_ch10','song_ch11','song_ch12','song_ch13','song_ch14','song_ch15','song_ch16','song_ch17','song_ch18','song_ch19','song_ch20','song_ch21','song_ch22','song_ch23','song_ep'];
  const ERA=['bgm_era_ancient','bgm_era_goryeo','bgm_era_joseon','bgm_era_joseon_late','bgm_era_modern','bgm_era_colonial','bgm_era_contemporary'];
- const TRACKS=[...ERA,'bgm_tension','bgm_muk','song_end_hero','song_end_muk','bgm_title','bgm_daily','bgm_night_shift','bgm_outing','bgm_orpheia','bgm_exam','bgm_result','bgm_challenge','bgm_comedy','bgm_romance','bgm_tragic','bgm_yunseul','bgm_ending','bgm_sayeon','bgm_jealous','song_end_orpheia','song_end_fail',...SONGS,'bgm_horror','bgm_exorcist','bgm_babies','bgm_family','bgm_noble','bgm_clinic'];
+ // 확인할 곡 = assets/bgm에 실제로 있는 곡만(역사판 노래·시대 곡은 2026.12.02 정리 — 시대 배경은 FB로 bgm_outing)
+ const TRACKS=['bgm_babies','bgm_challenge','bgm_clinic','bgm_comedy','bgm_daily','bgm_ending','bgm_exam','bgm_exorcist','bgm_family','bgm_horror','bgm_jealous','bgm_muk','bgm_night_shift','bgm_noble','bgm_orpheia','bgm_outing','bgm_result','bgm_romance','bgm_tension','bgm_title','bgm_tragic'];
  // 새 곡 파일이 아직 없으면 대신 틀 곡
  const FB={bgm_tension:'bgm_challenge',bgm_muk:'bgm_challenge',song_end_hero:'bgm_romance',song_end_muk:'bgm_orpheia',...Object.fromEntries(ERA.map(e=>[e,'bgm_outing'])),bgm_horror:'bgm_tragic',bgm_exorcist:'bgm_challenge',bgm_babies:'bgm_comedy',bgm_family:'bgm_daily',bgm_noble:'bgm_romance',bgm_clinic:'bgm_outing',bgm_sayeon:'bgm_challenge',bgm_jealous:'bgm_comedy',song_end_orpheia:'bgm_orpheia',song_end_fail:'bgm_ending'};
  // 배경 이름 규칙: 표에 없으면 접두어로 고른다(새 장을 써도 BGM 표를 고칠 필요가 없게).
