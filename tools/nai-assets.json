@@ -924,6 +924,50 @@
       "prompt": "1girl, solo, monster girl, dragon girl, shattering black steel breastplate and gauntlets flying apart in glowing cyan sparks, exposed huge breasts cleavage and sweaty tanned skin, curved dragon horns, glowing red boiler chamber background, ecstatic relieved blush, steam, dramatic lighting",
       "cast": "tessa",
       "rating": "sensitive"
+    },
+    {
+      "id": "ui_orn_corner",
+      "w": 1024,
+      "h": 1024,
+      "transparent": true,
+      "rating": "sfw",
+      "style": "no humans, game ui asset, fantasy steampunk magitech, ornate brass and gold metalwork, intricate engraved filigree, small rivets, glowing cyan magic runes, crisp clean edges, high detail, {best quality, very aesthetic, best details, highres, amazing quality}",
+      "prompt": "single corner ornament for a dialogue window frame, l-shaped corner bracket pointing to the top left, brass filigree scrollwork along both arms, two small interlocking gears near the corner, one glowing cyan rune crystal set at the corner point, symmetrical along the diagonal, isolated object, plain white background, flat even lighting, front view, no text"
+    },
+    {
+      "id": "ui_gear",
+      "w": 1024,
+      "h": 1024,
+      "transparent": true,
+      "rating": "sfw",
+      "style": "no humans, game ui asset, fantasy steampunk magitech, ornate brass and gold metalwork, intricate engraved filigree, small rivets, glowing cyan magic runes, crisp clean edges, high detail, {best quality, very aesthetic, best details, highres, amazing quality}",
+      "prompt": "single large ornate brass gear wheel, many even teeth around the rim, engraved spokes with filigree, glowing cyan magic circle with runes at the hub, perfectly round, centered, isolated object, plain white background, front view, flat even lighting, no text"
+    },
+    {
+      "id": "ui_panel",
+      "w": 1216,
+      "h": 832,
+      "rating": "sfw",
+      "style": "no humans, game ui asset, fantasy steampunk magitech, ornate brass and gold metalwork, intricate engraved filigree, small rivets, glowing cyan magic runes, crisp clean edges, high detail, {best quality, very aesthetic, best details, highres, amazing quality}",
+      "prompt": "texture for a game dialogue window background, dark navy blue engraved metal plate, very faint thin cyan blueprint grid lines and magic circuit traces, subtle brushed metal grain, dark and low contrast, even flat lighting, no border, no frame, no objects, top-down, no text"
+    },
+    {
+      "id": "ui_crystal",
+      "w": 1024,
+      "h": 1024,
+      "transparent": true,
+      "rating": "sfw",
+      "style": "no humans, game ui asset, fantasy steampunk magitech, ornate brass and gold metalwork, intricate engraved filigree, small rivets, glowing cyan magic runes, crisp clean edges, high detail, {best quality, very aesthetic, best details, highres, amazing quality}",
+      "prompt": "single small glowing cyan rune crystal, elongated diamond shape pointing down, tiny brass cap on top, soft cyan glow, centered, isolated object, plain white background, front view, no text"
+    },
+    {
+      "id": "ui_divider",
+      "w": 1280,
+      "h": 256,
+      "transparent": true,
+      "rating": "sfw",
+      "style": "no humans, game ui asset, fantasy steampunk magitech, ornate brass and gold metalwork, intricate engraved filigree, small rivets, glowing cyan magic runes, crisp clean edges, high detail, {best quality, very aesthetic, best details, highres, amazing quality}",
+      "prompt": "ornate horizontal divider bar, thin brass rod with filigree scrolls spreading to both ends, one cyan rune gem in the middle, symmetrical left and right, isolated object, plain white background, front view, flat even lighting, no text"
     }
   ]
 }
