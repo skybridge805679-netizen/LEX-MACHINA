@@ -49,6 +49,7 @@
 | 던전(갈림길 칸 지도) | `engine/dungeon.js` + `data/dungeons.js`(`DUNGEONS` 모양 데이터 · `DG_EVENTS` 사건) — 맵 명령 `['dungeon', id]`, 진행 상태 `G.dungeon`(씨앗·지금 칸·깬 칸), 쉼터 = 세이브 포인트. 엔진은 모양을 정하지 않는다(층·폭·칸 무게·`fixed`·끝 칸 모두 데이터). 지금은 시험 갱도만 — 이야기 던전은 스토리 뒤 |
 | 맵 | `data/maps/*.js`(`MAPS`·`WORLD`, 형식은 파일 머리말·`docs/엔진-설계.md` §2~4) + `data/maps/*-scenes.js`(맵이 부르는 VN 장면, `VN.defScene`). 지금은 엔진 시험장(`test.js`)만 — 이야기 맵은 스토리 확정 뒤 |
 | 판서(핵심노트) | `data/core-notes/*.js`(`CORE_NOTES`, 과목별 7파일 · 개념 138개 모두). 새 파일을 만들면 `index.html` 스크립트 목록과 `vn.js`의 `NOTE_FILES` 둘 다에 더한다. 자동 판서(계단표·카드 식·대표 실수)와 겹치지 않게 「왜 그 모양인지」·비교표·함정만 쓴다 |
+| UI 테마(회화창·일시정지) | `engine/uiskin.js`(`UISkin` — 설정 「회화창 테마」, 저장 `orpheia-mech-ui`, `<html data-ui>`) + `engine/uiskin.css`(테마마다 색·그림 변수) + `assets/ui-skin/<테마>/`(corner·divider·caret·emblem·panel). 황동 마법공학·보라 마도서·양피지 모험록·수정 백금·청사진 홀로그램(그림 없이 CSS). 세공은 NAI 그림, 이름패·조작 안내·테두리 선·글자는 CSS. UI 그림은 주인님 인물용 작가 화풍이 아니라 UI 전용 화풍으로 뽑는다(2026.12.02, 이 세션에서 직접 뽑아 검수 — 주문서 밖) |
 | 레퍼런스 원본 | `기계공부-학습사이트/`(주인님의 기존 학습 사이트 저장본. 기초 강의 `lessons.js`·`beginner.js`, 공식·용어, 610제 `data.js` 등 앞으로 옮겨 올 재료) |
 
 ## 문항

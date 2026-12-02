@@ -86,8 +86,9 @@ function settingsHtml(){const b=BGM.settings(),f=SFX.settings();
   <label>효과음<input type="range" min="0" max="1" step=".05" value="${f.volume}" data-cfg="sfx"></label><label class="chk"><input type="checkbox" data-cfg="sfxMute" ${f.muted?'checked':''}> 효과음 끄기</label>
   <label>대사 속도<input type="range" min="0" max="60" step="2" value="${60-(records.textSpeed??28)}" data-cfg="text"></label>
   <label>전투 연출 속도<select data-cfg="bspeed">${[[1,'보통'],[.6,'빠름'],[.3,'아주 빠름']].map(([v,t])=>`<option value="${v}" ${(records.battleSpeed??1)==v?'selected':''}>${t}</option>`).join('')}</select></label>
+  <h4>회화창 테마</h4>${typeof UISkin!=='undefined'?UISkin.html():''}
   <p class="tt-note">계산은 손에 든 공학용 계산기로 해요. 게임 안에는 계산기가 없어요.</p></div>`;}
-function wireSettings(s){s.querySelectorAll('[data-cfg]').forEach(i=>i.oninput=()=>{const v=i.type==='checkbox'?i.checked:+i.value;
+function wireSettings(s){if(typeof UISkin!=='undefined')UISkin.wire(s);s.querySelectorAll('[data-cfg]').forEach(i=>i.oninput=()=>{const v=i.type==='checkbox'?i.checked:+i.value;
  ({bgm:()=>BGM.setVolume(v),bgmMute:()=>BGM.setMuted(v),sfx:()=>{SFX.setVolume(v);SFX.play('select');},sfxMute:()=>SFX.setMuted(v),text:()=>{records.textSpeed=60-v;save();},bspeed:()=>{records.battleSpeed=v;save();}})[i.dataset.cfg]();});
  s.querySelectorAll('select[data-cfg]').forEach(i=>i.onchange=i.oninput);}
 
