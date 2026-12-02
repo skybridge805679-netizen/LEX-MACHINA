@@ -80,3 +80,59 @@
 .pm-quest p{margin:6px 0;font-size:14px;color:var(--text)}.pm-quest ul{margin:4px 0;padding-left:0;list-style:none;font-size:14px}.pm-quest li.ok{color:#9fdc8f}
 .pm-quest footer{font-size:13px;color:var(--gold)}.pm-quest footer button{margin-left:8px;font-size:12px;padding:2px 10px}
 .pm-qdone{columns:2;font-size:14px;color:var(--muted)}
+
+/* ── 이야기(VN) 회화 파트 — JRPG 회화창(2026.12.02 주인님 참고 화면: 큰 인물 + 장식 테두리 대화창 + 이름패 + 오른쪽 조작 안내 + AUTO 표시).
+   대화창 위 메뉴 줄은 없다(세이브·로드·타이틀은 RPG 대화창에 없는 것) — Esc 일시정지(.vn-pause). 장소·시각은 들어갈 때만 잠깐 뜨는 띠. 마법공학 테마: 황동 테두리 + 시안 룬선. */
+.vn{--brass:#c9a24e;--brass2:#8a6a2a;--brass3:#f0d68a}
+.vn-box{width:min(1180px,92vw);min-height:176px;bottom:20px;padding:30px 190px 26px 56px;border-radius:6px;
+ background:radial-gradient(120% 140% at 50% 0%,#14305acc,transparent 60%),repeating-linear-gradient(0deg,#4fd8ff0a 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,#4fd8ff0a 0 1px,transparent 1px 22px),linear-gradient(180deg,#0c1c38f2,#071226f7);
+ border:2px solid var(--brass);box-shadow:0 0 0 1px #000c,0 0 0 4px #1a1408cc,0 0 0 5px var(--brass2),0 12px 40px #000b,inset 0 0 0 1px #000a,inset 0 0 0 7px transparent,inset 0 0 26px #000a}
+.vn-box::before,.vn-box.c-orpheia::before{content:'';display:block;position:absolute;inset:7px;border:1px solid #4fd8ff55;border-radius:3px;pointer-events:none;opacity:1;width:auto;height:auto;background:none;-webkit-mask:none;mask:none;
+ box-shadow:inset 0 0 12px #4fd8ff14}
+/* 좌우 끝 장식(황동 마름모 + 룬 고리) */
+.vn-box::after{content:'';position:absolute;left:-13px;right:-13px;top:50%;height:26px;transform:translateY(-50%);pointer-events:none;
+ background:radial-gradient(circle at 13px 13px,#4fd8ff 0 2.5px,transparent 3px),radial-gradient(circle at calc(100% - 13px) 13px,#4fd8ff 0 2.5px,transparent 3px),
+ conic-gradient(from 45deg at 13px 13px,var(--brass3) 0 25%,var(--brass) 0 50%,var(--brass2) 0 75%,var(--brass) 0) left/26px 26px no-repeat,
+ conic-gradient(from 45deg at 13px 13px,var(--brass3) 0 25%,var(--brass) 0 50%,var(--brass2) 0 75%,var(--brass) 0) right/26px 26px no-repeat;
+ -webkit-mask:linear-gradient(#000,#000);clip-path:polygon(0 50%,13px 0,26px 50%,13px 100%,0 50%,calc(100% - 26px) 50%,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,calc(100% - 26px) 50%)}
+.vn-text{font:21px/1.75 var(--f-body);color:#eaf2ff;min-height:3.5em;letter-spacing:.01em;text-shadow:0 1px 2px #000c}
+.vn-box.is-narr .vn-text{color:#c9d8ee}
+/* 이름패 */
+.vn-name,.c-orpheia .vn-name,.c-player .vn-name,.c-mob .vn-name,.c-other .vn-name{top:-22px;left:40px;transform:none;border-radius:3px;padding:5px 30px 5px 30px;clip-path:none;
+ background:linear-gradient(180deg,#24406e,#0f2248);border:2px solid var(--brass);box-shadow:0 0 0 1px #000c,0 0 0 3px var(--brass2),0 4px 12px #000a}
+.vn-name::before,.vn-name::after,.c-orpheia .vn-name::before{content:'';display:block;position:absolute;top:50%;width:9px;height:9px;margin:0;background:var(--brass3);transform:translateY(-50%) rotate(45deg);box-shadow:0 0 6px #f0d68a88;-webkit-mask:none;mask:none}
+.vn-name::before,.c-orpheia .vn-name::before{left:10px}.vn-name::after{right:10px}
+.vn-name b,.c-orpheia .vn-name b,.c-player .vn-name b{font:400 20px var(--f-title);color:var(--brass3);letter-spacing:.08em;text-shadow:0 0 8px #f0d68a44,0 1px 2px #000}
+.c-orpheia .vn-name{background:linear-gradient(180deg,#145a7a,#0b3550)}.c-orpheia .vn-name b{color:#c8f6ff;text-shadow:0 0 10px #4fd8ff88}
+.vn-caret{right:200px;bottom:16px;color:#4fd8ff;font-size:14px;text-shadow:0 0 10px #4fd8ff}
+.vn-caret.ready{animation:vnCaret 1s ease-in-out infinite}
+@keyframes vnCaret{50%{transform:translateY(4px);opacity:.55}}
+/* 오른쪽 조작 안내 */
+.vn-keys{position:absolute;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px}
+.vn-keys button{display:flex;align-items:center;gap:8px;min-width:132px;padding:3px 12px 3px 4px;background:linear-gradient(90deg,#0a1830ee,#14284acc);border:1px solid #2c5384;border-radius:12px;color:#b9cae6;font:600 11.5px var(--f-num);letter-spacing:.14em;cursor:pointer;text-align:left}
+.vn-keys button:hover{border-color:var(--brass);color:#fff}
+.vn-keys kbd{min-width:34px;padding:2px 6px;border-radius:9px;background:linear-gradient(180deg,var(--brass3),var(--brass));color:#20160a;font:700 10.5px var(--f-num);letter-spacing:.02em;text-align:center;box-shadow:inset 0 -1px 0 #0005}
+.vn.is-auto .vn-keys [data-key="auto"],.vn.is-skip .vn-keys [data-key="skip"]{border-color:#4fd8ff;color:#fff;box-shadow:0 0 10px #4fd8ff55}
+/* 오른쪽 위 AUTO/SKIP 표시 */
+.vn-mode-badge{position:absolute;right:22px;top:18px;z-index:6;padding:6px 22px 6px 30px;font:700 18px var(--f-num);letter-spacing:.12em;color:var(--brass3);background:linear-gradient(180deg,#2a3f66,#13213d);border:2px solid var(--brass);box-shadow:0 0 0 1px #000c,0 6px 16px #0009;border-radius:3px;text-shadow:0 0 10px #f0d68a77}
+.vn-mode-badge::before{content:'';position:absolute;left:11px;top:50%;width:8px;height:8px;border-radius:50%;background:#ffb547;box-shadow:0 0 8px #ffb547;transform:translateY(-50%);animation:blink 1s infinite}
+.vn-mode-badge:empty{display:none}
+/* 화면 아래 모서리 장식(황동 톱니 사분원) */
+.vn-orn{position:absolute;bottom:-70px;width:200px;height:200px;z-index:4;pointer-events:none;opacity:.9;
+ background:radial-gradient(circle,transparent 0 25%,var(--brass2) 26% 28%,transparent 29% 38%,#4fd8ff66 39% 40%,transparent 41%),repeating-conic-gradient(var(--brass) 0 5deg,var(--brass2) 5deg 7deg,transparent 7deg 15deg);
+ -webkit-mask:radial-gradient(circle,#000 0 41%,transparent 42% 47%,#000 48% 70%,transparent 71%);mask:radial-gradient(circle,#000 0 41%,transparent 42% 47%,#000 48% 70%,transparent 71%);filter:drop-shadow(0 0 6px #000c);animation:vnGear 40s linear infinite}
+@keyframes vnGear{to{transform:rotate(360deg)}}
+.vn-orn.l{left:-80px}.vn-orn.r{right:-80px;animation-direction:reverse}
+.vn.ui-hidden .vn-orn,.vn.ui-hidden .vn-mode-badge{display:none}
+/* 장소·시각: 들어갈 때만 잠깐 */
+.vn-day{opacity:0;transform:translateY(-6px);pointer-events:none}
+.vn-day.flash{animation:vnDay 4.2s ease forwards}
+@keyframes vnDay{0%{opacity:0;transform:translateY(-6px)}10%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+/* 일시정지 */
+.vn-pause{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#030a16a8;backdrop-filter:blur(2px)}
+.vn-pause[hidden]{display:none}
+.vn-pause-win{min-width:300px;padding:18px 26px 14px;background:var(--frame),var(--rivets),var(--fiber),linear-gradient(180deg,#0d1d38f8,#081429fb);border:2px solid var(--brass,#c9a24e);box-shadow:0 0 0 1px #000c,0 0 0 4px #8a6a2a,var(--win-shadow);display:flex;flex-direction:column;gap:2px;animation:enter .18s ease-out}
+.vn-pause-win header{font:600 12px var(--f-num);letter-spacing:.3em;color:var(--gold);margin-bottom:8px}
+.vn-pause-win button{background:none;border:0;text-align:left;padding:7px 4px 7px 22px;font:500 17px var(--f-body);color:var(--ink2);cursor:pointer}
+.vn-pause-win button.on{color:#fff;padding-left:4px;text-shadow:0 0 10px #4fd8ff66}
+.vn-pause-win footer{margin-top:10px;padding-top:8px;border-top:1px solid #2c538499;font:12px var(--f-ui);color:var(--muted)}

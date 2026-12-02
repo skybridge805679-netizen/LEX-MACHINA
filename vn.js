@@ -228,12 +228,12 @@ function stopAuto(){clearTimeout(autoTimer);}
 function shell(){
  document.body.classList.add('vn-mode');
  $('#main').innerHTML=`<section class="vn" id="vn" aria-label="비주얼 노벨"><div class="vn-layer vn-bg"><img id="vnBg" alt=""></div><div class="vn-layer vn-chars" id="vnChars"></div><figure class="vn-photo" id="vnPhoto" hidden title="눌러서 크게 보기"><div class="vn-photo-frame"><img alt=""></div><figcaption><b></b><small></small></figcaption></figure><div class="vn-phone" id="vnPhone" hidden><div class="vn-phone-notch"></div><div class="vn-phone-screen"></div></div><div class="vn-layer vn-fx" id="vnFx"></div><div class="vn-day" id="vnDay"></div><div class="vn-card" id="vnCard" hidden></div><div class="vn-choices" id="vnChoices" hidden></div>
- <div class="vn-box" id="vnBox"><div class="vn-name" id="vnName"><b id="vnWho"></b></div><p class="vn-text" id="vnText" aria-live="polite"></p><span class="vn-caret" id="vnCaret">▼</span></div>
- <nav class="vn-menu" aria-label="메뉴">${[['notebook','기록부'],['log','로그'],['auto','오토'],['skip','스킵'],['save','세이브'],['load','로드'],['qsave','Q.세이브'],['qload','Q.로드'],['config','설정'],['hide','숨기기'],['title','타이틀']].map(([k,v])=>`<button data-vn="${k}">${v}</button>`).join('')}</nav></section>`;
+ <div class="vn-box" id="vnBox"><div class="vn-name" id="vnName"><b id="vnWho"></b></div><p class="vn-text" id="vnText" aria-live="polite"></p><span class="vn-caret" id="vnCaret">◆</span><div class="vn-keys">${[['skip','Ctrl','SKIP'],['auto','A','AUTO'],['log','L','LOG'],['pause','Esc','MENU']].map(([k,b,t])=>`<button data-key="${k}"><kbd>${b}</kbd>${t}</button>`).join('')}</div></div><div class="vn-mode-badge" id="vnMode"></div><i class="vn-orn l"></i><i class="vn-orn r"></i>
+ <div class="vn-pause" id="vnPause" hidden></div></section>`;
  const vn=$('#vn');
- vn.addEventListener('click',e=>{if(e.target.closest('.vn-menu,.vn-choices,.vn-card button,.qz'))return;advance();});
+ vn.addEventListener('click',e=>{if(e.target.closest('.vn-keys,.vn-pause,.vn-choices,.vn-card button,.qz'))return;if(pauseOpen())return;advance();});
+ vn.querySelectorAll('[data-key]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.key;if(k==='pause')return pauseShow(true);if(k==='skip'){menu('skip');return;}menu(k);});
  vn.addEventListener('contextmenu',e=>{e.preventDefault();setHidden(!hidden);});
- vn.querySelectorAll('[data-vn]').forEach(b=>b.onclick=e=>{e.stopPropagation();menu(b.dataset.vn);});
 }
 // 문화재 사진: 기출 보기 사진(QUESTION_FIGURES, 이름 확인된 것)과 따로 모은 사진(data/heritage.js)에서 이름으로 찾는다.
 function heritage(name){
@@ -308,12 +308,12 @@ function paint(){
  if(!$('#vn'))shell();
  const bg=$('#vnBg');if(bg&&S.bg&&bg.dataset.f!==S.bg){bg.dataset.f=S.bg;bg.style.visibility='';bg.onload=()=>{bg.dataset.ok=bg.src;seeCg(bg.src);};bg.onerror=()=>{const alt=S.bgAlt&&asset(S.bgAlt);if(alt&&!bg.src.endsWith(S.bgAlt)){bg.src=alt;return;}if(bg.dataset.ok&&bg.src!==bg.dataset.ok)bg.src=bg.dataset.ok;else bg.style.visibility='hidden';};bg.src=asset(S.bg);}   // 아직 생성되지 않은 그림이면 직전 배경을 그대로 둔다
  paintChars();paintPhoto();paintMood();paintCutin();
- {const [m,sub]=String(S.day||'').split('|');$('#vnDay').innerHTML=m?esc(m)+(sub?`<small class="vn-day-era">${esc(sub)}</small>`:''):'';}
+ {const [m,sub]=String(S.day||'').split('|'),d=$('#vnDay');if(d&&d.dataset.k!==(S.day||'')){d.dataset.k=S.day||'';d.innerHTML=m?esc(m)+(sub?`<small class="vn-day-era">${esc(sub)}</small>`:''):'';d.classList.remove('flash');void d.offsetWidth;if(m)d.classList.add('flash');}}
  const l=S.line,box=$('#vnBox');
  box.className='vn-box'+(l?.who?' '+(CAST[l.who]?.cls||'c-other'):' is-narr');
  $('#vnWho').textContent=l?.who?nameOf(l.who):'';$('#vnName').hidden=!l?.who;
  $('#vnText').textContent='';$('#vnCaret').classList.remove('ready');
- $('#vn').querySelector('[data-vn="auto"]').classList.toggle('on',auto);$('#vn').querySelector('[data-vn="skip"]').classList.toggle('on',skip);
+ $('#vn').classList.toggle('is-auto',auto);$('#vn').classList.toggle('is-skip',skip);{const m=$('#vnMode');if(m)m.textContent=skip?'SKIP':auto?'AUTO':'';}
 }
 function paintChars(){
  const wrap=$('#vnChars'),phone=$('#vnPhone');if(!wrap)return;
@@ -347,7 +347,7 @@ function paintMood(){const vn=$('#vn');if(!vn)return;for(const k of MOOD)vn.clas
 function card(kind,a,b){
  paint();busy=true;S.line=null;const c=$('#vnCard');$('#vnBox').classList.add('quiet');
  c.className='vn-card '+kind;c.hidden=false;if(kind==='chapter')SFX.play('card');c.innerHTML=kind==='chapter'?(()=>{const [m,...sub]=String(b).split(' — ');return `<div class="vn-scroll"><img class="vn-crest scroll" src="${asset('emblem_gold.webp')}" alt=""><span class="vn-seal">${esc(a)}</span><h2>${esc(m)}</h2>${sub.length?`<p>${esc(sub.join(' — '))}</p>`:''}</div>`;})():kind==='dive'?`<div class="vn-dive-emblem"><img src="${asset('emblem_white.webp')}" alt=""><i></i></div><em class="vn-dive-tag">ORPHEIA · MV SCENE ENGINE</em><small>${esc(a)}</small><h2>${esc(b)}</h2>`:kind==='hud'?`<div class="vn-hud"><img class="vn-hud-emblem" src="${asset('emblem_gold.webp')}" alt=""><b>${esc(a)}</b><pre>${esc(b)}</pre></div>`:kind==='day'?(()=>{const [m,sub]=String(a).split('|');return `<p>${esc(m)}${sub?`<small class="vn-day-era">${esc(sub)}</small>`:''}</p>`;})():`<p>${esc(a)}</p>`;if(kind==='hud')SFX.play('card');
- const tok=c._tok=(c._tok||0)+1;const done=()=>{if(c.hidden||c._tok!==tok)return;c.hidden=true;$('#vnBox')?.classList.remove('quiet');busy=false;S.pc++;step();};
+ const tok=c._tok=(c._tok||0)+1;const done=()=>{if(c.hidden||c._tok!==tok)return;c.hidden=true;if(!S)return;$('#vnBox')?.classList.remove('quiet');busy=false;S.pc++;step();};
  c.onclick=e=>{e.stopPropagation();done();};setTimeout(done,skip?150:kind==='hud'?4200:kind==='chapter'||kind==='dive'?2600:1700);
 }
 function choose(op){
@@ -781,6 +781,16 @@ function viewer(list,i){const v=document.createElement('div');v.className='mg-vi
  const key=e=>{if(e.key==='ArrowRight'){i=(i+1)%list.length;draw();}else if(e.key==='ArrowLeft'){i=(i+list.length-1)%list.length;draw();}else if(e.key==='Escape'){done();}};
  const done=()=>{v.remove();document.removeEventListener('keydown',key,true);};
  v.onclick=done;document.addEventListener('keydown',key,true);draw();($('#vnLog').open?$('#vnLog'):document.body).appendChild(v);}
+// ── 일시정지(Esc) — RPG식 세로 목록. 대화창 위에 메뉴 줄을 두지 않는다(2026.12.02 주인님: RPG 대화창엔 세이브·로드·타이틀이 없다).
+//  저장은 이야기 자동 저장(장 시작·선택지·타이틀로 나갈 때) — 세이브·로드 칸은 목록에 없다.
+let pauseSel=0;
+const PAUSE=()=>[['resume','계속하기'],['log','지난 대사'],['auto',`자동 진행 · ${auto?'켜짐':'꺼짐'}`],['config','설정'],['title','타이틀로']];
+function pauseOpen(){const p=$('#vnPause');return !!p&&!p.hidden;}
+function pauseDraw(){const p=$('#vnPause');if(!p)return;const L=PAUSE();
+ p.innerHTML=`<div class="vn-pause-win"><header>PAUSE</header>${L.map(([k,t],i)=>`<button data-p="${k}" class="${i===pauseSel?'on':''}">${i===pauseSel?'▶ ':''}${esc(t)}</button>`).join('')}<footer>Enter 넘기기 · Ctrl 빨리 넘기기 · L 지난 대사 · H 창 숨기기</footer></div>`;
+ p.querySelectorAll('[data-p]').forEach((b,i)=>{b.onmouseenter=()=>{if(pauseSel!==i){pauseSel=i;pauseDraw();}};b.onclick=e=>{e.stopPropagation();pausePick(b.dataset.p);};});}
+function pauseShow(v){const p=$('#vnPause');if(!p)return;p.hidden=!v;if(v){stopAuto();skip=false;pauseSel=0;pauseDraw();SFX.play('select');}else if(auto&&!typing&&S?.line)afterLine();}
+function pausePick(k){SFX.play('confirm');if(k==='resume')return pauseShow(false);if(k==='auto'){menu('auto');stopAuto();return pauseDraw();}pauseShow(false);menu(k);}
 function closeDialogs(){for(const d of document.querySelectorAll('dialog[open]'))d.close();}
 function menu(k){
  if(sceneCb&&['save','load','qsave','qload'].includes(k))return toast('맵에서는 세이브 포인트(◆)에서만 저장해요.');
@@ -841,6 +851,8 @@ function title(o){
 // ── 키보드(이야기 화면에서만).
 document.addEventListener('keydown',e=>{
  if(!$('#vn')||document.querySelector('dialog[open]')||Quiz.active())return;
+ if(pauseOpen()){const L=PAUSE();e.preventDefault();if(e.key==='Escape'||e.key==='x'||e.key==='X')pauseShow(false);else if(e.key==='ArrowDown'){pauseSel=(pauseSel+1)%L.length;pauseDraw();SFX.play('select');}else if(e.key==='ArrowUp'){pauseSel=(pauseSel+L.length-1)%L.length;pauseDraw();SFX.play('select');}else if((e.key==='Enter'||e.key===' ')&&!e.repeat)pausePick(L[pauseSel][0]);return;}
+ if(e.key==='Escape'){e.preventDefault();pauseShow(true);return;}
  const box=$('#vnChoices');
  if(box&&!box.hidden&&/^[1-9]$/.test(e.key)){e.preventDefault();VN._pick?.(+e.key-1);return;}
  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)advance();}
