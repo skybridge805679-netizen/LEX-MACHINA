@@ -72,7 +72,7 @@ function problem(k,opts={},vary=false){const q=QBY[k],inf=info(k),phases=build(k
  Object.assign(pb,{k,q,ex:(q?.expT&&phases[0]?.vvals&&window.FILL_EXP)?{...window.FILL_EXP(q.expT,phases[0].vvals),wrong:{}}:EX(k),info:inf,phases,i:0,cur:null,broken:new Set(),turns:0,noch:false,challenge:false,stage:Mastery.stage(inf.concept),mistakes:0,phaseMiss:0,
   state:'cmd',sel:0,hand:null,card:null,fill:{},chipSel:null,elim:new Set(),tried:new Set(),chips:[],variant:vary,vtext:phases.find(p=>p.vtext)?.vtext||null});
  const bb=B;B=pb;seedChips();B=bb;return pb;}
-function mkFoe(k,opts){const pb=problem(k,opts,!!opts.random&&!!QBY[k]?.vary),s=foeStats(k,pb);if(opts.elite){s.hp=Math.round(s.hp*1.6);s.atk*=1.2;}const f={k,pb,info:pb.info,...s,maxHp:s.hp,ct:0,down:false,dead:false,gauge:0,gaugeMax:0,defMul:1,guard:false,lastElem:null,intent:null,solvedOnce:false,weakN:0};
+function mkFoe(k,opts){const pb=problem(k,opts,!!opts.random&&!!QBY[k]?.vary),s=foeStats(k,pb);if(opts.elite){s.hp=Math.round(s.hp*1.6);s.atk*=1.2;}const f={k,pb,info:pb.info,...s,maxHp:s.hp,ct:0,down:false,dead:false,gauge:0,gaugeMax:0,defMul:1,guard:false,lastElem:null,intent:null,solvedOnce:false,weakN:0,_tear:0};
  f.gaugeMax=f.gauge=pb.info.tier==='boss'?Math.max(2,Math.min(4,pb.phases.length-1)):1;pb.foe=f;return f;}
 function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st={...Party.stats({...m,lv})},d=Party.def(m.id),bf=typeof Bonds!=='undefined'&&!arenaLv?Bonds.fx(m.id):null;if(bf){st.atk*=bf.atk;st.def*=bf.def;}   // 커뮤 랭크 코옵 보정(engine/life.js)
  return {id:m.id,m,name:d.name,elem:d.elem||null,lv,...st,maxHp:st.hp,hp:arenaLv?st.hp:Math.min(st.hp,m.hp||st.hp),ct:0,guard:false,ko:false,fx:Party.fx(m),first:true};}
@@ -184,8 +184,9 @@ function checkLose(){const sc=W.allies.find(a=>a.id==='sangcheol')||W.allies[0];
   if(!W.arena)W.foes.forEach(f=>Mastery.lose(f.info.concept));if(W.arena)return arenaOut();syncField();const d=W.done,vn=W.vn;last={r:'lose',first:0,total:W.foes.length};W=B=null;RPG.handler=null;d('lose');if(!vn)RPG.gameOver();},900);return true;}
 
 // ── 화면 뼈대
-function foeArt(f,i){const inf=f.info,brk=f.pb?.broken?.size||0,tot=Math.max(1,f.pb?.phases?.length||1);
- const tear=(f.dead||f.down||f.hp<=f.maxHp*.35||brk>=tot)?2:(brk>0||f.hp<f.maxHp*.75)?1:0;
+function calcTear(f){const brk=f.pb?.broken?.size||0,tot=Math.max(1,f.pb?.phases?.length||1);
+ return (f.dead||f.down||f.hp<=f.maxHp*.35||brk>=tot)?2:(brk>0||f.hp<f.maxHp*.75)?1:0;}
+function foeArt(f,i){const inf=f.info,tear=calcTear(f);
  return W.duel&&typeof LawArt!=='undefined'?LawArt.html(W.duel.id,{...W.duel.art,cls:'aim-'+W.duel.slot}):MonsterArt.svg(f.k,{subj:inf.subj,elem:inf.elem,concept:inf.concept,tier:inf.tier,glyph:glyph(f.k),tear});}
 function layout(){
  $('#main').innerHTML=`<section class="bx party ${B.info.tier}${W.arena?' arena':''} el-${B.info.elem}" style="${Elements.vars(B.info.elem)}" data-st="intro" aria-label="전투">
@@ -221,9 +222,10 @@ function intelHtml(){const q=B.q,fig=(window.QUESTION_FIGURES||{})[B.k];
  return `<button class="bx-intel-tab" data-intel title="Q">적 정보 <kbd>Q</kbd></button>
   <div class="bx-intel-body"><div class="bx-q${q.qh?' qz-qh':''}">${B.vtext?esc(B.vtext):q.qh||esc(q.q)}</div>${B.variant&&vals&&!B.vtext?`<div class="bx-variant"><b>재영창 — 이번 값</b><ul>${vals}</ul><small>문제의 숫자 대신 이 값으로 풀어요.</small></div>`:''}${fig?.src?`<button class="bx-fig" data-zoom><img src="${esc(fig.src)}" alt="${esc(fig.alt||'')}"><span>그림 크게 ⤢</span></button>`:''}</div>`;}
 function partyHtml(){
- return `<header><b>${esc(Elements.job().name)}</b> 파티 <em>MP 0</em></header>${W.allies.map(a=>`<div class="bx-ally${a===W.actor?' on':''}${a.ko?' ko':''}" style="${a.elem?Elements.vars(a.elem):''}"><span class="bx-ally-el">${a.elem?Elements.get(a.elem).hanja:'無'}</span><b>${esc(a.name)}</b><em>Lv ${a.lv}</em>
-   <div class="bx-bar hp"><i style="width:${Math.max(0,a.hp/a.maxHp*100)}%" class="${a.hp/a.maxHp<.3?'low':''}"></i></div><small>${a.hp}/${a.maxHp}${a.guard?' · 🛡':''}${a.st?.burn>0?` · 🔥${a.st.burn}`:''}${a.st?.weak>0?` · ≈${a.st.weak}`:''}${a.ko?' · 기절':''}</small></div>`).join('')}
-  <div class="bx-ally sync${W.sync>=100?' full':''}"><span class="bx-ally-el">▣</span><b>SYNC</b><em>오르페이아</em><div class="bx-bar sync"><i style="width:${W.sync}%"></i></div><small>${W.sync>=100?'BURST!':W.sync+'%'}</small></div>`;}
+ const port=(id,ex)=>typeof RPG!=='undefined'&&RPG.portraitHtml?RPG.portraitHtml(id,ex,'bx-ally-port'):'';
+ return `<header><b>${esc(Elements.job().name)}</b> 파티 <em>MP 0</em></header>${W.allies.map(a=>{const ph=port(a.id,a.ko||a.hp<=a.maxHp*.35?'dmg':'smile');return `<div class="bx-ally${a===W.actor?' on':''}${a.ko?' ko':''}${ph?' has-port':''}" style="${a.elem?Elements.vars(a.elem):''}"><span class="bx-ally-el">${ph||`${a.elem?Elements.get(a.elem).hanja:'無'}`}</span><b>${esc(a.name)}</b><em>${a.elem?Elements.get(a.elem).hanja+' · ':''}Lv ${a.lv}</em>
+   <div class="bx-bar hp"><i style="width:${Math.max(0,a.hp/a.maxHp*100)}%" class="${a.hp/a.maxHp<.3?'low':''}"></i></div><small>${a.hp}/${a.maxHp}${a.guard?' · 🛡':''}${a.st?.burn>0?` · 🔥${a.st.burn}`:''}${a.st?.weak>0?` · ≈${a.st.weak}`:''}${a.ko?' · 기절':''}</small></div>`;}).join('')}
+  <div class="bx-ally sync${W.sync>=100?' full':''} has-port"><span class="bx-ally-el">${port('orpheia',W.sync>=100?'excited':'smile')||'▣'}</span><b>SYNC</b><em>오르페이아</em><div class="bx-bar sync"><i style="width:${W.sync}%"></i></div><small>${W.sync>=100?'BURST!':W.sync+'%'}</small></div>`;}
 function tlHtml(){return `<small>순서</small>${peek(8).map((u,i)=>{const ally=W.allies.includes(u);return `<span class="${ally?'ally':'foe'}${i===0?' now':''}" style="${(ally?u.elem:u.info.elem)?Elements.vars(ally?u.elem:u.info.elem):''}">${ally?esc(u.name.slice(0,2)):esc(u.info.cname.slice(0,3))}</span>`;}).join('')}`;}
 function toggleIntel(){W.intel=!$('#bxIntel').classList.toggle('shut');SFX.play('select');}
 function zoom(fig){const z=document.createElement('div');z.className='qz-zoom';z.innerHTML=`<img src="${esc(fig.src)}" alt=""><span>닫기 ✕</span>`;z.onclick=()=>z.remove();document.body.appendChild(z);}
@@ -383,7 +385,7 @@ function wireWork(){const el=$('#bxWork');
 // 약점 표시(보기 고르기 페이즈): 몬스터 몸 위에 번호 표식
 function weak(){const el=$('#bxWeak');if(!el)return;const ph=B.phases[B.i];
  if(ph?.type!=='choice'||B.info.locked){el.innerHTML='';return;}
- const pos=[[30,30],[70,28],[22,62],[78,60],[50,48]];
+ const pos=[[36,28],[64,28],[34,54],[66,54],[50,40]];
  el.innerHTML=B.q.ch.map((_,i)=>`<button style="left:${pos[i][0]}%;top:${pos[i][1]}%" data-wk="${i+1}" class="${B.tried.has(i+1)||B.elim.has(i+1)?'dead':''}" ${B.state!=='strike'?'tabindex="-1"':''}>${N[i]}</button>`).join('');
  el.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{if(B.state!=='strike'){B.state='strike';draw();return;}strike(+b.dataset.wk);});}
 
@@ -426,12 +428,12 @@ function act(k){
 // 연계 인계: 추가 행동을 다른 파티원에게(넘겨받은 쪽 다음 공격 SYNC +10)
 function passTo(){const others=W.allies.filter(x=>!x.ko&&x!==W.actor);
  RPG.choice(others.map(x=>`${x.elem?Elements.get(x.elem).hanja:'無'} ${x.name}`),'연계 인계','누구에게 넘길까요?').then(i=>{if(i<0||!W)return draw();
-  const to=others[i];W.log.push({t:`${W.actor.name} → ${to.name} 인계!`});W.actor=to;W.passBonus=true;SFX.play('vb_combo');banner('BATON',`${to.name}에게`,700);draw();say(`${to.name}, 받아요! 같은 속성 장벽을 노려요.`,'hit');});}
+  const to=others[i];W.log.push({t:`${W.actor.name} → ${to.name} 인계!`});W.actor=to;W.passBonus=true;SFX.play('vb_combo');fxCutin(to.id,'BATON TOUCH',`${to.name}, 바통 이어받았어요!`,to.elem||'rul','smile',820);banner('BATON',`${to.name}에게`,700);draw();say(`${to.name}, 받아요! 같은 속성 장벽을 노려요.`,'hit');});}
 // 총공격: 살아 있는 적이 전부 넉다운일 때 — 파티 전원이 덮친다. 보스는 결정타 전이면 HP 1에서 멈춘다
 function allOut(){const tg=W.foes.filter(f=>!f.dead),sum=W.allies.filter(a=>!a.ko).reduce((s,a)=>s+a.atk,0);
- B.state='busy';SFX.play('vb_ko');banner('ALL-OUT ATTACK','총공격!',1100).then(()=>{if(!W)return;
+ B.state='busy';SFX.play('vb_ko');fxAllOutCutin();banner('ALL-OUT ATTACK','총공격!',1100).then(()=>{if(!W)return;
   for(const f of tg){const d=Math.round(K.pow*2.2*sum/(f.def*f.defMul)*(.95+Math.random()*.1));const solved=!f.pb.phases.some((_,i)=>!f.pb.broken.has(i));
-   f.hp=f.info.tier==='boss'&&!solved?Math.max(1,f.hp-d):f.hp-d;f.down=false;floatAt(f,String(d),'crit');fxClass(monSel(f),'hit');impact(f,2.2+Math.min(1.2,d/f.maxHp*2));}
+   f.hp=f.info.tier==='boss'&&!solved?Math.max(1,f.hp-d):f.hp-d;f.down=false;floatAt(f,String(d),'crit');fxClass(monSel(f),'hit');impact(f,2.2+Math.min(1.2,d/f.maxHp*2));checkStrip(f);}
   W.sync=Math.min(100,W.sync+15);W.log.push({t:'총공격!',c:'ok'});
   setTimeout(()=>{if(!W)return;for(const f of tg)if(f.hp<=0)kill(f);draw();endAction('allout');},700);});}
 
@@ -460,8 +462,11 @@ function hit(t,list){
  if(first)W.sync=Math.min(100,W.sync+(weak?20:12)*list.length);if(W.passBonus){W.sync=Math.min(100,W.sync+10);W.passBonus=false;}
  W.log.push({t:`${a.name}: ${t}`,c:'ok'});SFX.play(weak&&W.chain>=2?'vb_purify':list.length>1||weak?'vb_combo':'vb_break');
  const sp=B.phases[list[0]].type==='spell';fxBeam(sp);
+ if(B.noch)fxCutin(a.id,'NO-CHANT · 무영창',`${arte} — 장벽째 꿰뚫는다!`,ce||f.info.elem,'serious',960);
+ else if(weak||list.length>1)fxCutin(a.id,weak?(downNow?'WEAK · BREAK!':'WEAK HIT!'):`CHAIN ×${list.length}`,`${Elements.get(ce||f.info.elem).hanja} · ${arte}!`,ce||f.info.elem,'smile',860);
  if(W.duel)LawArt.face($('#bxMon'),last?'hurt':'angry',1400);
  setTimeout(()=>{if(!W)return;fxClass(monSel(f),'hit');impact(f,.5+Math.min(2.6,dmg/f.maxHp*3)+(weak?.4:0)+(crit?.2:0)+(list.length>1?.3:0)+(last?.3:0));floatAt(f,`${Elements.get(ce||f.info.elem).hanja} ${arte}`,'arte');
+  checkStrip(f);
   setTimeout(()=>floatAt(f,(list.length>1?`${list.length}연쇄 `:'')+dmg,crit||weak?'crit':'dmg'),120);
   if(weak)setTimeout(()=>floatAt(f,downNow?'WEAK! DOWN':'WEAK!','weak'),260);
   if(react)setTimeout(()=>{floatAt(f,react[0],'reso');say(`${react[0]} — ${react[1]}`,'hit');},420);},sp?380:120);
@@ -635,7 +640,7 @@ function scan(){const ex=B.ex,box=RPG.layer();const prev=RPG.handler;const f=W.f
   ${ex.find&&!leak(ex.find)?`<section><h4>약점(구할 것)</h4><p>${esc(ex.find)}</p></section>`:''}${ex.key&&!leak(ex.key)?`<section><h4>공략</h4><p>${esc(ex.key)}</p></section>`:''}
   ${(ex.mistakes||[]).length?`<section><h4>이 종족의 함정 기술</h4><ul>${ex.mistakes.map(m=>`<li><b>${esc(m[0])}</b><span>${esc(m[1])}</span></li>`).join('')}</ul></section>`:''}</div></div>`;
  const done=()=>{box.innerHTML='';RPG.handler=prev;};box.querySelector('[data-close]').onclick=done;RPG.handler=e=>{if(RPG.isCancel(e)||RPG.isOk(e)){e.preventDefault();done();}};}
-function burst(){const ph=B.phases[B.i];W.sync=0;SFX.play('vb_purify');banner('ORPHEIA BURST','오르페이아가 한 수 보여 줘요',900);
+function burst(){const ph=B.phases[B.i];W.sync=0;SFX.play('vb_purify');fxCutin('orpheia','ORPHEIA BURST','술식 해석 완료 — 빈틈이 보여요, 주인님!','thunder','excited',1050);banner('ORPHEIA BURST','오르페이아가 한 수 보여 줘요',900);
  if(ph.type==='free'){const c=RPG.cards().find(c=>c.concept===ph.concept&&c.type==='spell'&&c.lhs);if(c){B.hint=c.id;say(`이 문제는 「${c.name}」부터예요. 빛나는 카드를 골라요!`,'hit');}}
  else if(ph.type==='spell'){const r=B.phases[spellLeft().filter(ready)[0]];B.hint=r.card;say(`「${r.say}」엔 「${cardBy(r.card).name}」이에요. 빛나는 카드를 골라요!`,'hit');}
  else if(ph.type==='choice'){const wrong=B.q.ch.map((_,i)=>i+1).filter(n=>n!==B.q.a&&!B.tried.has(n)&&!B.elim.has(n));wrong.sort(()=>Math.random()-.5).slice(0,Math.max(1,wrong.length-1)).forEach(n=>B.elim.add(n));say('가짜 약점을 지워 뒀어요. 남은 곳에서 골라요!','hit');}
@@ -644,8 +649,50 @@ function burst(){const ph=B.phases[B.i];W.sync=0;SFX.play('vb_purify');banner('O
  else say(B.ex.key?`공략: ${B.ex.key}`:'주어진 값의 단위부터 맞춰요.','hit');
  draw();}
 
-// ── 연출
-function say(t,kind){const s=$('#bxSay');if(s)s.innerHTML=`<p class="${kind||''}">${esc(t)}</p>`;}
+// ── 연출(자막 초상화 + 비차단 전투 컷인 · 몬무스 탈의 파열 컷인)
+const STRIP_LINES={
+ npixie:['앗… 눈금 코르셋 잠금쇠가 풀렸어…!','히으읏…♥ 막혔던 마력이 전부 빠져나가서 알몸이…!'],
+ mimic:['잠깐, 황동 상자 경첩까지 열리면 안 돼…!','으아앙♥ 속살까지 다 드러나 버렸잖아…!'],
+ islime:['크윽, 강철 점액 외피에 균열이…!','하으읏…♥ 응력이 풀려서 몸이 물처럼 녹아내려…!'],
+ tessa:['건방진 무술사… 용린 흉갑에 금을 내다니!','크으읏…♥ 갑주가 전부 부서져서… 보지 마, 이 변태 조율사…!'],
+ salamander:['앗 뜨거…! 화염 비늘 장식이 녹아내려!','하아앙♥ 열기가 한꺼번에 빠져서 다리에 힘이 안 들어가…!'],
+ undine:['출렁여서 수막 드레스가 흩어지잖아…!','흐으읏♥ 수압이 다 풀려서 실오라기 하나 안 남았어…!'],
+ arachne:['크리스탈 거미줄 코르셋이 끊어졌어…!','히익…♥ 결정 갑피가 다 깨져서 맨살이…!'],
+ automata:['기어 벨트가 풀렸습니다… 출력 저하…!','아으읏…♥ 외장 장갑 강제 퍼지… 부끄럽습니다…!'],
+ harpy:['깃털 케이프가 바람에 날아가 버렸잖아!','하으응♥ 날개 힘까지 풀려서 못 가리겠어…!'],
+ raiju:['찌릿…?! 뇌전 리본이 끊어졌어!','히으읏♥ 방전이 멈추질 않아서 온몸이 저릿저릿해…!'],
+};
+function say(t,kind){const s=$('#bxSay');if(!s)return;const ph=typeof RPG!=='undefined'&&RPG.portraitHtml?RPG.portraitHtml('orpheia',kind==='hurt'?'worry':kind==='hit'?'excited':'explain','bx-say-port'):'';s.innerHTML=`${ph}<p class="${kind||''}">${esc(t)}</p>`;}
+function fxCutin(who,badge,quote,elem,expr='serious',ms=900){
+ const fx=$('#bxFx');if(!fx)return;fx.querySelectorAll('.bx-cutin:not(.allout)').forEach(x=>x.remove());
+ const p=typeof RPG!=='undefined'&&RPG.portrait?RPG.portrait(who,expr):null,d=Party.def?.(who);
+ const nm=p?.name||d?.name||(who==='orpheia'?'오르페이아':'상철'),el=elem||d?.elem||'rul';
+ const art=p?`<span class="bx-cutin-art${p.phone?' phone':''}" style="--py:${p.py}"><img src="${esc(p.src)}"${p.fb?` data-fb="${esc(p.fb)}"`:''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.parentElement.remove()" alt=""></span>`:`<span class="bx-cutin-sigil">${who==='sangcheol'?'無':Elements.get(el).hanja}</span>`;
+ const div=document.createElement('div');div.className='bx-cutin';div.style.cssText=Elements.vars(el);
+ div.innerHTML=`${art}<div class="bx-cutin-txt"><small>${esc(badge)}</small><b>${esc(nm)}</b><em>${esc(quote)}</em></div>`;
+ fx.appendChild(div);setTimeout(()=>div.remove(),ms);
+}
+function fxAllOutCutin(){
+ const fx=$('#bxFx');if(!fx||!W)return;fx.querySelectorAll('.bx-cutin').forEach(x=>x.remove());
+ const list=[...W.allies.filter(a=>!a.ko).map(a=>({id:a.id,name:a.name,elem:a.elem||'rul',ex:'smile'})),{id:'orpheia',name:'오르페이아',elem:'thunder',ex:'excited'}];
+ const cards=list.map(u=>{const p=typeof RPG!=='undefined'&&RPG.portrait?RPG.portrait(u.id,u.ex):null;
+  return `<span class="bx-ao-cell" style="${Elements.vars(u.elem)}">${p?`<img src="${esc(p.src)}" style="object-position:50% ${p.py}"${p.fb?` data-fb="${esc(p.fb)}"`:''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}" alt="">`:`<i>${u.id==='sangcheol'?'無':Elements.get(u.elem).hanja}</i>`}<b>${esc(u.name)}</b></span>`;}).join('');
+ const div=document.createElement('div');div.className='bx-cutin allout';
+ div.innerHTML=`<div class="bx-ao-row">${cards}</div><div class="bx-ao-tag"><small>ALL-OUT TUNING</small><b>전원 합동 조율!</b></div>`;
+ fx.appendChild(div);setTimeout(()=>div.remove(),1080);
+}
+function checkStrip(f){if(!W||W.duel||!f)return;const nt=calcTear(f);if(nt>(f._tear||0)){f._tear=nt;fxStripCutin(f,nt);}}
+function fxStripCutin(f,nt){
+ const fx=$('#bxFx');if(!fx||typeof MonsterArt==='undefined'||!MonsterArt.speciesOf)return;
+ fx.querySelectorAll('.bx-strip-cut').forEach(x=>x.remove());
+ const sp=MonsterArt.speciesOf(f.k,{elem:f.info.elem,concept:f.info.concept,tier:f.info.tier});if(!sp)return;
+ const want=sp.stages[nt]||sp.stages[0],fb=[sp.stages[Math.min(1,nt)],sp.stages[0],'st_npixie_tamed'].filter(x=>x&&x!==want).join('|');
+ const src=typeof asset==='function'?asset(want+'.webp'):`assets/${want}.webp`;
+ const lines=STRIP_LINES[sp.id]||['앗… 마력 장벽이 갈라졌어…!','히으읏…♥ 과부하가 풀려서 전부 드러나 버렸어…!'];
+ const div=document.createElement('div');div.className=`bx-strip-cut t${nt}`;div.style.cssText=Elements.vars(f.info.elem);
+ div.innerHTML=`<div class="bx-strip-art"><img src="${esc(src)}" data-fb="${esc(fb)}" onerror="MonsterArt.fb(this)" alt=""></div><div class="bx-strip-txt"><small>${nt>=2?'FULL BREAK · 전라 조율!':'ARMOR CRACK · 의상 반파!'}</small><b>${esc(sp.name)}</b><em>「${esc(lines[nt>=2?1:0])}」</em></div>`;
+ fx.appendChild(div);setTimeout(()=>div.remove(),nt>=2?1350:1050);
+}
 function fxClass(sel,c){const e=$(sel);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),700);}
 function floatText(t,kind){if(W&&B?.foe)return floatAt(B.foe,t,kind);const f=$('#bxFx');if(!f)return;const d=document.createElement('div');d.className='bx-num '+kind;d.textContent=t;d.style.left=(45+Math.random()*12)+'%';f.appendChild(d);setTimeout(()=>d.remove(),1300);}
 function fxBeam(spell){const f=$('#bxFx');if(!f)return;const d=document.createElement('div');d.className=spell?'bx-beam':'bx-slash';f.appendChild(d);setTimeout(()=>d.remove(),900);}
@@ -735,7 +782,7 @@ function victory(){
  const one=W.foes.length===1?W.foes[0]:null,pb=one?.pb,st=one?EX(one.k).steps||[]:[],stg=one?Mastery.stage(one.info.concept):0;
  $('#bxWork').className='bx-pop show p-win';
  $('#bxWork').innerHTML=`<div class="bx-win"><small>VICTORY</small><h3>${W.foes.map(f=>esc(f.info.cname)).join(' · ')} 처치${one&&one.pb.phases.length>1?` <em class="bx-turns">기본 경로 ${one.pb.phases.length}턴</em>`:''}</h3>
-  <div class="bx-tally"><span>경험치</span><b>${W.arena?'훈련장 — 경험치 없음':`+${exp}${lvUps.length?` <em>${esc(lvUps.join(' · '))}</em>`:''}`}</b><span>돈</span><b>${W.arena?'—':`+${money} 냥`}</b>${Object.keys(drops).length?`<span>얻은 조각</span><b>${Object.entries(drops).map(([c,n])=>`${esc(Hints.matName(c))} ×${n}`).join(' · ')}</b>`:''}
+  <div class="bx-tally"><span>경험치</span><b>${W.arena?'훈련장 — 경험치 없음':`+${exp}${lvUps.length?` <em>${esc(lvUps.join(' · '))}</em>`:''}`}</b><span>은화</span><b>${W.arena?'—':`+${money}닢`}</b>${Object.keys(drops).length?`<span>얻은 조각</span><b>${Object.entries(drops).map(([c,n])=>`${esc(Hints.matName(c))} ×${n}`).join(' · ')}</b>`:''}
    <span>모험가 랭크</span><b>${W.arena?'훈련장 — 랭크 없음':gain?`+${gain}점${first?' <em>첫 시도 ×1.5</em>':''}`:'이미 쓰러뜨린 개체'} · ${r.name}</b>
    ${one?`<span>종족 숙련도</span><b class="bx-stage-badge s${stg}">${Mastery.NAMES[stg]}</b>`:''}<span>받은 함정 기술</span><b>${W.foes.reduce((s,f)=>s+f.pb.mistakes,0)}번</b></div>
   ${ev.length||W.forged?`<ul class="bx-ev">${W.forged?`<li class="skill">마도서에 새 합성 술식 「${esc(W.forged)}」 — 같은 사슬의 보스에서 패에 떠요.</li>`:''}${ev.map(e=>`<li class="${e.t}">${esc(e.msg)}</li>`).join('')}</ul>`:''}

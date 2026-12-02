@@ -57,23 +57,74 @@ MEDIUM_UC = (
     "jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, "
     "screentone, multiple views, logo, too many watermarks, negative space, blank page"
 )
+SFW_GUARD_UC = "nsfw, explicit, nude, nipples, pussy, uncensored, underwear only, wardrobe malfunction"
+SENS_GUARD_UC = "nsfw, explicit, nude, nipples, pussy, uncensored"
+_NSFW_RE = re.compile(
+    r"\b(nsfw|explicit|nude|completely nude|naked|topless|bottomless|nipples|areolae|pussy|penis|sex|vaginal|oral|fellatio|paizuri|anal|cum|uncensored)\b",
+    re.IGNORECASE,
+)
+_SENS_RE = re.compile(
+    r"\b(sensitive|ecchi|torn clothes|damaged clothes|damaged armor|cracked armor|shattered armor|bikini|lingerie|underwear|panties|bra|cleavage|sideboob|underboob)\b",
+    re.IGNORECASE,
+)
 
-def generate(prompt, w, h, seed, model, init=None, strength=0.6, noise=0.1, negative="", chars=None, style=None):
+
+def _strip_neg_weights(s):
+    return re.sub(r"-\d+(?:\.\d+)?::[^:]+::", "", s or "")
+
+
+def resolve_rating(prompt, chars=None, rating=None, nsfw=None, item_id=None):
+    """3단 수위 유동화: 'sfw'(평상복·갑주·배경) / 'sensitive'(반파·수영복·속옷·과충전) / 'nsfw'(전라·노출·HCG).
+    - rating('sfw'|'sensitive'|'nsfw') 또는 nsfw(True|False) 명시 시 최우선 적용.
+    - 생략 시 item_id 접미사(_nude, cg_h_, _dmg, _tamed, _overcharge 등)와 양수 프롬프트 태그로 자동 판별."""
+    if rating in ("sfw", "sensitive", "nsfw"):
+        return rating
+    if nsfw is True:
+        return "nsfw"
+    if nsfw is False:
+        return "sfw"
+    iid = (item_id or "").lower()
+    pos = " , ".join([_strip_neg_weights(prompt)] + [_strip_neg_weights(c.get("prompt", "")) for c in (chars or [])])
+    if re.search(r"(_nude$|^cg_h_|_h\d+$|_t3$)", iid) or _NSFW_RE.search(pos):
+        return "nsfw"
+    if re.search(r"(_dmg$|_tamed$|_overcharge$|_d[12]$|_b[12]$|_t[12]$)", iid) or _SENS_RE.search(pos):
+        return "sensitive"
+    return "sfw"
+
+
+def rating_prefix(mode):
+    return "nsfw, " if mode == "nsfw" else ("sensitive, " if mode == "sensitive" else "general, ")
+
+
+def rating_uc(mode):
+    if mode == "nsfw":
+        return MEDIUM_UC
+    if mode == "sensitive":
+        return f"{SENS_GUARD_UC}, {MEDIUM_UC}"
+    return f"{SFW_GUARD_UC}, {MEDIUM_UC}"
+
+
+def generate(prompt, w, h, seed, model, init=None, strength=0.6, noise=0.1, negative="", chars=None, style=None, rating=None, nsfw=None, item_id=None):
     """chars: [{"prompt": 인물 프롬프트, "uc": 인물 네거티브, "x": 0.1~0.9, "y": 0.1~0.9}] — NAI 멀티 캐릭터 프롬프트.
     인물마다 따로 적어서 머리색·옷이 서로 섞이지 않게 하고, x·y(5×5 격자)로 화면 위치를 정한다.
     동작은 source#/target#/mutual# 태그(예: source#carrying, target#carrying)로 누가 누구에게 하는지 적는다."""
     prompt = sanitize_prompt(prompt)
     chars = [dict(c, prompt=sanitize_prompt(c.get("prompt", ""), c.get("cast"))) for c in (chars or [])]
-    full = f"{style or STYLE['style']}, {prompt}"
+    mode = resolve_rating(prompt, chars, rating=rating, nsfw=nsfw, item_id=item_id)
+    if style:
+        full = f"{style}, {prompt}"
+    else:
+        full = f"{rating_prefix(mode)}{STYLE['style']}, {prompt}"
     is_v5 = model.startswith("nai-diffusion-5")
     is_medium = model.startswith("nai-diffusion-5-full-medium")
     if is_medium:
-        base_uc = MEDIUM_UC if "nsfw" in full.lower() else f"nsfw, {MEDIUM_UC}"
+        base_uc = rating_uc(mode)
         neg = base_uc + (", " + negative if negative else "")
         steps = 14
         sampler = "k_euler_ancestral"
     else:
-        neg = STYLE["negative"] + (", " + negative if negative else "")
+        extra_sf = "" if mode == "nsfw" else (f"{SENS_GUARD_UC}, " if mode == "sensitive" else f"{SFW_GUARD_UC}, ")
+        neg = extra_sf + STYLE["negative"] + (", " + negative if negative else "")
         steps = STYLE["steps"]
         sampler = STYLE["sampler"]
     params = {

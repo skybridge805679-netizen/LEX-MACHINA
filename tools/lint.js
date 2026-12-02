@@ -445,7 +445,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'offer' || op === 'report') { if (!QUESTS[a[0]]) E(w, `없는 의뢰 ${a[0]}`); }
     else if (op === 'qboard') { if (!Object.values(QUESTS).some(q => q.board === a[0])) E(w, `의뢰가 하나도 없는 게시판 ${a[0]}`); }
     else if (op === 'time') { if (a[0] != null && !(a[0] >= 1)) E(w, '넘길 칸 수'); }
-    else if (op === 'hangout') { if (a[0] && !(W_.PARTY_DEFS || {})[a[0]]) E(w, `없는 동료 ${a[0]}`); }
+    else if (op === 'hangout' || op === 'join') { if (a[0] && !(W_.PARTY_DEFS || {})[a[0]]) E(w, `없는 동료 ${a[0]}`); }
     else if (op === 'build') { if (!(W_.TOWN || {})[a[0]]) E(w, `없는 시설 ${a[0]}`); }
     else if (op === 'craft') { if (!(W_.CRAFT || {})[a[0]]) E(w, `없는 제작 ${a[0]}`); }
     else if (op === 'dungeon') { if (!(W_.DUNGEONS || {})[a[0]]) E(w, `없는 던전 ${a[0]}`); }

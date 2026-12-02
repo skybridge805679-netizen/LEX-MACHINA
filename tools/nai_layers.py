@@ -24,7 +24,7 @@ import argparse, base64, io, json, random, subprocess, sys, time, zipfile
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 sys.path.insert(0, str(Path(__file__).parent))
-from nai import STYLE, MEDIUM_UC, generate, sanitize_prompt
+from nai import STYLE, generate, rating_prefix, rating_uc, resolve_rating, sanitize_prompt
 
 ROOT = Path(__file__).resolve().parents[1]
 INPAINT = "nai-diffusion-5-full-medium-inpainting"
@@ -35,9 +35,12 @@ def b64(im):
     b = io.BytesIO(); im.save(b, "PNG"); return base64.b64encode(b.getvalue()).decode()
 
 
-def infill(img, mask, prompt, seed):
-    W, H = img.size; full = f"{STYLE['style']}, {sanitize_prompt(prompt)}"
-    neg = (MEDIUM_UC if "nsfw" in full.lower() else f"nsfw, {MEDIUM_UC}") + ", " + NEG_EXTRA
+def infill(img, mask, prompt, seed, rating=None, item_id=None):
+    W, H = img.size
+    clean_p = sanitize_prompt(prompt)
+    mode = resolve_rating(clean_p, rating=rating, item_id=item_id)
+    full = f"{rating_prefix(mode)}{STYLE['style']}, {clean_p}"
+    neg = rating_uc(mode) + ", " + NEG_EXTRA
     cap = lambda t: {"caption": {"base_caption": t, "char_captions": []}, "use_coords": False, "use_order": True, "legacy_uc": False}
     p = {"params_version": 4, "width": W, "height": H, "scale": STYLE["scale"], "sampler": "k_euler_ancestral", "steps": 14, "n_samples": 1, "seed": seed,
          "ucPreset": 2, "qualityToggle": True, "noise_schedule": "karras", "negative_prompt": neg, "v4_prompt": cap(full), "v4_negative_prompt": cap(neg),
@@ -108,26 +111,26 @@ def main():
         Image.open(ROOT / S["baseImage"]).convert("RGBA").save(base_p)
     elif do("base") or not base_p.exists():
         bp = ", ".join(x for x in ["transparent background" if S.get("transparent", True) else "", S.get("baseExtra", ""), S["prompt"], S.get("face", ""), S.get("tail", "")] if x)   # 투명 배경·옷차림 지시는 맨 앞에(뒤에 두면 약하다)
-        base_p.write_bytes(generate(bp, W, H, seed, STYLE["model"])); print("본체", seed)
+        base_p.write_bytes(generate(bp, W, H, seed, STYLE["model"], rating=S.get("baseRating", "sfw"), item_id=f"{S['id']}_base")); print("본체", seed)
     global TRANSPARENT
     body = Image.open(base_p).convert("RGBA")
     TRANSPARENT = body.getchannel("A").getextrema()[0] < 10   # 진짜 투명 배경인가(아니면 흰 배경을 따는 옛 방식)
     print("본체:", "투명 배경" if TRANSPARENT else "흰 배경 → 배경을 따서 투명으로")
     if S.get("clean") and (do("clean") or not (work / "clean.png").exists()):
-        m = mask(body.size, S["clean"]); body = Image.composite(infill(body, m, P(), seed), body, soft(m, 6)); body.save(work / "clean.png"); print("군더더기 지움")
+        m = mask(body.size, S["clean"]); body = Image.composite(infill(body, m, P(), seed, rating=S.get("baseRating", "sfw")), body, soft(m, 6)); body.save(work / "clean.png"); print("군더더기 지움")
     elif (work / "clean.png").exists(): body = Image.open(work / "clean.png").convert("RGBA")
     if do("armor"):
         for s, (shapes, p) in S.get("armor", {}).items():
-            m = mask(body.size, shapes); save_layer(infill(body, m, P(p), seed), soft(m, 5), out / f"armor_{s}.webp"); print("갑주", s)
+            m = mask(body.size, shapes); save_layer(infill(body, m, P(p), seed, rating="sfw", item_id=f"armor_{s}"), soft(m, 5), out / f"armor_{s}.webp"); print("갑주", s)
     if do("faces"):
         fm = mask(body.size, S["faceBox"]); sm = soft(fm, 8)
         save_layer(body, sm, out / f"face_{S.get('baseFace', 'smug')}.webp")
         for f, p in S.get("faces", {}).items():
-            save_layer(infill(body, fm, P("", p), seed), sm, out / f"face_{f}.webp"); print("표정", f)
+            save_layer(infill(body, fm, P("", p), seed, rating=S.get("baseRating", "sfw"), item_id=f"face_{f}"), sm, out / f"face_{f}.webp"); print("표정", f)
     if do("tears"):
         t = body; t.save(work / "body_t0.png"); save_body(t, out / "body_t0.webp")
         for n, (shapes, p) in enumerate(S.get("tears", []), 1):
-            m = mask(t.size, shapes); t = Image.composite(infill(t, m, P(p), seed + n), t, soft(m, 6))
+            m = mask(t.size, shapes); t = Image.composite(infill(t, m, P(p), seed + n, item_id=f"body_t{n}"), t, soft(m, 6))
             save_body(t, out / f"body_t{n}.webp"); print("찢어짐", n)
     print("끝 →", out, "(data/named-art.js에 목록을 적는다)")
 

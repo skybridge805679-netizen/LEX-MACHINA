@@ -88,7 +88,7 @@ const KIND={
   const ch=E.choices.filter(c=>RPG.test(c[2]));const r=await RPG.run([['choice',ch.map(c=>[c[0],c[1]]),E.who||'',E.text]],{id:'dge:'+id});return r==='over'?'over':'win';},
  async shop(n,F){await Shop.open(n.arg?.shop||F.shop||S.D.shop||'test');return 'win';},
  async treasure(n,F){const g=G(),m=20+Math.floor(Math.random()*41);g.money=(g.money||0)+m;const T=window.TACTICS||{},ids=Object.keys(T).filter(x=>!x.endsWith('+')&&(T[x].region===S.D.elem||!T[x].region)),c=ids[Math.floor(Math.random()*ids.length)];
-  if(c)g.deck.push(c);SFX.play('card');await RPG.msg('',`보물 상자 — ${m}냥${c?`과 전술 카드 「${T[c].name}」`:''}을(를) 얻었다.`);return 'win';},
+  if(c)g.deck.push(c);SFX.play('card');await RPG.msg('',`보물 상자 — 은화 ${m}닢${c?`과 전술 카드 「${T[c].name}」`:''}을(를) 얻었다.`);return 'win';},
  async end(n,F){const E=S.D.end||{};
   if(E.kind==='boss')return fight(E.key,{boss:true});
   if(E.kind==='duel'){const r=await Duel.start(E.chapter);return r==='lose'?'over':r==='win'?'win':'flee';}

@@ -160,7 +160,7 @@ function person(x,y,color,face,label,now,bob){
 const PX={};
 function pxImg(id){if(!id)return null;if(PX[id]!==undefined)return PX[id];const im=new Image();im.onload=()=>{PX[id]=im;};im.onerror=()=>{PX[id]=null;};PX[id]=false;im.src=`assets/px_${id}.webp`;return null;}
 function drawPx(im,x,y,w,h,bob=0){ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x+T/2,y+43,14,5,0,0,7);ctx.fill();ctx.drawImage(im,Math.round(x+(T-w)/2),Math.round(y+T-h+bob),w,h);ctx.restore();}
-const NPC_PX={'길드 접수원':'lina','리나':'lina','밀리':'milly','메이리':'meiri'};
+const NPC_PX={'길드 접수원':'lina','리나':'lina','밀리':'milly','메이리':'meiri','레오나':'leona','샤를로트':'charlotte','테사':'tessa','응력의 테사':'tessa','넘버 픽시':'npixie','미믹 페어리':'mimic','아이언 슬라임걸':'islime','살라만더 걸':'salamander','운디네 슬라임걸':'undine','크리스탈 아라크네':'arachne','태엽 오토마타 걸':'automata','스톰 하피걸':'harpy','썬더 라이주걸':'raiju'};
 
 function drawHero(now){const im=pxImg('sangcheol'),b=P.mv?Math.sin(now/120)*2:0;if(im)return drawPx(im,P.px,P.py,48,64,b);person(P.px,P.py,'#d0603a',G().dir,'',now,!!P.mv);}
 // ── 학습 장치 그림(각인대) — 도트가 있으면 도트, 없으면 캔버스로 그린다

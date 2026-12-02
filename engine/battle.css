@@ -421,3 +421,50 @@
 .bx-paired{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px}
 .bx-paired li{display:flex;gap:12px;align-items:baseline;padding:4px 10px;border:1px dashed #2c5384;color:#9fb6d8;font:14px/1.5 var(--f-body)}
 .bx-paired li b{color:var(--gold);white-space:nowrap}
+
+/* ═══ 전투 초상화 & 컷인 연출(아군 술식 발동 · 총공격 · 몬무스 의상 파열/전라 해방) ═══ */
+.bx-ally.has-port{grid-template-columns:36px 1fr auto;gap:2px 8px;padding:4px 6px}
+.bx-ally-port{position:relative;display:block;width:34px;height:34px;border-radius:4px;overflow:hidden;border:1px solid var(--elg,#4fd8ff88);background:#071428;box-shadow:0 0 8px #000a}
+.bx-ally-port img{width:100%;height:100%;object-fit:cover;object-position:50% var(--py,7%);transform:scale(2.25);transform-origin:50% 10%}
+.bx-ally-port.phone{border-color:var(--cyan);box-shadow:0 0 10px #4fd8ff55}
+.bx-say{display:flex;align-items:flex-end;gap:10px}
+.bx-say:has(.bx-say-port) p{padding-left:18px;flex:1}
+.bx-say:has(.bx-say-port) p::before,.bx-say:has(.bx-say-port) p::after{display:none}
+.bx-say-port{position:relative;flex:0 0 64px;width:64px;height:78px;border-radius:6px;overflow:hidden;border:2px solid var(--cyan);background:radial-gradient(circle at 50% 25%,#12345a,#050b16);box-shadow:0 0 16px #4fd8ff66,0 8px 20px #000c}
+.bx-say-port img{width:100%;height:100%;object-fit:cover;object-position:50% var(--py,7%);transform:scale(2.15);transform-origin:50% 9%}
+
+/* 아군 사선 컷인(WEAK · 연쇄 · 무영창 · 인계 · 오르페이아 버스트) */
+.bx-cutin{position:absolute;left:-2%;top:22%;width:min(620px,54vw);height:132px;display:flex;align-items:center;gap:18px;padding:0 36px 0 28px;background:linear-gradient(95deg,#040a16f5 10%,color-mix(in srgb,var(--elg,#4fd8ff) 32%,#07162ef0) 58%,transparent 100%);border-top:2px solid var(--elg,#4fd8ff);border-bottom:2px solid var(--gold);transform:skewX(-14deg);box-shadow:0 16px 40px #000d,0 0 34px color-mix(in srgb,var(--elg,#4fd8ff) 45%,transparent);overflow:hidden;pointer-events:none;z-index:7;animation:bxcutin .92s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes bxcutin{0%{opacity:0;transform:translateX(-110%) skewX(-14deg)}14%{opacity:1;transform:translateX(0) skewX(-14deg)}78%{opacity:1;transform:translateX(12px) skewX(-14deg)}100%{opacity:0;transform:translateX(90px) skewX(-14deg)}}
+.bx-cutin-art{position:relative;flex:0 0 156px;height:150px;overflow:hidden;transform:skewX(14deg)}
+.bx-cutin-art img{width:100%;height:100%;object-fit:cover;object-position:50% var(--py,7%);transform:scale(2.05);transform-origin:50% 10%;filter:drop-shadow(0 0 14px var(--elg,#4fd8ff))}
+.bx-cutin-sigil{flex:0 0 104px;height:104px;display:grid;place-items:center;font:700 54px var(--f-title);color:#fff;border:2px solid var(--gold);background:radial-gradient(circle,color-mix(in srgb,var(--elg,#4fd8ff) 45%,#050b16),#050b16);box-shadow:0 0 24px var(--elg,#4fd8ff);transform:skewX(14deg)}
+.bx-cutin-txt{transform:skewX(14deg);display:grid;gap:2px}
+.bx-cutin-txt small{font:700 12px var(--f-tech);letter-spacing:.32em;color:var(--gold);text-shadow:0 0 10px #f0c76a}
+.bx-cutin-txt b{font:400 30px/1.1 var(--f-title);color:#fff;text-shadow:0 0 18px var(--elg,#4fd8ff),0 2px 6px #000}
+.bx-cutin-txt em{font:600 15px var(--f-ui);font-style:normal;color:#e6f6ff;text-shadow:0 1px 4px #000}
+
+/* 전원 합동 총공격(ALL-OUT TUNING) 파노라마 컷인 */
+.bx-cutin.allout{left:0;right:0;top:27%;width:100%;height:164px;justify-content:center;gap:26px;padding:0 5vw;transform:skewY(-3deg);background:linear-gradient(90deg,#050b16f5,#172d58f2 35%,#2b164af2 68%,#050b16f5);border-top:3px solid var(--gold);border-bottom:3px solid var(--cyan);animation:bxallout 1.08s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes bxallout{0%{opacity:0;transform:scaleY(.2) skewY(-3deg)}16%{opacity:1;transform:scaleY(1) skewY(-3deg)}80%{opacity:1;transform:scaleY(1.02) skewY(-3deg)}100%{opacity:0;transform:scaleY(1.25) skewY(-3deg)}}
+.bx-ao-row{display:flex;gap:10px;height:156px;align-items:stretch}
+.bx-ao-cell{position:relative;width:124px;overflow:hidden;border-left:2px solid var(--elg,#4fd8ff);border-right:2px solid #ffffff33;background:radial-gradient(circle at 50% 25%,color-mix(in srgb,var(--elg,#4fd8ff) 36%,#061022),#040912);transform:skewX(-14deg);display:grid;place-items:center}
+.bx-ao-cell img{width:100%;height:100%;object-fit:cover;transform:skewX(14deg) scale(2.05);transform-origin:50% 10%}
+.bx-ao-cell i{font:700 44px var(--f-title);font-style:normal;color:var(--elg,#fff);transform:skewX(14deg);text-shadow:0 0 18px var(--elg,#4fd8ff)}
+.bx-ao-cell b{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:700 13px var(--f-ui);color:#fff;background:#050b16cc;padding:2px 0;transform:skewX(14deg)}
+.bx-ao-tag{display:grid;gap:2px}
+.bx-ao-tag small{font:700 14px var(--f-tech);letter-spacing:.4em;color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
+.bx-ao-tag b{font:400 40px var(--f-title);color:var(--gold);text-shadow:0 0 22px #f0c76a,0 2px 8px #000}
+
+/* 적 몬무스 의상 반파(t1) · 전라 해방(t2) 파열 컷인 */
+.bx-strip-cut{position:absolute;right:-2%;top:36%;width:min(600px,52vw);height:168px;display:flex;flex-direction:row-reverse;align-items:center;gap:18px;padding:0 34px 0 28px;background:linear-gradient(265deg,#1f0822f5 12%,#3b1138eb 56%,transparent 100%);border-top:2px solid #ff7ac6;border-bottom:2px solid var(--gold);transform:skewX(-14deg);box-shadow:0 18px 44px #000e,0 0 38px #ff5ab866;overflow:hidden;pointer-events:none;z-index:7;animation:bxstrip 1.05s cubic-bezier(.16,1,.3,1) forwards}
+.bx-strip-cut.t2{height:186px;background:linear-gradient(265deg,#2b072af7 14%,#591246f0 60%,transparent 100%);border-top-color:#ffb3e0;box-shadow:0 18px 50px #000e,0 0 48px #ff7ac6aa;animation-duration:1.35s}
+@keyframes bxstrip{0%{opacity:0;transform:translateX(110%) skewX(-14deg);filter:brightness(2.5)}15%{opacity:1;transform:translateX(0) skewX(-14deg);filter:none}82%{opacity:1;transform:translateX(-12px) skewX(-14deg)}100%{opacity:0;transform:translateX(-80px) skewX(-14deg)}}
+.bx-strip-art{position:relative;flex:0 0 176px;height:184px;overflow:hidden;transform:skewX(14deg)}
+.bx-strip-art img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;transform:scale(1.55);transform-origin:50% 18%;filter:drop-shadow(0 0 18px #ff8ad0aa)}
+.bx-strip-txt{transform:skewX(14deg);text-align:right;display:grid;gap:3px}
+.bx-strip-txt small{font:700 12px var(--f-tech);letter-spacing:.28em;color:#ff9ad8;text-shadow:0 0 12px #ff5ab8}
+.bx-strip-cut.t2 .bx-strip-txt small{color:var(--gold);text-shadow:0 0 14px #f0c76a}
+.bx-strip-txt b{font:400 28px/1.1 var(--f-title);color:#fff;text-shadow:0 0 16px #ff7ac6,0 2px 6px #000}
+.bx-strip-txt em{font:500 14.5px/1.4 var(--f-ui);font-style:normal;color:#ffe3f3;text-shadow:0 1px 4px #000}
+
