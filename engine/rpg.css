@@ -78,6 +78,7 @@
 .pm-bond small,.pm-bond em{grid-column:1/-1;font-size:12px;color:#9fb6d8;font-style:normal}.pm-day{color:#ffd27a}
 /* 의뢰(engine/quest.js): 필드 HUD 추적 한 건 · 메뉴 「의뢰」 탭 */
 .rpg-msg p{white-space:pre-line}
+.rpg-goal{display:flex;flex-direction:column;gap:1px;font:13px/1.5 var(--f-ui);border-top:1px solid #6a5a3a88;padding-top:6px;max-width:300px}.rpg-goal b{color:#ffd27a;font-weight:700}.rpg-goal span{color:var(--text)}
 .rpg-quest{display:flex;flex-direction:column;gap:2px;font:13px/1.5 var(--f-ui);color:var(--text);border-top:1px solid #6a5a3a88;padding-top:6px;max-width:300px}
 .rpg-quest b{color:#7fe9ff;font-weight:700}.rpg-quest span{color:var(--muted)}.rpg-quest span.ok{color:#9fdc8f}
 .rpg-quest.ready b{color:#ffd27a;text-shadow:0 0 8px #d9a44188}

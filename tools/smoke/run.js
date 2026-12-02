@@ -269,6 +269,21 @@ const S = {
     await p.evaluate(() => document.querySelector('#ttMenu [data-k=test]').click()); await wait(1200);
     if (!(await p.evaluate(() => RPG.scene === 'field' && RPG.state().map === 'test-town'))) throw new Error('엔진 시험장');
   },
+  // 장 진행에 맞춰 맵 콘텐츠 열기(MAPS._chapterAfter·_chapterSlot·_storyGoals, 2026.12.02): 장을 끝내기 전엔 그 장의 맵 사건이 안 나오고, 끝내면 열린다
+  async arcgate(p, shot) {
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newStory(); }); await wait(600);
+    await p.evaluate(() => RPG.enterStoryMap('arcadia-inn', 4, 6.4, 'right', { chDone_ch00: 1, arcArrived: 1 })); await wait(1500);
+    const vis = m => p.evaluate(m => MAPS[m].events.filter(e => RPG.test(e.cond)).map(e => e.id), m);
+    const a = await p.evaluate(() => [RPG.state().day.slot, document.querySelector('.rpg-goal')?.textContent || '', RPG.flag('arcLinaMet'), RPG.test(QUESTS['q-arc-01'].cond)]);
+    if (a[0] !== '저녁' || !/시장/.test(a[1]) || !a[2] || a[3]) throw new Error('서장 뒤 ' + JSON.stringify(a));
+    if ((await vis('arcadia-d1')).includes('charlotte') || (await vis('arcadia-greenhouse')).includes('mon-npixie')) throw new Error('장 전에 맵 사건이 나옴');
+    await shot('night1');
+    await p.evaluate(() => RPG.enterStoryMap('arcadia-inn', 4, 6.4, 'right', { ...RPG.state().flags, chDone_ch01: 1, chDone_ch02: 1, chDone_ch03: 1, chDone_ch04: 1 }));
+    for (let i = 0; i < 20; i++) { await wait(300); await p.evaluate(() => document.querySelector('.rpg-msg')?.click()); }
+    const b = await p.evaluate(() => [RPG.state().day.slot, !!RPG.state().party.members.c04, RPG.flag('arcCharlotteSaved'), RPG.test(WORLD.nodes['arcadia-d2'].cond), !!document.querySelector('.rpg-goal')]);
+    if (b[0] !== '낮' || !b[1] || !b[2] || !b[3] || b[4]) throw new Error('4장 뒤 ' + JSON.stringify(b));
+    if (!(await vis('arcadia-d1')).includes('charlotte') || !(await vis('arcadia-greenhouse')).includes('mon-tessa')) throw new Error('장 뒤에 맵 사건이 안 열림');
+  },
   // 대본 통째로(오래 걸림 — 전투 수십 판): 서장부터 마지막 장 끝 카드까지, 모든 @quiz 전투를 이기며
   async story(p, shot) {
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); VN._dev(VN.chapters[0].id); }); await wait(800);

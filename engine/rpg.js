@@ -99,10 +99,16 @@ function newGame(){G=fresh(false);savePoint('처음');enterPlace();}   // 엔진
 // 새 모험: 본편 RPG 진행 상태를 새로 만들고 서장(ch00) 오프닝 뒤 왕도 제1구역 타일 맵으로 진입한다
 function newStory(){G=fresh(true);stopAll();scene='vn';VN.start();}
 function enterStoryMap(map,x,y,dir,flags){
- if(!G)G=fresh(true);if(flags)G.flags={...G.flags,...flags};
+ if(!G)G=fresh(true);
+ // 이번에 막 끝낸 장(chDone_ 새로 붙은 것): 그 장이 끝나는 시각으로 · 맵 쪽에 남길 결과(MAPS._chapterAfter)는 맵에 들어간 뒤 실행
+ const M_=window.MAPS||{},newly=Object.keys(flags||{}).filter(k=>/^chDone_/.test(k)&&flags[k]&&!G.flags?.[k]).map(k=>k.slice(7));
+ if(flags)G.flags={...G.flags,...flags};
+ for(const id of newly){if(G.day)G.day.slot=(M_._chapterSlot||{})[id]||'저녁';}
+ const after=newly.flatMap(id=>(M_._chapterAfter||{})[id]||[]);
  G.map=map||'arcadia-inn';if(x!=null)G.x=x;if(y!=null)G.y=y;if(dir)G.dir=dir;
  if((window.MAPS||{})._storyStart?.node)G.node=window.MAPS._storyStart.node;
  stopAll();scene='field';savePoint(mapName()||'왕도 아르카디아');Field.enter();
+ if(after.length)run(after,{id:'chapter-after'}).then(()=>{Field.hud?.();savePoint(mapName()||'왕도 아르카디아');});
 }
 function hasSave(){return !!meta.point||SLOTS.some(s=>meta.slots[s]);}
 function continueGame(){const all=[meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time);loadSnap(all[0]);}

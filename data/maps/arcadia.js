@@ -27,14 +27,14 @@ window.MAPS['arcadia-inn'] = { id: 'arcadia-inn', name: '하숙집 「부러진 
       ['if', 'slot:저녁',
         [['msg', '밀리|shy', '어머, 상철 씨. 저녁 바람이 꽤 차죠? 따뜻한 스튜 끓여 뒀는데… 쉬기 전에 잠깐 말동무라도 해 줄래요?'],
          ['choice', [
-           ['침대에서 푹 잔다 (다음 날 낮으로)', [['sleep'], ['heal'], ['msg', '밀리|smile', '잘 잤어요? 오늘도 다치지 말고 다녀와요!']]],
+           ['침대에서 푹 잔다 (다음 날 낮으로)', [['sleep'], ['heal'], ['nextch'], ['msg', '밀리|smile', '잘 잤어요? 오늘도 다치지 말고 다녀와요!']]],
            ['밀리와 늦은 밤 단둘이 잔을 기울인다', [['vn', 'h_heroine_milly'], ['stat', 'talk', 1]]],
            ['별채 몬무스 온실을 증축한다', [['build', 'arcadia-sanctuary']]],
            ['그만둔다', []]], '밀리|smile', '이 밤엔 뭘 할까요, 우리 조율사님?']],
         [['msg', '밀리|smile', '어서 와요, 상철 씨! 동쪽 문으로 나가면 별채 몬무스 온실이고, 남쪽 문으로 나가면 제1구역 시장 거리예요.'],
          ['choice', [
            ['저녁까지 쉬며 시간을 보낸다', [['time', 1], ['heal']]],
-           ['아침까지 푹 잔다', [['sleep'], ['heal']]],
+           ['아침까지 푹 잔다', [['sleep'], ['heal'], ['nextch']]],
            ['별채 몬무스 온실을 증축한다', [['build', 'arcadia-sanctuary']]],
            ['괜찮아요', []]], '밀리|smile', '필요한 게 있으면 사양 말고 말해요♪']]]] },
     { id: 'meiri', kind: 'npc', x: 4, y: 4, name: '메이리', color: '#4fa37a', run: [
@@ -356,4 +356,30 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_outing',
   fix('arcadia-greenhouse', 'door-inn', [['go', 'arcadia-inn', 18.1, 6.4, 'left']]);
   fix('arcadia-sluice', 'back-d1', [['go', 'arcadia-d1', 68.8, 6, 'left']]);
   const W = window.WORLD?.nodes || {}; if (W['arcadia-d1']) W['arcadia-d1'].at = [3, 6, 'right'];
+
+  // ── 장 진행에 맞춰 맵 콘텐츠 열기(2026.12.02 주인님 지정: 「장 진행에 맞춰 열기」)
+  //  맵 쪽 사건판(의뢰 q-arc·맵 장면·온실 몬무스·테사)은 장 대본과 같은 사건을 다룬다. 그 장을 끝내기(chDone_장) 전에는 나오지 않고,
+  //  장에서 이미 본 사건의 맵 장면은 건너뛴다(_chapterAfter가 그 장면이 남기던 표시를 대신 남긴다). 대사·장면 자체는 고치지 않는다.
+  const cond = (mid, eid, c) => { const e = (M[mid]?.events || []).find(x => x.id === eid); if (e) e.cond = c; };
+  cond('arcadia-greenhouse', 'mon-npixie', 'chDone_ch01');                 // 1장 수문 배관실에서 조율해 온실로 데려온다
+  cond('arcadia-greenhouse', 'mon-mimic', 'chDone_ch01');
+  cond('arcadia-greenhouse', 'mon-islime', 'chDone_ch04 hunt:stress>=1');  // 4장 강철 광산 뒤, 사냥터에서 한 마리 진정시키면
+  cond('arcadia-d1', 'charlotte', 'chDone_ch03');                          // 3장 폭주 마차에서 처음 구한다
+  if (W['arcadia-d2']) Object.assign(W['arcadia-d2'], { cond: 'chDone_ch04', lockNote: '근위기사단의 지령서가 있어야 강철 광산 성채로 들어갈 수 있다.' });
+  // 장을 마치고 맵으로 돌아올 때: 그 장이 이미 보여 준 맵 장면의 표시 · 합류 같은 결과를 맵 쪽에도 남긴다
+  M._chapterAfter = {
+    ch00: [['set', 'arcLinaMet', 1]],                                     // 서장 길드 로비 = sc_arc_lina_guild
+    ch03: [['set', 'arcCharlotteSaved', 1]],                              // 3장 마차 구출 = sc_arc_charlotte_rescue
+    ch04: [['set', 'arcD2Visited', 1], ['set', 'arcTessaJoined', 1], ['join', 'c04']],   // 4장 성채·테사 = sc_c04_tessa_meet·tamed
+  };
+  // 장이 끝나는 시각(맵의 하루 칸) — 적지 않은 장은 저녁
+  M._chapterSlot = { ch04: '낮' };
+  // 필드 HUD 「다음 목적지」 한 줄 — 위에서부터 처음 맞는 것(조건 글은 RPG.test), 장 마지막 대사에서 따온 말
+  M._storyGoals = [
+    ['chDone_ch04', ''],
+    ['chDone_ch03', '다락방 침대에서 쉬기 — 날이 밝으면 레오나의 부대와 강철 광산 성채로'],
+    ['chDone_ch02', '다락방 침대에서 쉬기 — 내일은 길드 정식 F랭크 승급 심사'],
+    ['chDone_ch01', '다락방 침대에서 쉬기 — 내일은 제2구역 외벽 공사장'],
+    ['chDone_ch00', '다락방 침대에서 쉬기 — 내일 아침은 하층 시장 거리부터'],
+  ];
 })();
