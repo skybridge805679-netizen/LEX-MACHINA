@@ -160,8 +160,8 @@ window.MAPS['test-yard'] = { id: 'test-yard', name: '응력 수련장', bgm: 'bg
 
 // 월드맵: 거점 x·y는 0~100 × 0~62 비율 좌표
 window.WORLD = { name: window.WORLD?.name || '연습장 일대', bgm: 'bgm_outing', nodes: { ...(window.WORLD?.nodes || {}),
-  town: { name: '연습장 마을', x: 26, y: 34, map: 'test-town', at: [9, 13, 'up'], links: ['field', 'yard'], note: '길드와 서고가 있는 작은 마을. 세이브 포인트가 있다.' },
-  yard: { name: '응력 수련장', x: 30, y: 52, map: 'test-yard', at: [1, 6, 'right'], links: ['town'], note: '각인대·봉인된 둥지·던전 문 — 개념 하나(응력)를 판서 → 각인 → 사냥 → 던전까지.' },
-  field: { name: '연습장 들판', x: 52, y: 26, map: 'test-field', at: [1, 10, 'right'], links: ['town', 'cave'], note: '잡몹·네임드·보스가 돌아다니는 들판.' },
-  cave: { name: '깊은 동굴', x: 76, y: 40, links: ['field'], cond: 'beat:2024-1-1', note: '아직 아무것도 없는 동굴. 다음 맵을 이어 붙일 자리.', lockNote: '들판의 보스를 쓰러뜨리면 길이 열린다.' },
+  town: { test: 1, name: '연습장 마을', x: 26, y: 34, map: 'test-town', at: [9, 13, 'up'], links: ['field', 'yard'], note: '길드와 서고가 있는 작은 마을. 세이브 포인트가 있다.' },
+  yard: { test: 1, name: '응력 수련장', x: 30, y: 52, map: 'test-yard', at: [1, 6, 'right'], links: ['town'], note: '각인대·봉인된 둥지·던전 문 — 개념 하나(응력)를 판서 → 각인 → 사냥 → 던전까지.' },
+  field: { test: 1, name: '연습장 들판', x: 52, y: 26, map: 'test-field', at: [1, 10, 'right'], links: ['town', 'cave'], note: '잡몹·네임드·보스가 돌아다니는 들판.' },
+  cave: { test: 1, name: '깊은 동굴', x: 76, y: 40, links: ['field'], cond: 'beat:2024-1-1', note: '아직 아무것도 없는 동굴. 다음 맵을 이어 붙일 자리.', lockNote: '들판의 보스를 쓰러뜨리면 길이 열린다.' },
 } };

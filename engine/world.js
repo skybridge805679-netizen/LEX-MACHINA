@@ -4,7 +4,8 @@
 //  cond가 맞지 않는 거점은 잠긴 채 보인다(이야기·학습 진행으로 열린다).
 const World=(()=>{
 let sel=null;
-const W=()=>window.WORLD||{nodes:{}};
+// 이야기(새 모험)에서는 엔진 시험장 거점(test:1)을 숨기고, 시험장에서는 이야기 거점을 숨긴다 — 두 지도가 한 화면에 섞이지 않게.
+const W=()=>{const w=window.WORLD||{nodes:{}},story=!!RPG.state()?.storyMode;return {...w,nodes:Object.fromEntries(Object.entries(w.nodes).filter(([,n])=>!!n.test!==story))};};
 const open=n=>RPG.test(n.cond);
 function enter(){
  const g=RPG.state(),nodes=W().nodes;
