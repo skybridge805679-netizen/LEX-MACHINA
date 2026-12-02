@@ -240,10 +240,10 @@
         64
       ],
       "transparent": true,
-      "seed": 3003002,
+      "seed": 3003200,
       "model": "nai-diffusion-5-full-medium",
       "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
-      "prompt": "1girl, solo, chibi, fairy girl, aqua short hair, butterfly wings, navy steampunk vest dress, holding tiny golden ruler wand, floating, full body, front view, simple design",
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, fairy girl, aqua short hair, butterfly wings, navy steampunk vest dress, holding tiny golden ruler wand, floating, full body, front view, simple design",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
     },
     {
@@ -254,10 +254,10 @@
         64
       ],
       "transparent": true,
-      "seed": 3003003,
+      "seed": 3003201,
       "model": "nai-diffusion-5-full-medium",
       "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
-      "prompt": "1girl, solo, chibi, monster girl, pink short hair, glowing butterfly wings, purple crystal top and white petal skirt, cute monster sprite, full body, front view, simple design",
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, monster girl, pink short hair, glowing butterfly wings, purple crystal top and white petal skirt, cute monster sprite, full body, front view, simple design",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
     },
     {
@@ -268,10 +268,10 @@
         64
       ],
       "transparent": true,
-      "seed": 3003004,
+      "seed": 3003202,
       "model": "nai-diffusion-5-full-medium",
       "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
-      "prompt": "1girl, solo, chibi, brown side ponytail, glasses, navy guild receptionist uniform, holding clipboard, full body, front view, standing, simple design",
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, brown side ponytail, glasses, navy guild receptionist uniform, holding clipboard, full body, front view, standing, simple design",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
     },
     {
@@ -282,10 +282,10 @@
         64
       ],
       "transparent": true,
-      "seed": 3003005,
+      "seed": 3003203,
       "model": "nai-diffusion-5-full-medium",
       "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
-      "prompt": "1girl, solo, chibi, blonde braided bun, beige innkeeper dress and white apron, warm smile, full body, front view, standing, simple design",
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, blonde braided bun, beige innkeeper dress and white apron, warm smile, full body, front view, standing, simple design",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
     },
     {
@@ -753,8 +753,9 @@
       "transparent": true,
       "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
-      "prompt": "flat chest, loli, chibi key-fairy monster girl, purple twin braids, dragonfly wings, full body, standing, front view, simple design, transparent background",
-      "cast": "mimic"
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, key-fairy monster girl, purple twin braids, dragonfly wings, full body, front view, standing, simple design, flat chest, loli",
+      "cast": "mimic",
+      "seed": 3003204
     },
     {
       "id": "px_islime",
@@ -766,21 +767,23 @@
       "transparent": true,
       "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
-      "prompt": "medium breasts, chibi silver metallic slime girl, cyan eyes, iron bikini, full body, standing, front view, simple design, transparent background",
-      "cast": "islime"
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, silver metallic slime girl, cyan eyes, iron bikini, full body, front view, standing, simple design, medium breasts",
+      "cast": "islime",
+      "seed": 3003205
     },
     {
       "id": "px_tessa",
       "size": "pixel_char",
       "outSize": [
-        60,
-        80
+        48,
+        64
       ],
       "transparent": true,
       "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
-      "prompt": "huge breasts, chibi red dragon girl warrior, horns, tail, black steel armor, full body, standing, front view, simple design, transparent background",
-      "cast": "tessa"
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, short legs, stubby arms, round face, red dragon girl warrior, horns, tail, black steel armor, full body, front view, standing, simple design, huge breasts",
+      "cast": "tessa",
+      "seed": 3003306
     },
     {
       "id": "px_salamander",
@@ -792,8 +795,9 @@
       "transparent": true,
       "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
-      "prompt": "large breasts, chibi fire salamander monster girl, orange hair, flaming tail, full body, standing, front view, simple design, transparent background",
-      "cast": "salamander"
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, fire salamander monster girl, orange hair, flaming tail, full body, front view, standing, simple design, large breasts",
+      "cast": "salamander",
+      "seed": 3003207
     },
     {
       "id": "px_undine",
@@ -805,8 +809,9 @@
       "transparent": true,
       "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
-      "prompt": "huge breasts, chibi blue water slime spirit girl, aqua hair, shell bikini, full body, standing, front view, simple design, transparent background",
-      "cast": "undine"
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, blue water slime spirit girl, aqua hair, shell bikini, full body, front view, standing, simple design, huge breasts",
+      "cast": "undine",
+      "seed": 3003208
     },
     {
       "id": "px_arachne",
@@ -818,8 +823,9 @@
       "transparent": true,
       "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
-      "prompt": "large breasts, chibi purple crystal spider arachne girl, spider legs on back, full body, standing, front view, simple design, transparent background",
-      "cast": "arachne"
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, purple crystal spider arachne girl, spider legs on back, full body, front view, standing, simple design, large breasts",
+      "cast": "arachne",
+      "seed": 3003209
     },
     {
       "id": "px_automata",
@@ -831,8 +837,9 @@
       "transparent": true,
       "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
-      "prompt": "medium breasts, chibi blonde clockwork doll maid girl, brass wind-up key, full body, standing, front view, simple design, transparent background",
-      "cast": "automata"
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, blonde clockwork doll maid girl, brass wind-up key, full body, front view, standing, simple design, medium breasts",
+      "cast": "automata",
+      "seed": 3003210
     },
     {
       "id": "px_harpy",
@@ -844,8 +851,9 @@
       "transparent": true,
       "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
-      "prompt": "medium breasts, chibi sky-blue harpy girl, feathered wings, aviator goggles, full body, standing, front view, simple design, transparent background",
-      "cast": "harpy"
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, sky-blue harpy girl, feathered wings, aviator goggles, full body, front view, standing, simple design, medium breasts",
+      "cast": "harpy",
+      "seed": 3003211
     },
     {
       "id": "px_raiju",
@@ -857,8 +865,9 @@
       "transparent": true,
       "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
-      "prompt": "small breasts, chibi yellow lightning wolf girl, electric sparks, wolf ears, full body, standing, front view, simple design, transparent background",
-      "cast": "raiju"
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, yellow lightning wolf girl, electric sparks, wolf ears, full body, front view, standing, simple design, small breasts",
+      "cast": "raiju",
+      "seed": 3003212
     },
     {
       "id": "px_leona",
@@ -870,8 +879,9 @@
       "transparent": true,
       "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
-      "prompt": "large breasts, chibi blue-haired female knight captain, silver armor, blue cape, full body, standing, front view, simple design, transparent background",
-      "cast": "leona"
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, short legs, stubby arms, round face, blue short hair, cute knight, silver armor, blue cape, full body, front view, standing, simple design, large breasts",
+      "cast": "leona",
+      "seed": 3003513
     },
     {
       "id": "px_charlotte",
@@ -883,8 +893,9 @@
       "transparent": true,
       "style": "pixel art, limited palette, sprite, chibi, retro rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, multiple sprites, sprite sheet, reference sheet, border, frame",
-      "prompt": "flat chest, loli, chibi blonde twin-drill noble girl, crimson gothic dress, bonnet, full body, standing, front view, simple design, transparent background",
-      "cast": "charlotte"
+      "prompt": "1girl, solo, chibi, super deformed, 2.5 heads tall, big head, small body, blonde twin-drill noble girl, crimson gothic dress, bonnet, full body, front view, standing, simple design, flat chest, loli",
+      "cast": "charlotte",
+      "seed": 3003214
     },
     {
       "id": "bg_arcadia_market",
@@ -1404,11 +1415,11 @@
         64
       ],
       "transparent": true,
-      "seed": 3003120,
+      "seed": 3003215,
       "model": "nai-diffusion-5-full-medium",
       "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
-      "prompt": "1boy, solo, chibi, plump middle-aged merchant, brown mustache, flat cap, leather apron over a vest, holding a small brass gadget, full body, front view, standing, simple design"
+      "prompt": "1boy, solo, chibi, super deformed, 2.5 heads tall, big head, small body, plump middle-aged merchant, brown mustache, flat cap, leather apron over a vest, holding a small brass gadget, full body, front view, standing, simple design"
     }
   ]
 }
