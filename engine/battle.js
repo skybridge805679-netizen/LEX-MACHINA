@@ -188,7 +188,10 @@ function calcTear(f){const brk=f.pb?.broken?.size||0,tot=Math.max(1,f.pb?.phases
  return (f.dead||f.down||f.hp<=f.maxHp*.35||brk>=tot)?2:(brk>0||f.hp<f.maxHp*.75)?1:0;}
 function foeArt(f,i){const inf=f.info,tear=calcTear(f);
  return W.duel&&typeof LawArt!=='undefined'?LawArt.html(W.duel.id,{...W.duel.art,cls:'aim-'+W.duel.slot}):MonsterArt.svg(f.k,{subj:inf.subj,elem:inf.elem,concept:inf.concept,tier:inf.tier,glyph:glyph(f.k),tear});}
-function layout(){
+// 전투 화면은 1600×900 설계판 — 창 크기에 맞춰 통째로 확대·축소(battle.css v4, 2026.12.02)
+function fitStage(){document.documentElement.style.setProperty('--bxs',Math.min(innerWidth/1600,innerHeight/900).toFixed(4));}
+addEventListener('resize',fitStage);
+function layout(){fitStage();
  $('#main').innerHTML=`<section class="bx party ${B.info.tier}${W.arena?' arena':''} el-${B.info.elem}" style="${Elements.vars(B.info.elem)}" data-st="intro" aria-label="전투">
   <div class="bx-stage"><div class="bx-sky"></div><div class="bx-floor"></div><div class="bx-aura"></div>
    <div class="bx-foes n${W.foes.length}" id="bxFoes"></div>
@@ -735,7 +738,7 @@ function tacPlay(i){if(!W||B.state!=='cmd')return;const id=W.hand[i],c=TD()[id],
  if(fx.focus)W.focus+=fx.focus;if(fx.draw)drawN(fx.draw);
  SFX.play('card');W.log.push({t:`${a.name}: 전술 「${c.name}」`});say(`「${c.name}」 — ${c.note}${k>1?' (속성이 맞아 효과 ↑)':''}`,'hit');draw();}
 function tacDraw(){const el=$('#bxTac');if(!el)return;if(!W.actor||B.state!=='cmd'||!W.hand){el.innerHTML='';return;}
- el.innerHTML=`<div class="bx-focus"><small>집중</small>${[...Array(Math.max(3,W.focus))].map((_,i)=>`<i class="${i<W.focus?'on':''}"></i>`).join('')}<em>덱 ${W.draw.length} · 버림 ${W.disc.length}</em></div>${W.hand.map((id,i)=>{const c=TD()[id],cost=(c.kw||[]).includes('react')&&W.lastReact?0:c.cost;
+ el.innerHTML=`<div class="bx-focus"><small>집중</small><span class="bx-fdia">${[...Array(Math.max(3,W.focus))].map((_,i)=>`<i class="${i<W.focus?'on':''}"></i>`).join('')}</span><em>덱 ${W.draw.length} · 버림 ${W.disc.length}</em></div>${W.hand.map((id,i)=>{const c=TD()[id],cost=(c.kw||[]).includes('react')&&W.lastReact?0:c.cost;
   return `<button class="bx-tcard r${c.rare||1}${cost>W.focus?' off':''}" data-t="${i}" style="${c.elem?Elements.vars(c.elem):''}" title="${esc(c.note||'')}"><i>${cost}</i><b>${esc(c.name)}</b><small>${esc(c.note||'')}</small>${(c.kw||[]).length?`<em>${(c.kw||[]).map(k=>({exhaust:'소멸',retain:'유지',chain:'연쇄',react:'반응'})[k]).join(' · ')}</em>`:''}${c.elem?`<span>${Elements.get(c.elem).hanja}</span>`:''}</button>`;}).join('')}`;
  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tacPlay(+b.dataset.t));}
 // 승리 보상: 전술 카드 셋 중 하나(드묾·귀함은 낮은 확률) + 보스·결전이면 공학 유물 하나
