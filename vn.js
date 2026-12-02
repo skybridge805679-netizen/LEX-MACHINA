@@ -242,7 +242,7 @@ function stopAuto(){clearTimeout(autoTimer);}
 function shell(){
  document.body.classList.add('vn-mode');
  $('#main').innerHTML=`<section class="vn" id="vn" aria-label="비주얼 노벨"><div class="vn-layer vn-bg"><img id="vnBg" alt=""></div><div class="vn-layer vn-chars" id="vnChars"></div><figure class="vn-photo" id="vnPhoto" hidden title="눌러서 크게 보기"><div class="vn-photo-frame"><img alt=""></div><figcaption><b></b><small></small></figcaption></figure><div class="vn-phone" id="vnPhone" hidden><div class="vn-phone-notch"></div><div class="vn-phone-screen"></div></div><div class="vn-layer vn-fx" id="vnFx"></div><div class="vn-day" id="vnDay"></div><div class="vn-card" id="vnCard" hidden></div><div class="vn-choices" id="vnChoices" hidden></div>
- <div class="vn-box" id="vnBox"><div class="vn-name" id="vnName"><b id="vnWho"></b></div><p class="vn-text" id="vnText" aria-live="polite"></p><span class="vn-caret" id="vnCaret">◆</span><div class="vn-keys">${[['skip','Ctrl','SKIP'],['auto','A','AUTO'],['log','L','LOG'],['pause','Esc','MENU']].map(([k,b,t])=>`<button data-key="${k}"><kbd>${b}</kbd>${t}</button>`).join('')}</div></div><div class="vn-mode-badge" id="vnMode"></div><i class="vn-orn l"></i><i class="vn-orn r"></i>
+ <div class="vn-box" id="vnBox"><div class="vn-name" id="vnName"><b id="vnWho"></b></div><p class="vn-text" id="vnText" aria-live="polite"></p><i class="vn-cn tl"></i><i class="vn-cn tr"></i><i class="vn-cn bl"></i><i class="vn-cn br"></i><i class="vn-div"></i><span class="vn-caret" id="vnCaret"></span><div class="vn-keys">${[['skip','Ctrl','SKIP'],['auto','A','AUTO'],['log','L','LOG'],['pause','Esc','MENU']].map(([k,b,t])=>`<button data-key="${k}"><kbd>${b}</kbd>${t}</button>`).join('')}</div></div><div class="vn-mode-badge" id="vnMode"></div><i class="vn-orn l"></i><i class="vn-orn r"></i>
  <div class="vn-pause" id="vnPause" hidden></div></section>`;
  const vn=$('#vn');
  vn.addEventListener('click',e=>{if(e.target.closest('.vn-keys,.vn-pause,.vn-choices,.vn-card button,.qz'))return;if(pauseOpen())return;advance();});
@@ -806,7 +806,7 @@ let pauseSel=0;
 const PAUSE=()=>[['resume','계속하기'],['log','지난 대사'],['auto',`자동 진행 · ${auto?'켜짐':'꺼짐'}`],['config','설정'],['title','타이틀로']];
 function pauseOpen(){const p=$('#vnPause');return !!p&&!p.hidden;}
 function pauseDraw(){const p=$('#vnPause');if(!p)return;const L=PAUSE();
- p.innerHTML=`<div class="vn-pause-win"><header>PAUSE</header>${L.map(([k,t],i)=>`<button data-p="${k}" class="${i===pauseSel?'on':''}">${i===pauseSel?'▶ ':''}${esc(t)}</button>`).join('')}<footer>Enter 넘기기 · Ctrl 빨리 넘기기 · L 지난 대사 · H 창 숨기기</footer></div>`;
+ p.innerHTML=`<div class="vn-pause-win"><i class="vn-cn tl"></i><i class="vn-cn tr"></i><i class="vn-cn bl"></i><i class="vn-cn br"></i><header>PAUSE</header><i class="vn-pdiv"></i>${L.map(([k,t],i)=>`<button data-p="${k}" class="${i===pauseSel?'on':''}">${i===pauseSel?'▶ ':''}${esc(t)}</button>`).join('')}<footer>Enter 넘기기 · Ctrl 빨리 넘기기 · L 지난 대사 · H 창 숨기기</footer></div>`;
  p.querySelectorAll('[data-p]').forEach((b,i)=>{b.onmouseenter=()=>{if(pauseSel!==i){pauseSel=i;pauseDraw();}};b.onclick=e=>{e.stopPropagation();pausePick(b.dataset.p);};});}
 function pauseShow(v){const p=$('#vnPause');if(!p)return;p.hidden=!v;if(v){stopAuto();skip=false;pauseSel=0;pauseDraw();SFX.play('select');}else if(auto&&!typing&&S?.line)afterLine();}
 function pausePick(k){SFX.play('confirm');if(k==='resume')return pauseShow(false);if(k==='auto'){menu('auto');stopAuto();return pauseDraw();}pauseShow(false);menu(k);}
