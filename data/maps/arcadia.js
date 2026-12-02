@@ -326,25 +326,29 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_outing',
     const old = M[id], keep = (list) => (list || []).filter(e => pos[e.id] != null).map(e => { const p = pos[e.id], o = { ...e, ...(patch[e.id] || {}) }; o.x = Array.isArray(p) ? p[0] : p; if (Array.isArray(p) && p[1] != null) o.y = p[1]; else delete o.y; return o; });
     M[id] = { id, name: old.name, bgm: old.bgm, onEnter: old.onEnter, side: true, pixel: true, h: 10, ground: 9, ...def, events: [...keep(old.events), ...add], monsters: keep(old.monsters) };
   }
-  // 하숙집 「부러진 지렛대」 1층 식당 — 장이 끝나면 저녁에 돌아오는 곳, 침대에서 자면 다음 날(다음 장)
-  side('arcadia-inn', { w: 20, bg: ['pxl_inn_in'], look: { floor: '#5a3a22', trim: '#c9a24e' } },
-    { 'door-out': 1.6, milly: 6.5, meiri: 9.5, save: 12.5, desk: 15, 'door-gh': 18.6 },
-    [{ id: 'bed', kind: 'sign', x: 16.8, name: '다락방 침대', run: [['choice', [['푹 잔다 (다음 날로)', [['sleep'], ['heal'], ['nextch']]], ['아직 안 잔다', []]], '', '삐걱거리는 다락방 침대다. 누울까?']] }],
-    { 'door-out': { name: '거리로', run: [['go', 'arcadia-d1', 11.8, 9, 'right']] }, 'door-gh': { name: '별채 온실', run: [['go', 'arcadia-greenhouse', 1, 5, 'right']] } });
-  // 제1구역 하층 길드 거리 — 역마차 정류장 · 하숙집 · 기초 각인 광장 · 길드 지부 · 시장 노점 · 만물상 → 오른쪽 끝 수문 배수로
-  side('arcadia-d1', { w: 68, bg: ['pxl_town_far'], floor: 'pxg_cobble',
-    props: [['pxb_lamp', 2.8], ['pxb_house', 6], ['pxb_inn', 12.6], ['pxb_lamp', 16.2], ['pxb_guild', 27], ['pxb_lamp', 32.6], ['pxb_crates', 34.4],
-      ['pxb_stall', 44], ['pxb_stall', 48.4, null, { flip: 1 }], ['pxb_crates', 51], ['pxb_shop', 56], ['pxb_house', 62, null, { flip: 1 }], ['pxb_lamp', 65.5]],
-    plats: [[10.2, 4.4, 4.6]], ladders: [[14.9, 4.4, 9]],
+  // 도트 기준(엔진-설계 §11): 화면 높이 = 원본 336px(7칸), 인물 64px · 문 ≈ 76px · 탁자 ≈ 40px · 2층 건물 ≈ 320px. 바닥 윗면 y 6.4.
+  // 하숙집 「부러진 지렛대」 1층 식당 + 계단 위 다락(작전 책상·침대) — 장이 끝나면 저녁에 돌아오는 곳
+  side('arcadia-inn', { w: 24, h: 7, view: 280, ground: 6.4, wall: 'pxl_inn_wall', wallSink: 26, look: { floor: '#3a2416', ceil: '#2a1a10', under: '#24160c' },
+    props: [['pxf_door', 1.6], ['pxf_window', 3.6, 4.7], ['pxf_shelf', 5.4], ['pxf_counter', 8], ['pxf_stool', 6.6], ['pxf_stool', 9.4], ['pxf_walllamp', 10.6, 4.3],
+      ['pxf_window', 12.4, 4.7], ['pxf_table', 12.4], ['pxf_stool', 11.3], ['pxf_stool', 13.5, null, { flip: 1 }], ['pxf_frame', 14.9, 4.4],
+      ['pxf_fireplace', 15.9], ['pxf_walllamp', 17, 4.3], ['pxf_door', 18.1], ['pxf_stairs', 20.1], ['pxf_desk', 21.6, 4.05], ['pxf_window', 22.6, 2.9], ['pxf_bed', 23, 4.05]],
+    plats: [[20.6, 4.05, 3.4]], ladders: [[20.4, 4.05, 6.4, 'hidden']] },
+    { 'door-out': 1.6, milly: 10.2, meiri: 14.2, save: 17, desk: [21.7, 4.05], 'door-gh': 18.1 },
+    [{ id: 'bed', kind: 'sign', x: 23, y: 4.05, name: '다락방 침대', run: [['choice', [['푹 잔다 (다음 날로)', [['sleep'], ['heal'], ['nextch']]], ['아직 안 잔다', []]], '', '삐걱거리는 다락방 침대다. 누울까?']] }],
+    { 'door-out': { name: '거리로', run: [['go', 'arcadia-d1', 12.8, 6, 'right']] }, 'door-gh': { name: '별채 온실', run: [['go', 'arcadia-greenhouse', 1, 5, 'right']] } });
+  // 제1구역 하층 길드 거리 — 역마차 정류장 · 집 · 하숙집 · 기초 각인 광장 · 길드 지부 · 시장 노점 · 만물상 → 오른쪽 끝 수문 배수로
+  side('arcadia-d1', { w: 70, h: 7, ground: 6, bg: ['pxl_town_far'], floor: 'pxg_cobble',
+    props: [['pxb_lamp', 2.6], ['pxb_house', 6.2], ['pxb_inn', 12.8], ['pxb_lamp', 16.6], ['pxb_guild', 28.6], ['pxb_lamp', 33], ['pxb_crates', 36.2],
+      ['pxb_stall', 44], ['pxb_stall', 48.4, null, { flip: 1 }], ['pxb_crates', 51], ['pxb_shop', 56.6], ['pxb_house', 63.2, null, { flip: 1 }], ['pxb_lamp', 67.4]],
     exits: { right: ['arcadia-sluice', 1, 6, 'right'] } },
-    { 'to-world': 1.4, 'door-inn': 11.8, 'board-d1': 18, 'rune-prefix': 19.6, 'rune-convert': 21, 'rune-circle': 22.4, lina: 24.6, 'guild-sign': 27, 'q-board': 29.6, save: 31,
-      charlotte: 37, leona: 40, 'ob-circle': 45.6, 'ob-friction': 49.6, merchant: 53, 'shop-door': 56 },
-    [{ id: 'roof-chest', kind: 'chest', x: 12.4, y: 4.4, once: 1, run: [['msg', '', '하숙집 지붕 용마루 틈에 누가 숨겨 둔 꾸러미가 있다.'], ['money', 50]] }],
-    { 'to-world': { kind: 'door', name: '역마차 정류장' }, 'door-inn': { name: '하숙집', run: [['go', 'arcadia-inn', 2.4, 9, 'right']] }, 'guild-sign': { name: '길드 지부' }, 'shop-door': { name: '만물상' } });
-  M._storyStart = { ...M._storyStart, map: 'arcadia-inn', x: 4, y: 9, dir: 'right' };
+    { 'to-world': 1.4, 'door-inn': 12.8, 'board-d1': 18.4, 'rune-prefix': 19.9, 'rune-convert': 21.3, 'rune-circle': 22.7, lina: 24.4, 'guild-sign': 28.6, 'q-board': 32.2, save: 34.4,
+      charlotte: 38.2, leona: 40.6, 'ob-circle': 46.2, 'ob-friction': 50.4, merchant: 53, 'shop-door': 56.6 },
+    [],
+    { 'to-world': { kind: 'sign', name: '역마차 정류장' }, 'door-inn': { name: '하숙집', run: [['go', 'arcadia-inn', 2.6, 6.4, 'right']] }, 'guild-sign': { name: '길드 지부' }, 'shop-door': { name: '만물상' } });
+  M._storyStart = { ...M._storyStart, map: 'arcadia-inn', x: 4, y: 6.4, dir: 'right' };
   // 위 탑뷰 맵에서 하숙집·제1구역으로 들어오던 길의 좌표도 새 자리로
   const fix = (mid, eid, cmd) => { const e = (M[mid]?.events || []).find(x => x.id === eid); if (e) e.run = cmd; };
-  fix('arcadia-greenhouse', 'door-inn', [['go', 'arcadia-inn', 17.6, 9, 'left']]);
-  fix('arcadia-sluice', 'back-d1', [['go', 'arcadia-d1', 66.8, 9, 'left']]);
-  const W = window.WORLD?.nodes || {}; if (W['arcadia-d1']) W['arcadia-d1'].at = [3, 9, 'right'];
+  fix('arcadia-greenhouse', 'door-inn', [['go', 'arcadia-inn', 18.1, 6.4, 'left']]);
+  fix('arcadia-sluice', 'back-d1', [['go', 'arcadia-d1', 68.8, 6, 'left']]);
+  const W = window.WORLD?.nodes || {}; if (W['arcadia-d1']) W['arcadia-d1'].at = [3, 6, 'right'];
 })();

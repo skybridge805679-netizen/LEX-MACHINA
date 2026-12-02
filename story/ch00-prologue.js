@@ -202,7 +202,7 @@ VN.chapter('ch00','서장','마력 0의 조율사, 왕도에 떨어지다',`
 창밖 멀리 왕도 한복판 대마력로의 푸른 불기둥이 밤하늘을 가르며 맥동하는 가운데, 마력 0의 무술사가 왕도와 법칙을 통째로 길들이게 될 첫날 밤이 깊어 가고 있었다.
 @end
 @label ch00_rpg_jump
-@rpg arcadia-inn 4 9 right
+@rpg arcadia-inn 4 6.4 right
 @end
 `,{});
 

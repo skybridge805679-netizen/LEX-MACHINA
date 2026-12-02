@@ -973,12 +973,12 @@
       "w": 1024,
       "h": 1024,
       "outSize": [
-        256,
-        256
+        320,
+        320
       ],
       "model": "nai-diffusion-5-full-medium",
       "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
-      "prompt": "no humans, single building, two-story timber-frame inn with warm lit windows, hanging wooden sign shaped like a broken lever, brass pipes on the wall, chimney, wooden front door at ground level, building facade seen from the front, isolated object, plain white background, front view, flat lighting, no text",
+      "prompt": "no humans, single building facade, timber-frame inn, large wooden double door on the ground floor taking up a third of the facade height, warm lit windows, hanging wooden sign shaped like a broken lever, brass pipes, chimney, flat straight bottom edge, no base, no ground, no grass, no steps, isolated object, plain white background, front view, flat lighting, no text",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
       "transparent": true
     },
@@ -987,12 +987,12 @@
       "w": 1024,
       "h": 1024,
       "outSize": [
-        256,
-        256
+        320,
+        320
       ],
       "model": "nai-diffusion-5-full-medium",
       "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
-      "prompt": "no humans, single building, grand stone guild hall with a big brass gear emblem above an arched double door, blue banners, steampunk magitech, building facade seen from the front, door at ground level, isolated object, plain white background, front view, flat lighting, no text",
+      "prompt": "no humans, single building facade, stone guild hall, very large arched double door in the center of the ground floor, big brass gear emblem above the door, blue banners, flat straight bottom edge, no base, no ground, no grass, no steps, isolated object, plain white background, front view, flat lighting, no text",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
       "transparent": true
     },
@@ -1001,12 +1001,12 @@
       "w": 1024,
       "h": 1024,
       "outSize": [
-        256,
-        256
+        320,
+        320
       ],
       "model": "nai-diffusion-5-full-medium",
       "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
-      "prompt": "no humans, single building, small general store with striped awning, tools and crates in the shop window, brass lantern, wooden door at ground level, building facade seen from the front, isolated object, plain white background, front view, flat lighting, no text",
+      "prompt": "no humans, single one-story shop front, general store, striped awning, large wooden door and big shop window with tools and crates, flat straight bottom edge, no base, no ground, no grass, no steps, isolated object, plain white background, front view, flat lighting, no text",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
       "transparent": true
     },
@@ -1015,12 +1015,12 @@
       "w": 1024,
       "h": 1024,
       "outSize": [
-        256,
-        256
+        320,
+        320
       ],
       "model": "nai-diffusion-5-full-medium",
       "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
-      "prompt": "no humans, single building, narrow three-story townhouse, plaster and dark timber, small balcony with flowers, copper pipes, building facade seen from the front, isolated object, plain white background, front view, flat lighting, no text",
+      "prompt": "no humans, single building facade, narrow two-story townhouse, plaster and dark timber, large wooden front door on the ground floor, small balcony with flowers, copper pipes, flat straight bottom edge, no base, no ground, no grass, no steps, isolated object, plain white background, front view, flat lighting, no text",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
       "transparent": true
     },
@@ -1101,9 +1101,190 @@
         64
       ],
       "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling game tileset texture, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, side view cross-section of a town street, grey and brown cobblestone road surface on top with a stone curb line, packed dark soil and stones below, flat, evenly lit, fills the whole image"
+    },
+    {
+      "id": "pxl_inn_wall",
+      "w": 1024,
+      "h": 896,
+      "outSize": [
+        384,
+        336
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling game tileset texture, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, empty interior wall of a cozy tavern, many thin narrow horizontal wooden boards, dark wooden wainscot panels on the lower third, thick wooden ceiling beam along the top, no furniture, no windows, no objects, flat front view, evenly lit, fills the whole image"
+    },
+    {
+      "id": "pxf_counter",
+      "w": 1024,
+      "h": 512,
+      "outSize": [
+        144,
+        56
+      ],
+      "model": "nai-diffusion-5-full-medium",
       "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
-      "prompt": "no humans, horizontal strip of cobblestone street ground, side view cross-section of the road surface, curb stones along the top edge, dark soil below, flat, repeating pattern, fills the whole image",
-      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text"
+      "prompt": "no humans, single wooden bar counter seen from the front, polished top, a few glass bottles and mugs on top, flat straight bottom edge, no base, no ground, no grass, no steps, no shadow under it, isolated object, plain white background, front view, flat lighting, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxf_shelf",
+      "w": 768,
+      "h": 1024,
+      "outSize": [
+        84,
+        112
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "prompt": "no humans, single tall wooden wall shelf with bottles and jars, seen from the front, flat straight bottom edge, no base, no ground, no grass, no steps, no shadow under it, isolated object, plain white background, front view, flat lighting, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxf_table",
+      "w": 1024,
+      "h": 512,
+      "outSize": [
+        96,
+        40
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "prompt": "no humans, one small round wooden tavern table, side view, simple, plain white background, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxf_fireplace",
+      "w": 1024,
+      "h": 1024,
+      "outSize": [
+        96,
+        96
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "prompt": "no humans, one stone fireplace with a warm fire inside, a cooking pot hanging over the fire, front view, simple, plain white background, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxf_stairs",
+      "w": 1024,
+      "h": 1024,
+      "outSize": [
+        112,
+        112
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "prompt": "no humans, one simple wooden staircase with handrail rising from bottom right to top left, side view, simple, plain white background, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxf_door",
+      "w": 512,
+      "h": 1024,
+      "outSize": [
+        40,
+        76
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy town, {best quality, very aesthetic}",
+      "prompt": "no humans, single wooden interior door in a wooden frame, closed, seen from the front, flat straight bottom edge, no base, no ground, no grass, no steps, no shadow under it, isolated object, plain white background, front view, flat lighting, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxf_desk",
+      "w": 1024,
+      "h": 768,
+      "outSize": [
+        72,
+        48
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "prompt": "no humans, one small wooden writing desk with papers and a brass desk lamp on top, side view, simple, plain white background, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxf_bed",
+      "w": 1024,
+      "h": 512,
+      "outSize": [
+        96,
+        40
+      ],
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "prompt": "no humans, one simple single wooden bed with a patchwork quilt and a pillow, side view, simple, plain white background, no text",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "transparent": true
+    },
+    {
+      "id": "pxf_stool",
+      "w": 512,
+      "h": 512,
+      "outSize": [
+        22,
+        30
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "prompt": "no humans, one small round wooden bar stool, side view, simple, plain white background, no text"
+    },
+    {
+      "id": "pxf_window",
+      "w": 512,
+      "h": 512,
+      "outSize": [
+        72,
+        80
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, one small wooden-framed window with four glass panes showing daylight outside, front view, simple, plain white background, no text"
+    },
+    {
+      "id": "pxf_walllamp",
+      "w": 512,
+      "h": 512,
+      "outSize": [
+        40,
+        56
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, one small brass wall-mounted oil lamp with warm glow, front view, simple, plain white background, no text"
+    },
+    {
+      "id": "pxf_frame",
+      "w": 512,
+      "h": 512,
+      "outSize": [
+        56,
+        48
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, game furniture sprite, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "prompt": "no humans, one small framed painting of a mountain landscape hanging on a nail, front view, simple, plain white background, no text"
     }
   ]
 }
