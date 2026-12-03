@@ -876,5 +876,8 @@ function keys(e){
  if(B.state==='call'&&/^[1-5]$/.test(e.key)){e.preventDefault();call(+e.key);return;}
  if(RPG.isCancel(e)&&B.state!=='busy'){e.preventDefault();back();}
 }
-return {start,get last(){return last;},info,title,front,missing,build,glyph,_b:()=>B,_w:()=>W,_traps:TRAPS,_trapsFor:c=>trapsFor(c),_redraw:()=>{if(W&&B)draw();}};
+// 카드 앞면을 전투 밖(메뉴 등)에서 그대로 그리기 — 누를 수 없는 정적 카드
+function cardFace(c){if(!c||c.type==='truename')return '';return `<div class="bx-card framed u static g-${rankOf(c).toLowerCase()} cf-${frameKey(c)}" style="${Elements.vars(Elements.ofCard(c))};--frame:${grFrame(c)}"><span class="bx-rank">${rankOf(c)}</span><i class="bx-card-el">${elIco(Elements.ofCard(c))}</i>${spArt(c)}${cardTitle(c)}<code>${esc(front(c))}</code><em>${({spell:'술식',convert:'변환',ability:'능력',support:'보조'})[c.type]||''}</em></div>`;}
+function tacFace(id,n){const c=TD()[id];if(!c)return '';return `<div class="bx-tcard framed static${tacFull(id)} f${Math.min(3,c.rare||1)} r${c.rare||1}" style="${c.elem?Elements.vars(c.elem)+';':''}--frame:${tacFrame(c)}"><i>${c.cost}</i><b>${esc(c.name)}${n>1?` ×${n}`:''}</b>${tacArt(id)}${tacRank(c)}<small>${esc(c.note||'')}</small>${(c.kw||[]).length?`<em>${(c.kw||[]).map(k=>`【${({exhaust:'소멸',retain:'유지',chain:'연쇄',react:'반응'})[k]}】`).join('')}</em>`:''}${c.elem?`<span>${elIco(c.elem)}</span>`:''}</div>`;}
+return {start,get last(){return last;},cardFace,tacFace,rankOf,title,front,missing,build,glyph,_b:()=>B,_w:()=>W,_traps:TRAPS,_trapsFor:c=>trapsFor(c),_redraw:()=>{if(W&&B)draw();}};
 })();

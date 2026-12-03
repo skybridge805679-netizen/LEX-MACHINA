@@ -648,3 +648,11 @@ body:has(> #main .bx), body.vn-mode{overflow:hidden}
 .bx-tcard .bx-trank{position:absolute;left:calc(var(--wl,17%) + 3%);top:calc(var(--wt,13%) + 2%);z-index:2;text-decoration:none;font:700 10px/1 var(--f-ui);letter-spacing:-1px;color:#e8d3a0;text-shadow:0 0 3px #000,0 1px 0 #000}
 .bx-tcard .bx-trank.t2{color:#bfe3ff;text-shadow:0 0 5px #3a8cff,0 1px 0 #000}
 .bx-tcard .bx-trank.t3{color:#ffd76a;text-shadow:0 0 6px #ff9d2a,0 1px 0 #000}
+/* 전투 밖 정적 카드(메뉴) */
+.bx-card.static,.bx-tcard.static{cursor:default;transform:none!important;animation:none}
+.bx-tcard.framed.static:hover{transform:none}
+.pm-deck{display:flex;flex-wrap:wrap;gap:12px}
+.pm-deck .bx-tcard.static{width:150px;height:227px;flex:none}
+.pm-deck .bx-tcard.static small{font-size:10.5px}
+.pm-face-big{display:flex;justify-content:center;margin:0 0 14px}
+.pm-face-big .bx-card.static{width:220px;height:330px}
