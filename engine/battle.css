@@ -525,3 +525,7 @@ body:has(> #main .bx), body.vn-mode{overflow:hidden}
 /* 작업창이 떠 있는 동안 오르페이아 자막은 오른쪽 위(파티 아래)로 비켜선다 — 아래 띠 작업창과 겹치지 않게 */
 .bx:has(.bx-pop.show:not(.p-win)) .bx-say{top:300px;bottom:auto;right:20px;width:380px;max-width:380px}
 .bx:has(.bx-pop.show:not(.p-win)) .bx-log{opacity:0}
+/* 얼굴 가림 고침(2026.12.03): 폰 노치·주사선을 끄고 얼굴로 당겨 자른다 */
+.bx-say .rpg-port.bx-say-port::before,.bx-say .rpg-port.bx-say-port::after,.bx-ally .rpg-port.bx-ally-port::after{display:none}
+.bx-say .rpg-port.bx-say-port img{transform:scale(3.1);transform-origin:50% var(--py,7%)}
+.bx-ally .rpg-port.bx-ally-port img{transform:scale(2.6);transform-origin:50% var(--py,7%)}

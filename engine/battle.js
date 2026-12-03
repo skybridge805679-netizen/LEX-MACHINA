@@ -99,18 +99,21 @@ function start(k,opts={}){return new Promise(done=>{
  banner(W.duel?(W.duel.core?'律靈 · 核':'律靈 · 部位'):inf.tier==='boss'?'BOSS BATTLE':W.foes.length>1?`ENCOUNTER ×${W.foes.length}`:inf.tier==='named'?'NAMED':'ENCOUNTER',title,1300).then(()=>{if(W)nextTurn(opening());});
  RPG.handler=keys;
 });}
+// 설명은 같은 종류마다 처음 TIP_N번만 길게 — 그 뒤엔 짧은 한 줄(기록 records.tips, 2026.12.03)
+const TIP_N=3;
+function tip(kind,full,short){const R=records.tips||(records.tips={}),n=R[kind]||0;if(W.arena)return full;R[kind]=n+1;save();return n<TIP_N?full:short;}
 function opening(){const t=B.info.tier,a=W.allies[0];
  if(B.info.locked)return `술식 장벽이 너무 단단해요. 마도서에 장벽을 깰 카드가 없어요 (${missing(B.k).map(id=>cardBy(id)?.name||id).join(', ')}). 그 개념을 배운 뒤에 다시 와요.`;
- if(W.foes.length>1)return `${W.foes.length}마리 무리예요! 같은 속성 율령으로 첫 시도에 맞히면 WEAK — 쓰러뜨리고 한 번 더. 전부 쓰러뜨리면 총공격이에요.`;
+ if(W.foes.length>1)return tip('group',`${W.foes.length}마리 무리예요! 같은 속성 율령으로 첫 시도에 맞히면 WEAK — 쓰러뜨리고 한 번 더. 전부 쓰러뜨리면 총공격이에요.`,`${W.foes.length}마리 무리예요!`);
  if(t==='boss'){const n=B.phases.filter(x=>x.type==='spell'||x.type==='ox'||x.step).length,sp=B.phases.some(x=>x.type==='spell'),st=B.phases.filter(x=>x.step).length;
   if(!sp&&st)return `보스 「${B.info.cname}」! 값 장벽 ${st}겹 — 단계마다 계산기로 값을 구해 【공격】으로 깨요. 결정타(답)가 들어가야 쓰러져요.`;
   if(!sp)return `보스 「${B.info.cname}」! 진위 장벽 ${n}겹 — 진술을 하나씩 판별해요.`;
   if(isSym())return `문자로 된 보스예요(답이 식). 숫자 대신 기호식으로 영창해요. 장벽 ${n}겹.`;
-  return `보스 「${B.info.cname}」! 술식 장벽 ${n}겹. 장벽마다 속성이 있어요 — 같은 속성 율령으로 첫 시도에 깨면 WEAK, 흔들림 게이지가 깎여요. 결정타(답)가 들어가야 쓰러져요.`;}
+  return tip('boss',`보스 「${B.info.cname}」! 술식 장벽 ${n}겹. 장벽마다 속성이 있어요 — 같은 속성 율령으로 첫 시도에 깨면 WEAK, 흔들림 게이지가 깎여요. 결정타(답)가 들어가야 쓰러져요.`,`보스 「${B.info.cname}」! 술식 장벽 ${n}겹이에요.`);}
  if(W.duel&&B.phases[0]?.type==='input')return `${W.duel.core?'핵':W.duel.part} — 실전 술식. 계산기로 구한 값을 【공격】으로 넣어요. 반격 기술은 「${(W.duel.traps||[]).slice(0,2).join('」·「')||'—'}」예요.`;
  if(W.duel)return `${W.duel.core?'핵':W.duel.part} — 실전 술식. 약점을 【일격】${B.phases[0]?.ans?', 아니면 계산한 값으로 【직격】':''}. 반격 기술은 「${(W.duel.traps||[]).slice(0,2).join('」·「')||'—'}」예요.`;
- if(B.phases[0]?.type==='free')return `${W.duel?`${W.duel.core?'핵':W.duel.part} — `:''}실전 계산 문제예요. 【영창】으로 공식 카드를 골라 값을 넣어 조립하고, 계산기로 발동해요. 중간값은 조각으로 남고, 답이 나오면 결정타! 다 아는 식이면 【직격】으로 답만 적어도 돼요.`;
- if(t==='mob')return '잡몹이에요. 계산기로 값을 구해 【공격】 — 숫자와 단위를 같이 맞혀야 들어가요.';
+ if(B.phases[0]?.type==='free')return tip('free',`${W.duel?`${W.duel.core?'핵':W.duel.part} — `:''}실전 계산 문제예요. 【영창】으로 공식 카드를 골라 값을 넣어 조립하고, 계산기로 발동해요. 중간값은 조각으로 남고, 답이 나오면 결정타! 다 아는 식이면 【직격】으로 답만 적어도 돼요.`,'실전 계산 문제예요. 【영창】 또는 【직격】.');
+ if(t==='mob')return tip('mob','잡몹이에요. 계산기로 값을 구해 【공격】 — 숫자와 단위를 같이 맞혀야 들어가요.',`「${B.info.cname}」 — 숫자와 단위를 같이.`);
  return `네임드예요. 약점 ${B.q.ch.length}곳 중 진짜를 【일격】으로 찔러요${B.phases[0]?.ans?' — 계산한 값으로 바로 【직격】해도 돼요':''}.`;}
 // 값 조각: 문제에서 스캔한 값(영창 페이즈의 숫자 입력) — 앞 영창이 끝나면 그 결과가 조각으로 더해진다
 function seedChips(){const seen=new Set();for(const p of B.phases)if(p.type==='free')for(const c of p.chips||[])B.chips.push({...c});
