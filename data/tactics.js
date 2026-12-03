@@ -7,82 +7,83 @@
 //  fx      : 효과 {guard, heal(최대 HP 비율), atk(공격 배율, turns), def(적 방어 배율), gauge(흔들림 깎기), stun(다음 행동 끊기),
 //             haste(다음 차례 앞당김 0~1), slow(적 차례 밀기), pow(다음 공격 위력), crit(다음 공격 크리), sync, react(다음 공학 반응 배율), draw, focus}
 //  kw      : exhaust(소멸 — 이번 전투에서 빠짐) · retain(유지 — 차례가 바뀌어도 손에 남음) · chain(연쇄 — 추가 행동 중이면 효과 두 배) · react(반응 — 공학 반응이 터진 직후면 집중 0)
+//  note    : 효과문 — TCG 규칙문처럼 「~한다.」로 쓴다. 키워드(소멸·유지·연쇄·반응)는 카드가 따로 표시하니 note에 다시 적지 않는다
 //  rare    : 1 흔함 · 2 드묾 · 3 귀함(보상에서 나오는 확률)
 //  elem    : 그 속성 율령이 쓰면 효과 +50%(없으면 누구나 같음)
 window.TACTICS = {
   // ── 기본(시작 덱)
-  t_guard:    { name: '버팀 자세', cost: 1, to: 'self', fx: { guard: 1 }, rare: 1, note: '이번 차례 받는 피해 절반' },
-  t_focus:    { name: '정신 집중', cost: 1, to: 'self', fx: { pow: 1.3 }, rare: 1, note: '다음 공격 위력 ×1.3' },
-  t_scan:     { name: '측정 렌즈', cost: 0, to: 'foe', fx: { reveal: 1, draw: 1 }, kw: ['exhaust'], rare: 1, note: '겨눈 적의 속성을 드러내고 1장 뽑기 · 소멸' },
-  t_brace:    { name: '응급 처치', cost: 1, to: 'ally', fx: { heal: .2 }, rare: 1, note: 'HP가 가장 낮은 아군 회복 20%' },
-  t_tempo:    { name: '박자 맞추기', cost: 1, to: 'self', fx: { haste: .5 }, rare: 1, note: '다음 차례가 빨리 온다' },
+  t_guard:    { name: '버팀 자세', cost: 1, to: 'self', fx: { guard: 1 }, rare: 1, note: '이번 차례, 이 아군이 받는 피해를 절반으로 줄인다.' },
+  t_focus:    { name: '정신 집중', cost: 1, to: 'self', fx: { pow: 1.3 }, rare: 1, note: '이 아군의 다음 공격은 위력이 1.3배가 된다.' },
+  t_scan:     { name: '측정 렌즈', cost: 0, to: 'foe', fx: { reveal: 1, draw: 1 }, kw: ['exhaust'], rare: 1, note: '겨눈 적의 속성을 드러낸다. 카드를 1장 뽑는다.' },
+  t_brace:    { name: '응급 처치', cost: 1, to: 'ally', fx: { heal: .2 }, rare: 1, note: 'HP가 가장 낮은 아군의 HP를 20% 회복한다.' },
+  t_tempo:    { name: '박자 맞추기', cost: 1, to: 'self', fx: { haste: .5 }, rare: 1, note: '이 아군의 다음 차례가 앞당겨진다.' },
   // ── 공격 보조
-  t_safety:   { name: '안전율 계산', cost: 1, to: 'foe', fx: { def: .8 }, rare: 1, note: '겨눈 적 방어 ×0.8(이번 전투)' },
-  t_stress:   { name: '응력 집중', cost: 2, to: 'self', fx: { pow: 1.8 }, rare: 2, elem: 'steel', note: '다음 공격 위력 ×1.8' },
-  t_lever:    { name: '지렛대 원리', cost: 1, to: 'self', fx: { pow: 1.25, crit: 1 }, rare: 2, elem: 'rul', note: '다음 공격 위력 ×1.25 + 크리티컬' },
-  t_resonate: { name: '고유 진동수', cost: 2, to: 'foe', fx: { gauge: 1 }, kw: ['chain'], rare: 2, elem: 'wind', note: '보스 흔들림 게이지 1칸(연쇄 중 2칸)' },
-  t_preheat:  { name: '예열', cost: 1, to: 'self', fx: { react: 1.5 }, rare: 1, elem: 'fire', note: '다음 공학 반응 데미지 ×1.5' },
-  t_quench:   { name: '급랭', cost: 1, to: 'foe', fx: { def: .7 }, kw: ['react'], rare: 2, elem: 'water', note: '방어 ×0.7 · 반응 직후면 집중 0' },
-  t_torque:   { name: '토크 렌치', cost: 2, to: 'self', fx: { atk: 1.3, turns: 2 }, rare: 2, elem: 'thunder', note: '공격력 ×1.3(내 차례 2번)' },
-  t_temper:   { name: '뜨임', cost: 1, to: 'self', fx: { crit: 1, sync: 10 }, rare: 1, elem: 'crystal', note: '다음 공격 크리티컬 + SYNC 10' },
-  t_hammer:   { name: '단조 일타', cost: 2, to: 'self', fx: { pow: 1.6 }, kw: ['chain'], rare: 2, elem: 'forge', note: '다음 공격 ×1.6(연쇄 중 ×2.2)' },
+  t_safety:   { name: '안전율 계산', cost: 1, to: 'foe', fx: { def: .8 }, rare: 1, note: '이번 전투 동안 겨눈 적의 방어가 0.8배가 된다.' },
+  t_stress:   { name: '응력 집중', cost: 2, to: 'self', fx: { pow: 1.8 }, rare: 2, elem: 'steel', note: '이 아군의 다음 공격은 위력이 1.8배가 된다.' },
+  t_lever:    { name: '지렛대 원리', cost: 1, to: 'self', fx: { pow: 1.25, crit: 1 }, rare: 2, elem: 'rul', note: '이 아군의 다음 공격은 위력이 1.25배가 되고 반드시 크리티컬이 된다.' },
+  t_resonate: { name: '고유 진동수', cost: 2, to: 'foe', fx: { gauge: 1 }, kw: ['chain'], rare: 2, elem: 'wind', note: '보스의 흔들림 게이지를 1칸 깎는다. 연쇄 중이라면 2칸 깎는다.' },
+  t_preheat:  { name: '예열', cost: 1, to: 'self', fx: { react: 1.5 }, rare: 1, elem: 'fire', note: '다음에 일어나는 공학 반응의 피해가 1.5배가 된다.' },
+  t_quench:   { name: '급랭', cost: 1, to: 'foe', fx: { def: .7 }, kw: ['react'], rare: 2, elem: 'water', note: '겨눈 적의 방어가 0.7배가 된다. 공학 반응 직후라면 집중 0으로 쓸 수 있다.' },
+  t_torque:   { name: '토크 렌치', cost: 2, to: 'self', fx: { atk: 1.3, turns: 2 }, rare: 2, elem: 'thunder', note: '이 아군의 공격력이 1.3배가 된다. 자신의 차례 2번 동안 이어진다.' },
+  t_temper:   { name: '뜨임', cost: 1, to: 'self', fx: { crit: 1, sync: 10 }, rare: 1, elem: 'crystal', note: '이 아군의 다음 공격은 반드시 크리티컬이 된다. SYNC +10.' },
+  t_hammer:   { name: '단조 일타', cost: 2, to: 'self', fx: { pow: 1.6 }, kw: ['chain'], rare: 2, elem: 'forge', note: '이 아군의 다음 공격은 위력이 1.6배가 된다. 연쇄 중이라면 2.2배.' },
   // ── 흐름 조절
-  t_interrupt:{ name: '제동', cost: 2, to: 'foe', fx: { stun: 1 }, rare: 2, note: '겨눈 적의 다음 행동을 끊는다(예고 취소)' },
-  t_slow:     { name: '감속 기어', cost: 1, to: 'foe', fx: { slow: .5 }, rare: 1, elem: 'thunder', note: '겨눈 적의 차례를 뒤로 민다' },
-  t_overclock:{ name: '과급', cost: 0, to: 'self', fx: { focus: 2 }, kw: ['exhaust'], rare: 2, note: '집중 +2 · 소멸' },
-  t_draft:    { name: '설계 검토', cost: 1, to: 'self', fx: { draw: 2 }, rare: 1, note: '2장 뽑기' },
-  t_relay:    { name: '동력 전달', cost: 1, to: 'party', fx: { haste: .25 }, rare: 2, elem: 'thunder', note: '아군 모두 다음 차례가 조금 빨리' },
-  t_keep:     { name: '도면 보관', cost: 0, to: 'self', fx: { draw: 1 }, kw: ['retain'], rare: 1, note: '1장 뽑기 · 유지' },
+  t_interrupt:{ name: '제동', cost: 2, to: 'foe', fx: { stun: 1 }, rare: 2, note: '겨눈 적의 다음 행동을 끊는다. 예고한 행동은 취소된다.' },
+  t_slow:     { name: '감속 기어', cost: 1, to: 'foe', fx: { slow: .5 }, rare: 1, elem: 'thunder', note: '겨눈 적의 다음 차례를 뒤로 민다.' },
+  t_overclock:{ name: '과급', cost: 0, to: 'self', fx: { focus: 2 }, kw: ['exhaust'], rare: 2, note: '집중을 2 얻는다.' },
+  t_draft:    { name: '설계 검토', cost: 1, to: 'self', fx: { draw: 2 }, rare: 1, note: '카드를 2장 뽑는다.' },
+  t_relay:    { name: '동력 전달', cost: 1, to: 'party', fx: { haste: .25 }, rare: 2, elem: 'thunder', note: '아군 모두의 다음 차례가 조금 앞당겨진다.' },
+  t_keep:     { name: '도면 보관', cost: 0, to: 'self', fx: { draw: 1 }, kw: ['retain'], rare: 1, note: '카드를 1장 뽑는다.' },
   // ── 방어·회복
-  t_wall:     { name: '방벽 설계', cost: 2, to: 'party', fx: { guard: 1 }, rare: 2, elem: 'steel', note: '아군 모두 가드' },
-  t_coolant:  { name: '냉각수', cost: 1, to: 'ally', fx: { heal: .3 }, rare: 1, elem: 'water', note: 'HP가 가장 낮은 아군 회복 30%' },
-  t_overhaul: { name: '정비', cost: 2, to: 'party', fx: { heal: .15 }, rare: 2, note: '아군 모두 회복 15%' },
-  t_insulate: { name: '단열', cost: 1, to: 'self', fx: { guard: 1, sync: 5 }, kw: ['retain'], rare: 1, elem: 'fire', note: '가드 + SYNC 5 · 유지' },
+  t_wall:     { name: '방벽 설계', cost: 2, to: 'party', fx: { guard: 1 }, rare: 2, elem: 'steel', note: '아군 모두가 가드 자세를 취한다.' },
+  t_coolant:  { name: '냉각수', cost: 1, to: 'ally', fx: { heal: .3 }, rare: 1, elem: 'water', note: 'HP가 가장 낮은 아군의 HP를 30% 회복한다.' },
+  t_overhaul: { name: '정비', cost: 2, to: 'party', fx: { heal: .15 }, rare: 2, note: '아군 모두의 HP를 15% 회복한다.' },
+  t_insulate: { name: '단열', cost: 1, to: 'self', fx: { guard: 1, sync: 5 }, kw: ['retain'], rare: 1, elem: 'fire', note: '이 아군이 가드 자세를 취한다. SYNC +5.' },
   // ── 귀한 카드
-  t_bernoulli:{ name: '베르누이의 바람', cost: 2, to: 'party', fx: { haste: .5, sync: 15 }, rare: 3, elem: 'water', note: '아군 모두 빨리 + SYNC 15' },
-  t_carnot:   { name: '카르노의 한계', cost: 3, to: 'foes', fx: { def: .75, slow: .3 }, rare: 3, elem: 'fire', note: '적 모두 방어 ×0.75 · 차례 밀기' },
-  t_euler:    { name: '오일러의 좌굴', cost: 2, to: 'foe', fx: { gauge: 2 }, kw: ['exhaust'], rare: 3, elem: 'steel', note: '보스 흔들림 게이지 2칸 · 소멸' },
-  t_hooke:    { name: '훅의 탄성', cost: 1, to: 'self', fx: { pow: 1.4, guard: 1 }, kw: ['retain'], rare: 3, elem: 'steel', note: '다음 공격 ×1.4 + 가드 · 유지' },
-  t_newton:   { name: '작용 반작용', cost: 2, to: 'self', fx: { pow: 2.0 }, kw: ['exhaust'], rare: 3, elem: 'wind', note: '다음 공격 ×2 · 소멸' },
-  t_sync:     { name: '오르페이아 동조', cost: 1, to: 'self', fx: { sync: 30 }, kw: ['exhaust'], rare: 2, note: 'SYNC 30 · 소멸' },
+  t_bernoulli:{ name: '베르누이의 바람', cost: 2, to: 'party', fx: { haste: .5, sync: 15 }, rare: 3, elem: 'water', note: '아군 모두의 다음 차례가 앞당겨진다. SYNC +15.' },
+  t_carnot:   { name: '카르노의 한계', cost: 3, to: 'foes', fx: { def: .75, slow: .3 }, rare: 3, elem: 'fire', note: '적 모두의 방어가 0.75배가 되고, 적 모두의 다음 차례를 뒤로 민다.' },
+  t_euler:    { name: '오일러의 좌굴', cost: 2, to: 'foe', fx: { gauge: 2 }, kw: ['exhaust'], rare: 3, elem: 'steel', note: '보스의 흔들림 게이지를 2칸 깎는다.' },
+  t_hooke:    { name: '훅의 탄성', cost: 1, to: 'self', fx: { pow: 1.4, guard: 1 }, kw: ['retain'], rare: 3, elem: 'steel', note: '이 아군의 다음 공격은 위력이 1.4배가 된다. 이 아군은 가드 자세를 취한다.' },
+  t_newton:   { name: '작용 반작용', cost: 2, to: 'self', fx: { pow: 2.0 }, kw: ['exhaust'], rare: 3, elem: 'wind', note: '이 아군의 다음 공격은 위력이 2배가 된다.' },
+  t_sync:     { name: '오르페이아 동조', cost: 1, to: 'self', fx: { sync: 30 }, kw: ['exhaust'], rare: 2, note: 'SYNC +30.' },
   // ── 지역 카드(7단계 2026.12.01) — region: 그 지역(속성) 몬스터와 싸운 뒤 보상에 세 배 잘 나온다. 그 지역 몬스터 패턴(data/patterns.js)에 맞서는 수단이 섞여 있다
   //  cleanse: 대상 아군의 화상·침식을 지운다
   // 율 — 시작 마을·길드
-  t_r_dim:    { name: '차원 검사', cost: 1, to: 'foe', fx: { reveal: 1, def: .9 }, rare: 1, region: 'rul', elem: 'rul', note: '겨눈 적의 속성을 드러내고 방어 ×0.9' },
-  t_r_round:  { name: '어림셈', cost: 0, to: 'self', fx: { pow: 1.15 }, kw: ['retain'], rare: 1, region: 'rul', note: '다음 공격 ×1.15 · 유지' },
-  t_r_sigfig: { name: '유효숫자', cost: 1, to: 'self', fx: { crit: 1, draw: 1 }, rare: 2, region: 'rul', elem: 'rul', note: '다음 공격 크리티컬 + 1장 뽑기' },
+  t_r_dim:    { name: '차원 검사', cost: 1, to: 'foe', fx: { reveal: 1, def: .9 }, rare: 1, region: 'rul', elem: 'rul', note: '겨눈 적의 속성을 드러낸다. 그 적의 방어가 0.9배가 된다.' },
+  t_r_round:  { name: '어림셈', cost: 0, to: 'self', fx: { pow: 1.15 }, kw: ['retain'], rare: 1, region: 'rul', note: '이 아군의 다음 공격은 위력이 1.15배가 된다.' },
+  t_r_sigfig: { name: '유효숫자', cost: 1, to: 'self', fx: { crit: 1, draw: 1 }, rare: 2, region: 'rul', elem: 'rul', note: '이 아군의 다음 공격은 반드시 크리티컬이 된다. 카드를 1장 뽑는다.' },
   // 강 — 광산 성채
-  t_s_gusset: { name: '보강판', cost: 1, to: 'ally', fx: { guard: 1, heal: .1 }, rare: 1, region: 'steel', elem: 'steel', note: 'HP가 가장 낮은 아군 가드 + 회복 10%' },
-  t_s_harden: { name: '가공 경화', cost: 2, to: 'self', fx: { atk: 1.25, turns: 3 }, rare: 2, region: 'steel', elem: 'steel', note: '공격력 ×1.25(내 차례 3번)' },
-  t_s_relief: { name: '잔류응력 해소', cost: 1, to: 'party', fx: { cleanse: 1, heal: .05 }, rare: 1, region: 'steel', note: '아군 모두 상태 이상을 풀고 회복 5%' },
+  t_s_gusset: { name: '보강판', cost: 1, to: 'ally', fx: { guard: 1, heal: .1 }, rare: 1, region: 'steel', elem: 'steel', note: 'HP가 가장 낮은 아군이 가드 자세를 취하고 HP를 10% 회복한다.' },
+  t_s_harden: { name: '가공 경화', cost: 2, to: 'self', fx: { atk: 1.25, turns: 3 }, rare: 2, region: 'steel', elem: 'steel', note: '이 아군의 공격력이 1.25배가 된다. 자신의 차례 3번 동안 이어진다.' },
+  t_s_relief: { name: '잔류응력 해소', cost: 1, to: 'party', fx: { cleanse: 1, heal: .05 }, rare: 1, region: 'steel', note: '아군 모두의 상태 이상을 풀고 HP를 5% 회복한다.' },
   // 화 — 화산 기관 도시
-  t_f_sink:   { name: '방열판', cost: 1, to: 'party', fx: { cleanse: 1 }, kw: ['retain'], rare: 1, region: 'fire', elem: 'fire', note: '아군 모두 화상·침식 해제 · 유지' },
-  t_f_rev:    { name: '역카르노', cost: 2, to: 'foe', fx: { slow: .6, def: .85 }, rare: 2, region: 'fire', elem: 'fire', note: '겨눈 적 차례 밀기 + 방어 ×0.85' },
-  t_f_expand: { name: '단열 팽창', cost: 2, to: 'self', fx: { pow: 1.5, react: 1.3 }, rare: 2, region: 'fire', note: '다음 공격 ×1.5 · 다음 공학 반응 ×1.3' },
+  t_f_sink:   { name: '방열판', cost: 1, to: 'party', fx: { cleanse: 1 }, kw: ['retain'], rare: 1, region: 'fire', elem: 'fire', note: '아군 모두의 화상과 침식을 푼다.' },
+  t_f_rev:    { name: '역카르노', cost: 2, to: 'foe', fx: { slow: .6, def: .85 }, rare: 2, region: 'fire', elem: 'fire', note: '겨눈 적의 다음 차례를 뒤로 밀고, 그 적의 방어가 0.85배가 된다.' },
+  t_f_expand: { name: '단열 팽창', cost: 2, to: 'self', fx: { pow: 1.5, react: 1.3 }, rare: 2, region: 'fire', note: '이 아군의 다음 공격은 위력이 1.5배가 된다. 다음 공학 반응의 피해가 1.3배가 된다.' },
   // 수 — 항구·수로
-  t_w_paint:  { name: '방청 도장', cost: 1, to: 'party', fx: { cleanse: 1, guard: 1 }, rare: 2, region: 'water', elem: 'water', note: '아군 모두 상태 이상 해제 + 가드' },
-  t_w_valve:  { name: '유량 제어', cost: 1, to: 'foe', fx: { slow: .7, draw: 1 }, rare: 1, region: 'water', elem: 'water', note: '겨눈 적 차례를 밀고 1장 뽑기' },
-  t_w_cushion:{ name: '수격 완충', cost: 1, to: 'party', fx: { guard: 1, sync: 5 }, rare: 1, region: 'water', note: '아군 모두 가드 + SYNC 5' },
+  t_w_paint:  { name: '방청 도장', cost: 1, to: 'party', fx: { cleanse: 1, guard: 1 }, rare: 2, region: 'water', elem: 'water', note: '아군 모두의 상태 이상을 풀고, 아군 모두가 가드 자세를 취한다.' },
+  t_w_valve:  { name: '유량 제어', cost: 1, to: 'foe', fx: { slow: .7, draw: 1 }, rare: 1, region: 'water', elem: 'water', note: '겨눈 적의 다음 차례를 뒤로 민다. 카드를 1장 뽑는다.' },
+  t_w_cushion:{ name: '수격 완충', cost: 1, to: 'party', fx: { guard: 1, sync: 5 }, rare: 1, region: 'water', note: '아군 모두가 가드 자세를 취한다. SYNC +5.' },
   // 풍 — 풍차 고원
-  t_a_damper: { name: '댐퍼', cost: 1, to: 'party', fx: { cleanse: 1, haste: .2 }, rare: 1, region: 'wind', elem: 'wind', note: '아군 모두 상태 이상 해제 + 조금 빨리' },
-  t_a_tail:   { name: '순풍', cost: 2, to: 'party', fx: { haste: .4 }, rare: 2, region: 'wind', elem: 'wind', note: '아군 모두 다음 차례가 빨리' },
-  t_a_inertia:{ name: '관성 질주', cost: 1, to: 'self', fx: { pow: 1.35 }, kw: ['chain'], rare: 1, region: 'wind', note: '다음 공격 ×1.35(연쇄 중 효과 두 배)' },
+  t_a_damper: { name: '댐퍼', cost: 1, to: 'party', fx: { cleanse: 1, haste: .2 }, rare: 1, region: 'wind', elem: 'wind', note: '아군 모두의 상태 이상을 풀고, 다음 차례가 조금 앞당겨진다.' },
+  t_a_tail:   { name: '순풍', cost: 2, to: 'party', fx: { haste: .4 }, rare: 2, region: 'wind', elem: 'wind', note: '아군 모두의 다음 차례가 앞당겨진다.' },
+  t_a_inertia:{ name: '관성 질주', cost: 1, to: 'self', fx: { pow: 1.35 }, kw: ['chain'], rare: 1, region: 'wind', note: '이 아군의 다음 공격은 위력이 1.35배가 된다. 연쇄 중이라면 효과가 두 배.' },
   // 뇌 — 톱니 공업 도시
-  t_t_breaker:{ name: '과부하 차단기', cost: 1, to: 'foe', fx: { stun: 1 }, kw: ['exhaust'], rare: 2, region: 'thunder', elem: 'thunder', note: '겨눈 적의 다음 행동(모으기 포함)을 끊는다 · 소멸' },
-  t_t_shift:  { name: '기어 변속', cost: 1, to: 'self', fx: { haste: .6, draw: 1 }, rare: 1, region: 'thunder', note: '다음 차례가 빨리 + 1장 뽑기' },
-  t_t_cap:    { name: '축전', cost: 0, to: 'self', fx: { focus: 1 }, kw: ['retain'], rare: 1, region: 'thunder', elem: 'thunder', note: '집중 +1 · 유지' },
+  t_t_breaker:{ name: '과부하 차단기', cost: 1, to: 'foe', fx: { stun: 1 }, kw: ['exhaust'], rare: 2, region: 'thunder', elem: 'thunder', note: '겨눈 적의 다음 행동을 끊는다. 힘을 모으는 중이라도 끊는다.' },
+  t_t_shift:  { name: '기어 변속', cost: 1, to: 'self', fx: { haste: .6, draw: 1 }, rare: 1, region: 'thunder', note: '이 아군의 다음 차례가 앞당겨진다. 카드를 1장 뽑는다.' },
+  t_t_cap:    { name: '축전', cost: 0, to: 'self', fx: { focus: 1 }, kw: ['retain'], rare: 1, region: 'thunder', elem: 'thunder', note: '집중을 1 얻는다.' },
   // 정 — 결정 동굴
-  t_c_seed:   { name: '종결정', cost: 1, to: 'self', fx: { crit: 1, react: 1.4 }, rare: 2, region: 'crystal', elem: 'crystal', note: '다음 공격 크리티컬 + 반응 ×1.4' },
-  t_c_grain:  { name: '결정립 미세화', cost: 2, to: 'self', fx: { atk: 1.2, turns: 3 }, rare: 1, region: 'crystal', note: '공격력 ×1.2(내 차례 3번)' },
-  t_c_flaw:   { name: '균열 탐상', cost: 1, to: 'foe', fx: { reveal: 1, gauge: 1 }, rare: 2, region: 'crystal', elem: 'crystal', note: '속성을 드러내고 보스 흔들림 1칸' },
+  t_c_seed:   { name: '종결정', cost: 1, to: 'self', fx: { crit: 1, react: 1.4 }, rare: 2, region: 'crystal', elem: 'crystal', note: '이 아군의 다음 공격은 반드시 크리티컬이 된다. 다음 공학 반응의 피해가 1.4배가 된다.' },
+  t_c_grain:  { name: '결정립 미세화', cost: 2, to: 'self', fx: { atk: 1.2, turns: 3 }, rare: 1, region: 'crystal', note: '이 아군의 공격력이 1.2배가 된다. 자신의 차례 3번 동안 이어진다.' },
+  t_c_flaw:   { name: '균열 탐상', cost: 1, to: 'foe', fx: { reveal: 1, gauge: 1 }, rare: 2, region: 'crystal', elem: 'crystal', note: '겨눈 적의 속성을 드러낸다. 보스라면 흔들림 게이지를 1칸 깎는다.' },
   // 단 — 대장간 거리
-  t_g_weld:   { name: '용접 보수', cost: 2, to: 'ally', fx: { heal: .35, cleanse: 1 }, rare: 1, region: 'forge', elem: 'forge', note: 'HP가 가장 낮은 아군 회복 35% + 상태 이상 해제' },
-  t_g_finish: { name: '정밀 가공', cost: 1, to: 'self', fx: { crit: 1, pow: 1.2 }, rare: 1, region: 'forge', elem: 'forge', note: '다음 공격 크리티컬 · ×1.2' },
-  t_g_die:    { name: '프레스 다이', cost: 1, to: 'foe', fx: { def: .75 }, kw: ['exhaust'], rare: 2, region: 'forge', note: '겨눈 적 방어 ×0.75 · 소멸' },
+  t_g_weld:   { name: '용접 보수', cost: 2, to: 'ally', fx: { heal: .35, cleanse: 1 }, rare: 1, region: 'forge', elem: 'forge', note: 'HP가 가장 낮은 아군의 HP를 35% 회복하고 상태 이상을 푼다.' },
+  t_g_finish: { name: '정밀 가공', cost: 1, to: 'self', fx: { crit: 1, pow: 1.2 }, rare: 1, region: 'forge', elem: 'forge', note: '이 아군의 다음 공격은 위력이 1.2배가 되고 반드시 크리티컬이 된다.' },
+  t_g_die:    { name: '프레스 다이', cost: 1, to: 'foe', fx: { def: .75 }, kw: ['exhaust'], rare: 2, region: 'forge', note: '겨눈 적의 방어가 0.75배가 된다.' },
 };
 // 단련(던전 쉼터)한 카드 = id + '+': 집중 −1(이미 0이면 「유지」가 붙는다). 덱엔 '+' id로 남고, 보상·상점 목록엔 나오지 않는다
 for (const [id, c] of Object.entries(window.TACTICS)) { const kw = c.kw || [], up = c.cost > 0 ? { cost: c.cost - 1 } : { kw: [...new Set([...kw, 'retain'])] };
-  window.TACTICS[id + '+'] = { ...c, ...up, name: c.name + '+', up: 1, note: c.note + (c.cost > 0 ? ' (단련: 집중 −1)' : ' (단련: 유지)') }; }
+  window.TACTICS[id + '+'] = { ...c, ...up, name: c.name + '+', up: 1 }; }
 window.TACTICS_START = ['t_guard', 't_guard', 't_focus', 't_focus', 't_scan', 't_brace', 't_tempo', 't_safety'];
 
 // 공학 유물 — 지니고 있으면 늘 켜진 효과(패시브). 보스·결전·탐색 보상. id는 세이브(G.relics)에 남는다.

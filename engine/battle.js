@@ -543,7 +543,7 @@ function openHand(){
  const rest=own.filter(c=>!pool.has(c.id));while(pool.size<5&&rest.length)pool.add(rest.splice(Math.floor(Math.random()*rest.length),1)[0].id);
  B.hand=[...pool].sort(()=>Math.random()-.5).map(id=>cardBy(id)||Forge.card(id));B.state='hand';draw();
  const h=$('#bxHand');h.hidden=false;SFX.play('card');
- h.innerHTML=`<p><b>마도서가 열렸다</b> — 깰 수 있는 장벽: ${esc(rd.map(i=>B.phases[i].say).join(' · '))} — 어느 술식으로? <small>1~${B.hand.length} · Esc 닫기</small></p><div class="bx-fan">${B.hand.map((c,i)=>`<button class="bx-card framed cf-${frameKey(c)}${B.hint===c.id?' hint':''}${c.compound?' compound':''}" style="--i:${i};--n:${B.hand.length};${Elements.vars(Elements.ofCard(c))};--frame:${frameOf(c)}" data-h="${i}"><small>${i+1}</small><i class="bx-card-el">${elIco(Elements.ofCard(c))}</i><b>${esc(c.name)}</b><code>${esc(front(c))}</code><em>${esc(c.compound?'합성':c.type==='convert'?'변환':'술식')}</em></button>`).join('')}</div>`;
+ h.innerHTML=`<p><b>마도서가 열렸다</b> — 깰 수 있는 장벽: ${esc(rd.map(i=>B.phases[i].say).join(' · '))} — 어느 술식으로? <small>1~${B.hand.length} · Esc 닫기</small></p><div class="bx-fan">${B.hand.map((c,i)=>`<button class="bx-card framed cf-${frameKey(c)}${B.hint===c.id?' hint':''}${c.compound?' compound':''}" style="--i:${i};--n:${B.hand.length};${Elements.vars(Elements.ofCard(c))};--frame:${frameOf(c)}" data-h="${i}"><small>${i+1}</small><i class="bx-card-el">${elIco(Elements.ofCard(c))}</i>${cardTitle(c)}<code>${esc(front(c))}</code><em>${esc(c.compound?'합성':c.type==='convert'?'변환':'술식')}</em></button>`).join('')}</div>`;
  h.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>chooseCard(+b.dataset.h));
 }
 const freeLike=()=>{const ph=B.phases[B.i];return ph?.type==='free'||(ph?.type==='input'&&ph.drill);};
@@ -568,7 +568,7 @@ function openFreeHand(){const ph=B.phases[B.i],own=RPG.cards().filter(c=>c.type=
  if(!mine.length){B.state='cmd';draw();return say('이 문제를 풀 공식 카드가 마도서에 없어요. 그 개념을 각인한 뒤에 와요 — 지금은 【무술】로 답을 바로 적을 수 있어요.');}
  B.hand=pool.sort(()=>Math.random()-.5).map(id=>mine.find(c=>c.id===id)||cardBy(id));B.state='hand';draw();
  const h=$('#bxHand');h.hidden=false;SFX.play('card');
- h.innerHTML=`<p><b>마도서가 열렸다</b> — 이 문제를 풀 공식은? 고른 뒤 값을 넣어 조립해요. <small>1~${B.hand.length} · Esc 닫기</small></p><div class="bx-fan">${B.hand.map((c,i)=>`<button class="bx-card framed cf-${frameKey(c)}${B.hint===c.id?' hint':''}" style="--i:${i};--n:${B.hand.length};${Elements.vars(Elements.ofCard(c))};--frame:${frameOf(c)}" data-h="${i}"><small>${i+1}</small><i class="bx-card-el">${elIco(Elements.ofCard(c))}</i><b>${esc(c.name)}</b><code>${esc(front(c))}</code><em>${c.lent?'문제 속 술식':'술식'}</em></button>`).join('')}</div>`;
+ h.innerHTML=`<p><b>마도서가 열렸다</b> — 이 문제를 풀 공식은? 고른 뒤 값을 넣어 조립해요. <small>1~${B.hand.length} · Esc 닫기</small></p><div class="bx-fan">${B.hand.map((c,i)=>`<button class="bx-card framed cf-${frameKey(c)}${B.hint===c.id?' hint':''}" style="--i:${i};--n:${B.hand.length};${Elements.vars(Elements.ofCard(c))};--frame:${frameOf(c)}" data-h="${i}"><small>${i+1}</small><i class="bx-card-el">${elIco(Elements.ofCard(c))}</i>${cardTitle(c)}<code>${esc(front(c))}</code><em>${c.lent?'문제 속 술식':'술식'}</em></button>`).join('')}</div>`;
  h.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>chooseCard(+b.dataset.h));}
 function closeHand(){const h=$('#bxHand');if(h){h.hidden=true;h.innerHTML='';}B.hand=null;}
 function chooseCard(i){
@@ -735,8 +735,10 @@ function fxStripCutin(f,nt){
 // 화면 그림(engine/uiart.js) — 없으면 글자·도형 그대로
 const elIco=e=>typeof UIArt!=='undefined'?UIArt.el(e):Elements.get(e).hanja;
 const stIco=k=>typeof UIArt!=='undefined'?UIArt.st(k):'';
+const cardTitle=c=>{const t=(window.CARD_NAMES||{})[c.id];return t&&t!==c.name?`<b class="tcg">${esc(t)}</b><span class="bx-card-sub">${esc(c.name)}</span>`:`<b>${esc(c.name)}</b>`;};
 const frameKey=c=>c.compound?'ability':c.lent?'support':c.type==='convert'?'convert':c.type==='truename'?'truename':'spell';
 const frameOf=c=>typeof UIArt==='undefined'?'none':UIArt.card(frameKey(c));
+const tacArt=id=>`<span class="bx-tart"><img src="assets/ui-card/art/tc_${String(id).replace(/^t_/,'').replace(/\+$/,'')}.webp" alt="" onerror="this.parentElement.remove()"></span>`;
 const tacFrame=c=>typeof UIArt==='undefined'?'none':UIArt.card('tac'+Math.min(3,c.rare||1));
 function foeXY(f){const fx=$('#bxFx'),el=f&&document.querySelector(`.bx-foe[data-f="${W.foes.indexOf(f)}"]`);if(!fx||!el)return null;const r=el.getBoundingClientRect(),S=fx.getBoundingClientRect();return {fx,x:r.left+r.width/2-S.left,y:r.top+r.height*.55-S.top,w:r.width};}
 function fxArt(f,name,o={}){if(typeof UIArt==='undefined')return;const p=foeXY(f);if(!p)return;const go=()=>UIArt.burst(p.fx,p.x+(o.dx||0),p.y+(o.dy||0),name,{size:Math.max(220,p.w*(o.k||1.5)),...o});o.delay?setTimeout(go,o.delay):go();}
@@ -783,14 +785,14 @@ function tacPlay(i){if(!W||B.state!=='cmd')return;const id=W.hand[i],c=TD()[id],
  SFX.play('card');W.log.push({t:`${a.name}: 전술 「${c.name}」`});say(`「${c.name}」 — ${c.note}${k>1?' (속성이 맞아 효과 ↑)':''}`,'hit');draw();}
 function tacDraw(){const el=$('#bxTac');if(!el)return;if(!W.actor||B.state!=='cmd'||!W.hand){el.innerHTML='';return;}
  el.innerHTML=`<div class="bx-focus"><small>집중</small><span class="bx-fdia">${[...Array(Math.max(3,W.focus))].map((_,i)=>`<i class="${i<W.focus?'on':''}"></i>`).join('')}</span><em>덱 ${W.draw.length} · 버림 ${W.disc.length}</em></div>${W.hand.map((id,i)=>{const c=TD()[id],cost=(c.kw||[]).includes('react')&&W.lastReact?0:c.cost;
-  return `<button class="bx-tcard framed r${c.rare||1}${cost>W.focus?' off':''}" data-t="${i}" style="${c.elem?Elements.vars(c.elem)+';':''}--frame:${tacFrame(c)}" title="${esc(c.note||'')}"><i>${cost}</i><b>${esc(c.name)}</b><small>${esc(c.note||'')}</small>${(c.kw||[]).length?`<em>${(c.kw||[]).map(k=>({exhaust:'소멸',retain:'유지',chain:'연쇄',react:'반응'})[k]).join(' · ')}</em>`:''}${c.elem?`<span>${elIco(c.elem)}</span>`:''}</button>`;}).join('')}`;
+  return `<button class="bx-tcard framed r${c.rare||1}${cost>W.focus?' off':''}" data-t="${i}" style="${c.elem?Elements.vars(c.elem)+';':''}--frame:${tacFrame(c)}" title="${esc(c.note||'')}"><i>${cost}</i><b>${esc(c.name)}</b>${tacArt(id)}<small>${esc(c.note||'')}</small>${(c.kw||[]).length?`<em>${(c.kw||[]).map(k=>`【${({exhaust:'소멸',retain:'유지',chain:'연쇄',react:'반응'})[k]}】`).join('')}</em>`:''}${c.elem?`<span>${elIco(c.elem)}</span>`:''}</button>`;}).join('')}`;
  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tacPlay(+b.dataset.t));}
 // 승리 보상: 전술 카드 셋 중 하나(드묾·귀함은 낮은 확률) + 보스·결전이면 공학 유물 하나
 function tacReward(){const g=RPG.state(),ids=Object.keys(TD()).filter(x=>!x.endsWith('+')),here=new Set(W.foes.map(f=>f.info.elem)),w=id=>[0,6,3,1][TD()[id].rare||1]*(TD()[id].region&&here.has(TD()[id].region)?3:1);const pick=[];   // 그 지역(싸운 몬스터 속성) 카드는 세 배
  for(let n=0;n<3;n++){const pool=ids.filter(x=>!pick.includes(x)),tot=pool.reduce((s,x)=>s+w(x),0);let r=Math.random()*tot;for(const x of pool){r-=w(x);if(r<=0){pick.push(x);break;}}}
  let relic=null;if(W.foes.some(f=>f.info.tier==='boss')||W.duel){const left=Object.keys(window.RELICS||{}).filter(x=>!(g.relics||[]).includes(x)),local=left.filter(x=>here.has(RELICS[x].region)),pool=local.length?local:left;if(pool.length){relic=pool[Math.floor(Math.random()*pool.length)];g.relics=[...(g.relics||[]),relic];}}
  const R=(window.RELICS||{})[relic];
- return {html:`<div class="bx-reward"><header>전술 카드 하나를 덱에 — <small>(덱 ${g.deck.length}장)</small></header><div>${pick.map(id=>{const c=TD()[id];return `<button class="bx-tcard framed r${c.rare||1}" data-rw="${id}" style="${c.elem?Elements.vars(c.elem)+';':''}--frame:${tacFrame(c)}"><i>${c.cost}</i><b>${esc(c.name)}</b><small>${esc(c.note||'')}</small>${c.elem?`<span>${elIco(c.elem)}</span>`:''}</button>`;}).join('')}<button class="bx-skip" data-rw="">건너뛰기</button></div>${R?`<p class="bx-relic">공학 유물 「${esc(R.name)}」 — ${esc(R.note)}</p>`:''}</div>`,
+ return {html:`<div class="bx-reward"><header>전술 카드 하나를 덱에 — <small>(덱 ${g.deck.length}장)</small></header><div>${pick.map(id=>{const c=TD()[id];return `<button class="bx-tcard framed r${c.rare||1}" data-rw="${id}" style="${c.elem?Elements.vars(c.elem)+';':''}--frame:${tacFrame(c)}"><i>${c.cost}</i><b>${esc(c.name)}</b>${tacArt(id)}<small>${esc(c.note||'')}</small>${c.elem?`<span>${elIco(c.elem)}</span>`:''}</button>`;}).join('')}<button class="bx-skip" data-rw="">건너뛰기</button></div>${R?`<p class="bx-relic">공학 유물 「${esc(R.name)}」 — ${esc(R.note)}</p>`:''}</div>`,
   wire:()=>document.querySelectorAll('#bxWork [data-rw]').forEach(b=>b.onclick=()=>{const id=b.dataset.rw;if(id)g.deck.push(id);document.querySelectorAll('#bxWork [data-rw]').forEach(x=>{x.disabled=true;x.classList.toggle('chosen',x===b);});SFX.play(id?'card':'select');})};}
 // 공식 숙달: 같은 카드를 맞게 쓸수록 위력 +1%씩(최대 +30%) — 진행 상태(G.cardUse)
 function cardUse(id){const g=RPG.state(),u=g.cardUse||(g.cardUse={});u[id]=(u[id]||0)+1;return 1+Math.min(.3,(u[id]-1)*.01);}

@@ -559,3 +559,30 @@ body:has(> #main .bx), body.vn-mode{overflow:hidden}
 .bx-banner b{text-shadow:0 2px 0 #000,0 0 18px #4fd8ff88}
 .bx-cmd button b{white-space:nowrap;flex:none}
 .bx-banner small{margin-top:10px}
+/* TCG 배치(2026.12.03) — 마도서: 제목패에 카드명, 가운데 부제(원래 이름)·식 / 전술: 이름패·그림 창·효과문·키워드 */
+.bx-card.framed{justify-content:flex-start;padding:0}
+.bx-card.framed b.tcg,.bx-card.framed>b{position:absolute;left:16%;right:16%;top:5.2%;height:7%;display:grid;place-items:center;font:400 15px/1.1 var(--f-title);color:#fff3d6;text-shadow:0 1px 0 #000,0 0 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx-card.framed .bx-card-sub{position:absolute;left:14%;right:14%;top:36%;font:600 14px var(--f-ui);color:#cfe0f7;text-align:center;word-break:keep-all}
+.bx-card.framed code{position:absolute;left:13%;right:13%;top:55%;font-size:14px}
+.bx-card.framed>b:not(.tcg){top:40%;height:auto;font-size:19px;white-space:normal}
+.bx-card.framed.cf-convert b.tcg,.bx-card.framed.cf-convert>b{top:6.4%;left:22%;right:22%;font-size:13.5px}
+.bx-card.framed.cf-convert .bx-card-sub{left:20%;right:20%}
+.bx-card.framed.cf-convert code{left:19%;right:19%}
+.bx-card.framed.cf-convert{padding:0}
+.bx-card.framed small{left:12%;top:4.6%}
+.bx-card.framed .bx-card-el{right:10%;top:4.2%;font-size:20px}
+.bx-card.framed em{bottom:7%;left:0;right:0;text-align:center}
+.bx-tcard.framed{width:132px;min-height:0;height:200px;padding:0;display:block;transition:transform .15s,filter .15s}
+.bx-tcard.framed:hover{min-height:0;transform:translateY(-70px) scale(1.55);z-index:5}
+.bx-tcard.framed i{left:4px;top:3px}
+.bx-tcard.framed b{position:absolute;left:14%;right:14%;top:5.5%;height:9%;display:grid;place-items:center;font-size:12px;text-align:center;white-space:nowrap;overflow:hidden;color:#fff3d6;text-shadow:0 1px 0 #000}
+.bx-tart{position:absolute;left:11%;right:11%;top:17%;height:40%;overflow:hidden;border:1px solid #c9a24e88;box-shadow:inset 0 0 12px #000}
+.bx-tart img{width:100%;height:100%;object-fit:cover;display:block}
+.bx-tcard.framed small{position:absolute;left:11%;right:11%;top:59%;margin:0;font:10px/1.35 var(--f-ui);text-align:left;color:#dbe6f4}
+.bx-tcard.framed em{position:absolute;left:8%;right:8%;bottom:6%;font:700 9.5px var(--f-ui);font-style:normal;color:var(--gold);text-align:center}
+.bx-tcard.framed span{right:5px;top:3px}
+.bx-card.framed b.tcg,.bx-card.framed>b{left:21%;right:21%;font-size:13.5px}
+.bx-card.framed small{left:auto;right:auto;top:auto;bottom:4%;left:9%}
+.bx-card.framed .bx-card-el{top:auto;bottom:3.4%;right:8%}
+.bx-card.framed code{font-size:13px;word-break:normal;overflow-wrap:anywhere}
+.bx-card.framed em{bottom:8.5%}

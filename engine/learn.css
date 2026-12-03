@@ -380,3 +380,4 @@
 .cx-num{padding:10px 12px;border:1px solid #2c5384;background:linear-gradient(160deg,#0e2244,#0a1830)}.cx-num small{font-size:11px;color:var(--muted)}
 .cx-num b{display:block;margin:4px 0 2px;font:700 22px var(--f-tech);color:var(--gold)}.cx-num span{font-size:13px;color:#fff}.cx-num p{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--ink2)}
 .cx-num.lock{opacity:.5}.cx-num.lock b{color:#3f6496}
+.eg-tcg{display:block;font:400 22px var(--f-title);font-style:normal;color:#f0c76a;text-shadow:0 0 12px #f0c76a66;margin:4px 0}

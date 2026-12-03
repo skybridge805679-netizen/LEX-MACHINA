@@ -121,7 +121,7 @@ function draw(){const c=card(),lb=Board.labelsOf(c),[nm,en,hint]=PH[E.step]||[''
   core=`<div class="eg-formula"><div class="bo-math">${Board.math(c.lhs,null,lb,num)}<span class="m-eq">=</span>${Board.math(c.rhs,null,lb,num)}</div><small class="eg-sub">10⁶ = 10^6 = 1e6</small></div>`;}
  else if(E.step==='true'){core=`<div class="eg-keys">${c.keys.map((k,i)=>`<span><i>${i+1}</i>${esc(k)}</span>`).join('')}</div>`;
   tray=E.opts.map((o,i)=>`<button class="eg-name${E.gone.has(o)?' gone':''}" data-opt="${i}" ${E.gone.has(o)?'disabled':''}><kbd>${i+1}</kbd>${esc(o)}</button>`).join('');}
- else if(E.step==='ack'){core=`<div class="eg-seal"><small>${esc(TYPE[c.type]||'')}</small><b>${esc(c.name)}</b><p>${esc(c.effect||'')}</p></div>`;}
+ else if(E.step==='ack'){core=`<div class="eg-seal"><small>${esc(TYPE[c.type]||'')}</small>${(window.CARD_NAMES||{})[c.id]?`<em class="eg-tcg">「${esc(window.CARD_NAMES[c.id])}」</em>`:''}<b>${esc(c.name)}</b><p>${esc(c.effect||'')}</p></div>`;}
  else if(E.step==='whole'){core=`<div class="eg-slab${E.bad?' bad':''}"><small>직필 — ${Object.values(c.sym||{}).map(s=>esc(s.label)).join(' · ')} · 곱하기 * 또는 ×</small><input id="egWhole" placeholder="${esc(Object.values(c.sym)[0]?.label||'y')} = …" value="${esc(E.wtext||'')}" autocomplete="off" spellcheck="false"></div>`;}
  else if(E.step==='res'){const r=Spell.resonates(c),un=t=>`<i class="m-u">${esc(c.sym[t.v]?.unit||'1')}</i>`,dl=dimOf(c,c.lhs),dr=dimOf(c,c.rhs);
   const row=(side,w,tag)=>`<div class="eg-dr"><span class="eg-ds bo-math">${Board.math(side,null,lb)}</span><span class="eg-dl" style="--w:${w}%"><i></i><em>${tag}</em></span><span class="eg-du bo-math">${Board.math(side,un)}</span></div>`;
