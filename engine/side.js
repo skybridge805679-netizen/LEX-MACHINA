@@ -263,7 +263,7 @@ function sprite(im,x,y,w,h,face,bob=0){ctx.save();ctx.imageSmoothingEnabled=fals
 function shadow(x,y,S,r=.42){ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(x,y,S*r,S*.1,0,0,7);ctx.fill();}
 // 상철 동작 프레임(px_sangcheol_<동작><n>, 규격은 엔진-설계 §11-2): 서기 · 걷기 · 달리기 · 공중 · 공구 휘두르기 3장
 //  HERO_ANIM: 동작마다 [장 수, 초당 장 수] — 그림을 더 받으면 장 수만 바꾼다. 공중은 달리기 AIR번 장.
-const HERO_ANIM={walk:[8,12],run:[5,14],air:4};
+const HERO_ANIM={walk:[8,12],run:[8,16],air:4};
 function heroFrame(){if(swingT>0){const k=Math.min(2,Math.floor((1-swingT)*3));return 'sangcheol_attack'+(k+1);}
  if(!P.ground&&!P.climb&&!P.swim)return 'sangcheol_run'+HERO_ANIM.air;
  if((P.ground||P.swim)&&P.vx){const run=Math.abs(P.vx)>WALK+.1,[n,fps]=HERO_ANIM[run?'run':'walk'];return `sangcheol_${run?'run':'walk'}${Math.floor(P.run*fps/(run?1.6:1))%n+1}`;}return 'sangcheol_side';}
