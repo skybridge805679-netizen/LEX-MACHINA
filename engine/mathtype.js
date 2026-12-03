@@ -3,7 +3,9 @@
 //  MathType.html(식 또는 나무, labels) → HTML 조각.  MathType.card(c) → 카드 좌변 = 우변.
 //  지수 안·아래첨자 안에서는 분수를 쌓지 않고 a/b로 쓴다(작아서 못 읽음).
 const MathType = (() => {
-  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const esc0 = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  // 한글은 수식 기울임 없이 본문 글꼴로
+  const esc = s => esc0(s).replace(/[가-힣]+(?:\s+[가-힣]+)*/g, m => `<span class="mt-ko">${m}</span>`);
   const PREC = { '+': 1, '-': 1, '*': 2, '/': 2, neg: 3, '^': 4 };
   // 이름이 두 글자인 무차원수는 꼬리를 내리지 않는다
   const WHOLE = new Set(['Re', 'Fr', 'We', 'Ma', 'Nu', 'Pr', 'COP', 'RT', 'HB', 'TR']);
@@ -52,13 +54,12 @@ const MathType = (() => {
     const root = (x, idx) => ({ h: `<span class="mt-root${x.tall ? ' tall' : ''}">${idx ? `<sup class="mt-ridx">${idx}</sup>` : ''}<i>√</i><span class="mt-rad">${x.h}</span></span>`, tall: x.tall, p: 9 });
     return go(t, false).h;
   }
-  function card(c) {
-    if (!c?.lhs) return null;
-    const L = Object.fromEntries(Object.entries(c.sym || {}).map(([k, v]) => [k, v.label]));
+  // 좌변 = 우변(기호 이름표 L — 대입한 값 「(3.2)」·「?」도 이름표로 넘기면 그대로 찍힌다)
+  function eq(lhs, rhs, L = {}) {
     try {
       // 줄바꿈 자리: 맨 바깥 +/− 마디마다 한 덩어리(연산자는 뒤 항에 붙임) — 칸이 좁으면 그 자리에서 줄이 바뀐다
       const terms = [], flat = t => { if (t.op === '+' || t.op === '-') { flat(t.a); terms.push([t.op, t.b]); } else terms.push(['', t]); };
-      flat(Spell.parse(c.rhs));
+      flat(typeof rhs === 'string' ? Spell.parse(rhs) : rhs);
       const part = ([op, t], i) => {
         let h = html(t, L);
         if (op === '-' && (t.op === '+' || t.op === '-')) h = `<span class="mt-par${h.includes('mt-frac') ? ' tall' : ''}"><i>(</i>${h}<i>)</i></span>`;
@@ -66,9 +67,13 @@ const MathType = (() => {
         return i ? `<span class="mt-t">${o}${h}</span>` : h;
       };
       const [first, ...rest] = terms;
-      return `<span class="mt"><span class="mt-t">${html(c.lhs, L)}<i class="mt-eq">=</i></span><span class="mt-t">${part(first, 0)}</span>${rest.map((x, i) => part(x, i + 1)).join('')}</span>`;
+      return `<span class="mt"><span class="mt-t">${html(lhs, L)}<i class="mt-eq">=</i></span><span class="mt-t">${part(first, 0)}</span>${rest.map((x, i) => part(x, i + 1)).join('')}</span>`;
     } catch { return null; }
   }
-  return { html, card, label };
+  function card(c) {
+    if (!c?.lhs) return null;
+    return eq(c.lhs, c.rhs, Object.fromEntries(Object.entries(c.sym || {}).map(([k, v]) => [k, v.label])));
+  }
+  return { html, eq, card, label };
 })();
 window.MathType = MathType;

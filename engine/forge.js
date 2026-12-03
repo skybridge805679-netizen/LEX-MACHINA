@@ -107,7 +107,7 @@ function benchHtml(){
    <p class="fg-orp">오르페이아 ▸ ${open(r)?`이 ${r.steps.length}장은 늘 붙어 다녀요. 앞 카드의 결과를 뒤 카드의 그 자리에 통째로 넣고, ${esc(r.target.label)}에 대해 정리하면 한 장으로 접혀요.`:'이 사슬은 아직 잠겨 있어요.'}</p>
    <ol class="fg-steps">${steps}</ol>
    <p>쓸 수 있는 기호 <small>(눌러서 넣기)</small></p><div class="fg-keys">${r.free.map(f=>`<button data-key="${esc(f.key)}" title="${esc(f.name)}"><b>${esc(f.label)}</b><small>${esc(f.key)} · ${esc(f.name)}${f.unit?' · '+esc(f.unit):''}</small></button>`).join('')}</div>
-   ${has(r)?`<p class="fg-done">새긴 식: <code>${esc(r.target.label)} = ${esc(Spell.pretty(R()[idOf(r)].expr,Object.fromEntries(r.free.map(f=>[f.key,f.label]))))}</code></p>`:''}
+   ${has(r)?`<p class="fg-done">새긴 식: <code>${(()=>{const L=Object.fromEntries(r.free.map(f=>[f.key,f.label]));const h=window.MathType&&MathType.eq('T__',R()[idOf(r)].expr,{...L,T__:r.target.label});return h||`${esc(r.target.label)} = ${esc(Spell.pretty(R()[idOf(r)].expr,L))}`;})()}</code></p>`:''}
    <form class="fg-in" data-fgform ${open(r)?'':'hidden'}><span>${esc(r.target.label)} =</span><input id="fgExpr" autocomplete="off" spellcheck="false" placeholder="예: p*d*S/(2*su)"><button class="bx-go rune">각인 ✦</button></form>
    ${wmsg?`<p class="fg-msg">${wmsg}</p>`:''}${wtry>=3&&open(r)&&!has(r)?`<p class="fg-hint">실마리 — 대입만 하면: <code>${esc(substituted(r))}</code> 여기서 ${esc(r.target.label)}만 남게 정리해요.</p>`:''}
    <p class="pm-note">곱하기 *, 나누기 /, 거듭제곱 ^, 제곱근 sqrt( ), π는 pi. 기호는 버튼 아래 영문 이름으로 적어요.</p></div>`:''}</div>`;

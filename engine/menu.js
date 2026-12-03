@@ -43,7 +43,7 @@ function body(){
    <p class="pm-note">저장은 맵의 세이브 포인트(◆)에서만 해요. 쓰러지면 마지막 세이브 포인트로 돌아가지만, 풀이 기록과 도감은 남아요.</p>`;}
  if(tab==='book'){const all=RPG.cards(),list=all.filter(c=>ctype_(c)===ctype),c=card&&all.find(x=>x.id===card);
   return `<h2>마도서 <small>${all.length}장</small></h2><div class="pm-tabs">${Object.entries(CT).map(([k,t])=>`<button data-ct="${k}" class="${ctype===k?'on':''}">${t} ${all.filter(x=>ctype_(x)===k).length}</button>`).join('')}</div>
-   <div class="pm-book"><div class="pm-cards">${list.slice(0,120).map(x=>`<button class="pm-card${card===x.id?' on':''}" data-card="${x.id}"><b>${esc(x.name)}</b><code>${esc(x.lhs?Battle.front(x):x.type==='truename'?(x.keys||[]).join(' · '):x.effect||'')}</code></button>`).join('')||'<p class="pm-note">아직 이 종류의 카드가 없어요.</p>'}${list.length>120?`<p class="pm-note">…외 ${list.length-120}장</p>`:''}</div>
+   <div class="pm-book"><div class="pm-cards">${list.slice(0,120).map(x=>`<button class="pm-card${card===x.id?' on':''}" data-card="${x.id}"><b>${esc(x.name)}</b><code${x.lhs&&window.MathType?' class="pm-math"':''}>${x.lhs&&window.MathType?(MathType.card(x)||esc(Battle.front(x))):esc(x.lhs?Battle.front(x):x.type==='truename'?(x.keys||[]).join(' · '):x.effect||'')}</code></button>`).join('')||'<p class="pm-note">아직 이 종류의 카드가 없어요.</p>'}${list.length>120?`<p class="pm-note">…외 ${list.length-120}장</p>`:''}</div>
    <div class="pm-detail">${c?detail(c):'<p class="pm-note">카드를 고르면 뒷면(기호·단위·함정)이 보여요.</p>'}</div></div>`;}
  if(tab==='party')return partyHtml();
  if(tab==='map')return typeof Minimap!=='undefined'?Minimap.html():'';
@@ -92,8 +92,8 @@ function partyWire(box,draw){const g=RPG.state(),P=g.party;
  box.querySelectorAll('[data-unequip]').forEach(b=>b.onclick=()=>{const m=P.members[pmem],sl=b.dataset.unequip,id=m.equip[sl];if(!id)return;g.items[id]=(g.items[id]||0)+1;delete m.equip[sl];m.hp=Math.min(m.hp,Party.stats(m).hp);SFX.play('select');draw();});}
 function detail(c){
  const S=c.sym||{};
- return `${c.type!=='truename'&&Battle.cardFace?`<div class="pm-face-big">${Battle.cardFace(c)}</div>`:''}<div class="pm-face-card"><small>${CT[ctype_(c)]} 카드${c.type!=='truename'&&Battle.rankOf?` · ${Battle.rankOf(c)}`:''}</small><b>${esc(c.name)}</b>${c.lhs?`<code>${esc(Battle.front(c))}</code>`:''}${c.type==='truename'?`<p>핵심 낱말: ${esc((c.keys||[]).join(' · '))}</p><p>헷갈리는 이름: ${esc((c.fake||[]).join(' · '))}</p>`:''}${c.effect?`<p>${esc(c.effect)}</p>`:''}</div>
-  ${Object.keys(S).length?`<table class="pm-table sym"><tr><th>기호</th><th>뜻</th><th>단위</th></tr>${Object.values(S).map(v=>`<tr><td><code>${esc(v.label)}</code></td><td>${esc(v.name)}</td><td>${esc(v.unit||'—')}</td></tr>`).join('')}</table>`:''}
+ return `${c.type!=='truename'&&Battle.cardFace?`<div class="pm-face-big">${Battle.cardFace(c)}</div>`:''}<div class="pm-face-card"><small>${CT[ctype_(c)]} 카드${c.type!=='truename'&&Battle.rankOf?` · ${Battle.rankOf(c)}`:''}</small><b>${esc(c.name)}</b>${c.lhs?`<code class="pm-math">${(window.MathType&&MathType.card(c))||esc(Battle.front(c))}</code>`:''}${c.type==='truename'?`<p>핵심 낱말: ${esc((c.keys||[]).join(' · '))}</p><p>헷갈리는 이름: ${esc((c.fake||[]).join(' · '))}</p>`:''}${c.effect?`<p>${esc(c.effect)}</p>`:''}</div>
+  ${Object.keys(S).length?`<table class="pm-table sym"><tr><th>기호</th><th>뜻</th><th>단위</th></tr>${Object.values(S).map(v=>`<tr><td><code class="pm-math"><span class="mt">${window.MathType?MathType.label(v.label):esc(v.label)}</span></code></td><td>${esc(v.name)}</td><td>${esc(v.unit||'—')}</td></tr>`).join('')}</table>`:''}
   ${c.note?`<p class="pm-trap">함정 · ${esc(c.note)}</p>`:''}<p class="pm-note">얻는 개념: ${esc((window.CONCEPTS||[]).find(x=>x.id===c.concept)?.name||c.concept)}</p>`;}
 return {open};
 })();

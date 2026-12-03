@@ -27,6 +27,8 @@ function info(k){const q=QBY[k],c=CON()[conceptOf(k)],t=tier(k),cid=c?.id||'',el
 function title(k){const i=info(k);return `${i.mname?i.mname+' · ':''}${i.cname}`;}
 function missing(k){const b=bossOf(k);if(!b||!RPG.state())return [];return [...new Set((b.phases||[]).filter(p=>p.card).map(p=>p.card))].filter(id=>!RPG.hasCard(id));}
 function labels(c){return Object.fromEntries(Object.entries(c?.sym||{}).map(([k,v])=>[k,v.label]));}
+// 식을 책 모양으로(engine/mathtype.js) — 못 그리면 한 줄 글자
+function eqH(c,lab){const h=window.MathType&&MathType.eq(c.lhs,c.rhs,lab);if(h)return h;try{return esc(`${lab[c.lhs]} = ${Spell.pretty(c.rhs,lab)}`);}catch{return esc(front(c));}}
 function front(c){if(!c?.lhs)return c?.name||'';const L=labels(c);try{return `${L[c.lhs]||c.lhs} = ${Spell.pretty(c.rhs,L)}`;}catch{return c.name;}}
 // 가슴 룬: 그 개념 첫 술식 카드의 좌변 기호(없으면 개념 이름 첫 글자)
 function glyph(k){const cid=conceptOf(k),c=(window.CARDS||[]).find(x=>x.concept===cid&&x.lhs);return c?(labels(c)[c.lhs]||c.lhs).slice(0,3):(CON()[cid]?.name||'?')[0];}
@@ -308,10 +310,10 @@ function basicSpec(c,P){const ph=B.phases[P],S=c.sym||{};return specOf(c,P,[P],O
 // ── 자유 영창(실전 계산 문제): 공식 카드를 고르고, 구할 것을 정하고, 기호 자리에 값(본문에서 읽은 조각 또는 직접 바꾼 값)을 넣어 조립 → 계산기로 발동
 //  결과가 답이면 결정타, 아니면 중간값으로 값 조각에 남아 다음 식에 쓴다(작은 데미지). 계산이 어긋나면 반격
 function freeHtml(sp){const c=sp.card,L=labels(c),S=c.sym||{},keys=Object.keys(S),others=keys.filter(k=>k!==sp.target);
- const lab={...L};for(const k of others)if(sp.known?.[k]!=null)lab[k]=`(${fmt(sp.known[k])})`;lab[sp.target]='?';let eq;try{eq=`${lab[c.lhs]} = ${Spell.pretty(c.rhs,lab)}`;}catch{eq=front(c);}
+ const lab={...L};for(const k of others)if(sp.known?.[k]!=null)lab[k]=`(${fmt(sp.known[k])})`;lab[sp.target]='?';const eq=eqH(c,lab);
  const chips=B.chips.map((ch,i)=>`<button type="button" class="bx-chip${ch.from==='calc'?' calc':''}" data-fchip="${i}">${esc(fmt(ch.v))}<small>${esc(ch.u||'')}</small></button>`).join('');
  const core=`<button type="button" class="bx-back float" data-back>← 카드 다시 고르기 <kbd>Esc</kbd></button><div class="bx-magic free${B.state==='charge'?' charged':''}"><svg class="bx-magic-ring" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="170"/><circle cx="200" cy="200" r="104"/><path d="M200 30 L347 285 L53 285Z"/><path d="M200 370 L53 115 L347 115Z"/></svg>
-  <div class="bx-magic-core"><small>${esc(c.name)}</small><code>${esc(eq)}</code><p>구할 것 <b>${esc(S[sp.target]?.label||sp.target)}</b> <small>${esc(S[sp.target]?.name||'')}</small></p></div>`;
+  <div class="bx-magic-core"><small>${esc(c.name)}</small><code class="bx-math">${eq}</code><p>구할 것 <b>${esc(S[sp.target]?.label||sp.target)}</b> <small>${esc(S[sp.target]?.name||'')}</small></p></div>`;
  if(B.state==='charge')return core+`</div><form class="bx-in big bx-charge" data-in><span class="bx-lbl">${esc(S[sp.target]?.label||sp.target)} =</span><input inputmode="decimal" autocomplete="off" placeholder="계산기로 구한 값"><span class="bx-unit">${esc(S[sp.target]?.unit||'')}</span><button class="bx-go rune">✦ 발동</button></form>`;
  return core+`</div><form data-fasm class="bx-fpanel"><div class="bx-ftarget"><span>구할 것</span>${keys.map(k=>`<button type="button" data-ft="${esc(k)}" class="${k===sp.target?'on':''}" title="${esc(S[k]?.name||'')}">${esc(L[k]||k)}</button>`).join('')}</div>
   <div class="bx-fsocks">${others.map(k=>`<label class="bx-fsock"><b>${esc(L[k]||k)}</b><input data-fs="${esc(k)}" inputmode="decimal" autocomplete="off" value="${sp.known?.[k]!=null?esc(String(+sp.known[k].toPrecision(6))):''}" placeholder="값"><small>${esc(S[k]?.name||'')}${S[k]?.unit?' · '+esc(S[k].unit):''}</small></label>`).join('')}</div>
@@ -335,7 +337,7 @@ function freeCast(v){const sp=B.spec,ph=B.phases[B.i],A=ph.ans,f=B.foe;
 function circleHtml(sp){
  if(isSym())return circleSym(sp);
  const c=sp.card,L=labels(c),n=sp.socks.length;
- const eq=(()=>{const lab={...L};for(const k of sp.socks.map(x=>x.key))if(B.fill[k]!=null)lab[k]=`(${fmt(B.fill[k].v)})`;lab[sp.tkey]='?';try{return `${lab[c.lhs]} = ${Spell.pretty(c.rhs,lab)}`;}catch{return front(c);}})();
+ const eq=(()=>{const lab={...L};for(const k of sp.socks.map(x=>x.key))if(B.fill[k]!=null)lab[k]=`(${fmt(B.fill[k].v)})`;lab[sp.tkey]='?';return eqH(c,lab);})();
  const socket=(x,i)=>{const f=B.fill[x.key];return `<button class="bx-sock${f?' set':''}${B.chipSel!=null&&!f?' ready':''}" style="--a:${-90+i*360/n}deg" data-sock="${esc(x.key)}"><b>${esc(x.label)}</b><span>${f?esc(fmt(f.v)+' '+(f.u||'')):'?'}</span><small>${esc(x.name)}${x.unit?' · '+esc(x.unit):''}</small></button>`;};
  const chips=B.chips.map((ch,i)=>{const d=ch.disg||ch;return `<button class="bx-chip${B.chipSel===i?' on':''}${ch.from==='calc'?' calc':''}${ch.disg?' disg':''}" data-chip="${i}" draggable="true" title="${ch.disg?(TRAPS.find(t=>t.id===ch.disg.trap)?.name||'위장')+' — 끼울 때 원래 값으로 되돌려 적어요':''}">${esc(fmt(d.v))}<small>${esc(d.u||'')}${ch.disg?.tag?' '+esc(ch.disg.tag):''}</small></button>`;}).join('');
  const cv=B.convert&&B.chips[B.convert.ci],cx=cv&&sp.socks.find(y=>y.key===B.convert.s);
@@ -348,11 +350,11 @@ function circleHtml(sp){
 function circleCore(sp,eq,around){const c=sp.card;
  return `<button type="button" class="bx-back float" data-back>← 카드 다시 고르기 <kbd>Esc</kbd></button><div class="bx-magic${c.compound?' compound':''}${B.state==='charge'?' charged':''}">
   <svg class="bx-magic-ring" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="170"/><circle cx="200" cy="200" r="104"/><path d="M200 30 L347 285 L53 285Z"/><path d="M200 370 L53 115 L347 115Z"/>${[...Array(36)].map((_,i)=>`<line x1="200" y1="4" x2="200" y2="${i%3?14:22}" transform="rotate(${i*10} 200 200)"/>`).join('')}</svg>
-  <div class="bx-magic-core"><small>${esc(c.name)}</small><code>${esc(eq)}</code><p>구할 것 <b>${esc(sp.tLabel)}</b>${sp.inverse?' · 역상(이 문자로 정리)':''}${c.compound?` · 합성 ${sp.chain.length}겹`:''}</p><em>${esc(sp.say||'')}</em></div>
+  <div class="bx-magic-core"><small>${esc(c.name)}</small><code class="bx-math">${eq}</code><p>구할 것 <b>${esc(sp.tLabel)}</b>${sp.inverse?' · 역상(이 문자로 정리)':''}${c.compound?` · 합성 ${sp.chain.length}겹`:''}</p><em>${esc(sp.say||'')}</em></div>
   ${around}</div>`;}
 // 문자 보스의 술식진: 기호 자리마다 식을 적고 「조립」 → 결과 식을 적어 발동
 function circleSym(sp){const c=sp.card,L=labels(c),n=sp.socks.length;
- const eq=(()=>{const lab={...L};for(const x of sp.socks)if(B.fill[x.key]!=null)lab[x.key]=`(${B.fill[x.key]})`;lab[sp.tkey]='?';try{return `${lab[c.lhs]} = ${Spell.pretty(c.rhs,lab)}`;}catch{return front(c);}})();
+ const eq=(()=>{const lab={...L};for(const x of sp.socks)if(B.fill[x.key]!=null)lab[x.key]=`(${B.fill[x.key]})`;lab[sp.tkey]='?';return eqH(c,lab);})();
  if(B.state==='charge')return circleCore(sp,eq,sp.socks.map((x,i)=>`<div class="bx-sock set" style="--a:${-90+i*360/n}deg"><b>${esc(x.label)}</b><span>${esc(B.fill[x.key]||'')}</span></div>`).join(''))+`${symKeys()}<form class="bx-in big bx-charge" data-in data-sym><span class="bx-lbl">${esc(sp.tLabel)} =</span><input id="bxExpr" autocomplete="off" spellcheck="false" placeholder="결과를 기호식으로 (예: b^2*h^2/4)"><button class="bx-go rune">✦ 발동</button></form>`;
  return `<form data-symsock>`+circleCore(sp,eq,sp.socks.map((x,i)=>`<label class="bx-sock sym" style="--a:${-90+i*360/n}deg"><b>${esc(x.label)}</b><input data-ss="${esc(x.key)}" autocomplete="off" spellcheck="false" value="${esc(B.fill[x.key]||'')}" placeholder="식"><small>${esc(x.name)}</small></label>`).join(''))+`${symKeys()}<div class="bx-symgo"><span>기호 자리마다 무엇이 들어가는지 식으로 — 문제의 문자·숫자·깬 장벽 이름</span><button class="bx-go">조립 ▶</button></div></form>`;}
 function symAssemble(form){const sp=B.spec;
