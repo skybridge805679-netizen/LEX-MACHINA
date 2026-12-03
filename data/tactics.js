@@ -111,7 +111,6 @@ window.RELICS = {
 };
 
 // 전술 카드 그림: assets/ui-card/art/tc_<id에서 t_를 뗀 것>.webp (「+」 카드는 원본 그림을 함께 씀).
-// 그림은 두 갈래를 섞는다 — 인물(미소녀) 그림은 카드 전체를 채우는 풀아트, 장치 그림은 창 안에.
-// 여기 적힌 카드가 풀아트(인물) 그림이다. 그림을 바꾸면 이 목록도 같이 맞춘다.
-window.TAC_ART_FULL = ['guard', 'focus', 'scan', 'brace', 'tempo', 'draft', 'keep', 'coolant', 'overhaul', 'sync',
-  'bernoulli', 'carnot', 'euler', 'hooke', 'newton', 'r_round', 'w_paint', 'a_tail', 'g_weld', 'g_finish', 'c_seed', 't_cap'];
+// 그림은 모두 인물(미소녀) 풀아트 — 그림이 카드 전체 창을 채우고 효과문은 아래 어둠 띠 위에(2026.12.03 주인님: 전부 미소녀).
+// 여기 적힌 카드가 풀아트 배치로 그려진다. 54장 모두.
+window.TAC_ART_FULL = Object.keys(window.TACTICS).filter(k => !k.endsWith('+')).map(k => k.replace(/^t_/, ''));
