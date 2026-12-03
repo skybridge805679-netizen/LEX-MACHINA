@@ -1,0 +1,6 @@
+/* 화면 그림(engine/uiart.js) */
+.ua-ico{display:inline-block;width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em;filter:drop-shadow(0 1px 2px #000a)}
+.ua-fx{position:absolute;pointer-events:none;mix-blend-mode:screen;translate:-50% -50%;opacity:0;z-index:6;animation:uaFx var(--ms) ease-out forwards}
+@keyframes uaFx{0%{opacity:0;transform:scale(.55) rotate(var(--r0))}22%{opacity:var(--o)}100%{opacity:0;transform:scale(1.18) rotate(var(--r1))}}
+.ua-fx.pop{animation-name:uaPop}
+@keyframes uaPop{0%{opacity:0;transform:scale(.2)}18%{opacity:var(--o);transform:scale(1.05)}100%{opacity:0;transform:scale(1.3)}}
