@@ -331,10 +331,11 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_outing',
   side('arcadia-inn', { w: 24, h: 7, view: 280, ground: 6.4, wall: 'pxl_inn_wall', wallSink: 26, look: { floor: '#3a2416', ceil: '#2a1a10', under: '#24160c' },
     props: [['pxf_door', 1.6], ['pxf_window', 3.6, 4.7], ['pxf_shelf', 5.4], ['pxf_counter', 8], ['pxf_stool', 6.6], ['pxf_stool', 9.4], ['pxf_walllamp', 10.6, 4.3],
       ['pxf_window', 12.4, 4.7], ['pxf_table', 12.4], ['pxf_stool', 11.3], ['pxf_stool', 13.5, null, { flip: 1 }], ['pxf_frame', 14.9, 4.4],
-      ['pxf_fireplace', 15.9], ['pxf_walllamp', 17, 4.3], ['pxf_door', 18.1], ['pxf_stairs', 20.1], ['pxf_desk', 21.6, 4.05], ['pxf_window', 22.6, 2.9], ['pxf_bed', 23, 4.05]],
-    plats: [[20.6, 4.05, 3.4]], ladders: [[20.4, 4.05, 6.4, 'hidden']] },
-    { 'door-out': 1.6, milly: 10.2, meiri: 14.2, save: 17, desk: [21.7, 4.05], 'door-gh': 18.1 },
-    [{ id: 'bed', kind: 'sign', hide: 1, x: 23, y: 4.05, name: '다락방 침대', run: [['choice', [['푹 잔다 (다음 날로)', [['sleep'], ['heal'], ['nextch']]], ['아직 안 잔다', []]], '', '삐걱거리는 다락방 침대다. 누울까?']] }],
+      ['pxf_fireplace', 15.9], ['pxf_walllamp', 17, 4.3], ['pxf_door', 17.65], ['pxf_stairs', 19.95, null, { flip: 1, scale: 1.465 }], ['pxf_desk', 21.95, 4.05], ['pxf_window', 22.6, 2.9], ['pxf_bed', 23.25, 4.05]],
+    // 계단 그림(오른쪽 위로 오르게 뒤집고 1.465배 — 꼭대기 디딤판이 다락 바닥 4.05에 닿게), 계단 선은 디딤판 코를 잇는다
+    plats: [[21.4, 4.05, 2.6]], stairs: [[18.25, 6.4, 21.35, 4.05]] },
+    { 'door-out': 1.6, milly: 10.2, meiri: 14.2, save: 16.85, desk: [21.95, 4.05], 'door-gh': 17.65 },
+    [{ id: 'bed', kind: 'sign', hide: 1, x: 23.25, y: 4.05, name: '다락방 침대', run: [['choice', [['푹 잔다 (다음 날로)', [['sleep'], ['heal'], ['nextch']]], ['아직 안 잔다', []]], '', '삐걱거리는 다락방 침대다. 누울까?']] }],
     { desk: { hide: 1 }, 'door-out': { name: '거리로', run: [['go', 'arcadia-d1', 12.8, 6, 'right']] }, 'door-gh': { name: '별채 온실', run: [['go', 'arcadia-greenhouse', 2.8, 6.4, 'right']] } });
   // 제1구역 하층 길드 거리 — 역마차 정류장 · 집 · 하숙집 · 기초 각인 광장 · 길드 지부 · 시장 노점 · 만물상 → 오른쪽 끝 수문 배수로
   side('arcadia-d1', { w: 70, h: 7, ground: 6, bg: ['pxl_town_far'], bgNight: ['pxl_town_dusk'], floor: 'pxg_cobble',
@@ -354,7 +355,7 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_outing',
   M._storyStart = { ...M._storyStart, map: 'arcadia-inn', x: 4, y: 6.4, dir: 'right', slot: '저녁' };
   // 위 탑뷰 맵에서 하숙집·제1구역으로 들어오던 길의 좌표도 새 자리로
   const fix = (mid, eid, cmd) => { const e = (M[mid]?.events || []).find(x => x.id === eid); if (e) e.run = cmd; };
-  fix('arcadia-greenhouse', 'door-inn', [['go', 'arcadia-inn', 18.1, 6.4, 'left']]);
+  fix('arcadia-greenhouse', 'door-inn', [['go', 'arcadia-inn', 17.65, 6.4, 'left']]);
   fix('arcadia-sluice', 'back-d1', [['go', 'arcadia-d1', 68.8, 6, 'left']]);
   // 메트로바니아식 진행(2026.12.03 주인님 지정): 이야기에서는 월드맵 대신 맵 끝 출구·문·포탈로 잇는다 — 제2구역은 제1구역 왼쪽 끝(성채 쪽 성문)
   fix('arcadia-d2', 'to-world', [['go', 'arcadia-d1', 1.2, 6, 'right']]);

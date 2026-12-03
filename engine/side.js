@@ -6,7 +6,7 @@
 //  · 문(door)은 ↑로 들어가고, 맵 양 끝(exits)으로 걸어 나가면 옆 맵으로 이어진다. 탐험 열쇠는 이벤트 조건(engraved:·lab:·hunt:…)으로.
 //  맵 형식(docs/엔진-설계.md §11):
 //   MAPS[id] = {side:true, name, bgm?, w:가로 칸, h:세로 칸, ground:바닥 윗면 y, bg:['bg_…'(먼 층부터)], look?:{sky,floor,trim},
-//     plats?:[[x,y,w]](위에서만 올라서는 발판), blocks?:[[x,y,w,h]](막힌 덩어리), ladders?:[[x,위 y,아래 y]],
+//     plats?:[[x,y,w]](위에서만 올라서는 발판), blocks?:[[x,y,w,h]](막힌 덩어리), ladders?:[[x,위 y,아래 y]], stairs?:[[아래 x,아래 y,위 x,위 y]](계단 — 아래 끝에서 ↑, 위 끝에서 ↓로 올라타고 ← → ↑ ↓로 비스듬히 걷는다, 그림은 props로),
 //     exits?:{left:[맵,x,y,방향], right:[…]}, onEnter?, floor?:'바닥 띠 그림(px 그림, 가로로 이어 붙임)',
 //     props?:[[그림, x(가운데), y?(발 위치), {front?, flip?}]](도트 건물·소품 — 원본 48px = 한 칸으로 그린다), events:[{id,kind,x,y?(발 위치, 없으면 바닥),w?(trigger 너비),…}],
 //     monsters:[{id, pool|q, x, y?, move:'patrol'|'fly'|'hang'|'chase'|'still', r?, cond?}]}
@@ -32,7 +32,7 @@ const feetOf=e=>e.y??groundY();
 function enter(m){
  map=m;const g=G();gates=(map.gates||[]).filter(x=>RPG.test(x.show)&&!(typeof Powers!=='undefined'&&Powers.opened(map.id,x)));parts=[];on=true;RPG.scene='field';busy=false;cancelAnimationFrame(raf);
  document.body.classList.add('vn-mode');
- $('#main').innerHTML=`<section class="rpg side" aria-label="필드"><canvas id="rpgCv"></canvas><div class="rpg-hud" id="rpgHud"></div><div class="rpg-keys">← → 이동 · Shift 달리기 · Space 점프 · ↑ 문·사다리 · Z 조사/공구로 치기${pw('jet')?' · X 돌진':''} · M 지도 · Esc 메뉴</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
+ $('#main').innerHTML=`<section class="rpg side" aria-label="필드"><canvas id="rpgCv"></canvas><div class="rpg-hud" id="rpgHud"></div><div class="rpg-keys">← → 이동 · Shift 달리기 · Space 점프 · ↑ 문·사다리·계단 · Z 조사/공구로 치기${pw('jet')?' · X 돌진':''} · M 지도 · Esc 메뉴</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
  cv=$('#rpgCv');ctx=cv.getContext('2d');resize();
  evs=(map.events||[]).filter(e=>RPG.test(e.cond)&&!g.gone.includes(map.id+':'+e.id)).map(e=>({...e}));
  mons=(map.monsters||[]).map(m=>m.pool?{...m,q:Encounter.candidates(m.pool)[0]||null}:{...m}).filter(m=>m.q&&(m.pool||!g.defeated[m.q])&&RPG.test(m.cond))
@@ -54,6 +54,10 @@ const plats=()=>map.secret?.plats&&pw('gauge')?[...(map.plats||[]),...map.secret
 const ladders=()=>map.secret?.ladders&&pw('gauge')?[...(map.ladders||[]),...map.secret.ladders]:map.ladders||[];
 const inWater=(x,y)=>(map.water||[]).some(([wx,wy,ww,wh])=>x>wx&&x<wx+ww&&y>wy+.3&&y<=wy+wh+.01);
 function solidAt(x,y){if(y>=groundY())return true;if(x<0||x>map.w)return true;return blocks().some(([bx,by,bw,bh])=>x>bx&&x<bx+bw&&y>by&&y<by+bh);}
+const stairs=()=>map.stairs||[];
+const stairY=(s,x)=>s[1]+(s[3]-s[1])*(x-s[0])/(s[2]-s[0]);
+// 올라탈 수 있는 계단: 아래 끝 근처에서 ↑, 위 끝 근처에서 ↓ 또는 내려가는 쪽으로 걸어 들어갈 때(땅이나 발판에 서 있을 때) — 아래 끝은 그냥 지나칠 수 있게 ↑만
+function stairBoard(up,dn,hx=0){if(!P.ground||P.climb||P.stair)return null;return stairs().find(s=>up&&Math.abs(P.y-s[1])<.2&&Math.abs(P.x-s[0])<.6||Math.abs(P.y-s[3])<.2&&(dn&&Math.abs(P.x-s[2])<.6||hx&&hx===Math.sign(s[0]-s[2])&&Math.abs(P.x-s[2])<.15))||null;}
 function ladderAt(x,y){return ladders().find(([lx,t,b])=>Math.abs(x-lx)<.45&&y>=t-.05&&y<=b+.05);}
 function physics(o,dt,isHero){
  // 가로
@@ -79,10 +83,10 @@ function keys(e){
  if(RPG.isOk(e)){e.preventDefault();if(!e.repeat)interact();return;}
  if(RPG.isCancel(e)){e.preventDefault();busy=true;RPG.menu().then(()=>{busy=false;Field.hud();});return;}
  if((e.key==='m'||e.key==='M')&&!e.repeat&&typeof Minimap!=='undefined'){e.preventDefault();busy=true;RPG.held.clear();Minimap.open().then(()=>{busy=false;});return;}
- if((e.key==='ArrowUp'||e.key==='w'||e.key==='W')&&!e.repeat){const d=evs.find(x=>x.kind==='door'&&Math.abs(x.x-P.x)<.8&&Math.abs(feetOf(x)-P.y)<1.2);if(d){e.preventDefault();fire(d);}}
+ if((e.key==='ArrowUp'||e.key==='w'||e.key==='W')&&!e.repeat){const d=evs.find(x=>x.kind==='door'&&Math.abs(x.x-P.x)<.8&&Math.abs(feetOf(x)-P.y)<1.2),st=stairBoard(true,false);if(d&&!(st&&Math.abs(st[0]-P.x)<Math.abs(d.x-P.x))&&!P.stair){e.preventDefault();fire(d);}}
 }
 const jumpV=()=>JUMP*(pw('leap')?1.32:1);
-function jump(){if(P.swim){P.vy=-jumpV()*.7;return;}if(P.climb){P.climb=false;P.grabCd=.3;P.vy=-JUMP*.6;const L=RPG.held.has('left'),R=RPG.held.has('right');if(L||R)P.face=R?1:-1;return;}if(P.ground){P.vy=-jumpV();P.ground=false;P.aj=0;SFX.play('select');}
+function jump(){if(P.swim){P.vy=-jumpV()*.7;return;}if(P.stair){P.stair=null;P.ground=true;}if(P.climb){P.climb=false;P.grabCd=.3;P.vy=-JUMP*.6;const L=RPG.held.has('left'),R=RPG.held.has('right');if(L||R)P.face=R?1:-1;return;}if(P.ground){P.vy=-jumpV();P.ground=false;P.aj=0;SFX.play('select');}
  else if(pw('updraft')&&P.aj<1){P.aj++;P.vy=-jumpV()*.85;SFX.play('select');puff(P.x,P.y,'#ffb36b');}}
 document.addEventListener('keyup',e=>{if(e.key===' '||e.key==='c'||e.key==='C')spaceHeld=false;});
 // 가까운(앞) 방해물
@@ -172,6 +176,12 @@ function hero(dt){
  if(!P.climb&&lad&&P.grabCd<=0&&(Up&&P.y>lad[1]+.05||Dn&&P.y<lad[2]-.05)){P.climb=true;P.ground=false;P.x=lad[0];P.vx=0;P.vy=0;P.dash=0;P.climbT=0;}
  if(P.climb){const l=ladderAt(P.x,P.y)||lad;if(!l){P.climb=false;}else{P.vy=(Up?-CLIMB:Dn?CLIMB:0);P.y=Math.max(l[1],Math.min(l[2],P.y+P.vy*dt));if((L||R)&&!Up&&!Dn){P.climb=false;}if(P.y>=l[2]-.01&&Dn)P.climb=false;if(P.y<=l[1]+.01&&Up){P.climb=false;P.vy=0;}}
   if(P.climb){P.climbT+=dt*(Up||Dn?1:0);const g=G();g.x=P.x;g.y=P.y;return;}}
+ // 계단: 올라타면 중력 없이 계단 선을 따라 걷는다 — ← →(그 방향으로) 또는 ↑(위 끝 쪽)·↓(아래 끝 쪽), 끝을 지나면 내린다
+ if(!P.stair){const b=stairBoard(Up,Dn,(R?1:0)-(L?1:0));if(b){P.stair=b;P.dash=0;P.vy=0;}}
+ if(P.stair){const s=P.stair,sd=Math.sign(s[2]-s[0]),dx=(R?1:0)-(L?1:0)||(Up?sd:Dn?-sd:0),sp=(run?RUN:WALK)*.8;
+  P.vx=dx*sp;if(dx)P.face=dx;P.x+=P.vx*dt;const t=(P.x-s[0])/(s[2]-s[0]);P.ground=true;P.vy=0;
+  if(t<=0){P.y=s[1];P.stair=null;}else if(t>=1){P.y=s[3];P.stair=null;}else P.y=stairY(s,P.x);
+  if(P.vx)P.run+=dt*(run?1.6:1);const g=G();g.x=P.x;g.y=P.y;g.dir=P.face<0?'left':'right';return;}
  const sp=run?RUN:WALK;P.vx=(R?sp:0)-(L?sp:0);if(P.vx)P.face=Math.sign(P.vx);
  P.dashCd=Math.max(0,P.dashCd-dt);
  if(P.dash>0){P.dash-=dt;P.vx=P.face*DASH;P.vy=0;if(Math.random()<.6)parts.push({x:P.x-P.face*.3,y:P.y-.6,vx:-P.face*2,vy:0,t:.3,col:'#9ff0ff',s:.1});}

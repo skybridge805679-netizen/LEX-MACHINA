@@ -9,6 +9,8 @@ const Title=(()=>{
 let sel=0,view='main';
 const SUBJ=['기초','재료역학','기계열역학','기계유체역학','기계재료 및 유압기기','기계제작법 및 기계동력학','기계설계'];
 const FORMULAS=['τ = T / Zp','σ = pd / 2t','Q = A·V','η = 1 − T_L/T_H','P = T·ω','δ = PL / AE','Re = ρVD / μ','pv = RT','M = σ·Z','h = v² / 2g','F = m·a','W = ∫p dV'];
+// 엔진 시험장은 만드는 사람용 — 주소 끝에 ?dev를 붙였을 때만 메뉴에 나온다(2026.12.03 주인님: 개발 중 문구 정리)
+const DEV=/[?&]dev\b/.test(location.search);
 const items=()=>[
  {k:'new',t:'새 모험',e:'NEW GAME',g:'✦',d:'폰 하나 들고, 마력 0으로 이세계에 떨어진다'},
  {k:'cont',t:'이어하기',e:'CONTINUE',g:'⟳',d:'가장 최근 기록에서 다시',off:!RPG.hasSave()&&!VN.hasSave()},
@@ -17,7 +19,7 @@ const items=()=>[
  {k:'dex',t:'몬스터 도감',e:'BESTIARY',g:'◈',d:'만난 종족과 쓰러뜨린 기록'},
  {k:'cfg',t:'설정',e:'CONFIG',g:'⚙',d:'소리·대사 속도'},
  {k:'lab',t:'기록실',e:'ARCHIVE',g:'✎',d:'지나온 장·노트·그림 다시 보기'},
- {k:'test',t:'엔진 시험장',e:'TEST FIELD',g:'⚙',d:'맵·전투 장치를 돌려 보는 개발용 마을'},
+ ...(DEV?[{k:'test',t:'엔진 시험장',e:'TEST FIELD',g:'⚙',d:'맵·전투 장치를 돌려 보는 개발용 마을'}]:[]),
 ];
 const ART='cg_title_mech';
 function show(){

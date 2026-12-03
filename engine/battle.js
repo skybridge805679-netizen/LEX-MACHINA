@@ -80,7 +80,7 @@ function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st={...Party.stats({...m,lv})}
 // ── 시작 → Promise('win'|'lose'|'flee')
 //  opts: vn(VN 대본의 @quiz에서 — 져도 게임 오버 없이 'lose'를 돌려준다) · arena(훈련장) · duel(율령 결전 부위) · group:[다른 문항 키…](잡몹 무리) · first(필드에서 먼저 닿음)
 function start(k,opts={}){return new Promise(done=>{
- const keys=[k,...(opts.group||[])].filter(x=>QBY[x]);if(!keys.length){toast('몬스터 데이터가 없어요: '+k);return done('flee');}
+ const keys=[k,...(opts.group||[])].filter(x=>QBY[x]);if(!keys.length){console.warn('Battle.start: 없는 문항 키',k);toast('……기척이 사라졌다.');return done('flee');}
  Field.stop?.();RPG.scene='battle';const G=RPG.state();
  W={done,bg:opts.bg||null,inDg:RPG.scene==='dungeon',vn:!!opts.vn,arena:!!opts.arena,duel:opts.duel||null,sync:G.sync||0,log:[],intel:true,chain:0,more:false,nextPow:1,nextCrit:false,guardUp:1,foes:[],allies:[],t:0,actor:null,target:0,round:0,exp:0,money:0,events:[],forged:null};
  W.foes=keys.map(x=>{RPG.dex(x,'seen');return mkFoe(x,opts);});

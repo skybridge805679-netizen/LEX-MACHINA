@@ -329,6 +329,20 @@ const S = {
     await p.evaluate(() => document.querySelector('#ttMenu [data-k=test]').click()); await wait(1200);
     if (!(await p.evaluate(() => RPG.scene === 'field' && RPG.state().map === 'test-town'))) throw new Error('엔진 시험장');
   },
+  // 계단(side.js stairs, 2026.12.03): 하숙집 1층 → ↑로 계단을 비스듬히 올라 다락에 서고, 다락에서 왼쪽으로 걸으면 계단을 타고 1층으로
+  async stairs(p, shot) {
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newStory(); }); await wait(600);
+    await p.evaluate(() => RPG.enterStoryMap('arcadia-inn', 18.4, 6.4, 'right', { chDone_ch00: 1, arcArrived: 1 })); await wait(1200);
+    for (let i = 0; i < 10; i++) { await wait(200); await p.evaluate(() => document.querySelector('.rpg-msg')?.click()); }
+    await p.evaluate(() => { const P = Side._p(); P.x = 18.4; P.y = 6.4; P.ground = true; RPG.held.add('up'); }); await wait(300);
+    const m = await p.evaluate(() => ({ st: !!Side._p().stair, x: Side._p().x, y: Side._p().y })); await shot('stairs-mid');
+    await wait(900); await p.evaluate(() => RPG.held.delete('up')); await wait(200);
+    const t = await p.evaluate(() => ({ st: !!Side._p().stair, x: Side._p().x, y: Side._p().y, g: Side._p().ground }));
+    if (!m.st || m.y > 6.2 || m.y < 4.2 || t.st || Math.abs(t.y - 4.05) > .05 || !t.g) throw new Error('계단 오르기 ' + JSON.stringify([m, t]));
+    await p.evaluate(() => RPG.held.add('left')); await wait(1600); await p.evaluate(() => RPG.held.delete('left')); await wait(200);
+    const b = await p.evaluate(() => ({ st: !!Side._p().stair, x: Side._p().x, y: Side._p().y }));
+    if (b.st || Math.abs(b.y - 6.4) > .05 || b.x > 18.3) throw new Error('계단 내려오기 ' + JSON.stringify(b));
+  },
   // 장 진행에 맞춰 맵 콘텐츠 열기(MAPS._chapterAfter·_chapterSlot·_storyGoals, 2026.12.02): 장을 끝내기 전엔 그 장의 맵 사건이 안 나오고, 끝내면 열린다
   async arcgate(p, shot) {
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newStory(); }); await wait(600);
@@ -634,7 +648,7 @@ const S = {
   for (const name of names) {
     const p = await b.newPage({ viewport: { width: 1600, height: 900 } }), errs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.status() >= 400 && !/favicon|\/assets\/px_/.test(r.url())) errs.push(r.status() + ' ' + r.url()); });   // px_: 조작화면 도트 — 아직 없으면 field.js가 기본 모양으로 그린다(발주 중)
-    await p.goto(`http://localhost:${PORT}/`); await wait(1200);
+    await p.goto(`http://localhost:${PORT}/?dev`); await wait(1200);
     const shot = tag => p.screenshot({ path: path.join(OUT, `${name}-${tag}.png`) });
     try { await S[name](p, shot); if (errs.length) throw new Error('페이지 오류: ' + errs.join(' | ')); console.log('✔', name); }
     catch (e) { bad++; console.log('✘', name, '—', e.message, process.env.SMOKE_STACK ? e.stack : ''); await shot('fail').catch(() => {}); }
