@@ -66,6 +66,16 @@ const S = {
     if (!await p.evaluate(() => Side.on)) throw new Error('횡스크롤 필드로 안 넘어감');
     await p.evaluate(() => RPG.held.add('right')); await wait(700); await p.evaluate(() => RPG.held.delete('right'));
     if (await p.evaluate(() => Side._p().x) < 4) throw new Error('오른쪽으로 안 걸어짐'); await shot('walk');
+    // 사다리: ↑로 매달려 오르고, 손을 떼면 그 자리에 매달려 있고, 끝까지 오르면 위 발판에 선다
+    await p.evaluate(() => { Field.go('side-plaza', 28.5, 9, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(600);
+    await p.evaluate(() => RPG.held.add('up')); await wait(400); await p.evaluate(() => RPG.held.delete('up')); await wait(150);
+    const c1 = await p.evaluate(() => ({ climb: !!Side._p().climb, y: Side._p().y })); await wait(400);
+    const c2 = await p.evaluate(() => ({ climb: !!Side._p().climb, y: Side._p().y }));
+    if (!c1.climb || c1.y > 8.5 || !c2.climb || Math.abs(c2.y - c1.y) > .05) throw new Error('사다리에 매달리기·멈추기가 안 됨 ' + JSON.stringify([c1, c2])); await shot('ladder');
+    await p.evaluate(() => RPG.held.add('up')); await wait(1500); await p.evaluate(() => RPG.held.delete('up')); await wait(200);
+    const c3 = await p.evaluate(() => ({ climb: !!Side._p().climb, y: Side._p().y, ground: Side._p().ground }));
+    if (c3.climb || c3.y > 4.9 || !c3.ground) throw new Error('사다리 끝에서 발판에 안 섬 ' + JSON.stringify(c3));
+    await p.evaluate(() => Field.go('side-plaza', 4, 9, 'right')); await wait(500);
     await p.evaluate(() => { const m = Side._m().find(x => x.id === 'm1'); const P = Side._p(); P.x = m.x - 1; P.y = 9; P.face = 1; Side._m().forEach(x => x.stun = performance.now() + 60000); });
     await p.evaluate(() => RPG.handler({ key: 'z', repeat: false, preventDefault() {} })); await wait(1200);
     await wait(600);
