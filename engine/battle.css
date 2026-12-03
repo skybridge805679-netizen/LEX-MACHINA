@@ -593,3 +593,9 @@ body:has(> #main .bx), body.vn-mode{overflow:hidden}
 .bx-tcard.framed.full small{top:auto;bottom:13%;left:10%;right:10%;z-index:1;text-shadow:0 1px 2px #000,0 0 6px #000}
 .bx-tcard.framed.full em{z-index:1;bottom:6.5%;text-shadow:0 1px 2px #000}
 .bx-tcard.framed.full i,.bx-tcard.framed.full>span:not(.bx-tart),.bx-tcard.framed.full b{z-index:2}
+/* 전술 카드 틀(cf_tac*) 실측 맞춤(2026.12.03): 이름패 y 3.8~11% · 그림 창 x 17.5~82.5% · y 12.8~88.5% */
+.bx-tcard.framed b{top:3.8%;height:7.4%;left:17%;right:17%;line-height:1}
+.bx-tcard.framed.full>.bx-tart{left:17.5%;right:17.5%;top:12.8%;bottom:11.5%}
+.bx-tcard.framed.full small{left:19%;right:19%;bottom:19%;font-size:9.5px;word-break:keep-all}
+.bx-tcard.framed.full em{bottom:13.5%}
+.bx-tcard.framed i{left:3px;top:2px;width:20px;height:20px;font-size:12px}
