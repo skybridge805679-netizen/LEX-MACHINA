@@ -635,7 +635,7 @@ const S = {
     for (let n = 0; n < 12; n++) {
       const s = await p.evaluate(() => { if (Battle._b()) return 'battle'; const g = document.querySelector('[data-go]'); if (g && !g.disabled) { g.click(); return 'go'; } if (document.querySelector('.dx-win [data-ok]')) { document.querySelector('.dx-win [data-ok]').click(); return 'ok'; } return 'none'; });
       if (s === 'ok' || s === 'none') break;
-      await wait(1800); await winBattle(p); await wait(3500);
+      await wait(1800); await winBattle(p); if (n === 0) await shot('mid'); await wait(3500);
     }
     await wait(600); await shot('end');
     if (await p.evaluate(() => window._r) !== 'win') throw new Error('결전이 끝나지 않음');

@@ -129,3 +129,16 @@
 .pm-face-card code.pm-math .mt{justify-content:flex-start;flex-wrap:wrap}
 .pm-table code.pm-math{font-size:15px}
 .mt .mt-ko{font-style:normal;font-family:var(--f-ui),sans-serif;font-size:.9em}
+/* 전투 아래 띠(2026.12.03 주인님: 좁은 띠에 억지로 끼워 넣지 말 것 — 치웠으면 다시 정렬)
+   내 차례: 오르페이아 자막은 치우고(차례 안내는 명령 창 머리에 있다) 명령(왼쪽) | 집중 + 손패(나머지 폭 가운데).
+   카드는 명령 창과 같은 높이(위·아래 끝을 맞춤), 몬스터 무대는 카드 위에서 끝난다. */
+.bx[data-st=cmd]:has(.bx-tac .bx-tcard) .bx-say{display:none}
+.bx.party .bx-tac,.bx-tac{left:470px;right:24px;bottom:20px;gap:16px;justify-content:center;align-items:flex-end}
+.bx-tac .bx-focus{align-self:center;margin-right:8px}
+.bx-tac .bx-tcard.tg{width:176px;height:267px;flex:none}
+.bx-tac .bx-tcard.tg:not(.static):hover{transform:translateY(-48px) scale(1.25)}
+.bx-tac .bx-tcard.tg .tg-name>b{font-size:14.5px}
+.bx-tac .bx-tcard.tg .tg-name .ua-ico{width:16px;height:16px}
+.bx-tac .bx-tcard.tg .tg-band{font-size:12.5px}
+.bx-tac .bx-tcard.tg>.bx-trank{font-size:11px}
+.bx.party .bx-foes{bottom:300px}

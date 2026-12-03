@@ -68,6 +68,21 @@ const SFX=(()=>{
   tick:()=>{for(let i=0;i<4;i++){tone(2300,i*.9,.025,{type:'square',vol:.05});noise(i*.9,.02,{vol:.12,freq:3000,q:3});}},
   ring:()=>{for(let r=0;r<2;r++)for(let i=0;i<14;i++)tone(i%2?1250:960,r*2.4+i*.07,.06,{type:'triangle',vol:.07});},
   vb_end:()=>{[392,494,587].forEach((f,i)=>tone(f,i*.1,.6,{type:'triangle',vol:.09}));},
+  // 전투 타격 단계(2026.12.03): 세기에 따라 1 가벼움 → 4 결정타(engine/battle.js impact)
+  hit1:()=>{noise(0,.07,{vol:.28,freq:2600,q:1.1});tone(180,0,.08,{vol:.25,to:110});},
+  hit2:()=>{noise(0,.12,{vol:.4,freq:1800,sweep:700,q:.9});tone(140,0,.16,{vol:.45,to:70});tone(900,0,.05,{type:'square',vol:.05});},
+  hit3:()=>{noise(0,.2,{vol:.5,freq:3200,sweep:500,q:.8});tone(110,0,.3,{vol:.65,to:45});tone(70,.02,.35,{vol:.4,to:35});noise(.04,.25,{vol:.18,freq:6000,type:'highpass'});},
+  hit4:()=>{tone(60,0,.9,{vol:.8,to:28});noise(0,.35,{vol:.6,freq:2400,sweep:300,q:.7});noise(.05,.6,{vol:.22,freq:7000,type:'highpass'});[1568,2093,2637].forEach((f,i)=>tone(f,.06+i*.04,.5,{type:'triangle',vol:.06}));},
+  overkill:()=>{tone(45,0,1.3,{vol:.7,to:25});noise(0,.9,{vol:.35,freq:900,sweep:120,q:.5,type:'lowpass'});[523,784,1047,1568].forEach((f,i)=>tone(f,.1+i*.06,.7,{type:'sawtooth',vol:.035}));},
+  // 속성 덧소리
+  el_rul:()=>{[2400,2400,3200].forEach((f,i)=>tone(f,i*.05,.03,{type:'square',vol:.05}));},
+  el_steel:()=>{[523,1245,2093].forEach(f=>tone(f,0,.6,{type:'triangle',vol:.07,release:.6}));noise(0,.05,{vol:.25,freq:5000,q:3});},
+  el_fire:()=>{noise(0,.5,{vol:.25,freq:900,sweep:3000,q:.4,type:'lowpass'});for(let i=0;i<6;i++)noise(.05+Math.random()*.35,.02,{vol:.18,freq:3500,q:2});},
+  el_water:()=>{noise(0,.35,{vol:.3,freq:600,sweep:2200,q:1.4});tone(500,.02,.2,{vol:.12,to:1400});tone(700,.12,.18,{vol:.08,to:1800});},
+  el_wind:()=>{noise(0,.55,{vol:.3,freq:400,sweep:3500,q:2.5});noise(.15,.4,{vol:.15,freq:3000,sweep:600,q:2});},
+  el_thunder:()=>{for(let i=0;i<8;i++)tone(200+Math.random()*2200,i*.025,.03,{type:'sawtooth',vol:.09});noise(.18,.4,{vol:.35,freq:300,type:'lowpass'});},
+  el_crystal:()=>{[2093,2637,3136,4186].forEach((f,i)=>tone(f,i*.035,.7,{type:'sine',vol:.06}));},
+  el_forge:()=>{tone(220,0,.5,{type:'triangle',vol:.12,release:.5});tone(660,0,.4,{type:'triangle',vol:.06});noise(0,.04,{vol:.4,freq:3000,q:2});noise(.06,.35,{vol:.1,freq:1200,type:'lowpass'});},
  };
  // Text blips ("뽁뽁뽁"): each speaker has a voice pitch; spaces and punctuation stay silent,
  // narration is softer; only every other character sounds so fast text does not turn into a buzz.

@@ -71,7 +71,7 @@ function render(first){const ch=D.ch,el=Elements.get(ch.elem),r=R(),its=items(),
    <div class="dx-fig" id="dxFig" style="aspect-ratio:${LawArt.ratio(D.id)}">${figure(its,t)}<div class="dx-tags">${its.map((x,i)=>tag(x,i)).join('')}</div></div><div class="dx-fx" id="dxFx"></div><div class="dx-banner" id="dxBanner"></div></div>
   <aside class="dx-side"><header>${r.done?'CONTRACT':'TARGET'}</header><div class="dx-list">${its.map((x,i)=>row(x,i)).join('')}</div>
    <div class="dx-detail">${detail(cur)}</div>
-   <div class="dx-btns"><button class="bx-go" data-go ${cur.done||cur.locked||r.done?'disabled':''}>⚔ ${cur.core?'핵을 친다':'이 부위를 친다'} <kbd>Enter</kbd></button><button class="dx-flee" data-flee>↩ 물러나기 <kbd>Esc</kbd></button></div></aside>
+   <div class="dx-btns"><button class="bx-go" data-go ${cur.done||cur.locked||r.done?'disabled':''}>⚔ ${cur.core?'핵을 친다':'결전 — 이 부위부터'} <kbd>Enter</kbd></button><button class="dx-flee" data-flee>↩ 물러나기 <kbd>Esc</kbd></button></div></aside>
   <div class="dx-hud"><div class="bx-hud-job">${esc(Elements.job().name)} <em>MP 0</em></div><div class="bx-hud-row"><b>상철</b><div class="bx-bar hp"><i style="width:${Math.max(0,g.hp/g.hpMax*100)}%"></i></div><em>${g.hp}/${g.hpMax}</em></div></div>
   <div class="dx-say" id="dxSay"><p>${esc(line(its))}</p></div><div id="rpgLayer" class="rpg-layer"></div></section>`;
  $('#main').querySelectorAll('[data-it]').forEach(x=>{x.onclick=()=>{const i=+x.dataset.it;if(D.sel===i)return go();D.sel=i;SFX.play('select');render();};});
@@ -98,21 +98,31 @@ function artState(){const its=items(),c=its[its.length-1];return {tear:tear(brok
 // 율령 그림: 차분(engine/lawart.js) — 살아 있는 갑주·깨진 갑주·핵·찢어짐 단계·표정
 function figure(its,t){return LawArt.html(D.id,{...artState(),calm:!!R().done});}
 
-// ── 공격: 고른 부위(또는 핵)의 남은 문항을 하나씩 전투로
+// ── 공격: 한 전투 결전 — 율령은 한가운데 한 번 서고, 깨지지 않은 부위마다 지금 술식 하나가 겨눌 과녁이 된다(← →로 겨눔).
+//  부위를 깨면 그 부위의 다음 술식이 같은 자리에 다시 둘리고, 부위가 모두 깨지면 핵이 드러난다(배틀-설계 §4-8).
+//  고른 부위가 처음 겨눈 과녁. 물러나도 맞힌 술식은 기록에 남는다.
+function partInfo(p){const r=R(),qs=p.qs.filter(q=>!r.hit[q]);return {slot:p.slot,part:p.name,traps:p.traps,core:false,left:qs.length};}
+function coreInfo(){return {slot:'core',part:'핵',traps:traps(D.pl.coreConcepts),core:true,left:1};}
 async function go(){if(!D||D.busy)return;const its=items(),x=its[D.sel];if(x.done||x.locked||R().done)return;
  D.busy=true;SFX.play('vb_go');
- const qs=x.core?[D.pl.core]:x.p.qs.filter(q=>!R().hit[q]);
- for(const k of qs){const part=x.core?'핵':x.p.name,cons=x.core?D.pl.coreConcepts:x.p.concepts;
-  const res=await Battle.start(k,{arena:D.arena,duel:{id:D.id,art:artState(),slot:x.core?'core':x.p.slot,name:lawName(D.ch),part,traps:x.core?traps(cons):x.p.traps,core:!!x.core,left:qs.length-qs.indexOf(k)}});
-  if(res==='lose'){const d=D.done;D=null;return d('lose');}   // 전투가 게임 오버(또는 훈련 종료)를 맡는다 — 맞힌 문항은 기록에 남아 있다
-  if(res!=='win')break;
-  R().hit[k]=1;if(!D.arena)save();}
+ const r=R(),live=D.pl.parts.filter(p=>!partDone(p,r)),first=x.core?null:x.p,order=first?[first,...live.filter(p=>p!==first)]:live;
+ const ks=[],info={};for(const p of order){const k=p.qs.find(q=>!r.hit[q]);ks.push(k);info[k]=partInfo(p);}
+ if(!ks.length&&D.pl.core&&!r.hit[D.pl.core]){ks.push(D.pl.core);info[D.pl.core]=coreInfo();}
+ const before=brokenN();
+ const onKill=k=>{const r=R();r.hit[k]=1;if(!D.arena)save();if(k===D.pl.core)return {};
+  const p=D.pl.parts.find(p=>p.qs.includes(k));if(!p)return {};const nx=p.qs.find(q=>!r.hit[q]),out={};
+  if(nx){out.next=nx;out.nextInfo=partInfo(p);}else out.broke=true;
+  if(D.pl.parts.every(p=>partDone(p,r))&&D.pl.core&&!r.hit[D.pl.core]){out.core=D.pl.core;out.coreInfo=coreInfo();}
+  return out;};
+ const res=await Battle.start(ks[0],{arena:D.arena,group:ks.slice(1),duelParts:info,duel:{id:D.id,name:lawName(D.ch),art:artState,multi:{onKill}}});
+ if(res==='lose'){const d=D.done;D=null;return d('lose');}   // 전투가 게임 오버(또는 훈련 종료)를 맡는다 — 맞힌 문항은 기록에 남아 있다
  RPG.scene='duel';RPG.handler=keys;D.busy=false;
- const nowDone=x.core?!!R().hit[D.pl.core]:partDone(x.p,R());
  render();
- if(nowDone&&x.core)return calm();
- if(nowDone){fxBreak(x.p.slot);LawArt.face($('#dxFig'),'hurt',1600);await banner('BREAK',`${x.p.name} 파괴!`,1300);const t=tear(brokenN(),D.pl.parts.length);if(t>tear(brokenN()-1,D.pl.parts.length)){await banner('찢어짐',`${t} 단계`,900);await cut(LawArt.cg(D.id,'tear',t));}
-  const its=items(),nx=its.findIndex(y=>!y.done&&!y.locked);if(nx>=0){D.sel=nx;render();}}
+ const done=D.pl.core?!!R().hit[D.pl.core]:D.pl.parts.every(p=>partDone(p,R()));
+ if(done)return calm();
+ const t0=tear(before,D.pl.parts.length),t=tear(brokenN(),D.pl.parts.length);
+ if(t>t0){LawArt.face($('#dxFig'),'hurt',1600);await banner('찢어짐',`${t} 단계`,900);await cut(LawArt.cg(D.id,'tear',t));}
+ const its2=items(),nx=its2.findIndex(y=>!y.done&&!y.locked);if(nx>=0){D.sel=nx;render();}
 }
 // 컷(선택): 그림 목록에 cg가 있을 때만 — 눌러서 넘긴다
 function cut(src){if(!src)return Promise.resolve();return new Promise(ok=>{const box=RPG.layer(),prev=RPG.handler;box.innerHTML=`<div class="dx-cut"><img src="${esc(src)}" alt=""><span>눌러서 계속 ▶</span></div>`;
