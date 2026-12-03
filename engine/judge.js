@@ -45,7 +45,7 @@ function build(k,opts={}){
 }else if(q.r==='연습'&&q.calc){   // 원문은 q.def(기본 숫자), 변주는 q.vary 범위에서(바뀌지 않는 숫자는 def 그대로)
   const vals=vary&&q.vary?{...(q.def||{}),...pickVary(q.vary)}:(q.def||null);let v;
   try{v=vals?Function(...Object.keys(vals),'"use strict";return ('+q.calc+')')(...Object.values(vals)):Function('"use strict";return ('+q.calc+')')();}catch{v=NaN;}
-  const unit=String(q.ch[q.a-1]).replace(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*/,'').trim();ph.push({type:'input',val:v,unit,units:unitChoices(unit),vtext:vals?fillText(q.q,vals):null,vvals:vals});}
+  const unit=String(q.ch[q.a-1]).replace(/^[-−]?[\d.,]+\s*(×\s*10\S*)?\s*/,'').trim();ph.push({type:'input',val:v,unit,units:unitChoices(unit),vtext:vals?fillText(q.q,vals):null,vvals:vals,drill:true,concept:q.unit});}
  else{const A=directAns(q),cid=(window.QMAP||{})[k];
   // 실전 계산 문제(보기가 숫자): 「자유 영창」 — 그 개념의 공식 카드로 값을 넣어 조립·발동, 결과가 답이면 결정타(보기 고르기만으로 끝나지 않게)
   if(A&&(window.CARDS||[]).some(c=>c.concept===cid&&c.type==='spell'&&c.lhs))ph.push({type:'free',ans:A,concept:cid,chips:textChips(q)});

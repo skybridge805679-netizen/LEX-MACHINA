@@ -113,7 +113,7 @@ function opening(){const t=B.info.tier,a=W.allies[0];
  if(W.duel&&B.phases[0]?.type==='input')return `${W.duel.core?'핵':W.duel.part} — 실전 술식. 계산기로 구한 값을 【공격】으로 넣어요. 반격 기술은 「${(W.duel.traps||[]).slice(0,2).join('」·「')||'—'}」예요.`;
  if(W.duel)return `${W.duel.core?'핵':W.duel.part} — 실전 술식. 약점을 【일격】${B.phases[0]?.ans?', 아니면 계산한 값으로 【직격】':''}. 반격 기술은 「${(W.duel.traps||[]).slice(0,2).join('」·「')||'—'}」예요.`;
  if(B.phases[0]?.type==='free')return tip('free',`${W.duel?`${W.duel.core?'핵':W.duel.part} — `:''}실전 계산 문제예요. 【영창】으로 공식 카드를 골라 값을 넣어 조립하고, 계산기로 발동해요. 중간값은 조각으로 남고, 답이 나오면 결정타! 다 아는 식이면 【직격】으로 답만 적어도 돼요.`,'실전 계산 문제예요. 【영창】 또는 【직격】.');
- if(t==='mob')return tip('mob','잡몹이에요. 계산기로 값을 구해 【공격】 — 숫자와 단위를 같이 맞혀야 들어가요.',`「${B.info.cname}」 — 숫자와 단위를 같이.`);
+ if(t==='mob')return tip('mob',B.phases[0]?.drill&&drillCards(B.phases[0]).all.length?'잡몹이에요. 푸는 길은 둘 — 답을 알면 【공격】으로 한방에(값 + 단위), 식부터 세우려면 【영창】으로 공식 카드를 골라 값을 넣어 조립해요. 계산은 현실의 계산기로!':'잡몹이에요. 계산기로 값을 구해 【공격】 — 숫자와 단위를 같이 맞혀야 들어가요.',`「${B.info.cname}」 — 숫자와 단위를 같이.`);
  return `네임드예요. 약점 ${B.q.ch.length}곳 중 진짜를 【일격】으로 찔러요${B.phases[0]?.ans?' — 계산한 값으로 바로 【직격】해도 돼요':''}.`;}
 // 값 조각: 문제에서 스캔한 값(영창 페이즈의 숫자 입력) — 앞 영창이 끝나면 그 결과가 조각으로 더해진다
 function seedChips(){const seen=new Set();for(const p of B.phases)if(p.type==='free')for(const c of p.chips||[])B.chips.push({...c});
@@ -258,9 +258,11 @@ function logDraw(){const el=$('#bxLog');if(!el)return;el.innerHTML=W.log.slice(-
 // ── 명령 창: 지금 아군이 겨눈 적의 페이즈에 맞는 풀이 + 파티 행동
 function phaseConcept(){const ph=B?.phases?.[B.i];return (ph?.card&&cardBy(ph.card)?.concept)||B?.info?.concept||null;}
 function commands(){const ph=B.phases[B.i]||{},lock=B.info.locked,st=B.state,a=W.actor;
- const main={free:['cast','✦ 영창','공식 카드에 값을 넣어 조립·발동'],input:['attack','⚔ 공격','값과 단위로 직접 친다'],spell:['cast','✦ 영창','카드를 골라 술식을 조립'],ox:['judge','⚖ 판별','진술의 참·거짓을 가린다'],name:['call','✧ 진명',ph.ask==='pair'?'설명에 맞는 이름을 짝지어 부른다':'참 이름을 불러 봉인한다'],choice:['strike','✸ 일격','약점 하나를 찌른다']}[ph.type]||['attack','⚔ 공격',''];
+ const main={free:['cast','✦ 영창','공식 카드에 값을 넣어 조립·발동'],input:['attack','⚔ 공격',ph.drill?'한방에 — 계산한 답을 값과 단위로 바로 친다':'값과 단위로 직접 친다'],spell:['cast','✦ 영창','카드를 골라 술식을 조립'],ox:['judge','⚖ 판별','진술의 참·거짓을 가린다'],name:['call','✧ 진명',ph.ask==='pair'?'설명에 맞는 이름을 짝지어 부른다':'참 이름을 불러 봉인한다'],choice:['strike','✸ 일격','약점 하나를 찌른다']}[ph.type]||['attack','⚔ 공격',''];
  const list=[];if(allDown()&&W.foes.filter(f=>!f.dead).length)list.push(['allout','✦ 총공격','전부 쓰러졌다 — 다 함께 덮친다']);
  list.push(main);
+ // 연습 문제 잡몹: 한방에 풀기(⚔ 공격 — 답을 바로) / 조립해서 풀기(✦ 영창 — 공식 카드에 값을 넣어 발동). 실전 기출의 자유 영창·직격과 같은 갈래
+ if(ph.type==='input'&&ph.drill&&drillCards(ph).all.length)list.push(['cast','✦ 영창','공식 카드를 골라 값을 넣어 조립·발동']);
  if(ph.type==='spell'){if(Mastery.mental())list.push(['mind','✎ 암산','장벽 값을 머릿속으로 구해 적는다']);
   if(writable().length)list.push(['write','✍ 자작 영창','외운 식을 직접 적는다']);
   if(nochOK())list.push(B.stage>=2||W.foes[W.target].down?['noch','✧ 무영창',W.foes[W.target].down?'넉다운 중 — 빗나가도 반격 없음':'답을 바로 계산해 일격']:['noch','✧ 무영창 도전','위험 ×2 · 성공하면 달인']);}
@@ -317,6 +319,7 @@ function freeAssemble(){const sp=B.spec,c=sp.card,known={};
  sp.known=known;sp.val=val;B.state='charge';SFX.play('vb_combo');say('조립 완료! 계산기로 결과를 구해 발동해요.');work();}
 function freeCast(v){const sp=B.spec,ph=B.phases[B.i],A=ph.ans,f=B.foe;
  if(!close(v,sp.val,.01)){const y=whyWrong(v,sp.val);return hurt(1,y.name,`조립한 식의 값은 ${fmt(v)}가 아니에요. ${y.note}`);}
+ if(ph.type==="input"){if(close(v,ph.val,.01))return hit(`발동! ${fmt(v)} ${ph.unit}`,[B.i]);const y=whyWrong(sp.val,ph.val);return hurt(1,y.name,`조립은 맞게 계산했지만 ${fmt(sp.val)}는 이 몬스터의 답이 아니에요. 고른 카드·구할 것·칸에 넣은 값을 다시 봐요. ${y.note}`);}
  const near=A.vals.reduce((b,x,i)=>Math.abs(x-v)<Math.abs(A.vals[b]-v)?i:b,0);
  if(near===B.q.a-1&&Math.abs(v-A.val)<=Math.abs(A.val)*.06){B.noch=false;return hit(`결정타! ${fmt(v)} — 약점 ${N[near]}`,[B.i]);}
  // 중간값: 조각으로 남기고 작은 데미지(결정타 전엔 HP 1에서 멈춤)
@@ -522,7 +525,7 @@ function back(){if(B.spec?.free&&B.state==='charge'){B.state='circle';return wor
 function bounce(){SFX.play('thud');fxClass('#bxMon','barrier');floatText('BLOCKED','block');say('술식 장벽에 튕겨 나갔어요! 식을 세워야 하는 장벽이에요 — 【영창】으로 깨요.');}
 // 패: 필요한 카드 + 헷갈리는 카드 + 같은 개념 카드 + 마도서 카드 = 5장
 function openHand(){
- if(B.phases[B.i]?.type==='free')return openFreeHand();
+ if(freeLike())return openFreeHand();
  const rd=spellLeft().filter(ready),ph=B.phases[rd[0]],need=cardBy(ph.card),own=RPG.cards().filter(c=>(c.type==='spell'||c.type==='convert')&&!c.compound);
  B.comp=compounds();
  const pool=new Set([...B.comp.slice(0,2).map(x=>x.card.id),...rd.slice(0,3).map(i=>B.phases[i].card)]);for(const d of need.decoy||[])if(RPG.hasCard(d)&&pool.size<4)pool.add(d);
@@ -533,18 +536,34 @@ function openHand(){
  h.innerHTML=`<p><b>마도서가 열렸다</b> — 깰 수 있는 장벽: ${esc(rd.map(i=>B.phases[i].say).join(' · '))} — 어느 술식으로? <small>1~${B.hand.length} · Esc 닫기</small></p><div class="bx-fan">${B.hand.map((c,i)=>`<button class="bx-card${B.hint===c.id?' hint':''}${c.compound?' compound':''}" style="--i:${i};--n:${B.hand.length};${Elements.vars(Elements.ofCard(c))}" data-h="${i}"><small>${i+1}</small><i class="bx-card-el">${Elements.get(Elements.ofCard(c)).hanja}</i><b>${esc(c.name)}</b><code>${esc(front(c))}</code><em>${esc(c.compound?'합성':c.type==='convert'?'변환':'술식')}</em></button>`).join('')}</div>`;
  h.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>chooseCard(+b.dataset.h));
 }
-function openFreeHand(){const ph=B.phases[B.i],own=RPG.cards().filter(c=>c.type==='spell'&&c.lhs&&!c.compound),mine=own.filter(c=>c.concept===ph.concept);
+const freeLike=()=>{const ph=B.phases[B.i];return ph?.type==='free'||(ph?.type==='input'&&ph.drill);};
+// 연습 문제 잡몹의 영창 카드: 문제의 값(이름·단위)과 답 단위로 맞는 공식 카드를 찾는다 — 구할 기호의 물리량 = 답 단위의 물리량,
+//  나머지 기호마다 같은 물리량의 값 하나씩, 계산 결과 = 답. 마도서에 없더라도 문제 본문에 그 식이 적혀 있으면 「문제 속 술식」으로 빌려 쓴다
+let UQ=null;const uq=u=>{if(!UQ){UQ={};for(const c of window.CARDS||[])for(const v of Object.values(c.sym||{}))if(v.unit&&v.q&&!UQ[v.unit])UQ[v.unit]=v.q;}return UQ[String(u||'').trim()]||null;};
+function drillVals(ph){const vals=ph.vvals||{};return (B.ex?.given||[]).map(g=>{const t=String(g[1]||'').replace(/\{(\w+)\}/g,(m,n)=>n in vals?String(vals[n]):m),m=t.replace(/,/g,'').match(/^\s*(-?\d+(?:\.\d+)?)\s*(.*)$/);return m?{v:+m[1],q:uq(m[2])}:null;}).filter(x=>x&&x.q);}
+function canMake(c,gv,val,unit){const S=c.sym||{},tq=uq(unit);if(!tq||!isFinite(val))return false;
+ for(const t of Object.keys(S)){if(S[t].q!==tq)continue;const o=Object.keys(S).filter(x=>x!==t);if(o.length>gv.length||o.length>4)continue;
+  const go=(i,used,kn)=>{if(i===o.length){let v;try{v=t===c.lhs?Spell.evaluate(Spell.parse(c.rhs),kn):Spell.solve(c,t,kn);}catch(e){return false;}return isFinite(v)&&close(v,val,.01);}
+   for(let j=0;j<gv.length;j++)if(!used.has(j)&&gv[j].q===S[o[i]].q){used.add(j);const ok=go(i+1,used,{...kn,[o[i]]:gv[j].v});used.delete(j);if(ok)return true;}return false;};
+  if(go(0,new Set(),{}))return true;}return false;}
+function drillCards(ph){if(ph._dc)return ph._dc;const gv=drillVals(ph),own=RPG.cards().filter(c=>c.type==='spell'&&c.lhs&&!c.compound),ids=new Set(own.map(c=>c.id));
+ const text=String(ph.vtext||B.q?.q||'').replace(/\s+/g,'');
+ const mine=own.filter(c=>canMake(c,gv,ph.val,ph.unit));
+ const lent=(window.CARDS||[]).filter(c=>c.type==='spell'&&c.lhs&&!c.compound&&!ids.has(c.id)&&text.includes((c.sym?.[c.lhs]?.label||c.lhs)+'=')&&canMake(c,gv,ph.val,ph.unit)).map(c=>({...c,lent:true}));
+ return ph._dc={mine,lent,all:[...mine,...lent]};}
+function openFreeHand(){const ph=B.phases[B.i],own=RPG.cards().filter(c=>c.type==='spell'&&c.lhs&&!c.compound);
+ const mine=ph.drill?drillCards(ph).all:own.filter(c=>c.concept===ph.concept);
  const pre=(CON()[ph.concept]?.pre||[]),near=own.filter(c=>pre.includes(c.concept));
  const pool=[...new Set([...mine.slice(0,4),...near.slice(0,2)].map(c=>c.id))];const rest=own.filter(c=>!pool.includes(c.id));while(pool.length<5&&rest.length)pool.push(rest.splice(Math.floor(Math.random()*rest.length),1)[0].id);
- if(!mine.length){B.state='cmd';draw();return say('이 문제를 풀 공식 카드가 마도서에 없어요. 그 개념을 각인한 뒤에 와요 — 지금은 【직격】으로 답을 바로 적을 수 있어요.');}
- B.hand=pool.sort(()=>Math.random()-.5).map(id=>cardBy(id));B.state='hand';draw();
+ if(!mine.length){B.state='cmd';draw();return say('이 문제를 풀 공식 카드가 마도서에 없어요. 그 개념을 각인한 뒤에 와요 — 지금은 '+(ph.drill?'【공격】':'【직격】')+'으로 답을 바로 적을 수 있어요.');}
+ B.hand=pool.sort(()=>Math.random()-.5).map(id=>mine.find(c=>c.id===id)||cardBy(id));B.state='hand';draw();
  const h=$('#bxHand');h.hidden=false;SFX.play('card');
- h.innerHTML=`<p><b>마도서가 열렸다</b> — 이 문제를 풀 공식은? 고른 뒤 값을 넣어 조립해요. <small>1~${B.hand.length} · Esc 닫기</small></p><div class="bx-fan">${B.hand.map((c,i)=>`<button class="bx-card${B.hint===c.id?' hint':''}" style="--i:${i};--n:${B.hand.length};${Elements.vars(Elements.ofCard(c))}" data-h="${i}"><small>${i+1}</small><i class="bx-card-el">${Elements.get(Elements.ofCard(c)).hanja}</i><b>${esc(c.name)}</b><code>${esc(front(c))}</code><em>술식</em></button>`).join('')}</div>`;
+ h.innerHTML=`<p><b>마도서가 열렸다</b> — 이 문제를 풀 공식은? 고른 뒤 값을 넣어 조립해요. <small>1~${B.hand.length} · Esc 닫기</small></p><div class="bx-fan">${B.hand.map((c,i)=>`<button class="bx-card${B.hint===c.id?' hint':''}" style="--i:${i};--n:${B.hand.length};${Elements.vars(Elements.ofCard(c))}" data-h="${i}"><small>${i+1}</small><i class="bx-card-el">${Elements.get(Elements.ofCard(c)).hanja}</i><b>${esc(c.name)}</b><code>${esc(front(c))}</code><em>${c.lent?'문제 속 술식':'술식'}</em></button>`).join('')}</div>`;
  h.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>chooseCard(+b.dataset.h));}
 function closeHand(){const h=$('#bxHand');if(h){h.hidden=true;h.innerHTML='';}B.hand=null;}
 function chooseCard(i){
  const c=B.hand[i];closeHand();B.hint=null;
- if(B.phases[B.i]?.type==='free'){B.spec={free:true,card:c,target:c.lhs,known:{}};B.state='circle';SFX.play('vb_go');draw();return say(`「${c.name}」 — 구할 것을 정하고, 기호 칸에 값을 넣어 조립해요. 단위는 카드 칸에 맞춰요.`);}
+ if(freeLike()){B.spec={free:true,card:c,target:c.lhs,known:{}};B.state='circle';SFX.play('vb_go');draw();return say(`「${c.name}」 — 구할 것을 정하고, 기호 칸에 값을 넣어 조립해요. 단위는 카드 칸에 맞춰요.`);}
  if(c.compound){const m=(B.comp||[]).find(x=>x.card.id===c.id);if(!m){B.state='cmd';draw();return say(`「${c.name}」로 접을 사슬이 지금은 열려 있지 않아요.`);}
   B.spec=m.spec;B.cur=m.spec.chain[m.spec.chain.length-1];B.fill={};B.chipSel=null;B.state='circle';SFX.play('vb_go');draw();return say(`합성 술식 「${c.name}」 — ${m.spec.chain.length}겹을 한 번에 깰 술식진이에요. 값 조각을 끼워요.`);}
  const j=spellLeft().find(x=>B.phases[x].card===c.id&&ready(x));
