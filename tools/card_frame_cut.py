@@ -9,8 +9,9 @@ from collections import deque
 import os
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'ui-card')
 # 창 판에 질감이 있어 색 따라가기가 들쭉날쭉한 틀은 안쪽 선을 잰 직사각형(%: 왼 위 오른 아래 경계)으로
-RECT = {'gr_r': (16.3, 18.9, 79.7, 83.9), 'cf_tac3': (13.6, 16.4, 86.2, 86.4)}
-FRAMES = {'gr_r': 34, 'gr_sr': 34, 'gr_ssr': 34, 'gr_ur': 34, 'cf_tac1': 34, 'cf_tac2': 34, 'cf_tac3': 30}
+RECT = {'gt_ur': (8.5, 7.9, 91.5, 92.1), 'gr_r': (16.3, 18.9, 79.7, 83.9), 'cf_tac3': (13.6, 16.4, 86.2, 86.4)}
+FRAMES = {'gt_r': 30, 'gt_sr': 30, 'gt_ssr': 30, 'gt_ur': 30, 'tt_1': 30, 'tt_2': 30, 'tt_3': 30,
+          'gr_r': 34, 'gr_sr': 34, 'gr_ssr': 34, 'gr_ur': 34, 'cf_tac1': 34, 'cf_tac2': 34, 'cf_tac3': 30}
 
 
 def cut(name, tol):
