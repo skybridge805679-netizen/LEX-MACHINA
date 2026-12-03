@@ -741,14 +741,15 @@ const frameOf=c=>typeof UIArt==='undefined'?'none':UIArt.card(({spell:'tac1',con
 // 마도서 카드 그림(2026.12.03): assets/ui-card/art/sg_<카드 id>.webp — 카드마다 한 장, 없으면 창만 비움
 // 마도서 랭크(2026.12.03): data/card-ranks.js(자동, tools/card_ranks.js) · 합성 술식은 UR. 틀 = assets/ui-card/gr_<랭크>.webp
 const rankOf=c=>c.compound?'UR':((window.CARD_RANKS||{})[c.id]||'R');
-const grFrame=c=>`url('${new URL('assets/ui-card/gr_'+rankOf(c).toLowerCase()+'.webp',document.baseURI).href}')`;
+// 틀은 창을 오려 낸 _o 판(tools/card_frame_cut.py) — 그림을 틀 아래에 깔고 틀을 위에 얹는다
+const grFrame=c=>`url('${new URL('assets/ui-card/gr_'+rankOf(c).toLowerCase()+'_o.webp',document.baseURI).href}')`;
 const spArt=c=>`<span class="bx-sart"><img src="assets/ui-card/art/sg_${c.id}.webp" alt="" onerror="this.remove()"></span>`;
 const tacBase=id=>String(id).replace(/^t_/,'').replace(/\+$/,'');
 const tacFull=id=>(window.TAC_ART_FULL||[]).includes(tacBase(id))?' full':'';
 const tacArt=id=>`<span class="bx-tart"><img src="assets/ui-card/art/tc_${tacBase(id)}.webp" alt="" onerror="this.parentElement.remove()"></span>`;
 // 전술 카드 등급(2026.12.03): 마도서 랭크(R~UR)와 다른 별 체계 — ★ 기본기 · ★★ 숙련기 · ★★★ 비기(rare 1~3)
 const tacRank=c=>{const r=Math.min(3,c.rare||1);return `<u class="bx-trank t${r}" title="${['기본기','숙련기','비기'][r-1]}">${'★'.repeat(r)}</u>`;};
-const tacFrame=c=>typeof UIArt==='undefined'?'none':UIArt.card('tac'+Math.min(3,c.rare||1));
+const tacFrame=c=>`url('${new URL('assets/ui-card/cf_tac'+Math.min(3,c.rare||1)+'_o.webp',document.baseURI).href}')`;
 function foeXY(f){const fx=$('#bxFx'),el=f&&document.querySelector(`.bx-foe[data-f="${W.foes.indexOf(f)}"]`);if(!fx||!el)return null;const r=el.getBoundingClientRect(),S=fx.getBoundingClientRect();return {fx,x:r.left+r.width/2-S.left,y:r.top+r.height*.55-S.top,w:r.width};}
 function fxArt(f,name,o={}){if(typeof UIArt==='undefined')return;const p=foeXY(f);if(!p)return;const go=()=>UIArt.burst(p.fx,p.x+(o.dx||0),p.y+(o.dy||0),name,{size:Math.max(220,p.w*(o.k||1.5)),...o});o.delay?setTimeout(go,o.delay):go();}
 function fxClass(sel,c){const e=$(sel);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),700);}
