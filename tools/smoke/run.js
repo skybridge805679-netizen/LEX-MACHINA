@@ -400,7 +400,7 @@ const S = {
   },
   // 생활 장치(engine/life.js): 하루 칸 · 마을 발전(상점 품목) · 커뮤(숙련 잠금·코옵) · 복습 의뢰판 순서 · 공방 제작(가공 LAB 정밀도 등급) · 어울리기
   async life(p, shot) {
-    const auto = () => p.evaluate(async () => { for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 250)); const c = document.querySelector('.rpg-choice [data-k]'), m = document.querySelector('.rpg-msg'); if (c) c.click(); else if (m) m.click(); else if (!window._busy) return; } });
+    const auto = () => p.evaluate(async () => { for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 250)); const f = document.querySelector('.bf'), c = document.querySelector('.rpg-choice [data-k]'), m = document.querySelector('.rpg-msg'); if (f) f.click(); else if (c) c.click(); else if (m) m.click(); else if (!window._busy) return; } });
     const r1 = await p.evaluate(async () => { RPG.training(); const g = RPG.state(); g.day = { n: 1, slot: '낮' }; await Life.Day.pass(1); const a = Life.Day.label(); await Life.Day.pass(1); const b = Life.Day.label(); window._busy = 1; Life.Day.sleep().then(() => window._busy = 0); return [a, b]; });
     await auto(); const r1b = await p.evaluate(() => Life.Day.label());
     if (r1[0] !== '1일째 · 저녁' || r1[1] !== '2일째 · 낮' || r1b !== '3일째 · 낮') throw new Error('하루 칸 ' + r1 + ' ' + r1b);

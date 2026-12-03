@@ -1,0 +1,60 @@
+/* 커뮤 연출(engine/bondfx.js) — 랭크업 · 각성 · 법칙 융합 */
+.bf{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Sans KR",sans-serif;color:#eaf6ff;cursor:pointer;opacity:0;transition:opacity .25s}
+.bf.in{opacity:1}.bf.out{opacity:0}
+.bf-dim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(16,34,64,.82),rgba(3,7,16,.96));backdrop-filter:blur(3px)}
+.bf-fx{position:absolute;pointer-events:none;mix-blend-mode:screen;opacity:0}
+.bf-kicker{display:block;font:700 13px/1 Orbitron,sans-serif;letter-spacing:.32em;color:var(--g,#4fd8ff);text-shadow:0 0 12px var(--g,#4fd8ff)}
+.bf h2{margin:.35em 0 .1em;font:400 46px/1.1 "Do Hyeon",sans-serif;letter-spacing:.02em;text-shadow:0 2px 0 #000,0 0 22px rgba(255,255,255,.25)}
+.bf-title{margin:0;color:#b9c8dc;font-size:15px}
+.bf-next{margin-top:26px;font-size:13px;color:#8fa3bd;opacity:0;transition:opacity .3s}.bf.done .bf-next{opacity:1;animation:bfBlink 1.4s infinite}
+@keyframes bfBlink{50%{opacity:.35}}
+/* 카드 */
+.bf-card{--w:min(300px,26vh);position:relative;width:var(--w);aspect-ratio:600/912;perspective:1400px;flex:none}
+.bf-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.bf-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#16294a,#08111f);box-shadow:0 0 0 2px #c9a24e,0 18px 50px rgba(0,0,0,.6)}
+.bf-face img{width:100%;height:100%;object-fit:contain;display:block}
+.bf-card{filter:drop-shadow(0 16px 30px rgba(0,0,0,.6))}
+.bf-face:has(img){background:none;box-shadow:none;border-radius:0}
+.bf-back{background:repeating-linear-gradient(45deg,#0d1b33 0 10px,#12264a 10px 20px)}
+.bf-front{transform:rotateY(180deg)}
+.bf-plate{position:absolute;left:20%;right:20%;translate:0 -50%;text-align:center;font:400 calc(var(--w)*.075)/1.5 "Do Hyeon",sans-serif;color:#2b1a06;text-shadow:0 1px 0 rgba(255,240,200,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bf-card.front .bf-flip{transform:rotateY(180deg)}
+.bf-card.glow{filter:drop-shadow(0 0 18px var(--g)) drop-shadow(0 0 40px var(--g))}
+/* 랭크업 */
+.bf-row{position:relative;display:flex;align-items:center;gap:56px}
+.bf-rankup .bf-card.flipin{transform:translateY(60px) scale(.8);opacity:0;animation:bfRise .55s .1s cubic-bezier(.2,1.2,.4,1) forwards}
+.bf-rankup .bf-card.flipin .bf-flip{animation:bfFlip .7s .6s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes bfRise{to{transform:none;opacity:1}}@keyframes bfFlip{to{transform:rotateY(180deg)}}
+.bf-info{min-width:340px;opacity:0;transform:translateX(30px);animation:bfIn .5s 1s forwards}
+@keyframes bfIn{to{opacity:1;transform:none}}
+.bf-rank{display:flex;align-items:baseline;gap:12px;margin:18px 0 8px}.bf-rank span{font:700 14px Orbitron,sans-serif;letter-spacing:.3em;color:#c9a24e}
+.bf-rank b{font:900 64px/1 Orbitron,sans-serif;color:#fff;text-shadow:0 0 20px var(--g,#4fd8ff);animation:bfPop .5s 1.4s both}
+@keyframes bfPop{0%{transform:scale(2.2);opacity:0}60%{transform:scale(.9);opacity:1}to{transform:none}}
+.bf-pips{display:flex;gap:10px}.bf-pips i{width:34px;height:10px;border:1px solid #c9a24e;transform:skewX(-20deg);background:rgba(255,255,255,.04)}
+.bf-pips i.on{background:#c9a24e}.bf-pips i.new{background:#c9a24e;animation:bfPip .6s 1.6s both}
+@keyframes bfPip{0%{background:transparent;box-shadow:none}50%{background:#fff;box-shadow:0 0 18px #fff}to{background:#c9a24e}}
+.bf-note{margin:18px 0 0;padding:10px 14px;border-left:3px solid #c9a24e;background:rgba(201,162,78,.1);font-size:15px}
+.bf-rankup .bf-fx.burst{width:min(1100px,110vh);animation:bfBurst 1.6s .9s ease-out forwards;left:calc(50% - 300px);top:50%;translate:-50% -50%}
+@keyframes bfBurst{0%{opacity:0;transform:scale(.3) rotate(0)}25%{opacity:1}to{opacity:.35;transform:scale(1.15) rotate(25deg)}}
+/* 각성 */
+.bf-center{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px}
+.bf-awaken .bf-card{opacity:0;animation:bfAwk 1.2s .9s ease-out forwards}
+@keyframes bfAwk{0%{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+.bf-cap{text-align:center;padding:10px 40px 14px;background:radial-gradient(ellipse at center,rgba(3,8,18,.85) 30%,transparent 72%);text-shadow:0 1px 3px #000,0 0 10px #000;opacity:0;animation:bfIn .6s 1.8s forwards}
+.bf-awaken .bf-fx.pillar{height:120vh;top:-10vh;left:50%;translate:-50% 0;animation:bfPillar 2.2s .2s ease-out forwards}
+@keyframes bfPillar{0%{opacity:0;transform:scaleX(.1)}20%{opacity:1;transform:scaleX(1.3)}to{opacity:.55;transform:scaleX(1)}}
+.bf-awaken .bf-fx.circle{width:min(900px,95vh);left:50%;top:44%;translate:-50% -50%;animation:bfSpin 2.6s .5s ease-out forwards}
+@keyframes bfSpin{0%{opacity:0;transform:scale(.4) rotate(-90deg)}30%{opacity:1}to{opacity:.6;transform:scale(1) rotate(30deg)}}
+.bf-awaken .bf-fx.shards{width:min(1000px,100vh);left:50%;top:44%;translate:-50% -50%;animation:bfShard 1.2s 1.6s ease-out forwards}
+@keyframes bfShard{0%{opacity:0;transform:scale(.4)}20%{opacity:1}to{opacity:0;transform:scale(1.4)}}
+/* 법칙 융합 */
+.bf-pair{position:relative;display:flex;gap:30px;margin-bottom:120px}
+.bf-card.from-l{animation:bfFromL .8s cubic-bezier(.2,1.2,.4,1) both}.bf-card.from-r{animation:bfFromR .8s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes bfFromL{0%{transform:translateX(-60vw) rotate(-20deg);opacity:0}to{transform:rotate(-6deg)}}@keyframes bfFromR{0%{transform:translateX(60vw) rotate(20deg);opacity:0}to{transform:rotate(6deg)}}
+.bf-fusion .bf-fx.fusion{width:min(820px,85vh);left:50%;top:42%;translate:-50% -50%;animation:bfFuse 2s .7s ease-out forwards}
+.bf-fusion .bf-fx.fusion.r{animation-delay:.85s;scale:-1 1}
+@keyframes bfFuse{0%{opacity:0;transform:scale(.3) rotate(0)}35%{opacity:1}to{opacity:.6;transform:scale(1.05) rotate(40deg)}}
+.bf-cap.low{position:absolute;bottom:9vh;left:0;right:0}
+/* 넘기기: 누르면 바로 끝 모습 */
+.bf.skip *{animation-delay:0s!important;animation-duration:.01s!important;transition-duration:.01s!important}
+.bf-seal{display:inline-grid;place-items:center;width:1.2em;height:1.2em;margin-right:.3em;border:2px solid var(--g);border-radius:8px;font-style:normal;font-size:.8em;color:#fff;background:rgba(0,0,0,.3);box-shadow:0 0 14px var(--g);vertical-align:.08em}

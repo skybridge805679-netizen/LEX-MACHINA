@@ -38,7 +38,8 @@ const Bonds={
  // 점수를 더하고, 오를 수 있으면 오른다(점수는 쌓이고 숙련이 모자라면 랭크만 멈춘다)
  async add(id,n){const b=Bonds.get(id);b.pts+=n;const name=Party.def(id)?.name||id;
   for(let need=Bonds.nextNeed(id);need&&b.pts>=need.pts;need=Bonds.nextNeed(id)){if(need.have<need.gate){await RPG.msg(name,`${name}와의 사이가 더 깊어지려면 그 법칙을 더 익혀야 한다(숙련 개념 ${need.have}/${need.gate}).`);break;}
-   b.rank=need.r;SFX.play('clear');await RPG.msg(name,`${name} — 커뮤 랭크 ${b.rank}! ${window.BONDS.skills[b.rank]?.note||''}`);
+   b.rank=need.r;const sk=window.BONDS.skills[b.rank];
+   if(typeof BondFX!=='undefined'){await BondFX.rankUp(id,b.rank,{note:sk?.note});if(sk?.awaken)await BondFX.awaken(id);}else{SFX.play('clear');await RPG.msg(name,`${name} — 커뮤 랭크 ${b.rank}! ${sk?.note||''}`);}
    const sc=window.BONDS?.scenes?.[id]?.[b.rank];if(sc&&!G()?.training)await RPG.vn(sc);}},
  // 그 멤버의 전투 보정(engine/battle.js mkAlly가 쓴다)
  fx(id){const b=(G()?.bonds||{})[id];const o={atk:1,def:1,sync:0,awaken:0};if(!b)return o;for(const [r,s] of Object.entries(window.BONDS?.skills||{}))if(b.rank>=+r){o.atk*=s.atk||1;o.def*=s.def||1;o.sync+=s.sync||0;o.awaken=o.awaken||s.awaken||0;}return o;},
