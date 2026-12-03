@@ -599,3 +599,29 @@ body:has(> #main .bx), body.vn-mode{overflow:hidden}
 .bx-tcard.framed.full small{left:19%;right:19%;bottom:19%;font-size:9.5px;word-break:keep-all}
 .bx-tcard.framed.full em{bottom:13.5%}
 .bx-tcard.framed i{left:3px;top:2px;width:20px;height:20px;font-size:12px}
+/* 마도서 카드 = 전술 카드와 같은 TCG 규격(2026.12.03): 같은 틀(cf_tac*) · 이름패에 카드명 · 그림이 창을 채움 · 아래 어둠 띠에 원래 이름과 식 */
+.bx-card.framed.u{width:200px;height:302px;padding:0;display:block}
+.bx-card.framed.u .bx-sart{position:absolute;left:17.5%;right:17.5%;top:12.8%;bottom:11.5%;overflow:hidden;background:#0b1630;box-shadow:inset 0 0 14px #000c}
+.bx-card.framed.u .bx-sart img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.bx-card.framed.u .bx-sart::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,#050b18e0 62%,#050b18f5)}
+.bx-card.framed.u b.tcg,.bx-card.framed.u>b{position:absolute;left:17%;right:17%;top:3.8%;height:7.4%;display:grid;place-items:center;font:400 13px/1 var(--f-title);color:#fff3d6;text-shadow:0 1px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.bx-card.framed.u .bx-card-sub{position:absolute;left:19%;right:19%;top:auto;bottom:30%;font:600 12px var(--f-ui);color:#e6efff;text-align:center;word-break:keep-all;text-shadow:0 1px 2px #000;z-index:2}
+.bx-card.framed.u>b:not(.tcg){top:3.8%;font-size:13px;white-space:nowrap}
+.bx-card.framed.u code{position:absolute;left:18%;right:18%;top:auto;bottom:16%;font-size:12px;text-align:center;color:#9ff0ff;text-shadow:0 0 6px #000,0 1px 2px #000;overflow-wrap:anywhere;z-index:2}
+.bx-card.framed.u>small{position:absolute;left:3px;top:2px;bottom:auto;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--gold);color:#08101e;font:700 13px var(--f-tech);z-index:3}
+.bx-card.framed.u .bx-card-el{position:absolute;right:4px;top:3px;bottom:auto;font-size:18px;z-index:3}
+.bx-card.framed.u em{position:absolute;left:0;right:0;bottom:5.5%;font:700 10px var(--f-ui);font-style:normal;color:var(--gold);text-align:center;z-index:2}
+/* 틀마다 실측(2026.12.03) — 이름패 --pl(좌우)·--pt·--ph, 그림 창 --wl(좌우)·--wt·--wb. f1 동 · f2 은 · f3 금 */
+.f1{--pl:17%;--pt:3.8%;--ph:7.4%;--wl:17.5%;--wt:12.8%;--wb:11.5%}
+.f2{--pl:27%;--pt:4.4%;--ph:6.8%;--wl:10%;--wt:14.6%;--wb:12%}
+.f3{--pl:22%;--pt:11.6%;--ph:6.2%;--wl:7%;--wt:19%;--wb:13.5%}
+.bx-tcard.framed.f1 b,.bx-tcard.framed.f2 b,.bx-tcard.framed.f3 b,.bx-card.framed.u b.tcg,.bx-card.framed.u>b{left:var(--pl);right:var(--pl);top:var(--pt);height:var(--ph)}
+.bx-tcard.framed.full>.bx-tart,.bx-card.framed.u .bx-sart{left:var(--wl);right:var(--wl);top:var(--wt);bottom:var(--wb)}
+.bx-tcard.framed:not(.full)>.bx-tart{left:var(--wl);right:var(--wl);top:var(--wt)}
+.bx-tcard.framed.full small{left:calc(var(--wl) + 2%);right:calc(var(--wl) + 2%);bottom:calc(var(--wb) + 7.5%)}
+.bx-tcard.framed.full em{bottom:calc(var(--wb) + 2%)}
+.bx-card.framed.u .bx-card-sub{left:calc(var(--wl) + 2%);right:calc(var(--wl) + 2%);bottom:calc(var(--wb) + 18%)}
+.bx-card.framed.u code{left:calc(var(--wl) + 1%);right:calc(var(--wl) + 1%);bottom:calc(var(--wb) + 6%)}
+.bx-card.framed.u em{bottom:calc(var(--wb) + 1.2%)}
+.bx-tcard.framed.f3 b{left:16%;right:16%;font-size:11px;text-overflow:clip}
+.bx-card.framed.u.f3 b.tcg,.bx-card.framed.u.f3>b{left:16%;right:16%;font-size:12px}
