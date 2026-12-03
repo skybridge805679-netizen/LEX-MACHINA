@@ -1592,9 +1592,24 @@
       "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
       "id": "px_sangcheol_climb1",
-      "seed": 3003214,
-      "prompt": "1boy, solo, chibi, black messy short hair, dark hoodie jacket with brass tool belt and wrench, dark pants, full body, from behind, back view, facing away, arms up, both hands raised above head gripping, one knee raised, climbing pose, simple design",
-      "note": "사다리 뒷모습. 2번 장(px_sangcheol_climb2)은 이 그림을 좌우로 뒤집어 만든다. 여백을 잘라 0.92배로 줄이고 발을 바닥 줄에 맞춤"
+      "seed": 3003231,
+      "prompt": "1boy, solo, chibi, black messy short hair, dark hoodie jacket with brass tool belt and wrench, dark pants, brown boots, full body, from behind, three-quarter back view, looking up, climbing, right hand reaching up high, left hand at shoulder height, left leg bent stepping up, right leg straight, visible hands and boots, clear silhouette, simple design",
+      "note": "사다리 뒷모습(오르는 동작 2장 중 1). 몸통 가운데를 x 24에, 발을 바닥 줄에 맞춰 옮김"
+    },
+    {
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "id": "px_sangcheol_climb2",
+      "seed": 3003233,
+      "prompt": "1boy, solo, chibi, black messy short hair, dark hoodie jacket with brass tool belt and wrench, dark pants, brown boots, full body, from behind, three-quarter back view, looking up, climbing, right hand reaching up high, left hand at shoulder height, left leg bent stepping up, right leg straight, visible hands and boots, clear silhouette, simple design",
+      "note": "사다리 뒷모습(오르는 동작 2장 중 2). 몸통 가운데를 x 24에, 발을 바닥 줄에 맞춰 옮김"
     }
   ]
 }
