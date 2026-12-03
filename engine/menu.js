@@ -2,7 +2,7 @@
 // 일시정지 메뉴(필드·월드맵에서 Esc) — 왼쪽 명령 · 가운데 내용 · 오른쪽 파티 카드.
 //  상태 · 마도서(카드 앞뒷면) · 도감 · 학습 기록(과목별 풀이 기록) · 설정 · 타이틀로
 const PauseMenu=(()=>{
-const TABS=[['status','상태'],['party','파티'],['deck','덱·유물'],['book','마도서'],['bench','작업대'],['dex','도감'],['know','지식'],['quest','의뢰'],['life','생활'],['study','학습 기록'],['cfg','설정'],['title','타이틀로'],['close','닫기']];
+const TABS=[['status','상태'],['party','파티'],['map','지도'],['deck','덱·유물'],['book','마도서'],['bench','작업대'],['dex','도감'],['know','지식'],['quest','의뢰'],['life','생활'],['study','학습 기록'],['cfg','설정'],['title','타이틀로'],['close','닫기']];
 const CT={spell:'술식',compound:'합성',convert:'변환',truename:'진명',ability:'능력',support:'보조'};
 const ctype_=c=>c.compound?'compound':c.type;
 let tab='status',sel=0,ctype='spell',card=null,pmem=null;
@@ -46,6 +46,7 @@ function body(){
    <div class="pm-book"><div class="pm-cards">${list.slice(0,120).map(x=>`<button class="pm-card${card===x.id?' on':''}" data-card="${x.id}"><b>${esc(x.name)}</b><code>${esc(x.lhs?Battle.front(x):x.type==='truename'?(x.keys||[]).join(' · '):x.effect||'')}</code></button>`).join('')||'<p class="pm-note">아직 이 종류의 카드가 없어요.</p>'}${list.length>120?`<p class="pm-note">…외 ${list.length-120}장</p>`:''}</div>
    <div class="pm-detail">${c?detail(c):'<p class="pm-note">카드를 고르면 뒷면(기호·단위·함정)이 보여요.</p>'}</div></div>`;}
  if(tab==='party')return partyHtml();
+ if(tab==='map')return typeof Minimap!=='undefined'?Minimap.html():'';
  if(tab==='deck'){const T=window.TACTICS||{},R=window.RELICS||{},cnt={};for(const id of g.deck)cnt[id]=(cnt[id]||0)+1;
   return `<h2>덱 <small>전술 카드 ${g.deck.length}장 · 전투에서 아군 차례마다 5장, 집중 3</small></h2><div class="pm-deck">${Object.entries(cnt).map(([id,n])=>{const c=T[id]||{};return `<div class="pm-tcard r${c.rare||1}" style="${c.elem?Elements.vars(c.elem):''}"><i>${c.cost}</i><b>${esc(c.name||id)}${n>1?` ×${n}`:''}</b><small>${esc(c.note||'')}</small>${(c.kw||[]).length?`<em>${(c.kw||[]).map(k=>({exhaust:'소멸',retain:'유지',chain:'연쇄',react:'반응'})[k]).join(' · ')}</em>`:''}</div>`;}).join('')}</div>
    <h3 class="pm-h3">공학 유물 <small>지니고 있으면 늘 켜져 있어요 — 보스·결전 보상</small></h3>${(g.relics||[]).length?`<div class="pm-relics">${g.relics.map(id=>`<div><b>${esc(R[id]?.name||id)}</b><small>${esc(R[id]?.note||'')}</small></div>`).join('')}</div>`:'<p class="pm-note">아직 없어요.</p>'}

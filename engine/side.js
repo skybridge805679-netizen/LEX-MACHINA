@@ -32,7 +32,7 @@ const feetOf=e=>e.y??groundY();
 function enter(m){
  map=m;const g=G();gates=(map.gates||[]).filter(x=>RPG.test(x.show)&&!(typeof Powers!=='undefined'&&Powers.opened(map.id,x)));parts=[];on=true;RPG.scene='field';busy=false;cancelAnimationFrame(raf);
  document.body.classList.add('vn-mode');
- $('#main').innerHTML=`<section class="rpg side" aria-label="필드"><canvas id="rpgCv"></canvas><div class="rpg-hud" id="rpgHud"></div><div class="rpg-keys">← → 이동 · Shift 달리기 · Space 점프 · ↑ 문·사다리 · Z 조사/공구로 치기${pw('jet')?' · X 돌진':''} · Esc 메뉴</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
+ $('#main').innerHTML=`<section class="rpg side" aria-label="필드"><canvas id="rpgCv"></canvas><div class="rpg-hud" id="rpgHud"></div><div class="rpg-keys">← → 이동 · Shift 달리기 · Space 점프 · ↑ 문·사다리 · Z 조사/공구로 치기${pw('jet')?' · X 돌진':''} · M 지도 · Esc 메뉴</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
  cv=$('#rpgCv');ctx=cv.getContext('2d');resize();
  evs=(map.events||[]).filter(e=>RPG.test(e.cond)&&!g.gone.includes(map.id+':'+e.id)).map(e=>({...e}));
  mons=(map.monsters||[]).map(m=>m.pool?{...m,q:Encounter.candidates(m.pool)[0]||null}:{...m}).filter(m=>m.q&&(m.pool||!g.defeated[m.q])&&RPG.test(m.cond))
@@ -78,6 +78,7 @@ function keys(e){
  if((e.key==='x'||e.key==='X')&&!e.repeat&&pw('jet')){e.preventDefault();if(P.dashCd<=0&&!P.climb){P.dash=.2;P.dashCd=.55;P.vy=0;SFX.play('select');}return;}
  if(RPG.isOk(e)){e.preventDefault();if(!e.repeat)interact();return;}
  if(RPG.isCancel(e)){e.preventDefault();busy=true;RPG.menu().then(()=>{busy=false;Field.hud();});return;}
+ if((e.key==='m'||e.key==='M')&&!e.repeat&&typeof Minimap!=='undefined'){e.preventDefault();busy=true;RPG.held.clear();Minimap.open().then(()=>{busy=false;});return;}
  if((e.key==='ArrowUp'||e.key==='w'||e.key==='W')&&!e.repeat){const d=evs.find(x=>x.kind==='door'&&Math.abs(x.x-P.x)<.8&&Math.abs(feetOf(x)-P.y)<1.2);if(d){e.preventDefault();fire(d);}}
 }
 const jumpV=()=>JUMP*(pw('leap')?1.32:1);
@@ -151,6 +152,7 @@ function monTick(m,dt,now){
 // ── 한 프레임
 function loop(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;G().playTime+=dt*1000;
+ if(typeof Minimap!=='undefined')Minimap.mark(map.id,P.x);
  if(!busy)hero(dt);
  for(const m of mons)monTick(m,dt,now);
  near=busy?null:evs.find(e=>e.kind!=='trigger'&&Math.abs(e.x-P.x)<.9&&Math.abs(feetOf(e)-P.y)<1.3)||null;

@@ -509,6 +509,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     } else if (!mp.tiles?.length) { E(at, '타일 없음'); continue; }
     const w = mp.side ? mp.w : mp.tiles[0].length; if (!mp.side) mp.tiles.forEach((r, y) => { if (r.length !== w) E(at, `${y}번째 줄 길이 ${r.length} ≠ ${w}`); for (const ch of r) if (!TILESET.has(ch) && !(mp.legend || {})[ch]) E(at, `${y}번째 줄 모르는 타일 「${ch}」`); });
     if (mp.bgm && !BGMS.has(mp.bgm)) W(at, `없는 곡 ${mp.bgm}`);
+    if (mp.mini) { const mi = mp.mini; if (!(Number.isFinite(mi.x) && Number.isFinite(mi.y))) E(at, 'mini(지도 자리)에 x·y 숫자가 없다'); if (mi.region && !((M.MINIMAP || {}).regions || {})[mi.region]) E(at, `mini: MINIMAP.regions에 없는 지역 ${mi.region}`); }
     const seen = new Set();
     for (const e of mp.events || []) { const ea = `${at} 이벤트 ${e.id}`; if (seen.has(e.id)) E(ea, 'id 겹침'); seen.add(e.id);
       if (!['npc', 'sign', 'save', 'chest', 'door', 'trigger', 'rune', 'lab', 'observe', 'portal'].includes(e.kind)) E(ea, `모르는 종류 ${e.kind}`);

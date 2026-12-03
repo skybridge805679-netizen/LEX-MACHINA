@@ -113,6 +113,21 @@ const S = {
     if (await p.evaluate(() => RPG.state().map) !== 'side-canal') throw new Error('포탈로 안 건너감');
     await p.evaluate(() => { RPG.menu(); }); await wait(500); await shot('menu');
   },
+  // 지도 화면(기반, 엔진-설계 §12-1): 밟은 방·칸 기록 → M으로 열기 → 방·지금 자리·자리 미정 표시 → 닫기
+  async minimap(p, shot) {
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(900);
+    await p.evaluate(() => { Field.go('side-plaza', 2, 9, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(600);
+    await p.evaluate(() => { Side._p().x = 30; }); await wait(300);
+    await p.evaluate(() => { Field.go('side-canal', 3, 9, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(600);
+    const g = await p.evaluate(() => ({ seen: RPG.state().seen, ex: RPG.state().explore }));
+    if (!g.seen?.['side-plaza'] || !g.seen?.['side-canal'] || !(g.ex['side-plaza'] || []).includes(2)) throw new Error('밟은 방·칸 기록이 안 남음 ' + JSON.stringify(g));
+    await p.evaluate(() => RPG.handler({ key: 'm', repeat: false, preventDefault() {} })); await wait(500);
+    const m = await p.evaluate(() => ({ rooms: document.querySelectorAll('.mm-room').length, here: document.querySelectorAll('.mm-room.here').length, tmp: document.querySelectorAll('.mm-room.tmp').length, me: !!document.querySelector('.mm-me') }));
+    if (m.rooms < 2 || m.here !== 1 || !m.me) throw new Error('지도에 방·지금 자리가 안 그려짐 ' + JSON.stringify(m));
+    await shot('open');
+    await p.evaluate(() => RPG.handler({ key: 'Escape', repeat: false, preventDefault() {} })); await wait(300);
+    if (await p.evaluate(() => !!document.querySelector('.mm-pop'))) throw new Error('지도가 안 닫힘');
+  },
   // 잡몹(연습 문제 직접 입력)
   async mob(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('연습-1', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('start');

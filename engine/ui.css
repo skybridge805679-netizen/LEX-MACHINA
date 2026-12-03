@@ -191,3 +191,28 @@
 .pm-pow kbd{font-family:'JetBrains Mono',monospace;font-size:11px;padding:0 4px;border:1px solid #4fd8ff55;border-radius:3px;color:#bff4ff}
 .pm-pow.on{border-color:#4fd8ff88;background:linear-gradient(90deg,#123a5acc,#0a1830cc);color:#e6f6ff}
 .pm-pow.on i{color:#4fd8ff;text-shadow:0 0 8px #4fd8ff}
+/* 지도(engine/minimap.js, 엔진-설계 §12-1) */
+.mm{border:1px solid #4fd8ff44;border-radius:6px;background:#06101fcc repeating-linear-gradient(0deg,transparent 0 23px,#4fd8ff0d 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,#4fd8ff0d 23px 24px);padding:14px;min-height:300px;display:flex;align-items:center;justify-content:center}
+.mm-svg{width:100%;max-height:58vh}
+.mm-room rect:first-child{fill:#0d2240;stroke:var(--c);stroke-width:.8}
+.mm-room.tmp rect:first-child{stroke-dasharray:2 1.2;stroke-opacity:.7}
+.mm-room.here rect:first-child{stroke:#ffd27a;stroke-width:1.1}
+.mm-fill{fill:var(--c);fill-opacity:.22}
+.mm-unk{fill:none;stroke:#4fd8ff44;stroke-width:.6;stroke-dasharray:1.5 1.5}
+.mm-q{fill:#4fd8ff66;font-size:5px;text-anchor:middle}
+.mm-name{fill:#bfe6ff;font-size:3.4px;text-anchor:middle;font-family:'IBM Plex Sans KR',sans-serif}
+.mm-ic{font-size:4.2px;text-anchor:middle;fill:#9fb3cc}.mm-ic.save{fill:#5fd0ff}.mm-ic.gate{fill:#ffb547}.mm-ic.gate.own{fill:#7dffb0}.mm-ic.lock{fill:#ff7a7a}
+.mm-portal{fill:#33445e;stroke:#7a8aa8;stroke-width:.5}.mm-portal.on{fill:#4fd8ff;stroke:#bff4ff}
+.mm-door{fill:#3a4a66;stroke:#9fb3cc;stroke-width:.3}.mm-door.seen{fill:#c9a24e}
+.mm-stub{stroke:#4fd8ff99;stroke-width:.8;stroke-dasharray:1 .8}
+.mm-me{fill:#ffd27a;stroke:#fff;stroke-width:.5;animation:mmBlink 1s infinite}
+@keyframes mmBlink{50%{opacity:.35}}
+.mm-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:#a9bcd6}
+.mm-legend span{display:flex;align-items:center;gap:5px}.mm-legend b{color:#ffb547;font-weight:400}
+.mm-legend i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.mm-legend i.me{background:#ffd27a}.mm-legend i.pt{background:#4fd8ff}.mm-legend i.dr{border-radius:1px;background:#c9a24e}
+.mm-legend i.stub{width:14px;height:0;border-top:2px dashed #4fd8ff99;border-radius:0}.mm-legend i.tmp{border-radius:2px;border:1px dashed #4fd8ffaa}
+.mm-empty{color:#7d93b2}
+.mm-pop{position:absolute;inset:6% 8%;padding:22px 26px;background:#071226f2;border:1px solid #4fd8ff66;border-radius:8px;box-shadow:0 0 40px #000c;overflow:auto;color:#e6f6ff}
+.mm-pop h2{margin:0 0 12px;font-family:'Do Hyeon',sans-serif;font-weight:400;color:#ffd27a}.mm-pop h2 small{color:#9fb3cc;font-size:14px;margin-left:8px}
+.mm-keys{margin:10px 0 0;text-align:right;font-size:12px;color:#7d93b2}

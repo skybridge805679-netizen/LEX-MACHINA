@@ -26,9 +26,9 @@ const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 function enter(){
  const g=G();map=(window.MAPS||{})[g.map];if(!map){toast('맵이 없어요: '+g.map);return World.enter();}
  if(map.side&&typeof Side!=='undefined'){cancelAnimationFrame(raf);raf=0;return Side.enter(map);}   // 횡스크롤 맵(engine/side.js)
- RPG.scene='field';busy=false;cancelAnimationFrame(raf);
+ RPG.scene='field';busy=false;cancelAnimationFrame(raf);if(typeof Minimap!=='undefined')Minimap.mark(map.id,0);
  document.body.classList.add('vn-mode');
- $('#main').innerHTML=`<section class="rpg" aria-label="필드"><canvas id="rpgCv"></canvas><div class="rpg-hud" id="rpgHud"></div><div class="rpg-keys">방향키 이동 · Shift 달리기 · Enter/Z 조사·대화 · Esc 메뉴</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
+ $('#main').innerHTML=`<section class="rpg" aria-label="필드"><canvas id="rpgCv"></canvas><div class="rpg-hud" id="rpgHud"></div><div class="rpg-keys">방향키 이동 · Shift 달리기 · Enter/Z 조사·대화 · M 지도 · Esc 메뉴</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
  cv=$('#rpgCv');ctx=cv.getContext('2d');resize();
  // 이벤트: 조건(cond)이 맞고 한 번만(once) 이벤트로 이미 쓴 것이 아니면 놓는다
  evs=(map.events||[]).filter(e=>RPG.test(e.cond)&&!g.gone.includes(map.id+':'+e.id)).map(e=>({...e,solid:e.kind!=='door'&&e.kind!=='trigger'}));
@@ -55,6 +55,7 @@ function keys(e){
  if(busy)return;
  if(RPG.isOk(e)){e.preventDefault();if(!e.repeat)interact();}
  else if(RPG.isCancel(e)){e.preventDefault();busy=true;RPG.menu().then(()=>{busy=false;hud();});}
+ else if((e.key==='m'||e.key==='M')&&!e.repeat&&typeof Minimap!=='undefined'){e.preventDefault();busy=true;Minimap.open().then(()=>{busy=false;});}
 }
 async function interact(){
  const g=G(),[dx,dy]=D[g.dir],tx=g.x+dx,ty=g.y+dy;
