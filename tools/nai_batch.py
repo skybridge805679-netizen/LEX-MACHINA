@@ -119,6 +119,9 @@ for it in items:
             print("  투명 배경:", "있음" if alpha else "없음(배경 지우기 필요)")
             if it.get("outSize"):
                 ow, oh = it["outSize"]
+                if it.get("trim"):   # 맵 장치 등: 투명 여백을 잘라 낸 뒤 줄인다(물체가 칸을 꽉 채우게)
+                    bb = rgba.getchannel("A").point(lambda v: 255 if v > 110 else 0).getbbox()
+                    if bb: rgba = rgba.crop(bb)
                 rgba = rgba.resize((ow, oh), Image.NEAREST)
                 rgba.save(ROOT / f"assets/{it['id']}.webp", "WEBP", lossless=True)
             else:

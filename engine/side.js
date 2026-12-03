@@ -222,10 +222,14 @@ function draw(now){
  else{const bot=camY*S+H,fl=ctx.createLinearGradient(0,gy,0,bot);fl.addColorStop(0,lk.floor||'#2a3346');fl.addColorStop(1,'#0c1220');ctx.fillStyle=fl;ctx.fillRect(X(cam)-2,gy,W+4,bot-gy);
   ctx.fillStyle=lk.trim||'#c9a24e';ctx.fillRect(X(cam)-2,gy,W+4,Math.max(2,S*.06));ctx.fillStyle='rgba(255,255,255,.06)';for(let x=Math.floor(cam);x<cam+viewW+1;x++)ctx.fillRect(X(x),gy+S*.12,1,H);}
  // 막힌 덩어리·발판·사다리
- for(const [bx,by,bw,bh] of map.blocks||[]){ctx.fillStyle='#364055';ctx.fillRect(X(bx),Y(by),X(bw),Y(bh));ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;for(let yy=by;yy<by+bh;yy+=.5){ctx.beginPath();ctx.moveTo(X(bx),Y(yy));ctx.lineTo(X(bx+bw),Y(yy));ctx.stroke();}ctx.fillStyle=lk.trim||'#c9a24e';ctx.fillRect(X(bx),Y(by),X(bw),Math.max(2,S*.05));}
- for(const [px_,py,pw] of plats()){ctx.fillStyle='#4a3a22';ctx.fillRect(X(px_),Y(py),X(pw),S*.18);ctx.fillStyle=lk.trim||'#c9a24e';ctx.fillRect(X(px_),Y(py),X(pw),Math.max(2,S*.05));ctx.fillStyle='#e8c070';for(let x=px_+.25;x<px_+pw;x+=.5)ctx.fillRect(X(x)-1.5,Y(py)+S*.09,3,3);ctx.strokeStyle='rgba(0,0,0,.4)';ctx.beginPath();for(let x=px_;x<px_+pw;x+=.5){ctx.moveTo(X(x),Y(py)+S*.18);ctx.lineTo(X(x+.25),Y(py)+S*.4);ctx.lineTo(X(x+.5),Y(py)+S*.18);}ctx.stroke();}
+ const bim=img('pxm_block'),pim=img('pxm_plat'),lim=img('pxm_ladder');
+ if(bim)for(const [bx,by,bw,bh] of map.blocks||[]){ctx.save();ctx.beginPath();ctx.rect(X(bx),Y(by),X(bw),Y(bh));ctx.clip();const tw=S*2,th=tw*bim.height/bim.width;for(let yy=Y(by);yy<Y(by+bh);yy+=th)for(let xx=X(bx);xx<X(bx+bw);xx+=tw)ctx.drawImage(bim,xx,yy,tw,th);ctx.restore();}
+ else for(const [bx,by,bw,bh] of map.blocks||[]){ctx.fillStyle='#364055';ctx.fillRect(X(bx),Y(by),X(bw),Y(bh));ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;for(let yy=by;yy<by+bh;yy+=.5){ctx.beginPath();ctx.moveTo(X(bx),Y(yy));ctx.lineTo(X(bx+bw),Y(yy));ctx.stroke();}ctx.fillStyle=lk.trim||'#c9a24e';ctx.fillRect(X(bx),Y(by),X(bw),Math.max(2,S*.05));}
+ if(pim)for(const [px_,py,pw_] of map.plats||[])htile(pim,X(px_),Y(py),X(pw_),PS);
+ else for(const [px_,py,pw] of map.plats||[]){ctx.fillStyle='#4a3a22';ctx.fillRect(X(px_),Y(py),X(pw),S*.18);ctx.fillStyle=lk.trim||'#c9a24e';ctx.fillRect(X(px_),Y(py),X(pw),Math.max(2,S*.05));ctx.fillStyle='#e8c070';for(let x=px_+.25;x<px_+pw;x+=.5)ctx.fillRect(X(x)-1.5,Y(py)+S*.09,3,3);ctx.strokeStyle='rgba(0,0,0,.4)';ctx.beginPath();for(let x=px_;x<px_+pw;x+=.5){ctx.moveTo(X(x),Y(py)+S*.18);ctx.lineTo(X(x+.25),Y(py)+S*.4);ctx.lineTo(X(x+.5),Y(py)+S*.18);}ctx.stroke();}
+ if(lim)for(const [lx,t,b,hid] of map.ladders||[])if(!hid)vtile(lim,X(lx),Y(t)-S*.25,Y(b),PS);
  drawSecret(now,S,X,Y);
- for(const [lx,t,b,hid] of ladders()){if(hid)continue;ctx.strokeStyle='#b8893e';ctx.lineWidth=Math.max(2,S*.06);ctx.beginPath();ctx.moveTo(X(lx-.3),Y(t)-S*.2);ctx.lineTo(X(lx-.3),Y(b));ctx.moveTo(X(lx+.3),Y(t)-S*.2);ctx.lineTo(X(lx+.3),Y(b));ctx.stroke();ctx.lineWidth=Math.max(1.5,S*.04);for(let y=t;y<b;y+=.4){ctx.beginPath();ctx.moveTo(X(lx-.3),Y(y));ctx.lineTo(X(lx+.3),Y(y));ctx.stroke();}}
+ for(const [lx,t,b,hid] of lim?[]:ladders()){if(hid)continue;ctx.strokeStyle='#b8893e';ctx.lineWidth=Math.max(2,S*.06);ctx.beginPath();ctx.moveTo(X(lx-.3),Y(t)-S*.2);ctx.lineTo(X(lx-.3),Y(b));ctx.moveTo(X(lx+.3),Y(t)-S*.2);ctx.lineTo(X(lx+.3),Y(b));ctx.stroke();ctx.lineWidth=Math.max(1.5,S*.04);for(let y=t;y<b;y+=.4){ctx.beginPath();ctx.moveTo(X(lx-.3),Y(y));ctx.lineTo(X(lx+.3),Y(y));ctx.stroke();}}
  // 무리 잇는 선
  ctx.setLineDash([S*.12,S*.1]);ctx.strokeStyle='rgba(79,216,255,.45)';ctx.lineWidth=1.5;
  for(const m of mons)if(!m.dead&&m.pool)for(const o of link(m))if(o.id>m.id){ctx.beginPath();ctx.moveTo(X(m.x),Y(m.y-.5));ctx.lineTo(X(o.x),Y(o.y-.5));ctx.stroke();}
@@ -273,8 +277,20 @@ function drawMon(m,now,S,X,Y){const info=Battle.info(m.q),x=X(m.x),y=Y(m.y),big=
  const t=`Lv${info.lv}${info.locked?' 🔒':''}`;ctx.font=`bold ${Math.max(11,S*.24)}px sans-serif`;ctx.textAlign='center';const tw=ctx.measureText(t).width+10;
  ctx.fillStyle='rgba(20,16,12,.78)';ctx.fillRect(x-tw/2,y-h-S*.42,tw,S*.32);ctx.fillStyle=lvColor(info.lv);ctx.fillText(t,x,y-h-S*.18);}
 function lvColor(lv){return lv<=20?'#7bd389':lv<=40?'#e8d35a':lv<=60?'#f0a04b':lv<=80?'#e8665a':'#c86bd6';}
-// 방해물(도형 — 그림이 생기면 이 함수만 바꾼다)
-function drawGate(gt,now,S,X,Y){const [gx,gy,gw,gh]=gateRect(gt),look=Powers.lookOf(gt),x=X(gx),y=Y(gy),w=X(gw),h=Y(gh);ctx.save();
+// 맵 장치 그림(NAI 도트 pxm_*, 원본 48px = 한 칸) — 가로로 잇기(발판·물 표면: 양 끝 + 가운데 반복) · 세로로 잇기(사다리: 위 끝 + 가운데 반복)
+function htile(im,x,y,w,PS,ends=.14){ctx.save();ctx.imageSmoothingEnabled=false;const h=im.height*PS,e=Math.round(im.width*ends),ew=e*PS,mw=(im.width-2*e)*PS;
+ if(w<=2*ew){ctx.drawImage(im,x,y,w,h);ctx.restore();return;}
+ ctx.drawImage(im,0,0,e,im.height,x,y,ew,h);ctx.drawImage(im,im.width-e,0,e,im.height,x+w-ew,y,ew,h);
+ ctx.beginPath();ctx.rect(x+ew,y,w-2*ew,h);ctx.clip();for(let xx=x+ew;xx<x+w-ew;xx+=mw)ctx.drawImage(im,e,0,im.width-2*e,im.height,xx,y,mw,h);ctx.restore();}
+function vtile(im,cx,top,bot,PS){ctx.save();ctx.imageSmoothingEnabled=false;const w=im.width*PS,t=Math.round(im.height*.12),th=t*PS,m0=t,m1=Math.round(im.height*.5),mh=(m1-m0)*PS,x=cx-w/2;
+ ctx.drawImage(im,0,0,im.width,t,x,top,w,th);ctx.beginPath();ctx.rect(x,top+th,w,bot-top-th);ctx.clip();for(let yy=top+th;yy<bot;yy+=mh)ctx.drawImage(im,0,m0,im.width,m1-m0,x,yy,w,mh);ctx.restore();}
+// 바닥 맞춤으로 세우기(높이 h px에 맞추고 너비는 그림 비율)
+function stand(im,cx,bot,h){ctx.save();ctx.imageSmoothingEnabled=false;const w=h*im.width/im.height;ctx.drawImage(im,cx-w/2,bot-h,w,h);ctx.restore();}
+const GATE_IMG={crack:'pxm_crack',valve:'pxm_valve',ice:'pxm_ice',seal:'pxm_seal'};
+// 방해물 — 그림(pxm_*)이 있으면 그림, 없으면 아래 도형(자리 표시)
+function drawGate(gt,now,S,X,Y){const [gx,gy,gw,gh]=gateRect(gt),look=Powers.lookOf(gt),x=X(gx),y=Y(gy),w=X(gw),h=Y(gh);
+ const gim=img(gt.img||GATE_IMG[look]);if(gim){stand(gim,x+w/2,y+h,h);if(look==='crack'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25+.2*Math.sin(now/350);const g=ctx.createRadialGradient(x+w/2,y+h/2,0,x+w/2,y+h/2,h*.6);g.addColorStop(0,'#ff9a3c');g.addColorStop(1,'#ff9a3c00');ctx.fillStyle=g;ctx.fillRect(x-h,y,w+2*h,h);ctx.restore();}return;}
+ ctx.save();
  if(look==='crack'){ctx.fillStyle='#4a4f5c';ctx.fillRect(x,y,w,h);ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1;for(let yy=0;yy<gh;yy+=.5){ctx.beginPath();ctx.moveTo(x,y+Y(yy));ctx.lineTo(x+w,y+Y(yy));ctx.stroke();}
   ctx.strokeStyle='#ffd58a';ctx.lineWidth=Math.max(1.5,S*.05);ctx.globalAlpha=.55+.35*Math.sin(now/350);ctx.beginPath();ctx.moveTo(x+w*.5,y+h*.08);ctx.lineTo(x+w*.35,y+h*.3);ctx.lineTo(x+w*.6,y+h*.45);ctx.lineTo(x+w*.4,y+h*.68);ctx.lineTo(x+w*.55,y+h*.9);ctx.moveTo(x+w*.6,y+h*.45);ctx.lineTo(x+w*.85,y+h*.52);ctx.stroke();}
  else if(look==='valve'){ctx.fillStyle='#3a3f48';ctx.fillRect(x,y,w,h);ctx.fillStyle='#5a4a32';for(let yy=0;yy<gh;yy+=.6)ctx.fillRect(x,y+Y(yy),w,S*.08);const cx=x+w/2,cy=y+h*.5,r=Math.min(w,S)*.38;ctx.strokeStyle='#b8893e';ctx.lineWidth=S*.07;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
@@ -282,15 +298,23 @@ function drawGate(gt,now,S,X,Y){const [gx,gy,gw,gh]=gateRect(gt),look=Powers.loo
  else if(look==='ice'){const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'rgba(200,240,255,.85)');g.addColorStop(1,'rgba(110,180,230,.75)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+w*.2,y+h*.15);ctx.lineTo(x+w*.45,y+h*.4);ctx.moveTo(x+w*.7,y+h*.55);ctx.lineTo(x+w*.85,y+h*.8);ctx.stroke();}
  else{ctx.fillStyle='rgba(30,20,60,.8)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#b07aff';ctx.globalAlpha=.6+.3*Math.sin(now/300);ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,w-4,h-4);ctx.font=`${S*.5}px serif`;ctx.textAlign='center';ctx.fillStyle='#e8c8ff';ctx.fillText('✧',x+w/2,y+h/2+S*.18);}
  ctx.restore();}
-function drawWater(now,S,X,Y){for(const [wx,wy,ww,wh] of map.water||[]){const x=X(wx),y=Y(wy),w=X(ww),h=Y(wh);ctx.save();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(60,170,230,.45)');g.addColorStop(1,'rgba(10,50,110,.75)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+function drawWater(now,S,X,Y){const wim=img('pxm_water'),PS=S/48;for(const [wx,wy,ww,wh] of map.water||[]){const x=X(wx),y=Y(wy),w=X(ww),h=Y(wh);
+ if(wim){const sh=wim.height*PS,off=Math.sin(now/600)*PS*2;ctx.save();const wg=ctx.createLinearGradient(0,y,0,y+h);wg.addColorStop(0,'rgba(40,110,200,.42)');wg.addColorStop(1,'rgba(10,30,100,.68)');ctx.fillStyle=wg;ctx.fillRect(x,y+sh*.5,w,h-sh*.5);ctx.globalAlpha=.85;htile(wim,x+off,y-sh*.25,w,PS,.04);ctx.restore();continue;}
+ ctx.save();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(60,170,230,.45)');g.addColorStop(1,'rgba(10,50,110,.75)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
  ctx.strokeStyle='rgba(190,240,255,.8)';ctx.lineWidth=Math.max(1.5,S*.04);ctx.beginPath();for(let k=0;k<=ww*4;k++){const xx=x+k*S/4,yy=y+Math.sin(now/400+k*.9)*S*.04;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.stroke();ctx.restore();}}
 // 숨은 발판·사다리: 눈금 투시가 있으면 눈금선으로 빛나며 디딜 수 있고, 없으면 아주 옅은 아지랑이만
-function drawSecret(now,S,X,Y){const sc_=map.secret;if(!sc_)return;const on=pw('gauge');ctx.save();
- for(const [px_,py,pw_] of sc_.plats||[]){if(on){ctx.fillStyle='rgba(79,216,255,.28)';ctx.fillRect(X(px_),Y(py),X(pw_),S*.16);ctx.strokeStyle='#4fd8ff';ctx.lineWidth=1.5;ctx.strokeRect(X(px_),Y(py),X(pw_),S*.16);ctx.fillStyle='#bff4ff';for(let x=px_;x<=px_+pw_+.01;x+=.25)ctx.fillRect(X(x)-.5,Y(py)-(Math.round(x*4)%4?S*.05:S*.1),1,Math.round(x*4)%4?S*.05:S*.1);}
+function drawSecret(now,S,X,Y){const sc_=map.secret;if(!sc_)return;const on=pw('gauge'),rim=img('pxm_plat_rune'),PS=S/48;ctx.save();
+ for(const [px_,py,pw_] of sc_.plats||[]){if(on&&rim){ctx.globalAlpha=.75+.2*Math.sin(now/400+px_);htile(rim,X(px_),Y(py),X(pw_),PS);ctx.globalAlpha=1;}
+  else if(on){ctx.fillStyle='rgba(79,216,255,.28)';ctx.fillRect(X(px_),Y(py),X(pw_),S*.16);ctx.strokeStyle='#4fd8ff';ctx.lineWidth=1.5;ctx.strokeRect(X(px_),Y(py),X(pw_),S*.16);ctx.fillStyle='#bff4ff';for(let x=px_;x<=px_+pw_+.01;x+=.25)ctx.fillRect(X(x)-.5,Y(py)-(Math.round(x*4)%4?S*.05:S*.1),1,Math.round(x*4)%4?S*.05:S*.1);}
   else{ctx.fillStyle=`rgba(191,244,255,${.04+.04*Math.sin(now/500+px_)})`;ctx.fillRect(X(px_),Y(py),X(pw_),S*.12);}}
- if(on)for(const [lx,t,b] of sc_.ladders||[]){ctx.strokeStyle='rgba(79,216,255,.8)';ctx.lineWidth=Math.max(2,S*.05);ctx.setLineDash([S*.1,S*.06]);ctx.beginPath();ctx.moveTo(X(lx-.3),Y(t));ctx.lineTo(X(lx-.3),Y(b));ctx.moveTo(X(lx+.3),Y(t));ctx.lineTo(X(lx+.3),Y(b));ctx.stroke();ctx.setLineDash([]);for(let y=t;y<b;y+=.4){ctx.beginPath();ctx.moveTo(X(lx-.3),Y(y));ctx.lineTo(X(lx+.3),Y(y));ctx.stroke();}}
+ const lim=img('pxm_ladder');if(on&&lim){ctx.globalAlpha=.8;ctx.filter='sepia(1) hue-rotate(150deg) saturate(3) brightness(1.3)';for(const [lx,t,b] of sc_.ladders||[])vtile(lim,X(lx),Y(t)-S*.25,Y(b),PS);ctx.filter='none';ctx.globalAlpha=1;}
+ else if(on)for(const [lx,t,b] of sc_.ladders||[]){ctx.strokeStyle='rgba(79,216,255,.8)';ctx.lineWidth=Math.max(2,S*.05);ctx.setLineDash([S*.1,S*.06]);ctx.beginPath();ctx.moveTo(X(lx-.3),Y(t));ctx.lineTo(X(lx-.3),Y(b));ctx.moveTo(X(lx+.3),Y(t));ctx.lineTo(X(lx+.3),Y(b));ctx.stroke();ctx.setLineDash([]);for(let y=t;y<b;y+=.4){ctx.beginPath();ctx.moveTo(X(lx-.3),Y(y));ctx.lineTo(X(lx+.3),Y(y));ctx.stroke();}}
  ctx.restore();}
-function drawPortal(e,now,S,X,Y){const x=X(e.x),y=Y(feetOf(e)),on=!!G().portals?.[map.id+':'+e.id],r=S*.85,cy=y-S*1.05;ctx.save();
+function drawPortal(e,now,S,X,Y){const x=X(e.x),y=Y(feetOf(e)),on=!!G().portals?.[map.id+':'+e.id],r=S*.85,cy=y-S*1.05;
+ const pim=img('pxm_portal');if(pim){const h=S*2.5,ry=y-h*.6;ctx.save();if(!on)ctx.filter='grayscale(.75) brightness(.7)';stand(pim,x,y,h);ctx.filter='none';
+  if(on){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.15*Math.sin(now/300);const g=ctx.createRadialGradient(x,ry,0,x,ry,h*.4);g.addColorStop(0,'#7fe9ff');g.addColorStop(1,'#7fe9ff00');ctx.fillStyle=g;ctx.fillRect(x-h,ry-h,2*h,2*h);}ctx.restore();
+  if(e.name){ctx.font=`600 ${Math.max(11,S*.24)}px "IBM Plex Sans KR",sans-serif`;ctx.textAlign='center';ctx.fillStyle=on?'#bff4ff':'#9aa8bd';ctx.fillText(e.name,x,y-h-S*.12);}return;}
+ ctx.save();
  ctx.fillStyle='#2a3346';ctx.fillRect(x-S*.7,y-S*.14,S*1.4,S*.14);ctx.fillStyle=(map.look||{}).trim||'#c9a24e';ctx.fillRect(x-S*.7,y-S*.16,S*1.4,Math.max(2,S*.04));
  const g=ctx.createRadialGradient(x,cy,0,x,cy,r);g.addColorStop(0,on?'rgba(160,240,255,.75)':'rgba(120,150,190,.35)');g.addColorStop(.7,on?'rgba(79,216,255,.25)':'rgba(80,100,140,.15)');g.addColorStop(1,'rgba(79,216,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,cy,r*.62,r,0,0,7);ctx.fill();
  ctx.strokeStyle=on?'#4fd8ff':'#7a8aa8';ctx.lineWidth=Math.max(2,S*.06);ctx.beginPath();ctx.ellipse(x,cy,r*.62,r,0,0,7);ctx.stroke();

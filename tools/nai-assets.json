@@ -1420,6 +1420,166 @@
       "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
       "prompt": "1boy, solo, chibi, super deformed, 2.5 heads tall, big head, small body, plump middle-aged merchant, brown mustache, flat cap, leather apron over a vest, holding a small brass gadget, full body, front view, standing, simple design"
+    },
+    {
+      "id": "pxm_ladder",
+      "w": 512,
+      "h": 1536,
+      "outSize": [
+        28,
+        219
+      ],
+      "transparent": true,
+      "seed": 3105001,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one tall straight wooden ladder with brass bolts at the joints, two vertical rails and evenly spaced rungs, front view, isolated object, side view, flat lighting, plain white background, no text",
+      "trim": true
+    },
+    {
+      "id": "pxm_plat",
+      "w": 1536,
+      "h": 256,
+      "outSize": [
+        192,
+        19
+      ],
+      "transparent": true,
+      "seed": 3105002,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one long horizontal floating platform made of dark wooden planks on a riveted brass beam, small brass brackets underneath, straight flat top edge, isolated object, side view, flat lighting, plain white background, no text",
+      "trim": true
+    },
+    {
+      "id": "pxm_block",
+      "w": 1024,
+      "h": 1024,
+      "outSize": [
+        96,
+        93
+      ],
+      "transparent": true,
+      "seed": 3105013,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person, isometric, 3d cube, perspective, top face",
+      "prompt": "no humans, one flat square wall tile of grey stone bricks seen straight from the front, orthographic, 2d, no perspective, no top face, thin brass trim along the top edge, fills the square, side view, flat lighting, plain white background, no text",
+      "trim": true
+    },
+    {
+      "id": "pxm_crack",
+      "w": 512,
+      "h": 1280,
+      "outSize": [
+        47,
+        120
+      ],
+      "transparent": true,
+      "seed": 3105004,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one tall narrow pillar of grey stone bricks with a large glowing orange crack running down the middle, rubble chips, breakable wall, front view, isolated object, side view, flat lighting, plain white background, no text",
+      "trim": true
+    },
+    {
+      "id": "pxm_valve",
+      "w": 512,
+      "h": 1280,
+      "outSize": [
+        35,
+        120
+      ],
+      "transparent": true,
+      "seed": 3105005,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one tall narrow closed iron shutter gate with horizontal slats, rusty, a large brass valve wheel in the center, front view, isolated object, side view, flat lighting, plain white background, no text",
+      "trim": true
+    },
+    {
+      "id": "pxm_ice",
+      "w": 512,
+      "h": 1280,
+      "outSize": [
+        29,
+        120
+      ],
+      "transparent": true,
+      "seed": 3105006,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one tall narrow block of thick blue ice with frost and cracks inside, frozen barrier, translucent cyan, front view, isolated object, side view, flat lighting, plain white background, no text",
+      "trim": true
+    },
+    {
+      "id": "pxm_seal",
+      "w": 512,
+      "h": 1280,
+      "outSize": [
+        30,
+        120
+      ],
+      "transparent": true,
+      "seed": 3105017,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person, small objects, extra pieces, figure",
+      "prompt": "no humans, one single tall rectangular magic barrier panel of violet light with a glowing rune circle seal in the center and arcane sigils, symmetrical, only one object, front view, side view, flat lighting, plain white background, no text",
+      "trim": true
+    },
+    {
+      "id": "pxm_portal",
+      "w": 1024,
+      "h": 1280,
+      "outSize": [
+        96,
+        120
+      ],
+      "transparent": true,
+      "seed": 3105008,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one magitech teleport gate, an upright ring of brass and stone with glowing cyan runes around the rim, swirling cyan light inside the ring, small stone base, front view, isolated object, side view, flat lighting, plain white background, no text",
+      "trim": true
+    },
+    {
+      "id": "pxm_plat_rune",
+      "w": 1536,
+      "h": 256,
+      "outSize": [
+        192,
+        14
+      ],
+      "transparent": true,
+      "seed": 3105009,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one long horizontal floating platform made of translucent cyan magic light, measuring scale tick marks along the top edge, glowing runic grid lines, isolated object, side view, flat lighting, plain white background, no text",
+      "trim": true
+    },
+    {
+      "id": "pxm_water",
+      "w": 1536,
+      "h": 512,
+      "outSize": [
+        192,
+        31
+      ],
+      "transparent": true,
+      "seed": 3105010,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one horizontal strip of deep blue water seen from the side, wavy light cyan surface line on top with small white foam, darker toward the bottom, isolated object, side view, flat lighting, plain white background, no text",
+      "trim": true
     }
   ]
 }
