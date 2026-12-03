@@ -47,6 +47,7 @@ function test(cond){if(!cond)return true;return String(cond).trim().split(/\s+/)
  if(c.startsWith('qready:'))return typeof Quest!=='undefined'&&Quest.ready(c.slice(7));
  if(c.startsWith('item:'))return (G.items?.[c.slice(5)]||0)>0;
  if(c.startsWith('card:'))return G.cards.includes(c.slice(5));
+ if(c.startsWith('power:'))return typeof Powers!=='undefined'&&Powers.has(c.slice(6));
  if(c.startsWith('slot:'))return (G.day?.slot||'낮')===c.slice(5);
  if(c.startsWith('day:'))return (G.day?.n||1)>=+c.slice(4);
  if(c.startsWith('bond:')||c.startsWith('town:')){const m=c.slice(5).match(/^([\w-]+)(?:>=(\d+))?$/);if(!m)return false;const v=c[0]==='b'?(G.bonds?.[m[1]]?.rank||0):(G.town?.[m[1]]||0);return v>=+(m[2]||1);}
@@ -158,7 +159,8 @@ async function run(cmds,ctx={}){
    case 'set':setFlag(a[0],a[1]??1);break;
    case 'add':setFlag(a[0],flag(a[0])+(a[1]??1));break;
    case 'card':{giveCard(a[0]);const c=(window.CARDS||[]).find(x=>x.id===a[0]);SFX.play('card');await msg('',a[0]==='*'?'마도서에 모든 영창 카드가 새겨졌다.':`영창 카드 「${c?.name||a[0]}」를 얻었다.`);break;}
-   case 'join':{if(typeof Party!=='undefined'&&(window.PARTY_DEFS||{})[a[0]]&&!G.party?.members?.[a[0]]){Party.join(G,a[0]);SFX.play('clear');const d=Party.def(a[0]);await msg(d.name,`「${d.name}」(${d.title})이(가) 파티에 합류했다!`);}break;}
+   case 'join':{if(typeof Party!=='undefined'&&(window.PARTY_DEFS||{})[a[0]]&&!G.party?.members?.[a[0]]){Party.join(G,a[0]);SFX.play('clear');const d=Party.def(a[0]);await msg(d.name,`「${d.name}」(${d.title})이(가) 파티에 합류했다!`);if(typeof Powers!=='undefined')await Powers.announce(a[0]);}break;}
+   case 'portal':{if(typeof Powers==='undefined')break;const r=await Powers.portal(ctx.ev||(a[0]?{id:a[0],name:a[1]}:null));if(r==='moved')return 'moved';break;}
    case 'nextch':{const id=typeof VN!=='undefined'&&VN.nextChapter(G.flags);if(!id){await msg('','눈을 감자 금세 잠이 들었다.');break;}stopAll();scene='vn';VN.playChapter(id,G.flags);return 'moved';}
    case 'heal':G.hp=G.hpMax;Party.healAll(G);Field.hud?.();break;
    case 'save':await savePrompt();break;

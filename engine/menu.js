@@ -39,6 +39,7 @@ function body(){
    <div><small>쓰러뜨린 몬스터</small><b>${dk.length}</b><em>잡몹 ${bt.mob} · 네임드 ${bt.named} · 보스 ${bt.boss}</em></div><div><small>첫 시도 처치</small><b>${dk.length?Math.round(first/dk.length*100):0}%</b><em>${first}마리 (랭크 ×1.5)</em></div>
    <div><small>마도서</small><b>${RPG.cards().length}장</b><em>영창 카드</em></div><div><small>마지막 세이브 포인트</small><b class="sm">${esc(RPG.lastPoint()||'—')}</b></div></div>
    <h3 class="pm-h3">속성 칭호 <small>그 속성 종족들의 숙련도로 — 견습(하나라도 숙련) · 술사(30% 숙련) · 대술사(60% 달인)</small></h3><div class="pm-elems">${Elements.ids().map(el=>{const E=Elements.get(el),m=Elements.mastery(el);return `<div class="pm-el lv${m.lv}" style="${Elements.vars(el)}"><i>${E.hanja}</i><b>${esc(E.fantasy)}</b><span>${esc(m.title)}</span><small>숙련 ${m.s1} · 달인 ${m.s2} / ${m.total}</small></div>`;}).join('')}</div>
+   ${powersHtml()}
    <p class="pm-note">저장은 맵의 세이브 포인트(◆)에서만 해요. 쓰러지면 마지막 세이브 포인트로 돌아가지만, 풀이 기록과 도감은 남아요.</p>`;}
  if(tab==='book'){const all=RPG.cards(),list=all.filter(c=>ctype_(c)===ctype),c=card&&all.find(x=>x.id===card);
   return `<h2>마도서 <small>${all.length}장</small></h2><div class="pm-tabs">${Object.entries(CT).map(([k,t])=>`<button data-ct="${k}" class="${ctype===k?'on':''}">${t} ${all.filter(x=>ctype_(x)===k).length}</button>`).join('')}</div>
@@ -69,6 +70,9 @@ function body(){
  return '';
 }
 // ── 파티: 전열(상철 + 율령 3)·대기, 장비
+// 율령의 힘(필드 능력 — 엔진-설계 §12): 얻은 힘은 이름·설명·조작, 아직인 힘은 「???」 칸만(무엇이 있는지 미리 알리지 않게)
+function powersHtml(){const P=window.POWERS||{};if(typeof Powers==='undefined'||!Object.keys(P).length)return '';const own=Powers.list(),n=Object.keys(P).length;
+ return `<h3 class="pm-h3">율령의 힘 <small>율령과 계약하면 필드에서 길을 여는 힘이 생겨요 · ${own.length}/${n}</small></h3><div class="pm-powers">${Object.entries(P).map(([id,p])=>Powers.has(id)?`<div class="pm-pow on"><i>${esc(p.icon||'✦')}</i><b>${esc(p.name)}</b><span>${esc(Party.def(p.from).name||'')}</span><p>${esc(p.desc)}${p.key?` <kbd>${esc(p.key)}</kbd>`:''}</p></div>`:`<div class="pm-pow"><i>?</i><b>???</b></div>`).join('')}</div>`;}
 function partyHtml(){const g=RPG.state(),P=g.party,E=window.EQUIP||{},ids=[...P.front,...P.bench];pmem=pmem&&P.members[pmem]?pmem:ids[0];
  const m=P.members[pmem],d=Party.def(pmem),st=Party.stats(m),inv=Object.entries(g.items||{}).filter(([,n])=>n>0);
  const S=g.stats||{},sl=k=>RPG.statLv(k);

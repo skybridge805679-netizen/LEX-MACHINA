@@ -78,6 +78,41 @@ const S = {
     await p.evaluate(() => RPG.held.add('right')); await wait(500); await p.evaluate(() => RPG.held.delete('right')); await wait(900);
     if (await p.evaluate(() => RPG.state().map) !== 'side-canal') throw new Error('오른쪽 출구로 안 넘어감 ' + JSON.stringify(await p.evaluate(() => ({ s: RPG.scene, map: RPG.state().map, on: Side.on, busy: Side._busy(), P: Side._p(), h: [...RPG.held], layer: document.querySelector('#rpgLayer')?.innerHTML.slice(0,200) })))); await shot('canal');
   },
+  // 율령의 힘·포탈(엔진-설계 §12): 힘 없이 금 간 벽 → 힌트만 · 힘으로 부숨(다시 안 섬) · 깊은 물(없으면 되돌림, 부력이면 헤엄) · 포탈 공명 → 건너가기
+  async powers(p, shot) {
+    const ok = () => p.evaluate(() => RPG.handler && RPG.handler({ key: 'Enter', repeat: false, preventDefault() {} }));
+    const z = async () => { const s = await p.evaluate(() => { if (typeof RPG.handler !== 'function') return String(RPG.handler).slice(0,200) + ' / ' + 'no handler: ' + RPG.scene + ' ' + (document.querySelector('#rpgLayer')?.textContent || '').slice(0, 80); RPG.handler({ key: 'z', repeat: false, preventDefault() {} }); return ''; }); if (s) throw new Error(s); };
+    const calm = () => p.evaluate(() => Side._m().forEach(x => x.stun = performance.now() + 600000));
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(900);
+    if (!await p.evaluate(() => RPG.test('power:gauge'))) throw new Error('처음 동료(메이리)의 힘 「눈금 투시」가 없음');
+    await p.evaluate(() => { Field.go('side-canal', 26.9, 9, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(900);
+    await p.evaluate(() => { const P = Side._p(); P.x = 27.2; P.face = 1; }); await wait(100);
+    await z(); await wait(500); await shot('hint');
+    if (!await p.evaluate(() => /금이 간/.test(document.querySelector('#rpgLayer')?.textContent || ''))) throw new Error('힘 없이 금 간 벽을 살펴도 힌트가 안 나옴');
+    await ok(); await wait(300);
+    if (await p.evaluate(() => Side._g().length) !== 1) throw new Error('힘 없이 방해물이 사라짐');
+    await p.evaluate(() => RPG.setFlag('pow_shatter', 1)); await z(); await wait(500); await ok(); await wait(500);
+    if (await p.evaluate(() => Side._g().length) !== 0 || !await p.evaluate(() => RPG.state().opened?.['side-canal:crack'])) throw new Error('응력 집중으로 금 간 벽이 안 부서짐');
+    await shot('broken');
+    await p.evaluate(() => { RPG.held.add('right'); }); await wait(500); await p.evaluate(() => RPG.held.delete('right'));
+    if (await p.evaluate(() => Side._p().x) < 28.7) throw new Error('부순 벽 너머로 못 지나감');
+    // 깊은 물
+    await p.evaluate(() => { const P = Side._p(); P.x = 17; P.y = 9; }); await wait(300);
+    await p.evaluate(() => { const P = Side._p(); P.x = 20.5; P.y = 9; }); await wait(400);
+    if (await p.evaluate(() => Side._p().x) > 19.4) throw new Error('부력 없이 깊은 물에 들어가짐'); await ok(); await wait(300);
+    await p.evaluate(() => { RPG.setFlag('pow_buoy', 1); const P = Side._p(); P.x = 20.5; P.y = 8.5; }); await wait(400);
+    if (!await p.evaluate(() => Side._p().swim)) throw new Error('부력으로 헤엄이 안 됨'); await shot('swim');
+    // 포탈: 수로 포탈 공명 → 골목 포탈 공명 → 수로로 건너가기
+    await p.evaluate(() => { const P = Side._p(); P.x = 32.2; P.y = 9; P.swim = false; P.nograv = false; }); await wait(300); await calm();
+    await z(); await wait(500); await ok(); await wait(400); await ok(); await wait(400);
+    if (!await p.evaluate(() => RPG.state().portals?.['side-canal:portal'])) throw new Error('포탈 공명이 안 남음');
+    await p.evaluate(() => { Field.go('side-plaza', 39.4, 9, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(900);
+    await z(); await wait(500); await ok(); await wait(500); await shot('portal');
+    if (!await p.evaluate(() => /어느 포탈/.test(document.querySelector('#rpgLayer')?.textContent || ''))) throw new Error('포탈 고르기가 안 나옴');
+    await ok(); await wait(1000);
+    if (await p.evaluate(() => RPG.state().map) !== 'side-canal') throw new Error('포탈로 안 건너감');
+    await p.evaluate(() => { RPG.menu(); }); await wait(500); await shot('menu');
+  },
   // 잡몹(연습 문제 직접 입력)
   async mob(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('연습-1', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('start');

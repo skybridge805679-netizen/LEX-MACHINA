@@ -419,11 +419,14 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
   // 학습 장치(4단계): 새길 카드(core) · 조건 글
   const CONCEPT_IDS = new Set((W_.CONCEPTS || []).map(c => c.id));
   const coreOf = id => { const cs = (W_.CARDS || []).filter(c => c.concept === id); const m = cs.filter(c => c.core); if (m.length) return m; const sp = cs.find(c => c.type === 'spell' || c.type === 'convert'); if (sp) return [sp]; const tn = cs.filter(c => c.type === 'truename'); return tn.length ? tn.slice(0, 3) : cs.slice(0, 1); };
+  try { load('data/powers.js'); } catch (e) { E('data/powers.js', '읽기 실패 ' + e.message); }
+  const POW = W_.POWERS || {};
   const condCheck = (cond, w) => { for (const tok of String(cond || '').trim().split(/\s+/).filter(Boolean)) for (let c of tok.split('|')) { if (c[0] === '!') c = c.slice(1);
     const m = c.match(/^(engraved|hunt|lab|seen):([\w-]+)(>=\d+)?$/); if (m) { if (!CONCEPT_IDS.has(m[2])) E(w, `조건 ${c}: 없는 개념 ${m[2]}`); else if (m[1] === 'engraved' && !coreOf(m[2]).length) E(w, `조건 ${c}: 새길 카드가 없는 개념`); continue; }
     if (/^(engraved|hunt|lab|seen):/.test(c)) E(w, `조건 글을 읽을 수 없다 ${c}`);
     if (c.startsWith('beat:') && !QKEYS.has(c.slice(5))) E(w, `조건 ${c}: 없는 문항`);
     if (c.startsWith('card:') && !CARD_IDS.has(c.slice(5))) E(w, `조건 ${c}: 없는 카드`);
+    if (c.startsWith('power:') && !POW[c.slice(6)]) E(w, `조건 ${c}: 없는 율령의 힘`);
     { const q = c.match(/^(qactive|qready):(.*)$/); if (q && !QUESTS[q[2]]) E(w, `조건 ${c}: 없는 의뢰`); } } };
   try { load('data/quests.js'); } catch (e) { E('data/quests.js', '읽기 실패 ' + e.message); }
   const QUESTS = W_.QUESTS || {};
@@ -454,9 +457,10 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'money' || op === 'hp') { if (typeof a[0] !== 'number') E(w, '숫자가 아니다'); }
     else if (op === 'choice') a[0].forEach(o => cmds(o[1], w));
     else if (op === 'if') { condCheck(a[0], w); cmds(a[1], w); cmds(a[2], w); }
-    else if (!['msg', 'set', 'add', 'heal', 'save', 'gone', 'wait', 'sfx', 'sleep', 'review', 'nextch'].includes(op)) E(w, `모르는 명령 ${op}`); } };
+    else if (!['msg', 'set', 'add', 'heal', 'save', 'gone', 'wait', 'sfx', 'sleep', 'review', 'nextch', 'portal'].includes(op)) E(w, `모르는 명령 ${op}`); } };
   // 생활(data/life.js): 마을 시설 단계의 상점·품목 · 공방 제작의 장치·목표·등급 장비 · 커뮤 표
   try { load('data/party.js'); load('data/life.js'); const EQ = W_.EQUIP || {};
+    for (const [id, p] of Object.entries(POW)) { if (p.from && !(W_.PARTY_DEFS || {})[p.from]) E('data/powers.js ' + id, `없는 율령 ${p.from}`); if (!['clear', 'move', 'sense'].includes(p.kind)) E('data/powers.js ' + id, `모르는 종류 ${p.kind}`); }
     for (const [id, T] of Object.entries(W_.TOWN || {})) (T.levels || []).forEach((L1, i) => { if (!(L1.cost >= 0)) E('data/life.js ' + id, `${i + 1}단계 값`); if (L1.cond) condCheck(L1.cond, id);
       for (const [sh, x] of Object.entries(L1.shop || {})) { if (!(W_.SHOPS || {})[sh]) E('data/life.js ' + id, `없는 상점 ${sh}`); for (const e of x.equip || []) if (!EQ[e]) E('data/life.js ' + id, `없는 장비 ${e}`); for (const t of x.tactics || []) if (!(W_.TACTICS || {})[t]) E('data/life.js ' + id, `없는 전술 카드 ${t}`); } });
     for (const [id, C] of Object.entries(W_.CRAFT || {})) { if (!(C.grades || []).length) E('data/life.js ' + id, '등급이 없다'); for (const g of C.grades || []) if (!EQ[g[1]]) E('data/life.js ' + id, `없는 장비 ${g[1]}`); if (!C.goal?.lab || !C.goal.target) E('data/life.js ' + id, '장치·목표가 없다'); }
@@ -496,13 +500,18 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
       if (!(mp.ground > 0 && mp.ground <= mp.h)) E(at, `바닥 ground(${mp.ground})가 맵 높이 밖`);
       for (const b of mp.bg || []) if (!fs.existsSync(`assets/${b}.webp`)) E(at, `없는 배경 그림 ${b}`);
       for (const [k, v] of Object.entries(mp.exits || {})) { if (!['left', 'right'].includes(k)) E(at, `모르는 출구 ${k}`); else if (!MAPS[v[0]]) E(at, `출구 ${k}: 없는 맵 ${v[0]}`); else if (!walk(v[0], v[1], v[2])) E(at, `출구 ${k}: ${v[0]} (${v[1]},${v[2]})는 설 수 없는 자리`); }
-      for (const l of mp.ladders || []) if (!(l[1] < l[2])) E(at, `사다리 ${l} 위·아래가 거꾸로`);
+      for (const l of [...(mp.ladders || []), ...(mp.secret?.ladders || [])]) if (!(l[1] < l[2])) E(at, `사다리 ${l} 위·아래가 거꾸로`);
+      // 율령의 힘(엔진-설계 §12): 방해물 · 깊은 물 · 숨은 발판
+      for (const g of mp.gates || []) { const ga = `${at} 방해물 ${g.id}`; if (!g.id) E(ga, 'id가 없다'); if (!POW[g.need]) E(ga, `없는 율령의 힘 ${g.need}`);
+        if (g.look && !['crack', 'valve', 'ice', 'seal'].includes(g.look)) E(ga, `모르는 모양 ${g.look}`); if (!(g.x >= 0 && g.x + (g.w ?? 1) <= mp.w)) E(ga, '맵 밖'); condCheck(g.cond, ga); condCheck(g.show, ga); cmds(g.run, ga); }
+      for (const r of mp.water || []) if (r.length !== 4 || !(r[2] > 0 && r[3] > 0)) E(at, `물 영역 ${r}는 [x,y,w,h]`);
+      if ((mp.water || []).length && !Object.values(POW).some(p => p.kind === 'move' && POW.buoy)) E(at, '깊은 물을 건널 힘(buoy)이 data/powers.js에 없다');
     } else if (!mp.tiles?.length) { E(at, '타일 없음'); continue; }
     const w = mp.side ? mp.w : mp.tiles[0].length; if (!mp.side) mp.tiles.forEach((r, y) => { if (r.length !== w) E(at, `${y}번째 줄 길이 ${r.length} ≠ ${w}`); for (const ch of r) if (!TILESET.has(ch) && !(mp.legend || {})[ch]) E(at, `${y}번째 줄 모르는 타일 「${ch}」`); });
     if (mp.bgm && !BGMS.has(mp.bgm)) W(at, `없는 곡 ${mp.bgm}`);
     const seen = new Set();
     for (const e of mp.events || []) { const ea = `${at} 이벤트 ${e.id}`; if (seen.has(e.id)) E(ea, 'id 겹침'); seen.add(e.id);
-      if (!['npc', 'sign', 'save', 'chest', 'door', 'trigger', 'rune', 'lab', 'observe'].includes(e.kind)) E(ea, `모르는 종류 ${e.kind}`);
+      if (!['npc', 'sign', 'save', 'chest', 'door', 'trigger', 'rune', 'lab', 'observe', 'portal'].includes(e.kind)) E(ea, `모르는 종류 ${e.kind}`);
       condCheck(e.cond, ea);
       if (e.kind === 'observe' && !e.run && !(W_.OBSERVES || {})[e.concept]) E(ea, `관찰 거리가 없는 개념 ${e.concept}`);
       if (e.kind === 'lab' && !e.run && !(W_.LAB_GOALS || {})[e.concept]) E(ea, `현장 장치 목표가 없는 개념 ${e.concept}`);

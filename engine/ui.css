@@ -181,3 +181,13 @@
 .pm-tcard.r3{border-color:var(--gold)}.pm-tcard i{position:absolute;left:6px;top:4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#08101e;font:700 12px var(--f-tech);font-style:normal}
 .pm-tcard b{font:400 15px var(--f-title)}.pm-tcard small{font-size:11.5px;color:var(--ink2);line-height:1.35}.pm-tcard em{font-size:11px;font-style:normal;color:var(--gold)}
 .pm-relics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.pm-relics div{padding:8px 10px;background:#0a1830;border:1px solid var(--gold)}.pm-relics b{display:block;color:var(--gold)}.pm-relics small{font-size:12px;color:var(--ink2)}
+/* 율령의 힘(필드 능력, 엔진-설계 §12) */
+.pm-powers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.pm-pow{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:8px 10px;border:1px solid #4fd8ff33;border-radius:6px;background:#0a1830aa;color:#6b7d99}
+.pm-pow i{grid-row:1/3;font-style:normal;font-size:20px;text-align:center;color:#5a6b88}
+.pm-pow b{font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:16px}
+.pm-pow span{font-size:12px;color:#c9a24e;justify-self:end;grid-column:2;grid-row:1}
+.pm-pow p{grid-column:2;margin:2px 0 0;font-size:12px;line-height:1.45;color:#a9bcd6}
+.pm-pow kbd{font-family:'JetBrains Mono',monospace;font-size:11px;padding:0 4px;border:1px solid #4fd8ff55;border-radius:3px;color:#bff4ff}
+.pm-pow.on{border-color:#4fd8ff88;background:linear-gradient(90deg,#123a5acc,#0a1830cc);color:#e6f6ff}
+.pm-pow.on i{color:#4fd8ff;text-shadow:0 0 8px #4fd8ff}

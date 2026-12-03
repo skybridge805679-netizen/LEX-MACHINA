@@ -5,6 +5,7 @@ window.MAPS['side-plaza'] = { id: 'side-plaza', side: true, name: '시험 거리
   plats: [[19, 6.6, 4], [25, 4.8, 4], [36, 6.4, 3]],
   blocks: [[30, 7.6, 2, 1.4]],
   ladders: [[28.5, 4.8, 9]],
+  secret: { plats: [[31.6, 3.2, 2.6]] },   // 눈금 투시(gauge)로 보이는 발판 — 위에 상자
   exits: { left: ['test-town', 12, 8, 'down'], right: ['side-canal', 1, 9, 'right'] },
   events: [
     { id: 'save', kind: 'save', x: 3 },
@@ -14,6 +15,8 @@ window.MAPS['side-plaza'] = { id: 'side-plaza', side: true, name: '시험 거리
     { id: 'rune', kind: 'rune', x: 15, concept: 'stress' },
     { id: 'lab', kind: 'lab', x: 17, concept: 'stress' },
     { id: 'chest', kind: 'chest', x: 26, y: 4.8, once: 1, run: [['msg', '', '발판 위 상자 — 위층으로 올라와야 닿는 곳이다.'], ['money', 30]] },
+    { id: 'chest2', kind: 'chest', x: 32.9, y: 3.2, once: 1, run: [['msg', '', '눈금으로 재어야 보이는 발판 위 상자다.'], ['money', 50]] },
+    { id: 'portal', kind: 'portal', x: 39.4, name: '시험 포탈 · 골목' },
     { id: 'gate', kind: 'sign', x: 41, run: [['msg', '안내판', '오른쪽 끝으로 계속 걸어가면 운하 아래 수로로 이어져요.']] },
   ],
   monsters: [
@@ -26,9 +29,12 @@ window.MAPS['side-canal'] = { id: 'side-canal', side: true, name: '시험 거리
   w: 34, h: 10, ground: 9, bg: ['bg_arcadia_canal'], look: { floor: '#1d3346', trim: '#7fb6c9' },
   plats: [[9, 6.4, 3], [14, 5, 3], [22, 6.2, 4]],
   ladders: [[18, 5, 9]],
+  water: [[19.4, 7.4, 2.6, 1.6]],           // 깊은 물 — 부력(buoy)으로 헤엄
+  gates: [{ id: 'crack', x: 27.6, w: 1, h: 3, need: 'shatter' }],   // 금 간 벽 — 응력 집중으로 부숨
   exits: { left: ['side-plaza', 43, 9, 'left'] },
   events: [
     { id: 'save', kind: 'save', x: 30 },
+    { id: 'portal', kind: 'portal', x: 32.2, name: '시험 포탈 · 수로' },
     { id: 'obs', kind: 'observe', x: 6, concept: 'friction' },
   ],
   monsters: [
