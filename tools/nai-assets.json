@@ -1580,6 +1580,21 @@
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
       "prompt": "no humans, one horizontal strip of deep blue water seen from the side, wavy light cyan surface line on top with small white foam, darker toward the bottom, isolated object, side view, flat lighting, plain white background, no text",
       "trim": true
+    },
+    {
+      "size": "pixel_char",
+      "outSize": [
+        48,
+        64
+      ],
+      "transparent": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, sprite, chibi, retro 16-bit rpg style, clean pixel edges, sharp pixels, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text",
+      "id": "px_sangcheol_climb1",
+      "seed": 3003214,
+      "prompt": "1boy, solo, chibi, black messy short hair, dark hoodie jacket with brass tool belt and wrench, dark pants, full body, from behind, back view, facing away, arms up, both hands raised above head gripping, one knee raised, climbing pose, simple design",
+      "note": "사다리 뒷모습. 2번 장(px_sangcheol_climb2)은 이 그림을 좌우로 뒤집어 만든다. 여백을 잘라 0.92배로 줄이고 발을 바닥 줄에 맞춤"
     }
   ]
 }
