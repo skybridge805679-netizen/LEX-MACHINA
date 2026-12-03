@@ -185,16 +185,21 @@ function toRes(m){E.step='res';E.bad=null;E.msg=m;SFX.play('correct');fx('surge'
 function cardFace(c){const lb=Board.labelsOf(c);let f='';try{if(c.lhs)f=`<div class="bo-math">${Board.math(c.lhs,null,lb)}<span class="m-eq">=</span>${Board.math(c.rhs,null,lb)}</div>`;}catch{}
  return `<div class="eg-cardf t-${c.type}"><header><small>${esc(TYPE[c.type]||'')}</small><em>${esc(c.id.toUpperCase())}</em></header><b>${esc(c.name)}</b><div class="eg-cardf-art">${f||`<p>${esc((c.keys||[]).join(' · ')||c.effect||'')}</p>`}</div>
   <table>${Object.values(c.sym||{}).slice(0,4).map(s=>`<tr><th>${esc(s.label)}</th><td>${esc(s.name||'')}</td><td>${esc(s.unit||'')}</td></tr>`).join('')}</table>${c.note?`<em class="nt">※ ${esc(c.note)}</em>`:''}</div>`;}
+// TCG 앞면이 있는 카드는 그것으로(진명은 도면 카드 그대로)
+function tcg(c){return c.type!=='truename'&&window.Battle?.cardFace?Battle.cardFace(c):'';}
+function getFx(c){const f=tcg(c);if(!f)return `<div class="eg-reveal">${cardFace(c)}<p>마도서에 각인했다</p></div>`;
+ const r=Battle.rankOf(c),nm=(window.CARD_NAMES||{})[c.id]||c.name;
+ return `<div class="eg-get r-${r.toLowerCase()}"><div class="eg-rays"></div><div class="eg-flip"><div class="eg-back"></div><div class="eg-front">${f}</div></div><p><b>${esc(r)}</b>${esc(nm)}</p><small>마도서에 각인했다</small></div>`;}
 function seal(){if(E.sealing)return;E.sealing=true;const c=card();RPG.giveCard(c.id);const R=records.engraved||(records.engraved={});
  const r=R[c.id]||(R[c.id]={tries:0,whole:false,at:0});r.tries+=Math.max(1,E.tries);r.whole=r.whole||E.whole;r.at=r.at||Date.now();save();
  const w=E.box.querySelector('.eg');w.classList.add('sealing');SFX.play('vb_go');
  setTimeout(()=>{if(!E)return;SFX.play('thud');SFX.play('vb_break');$('#egFx').innerHTML=`<div class="eg-sparks">${[...Array(16)].map(()=>`<i style="--x:${(Math.random()*2-1)*280}px;--y:${-20-Math.random()*120}px;--r:${Math.random()*180}deg"></i>`).join('')}</div>`;},300);
  setTimeout(()=>{if(!E)return;SFX.play('stamp');const st=$('#egStamp');if(st)st.innerHTML='<i class="dw-st new">刻印</i>';},800);
- setTimeout(()=>{if(!E)return;SFX.play('card');$('#egFx').insertAdjacentHTML('beforeend',`<div class="eg-reveal">${cardFace(c)}<p>마도서에 각인했다</p></div>`);},1050);
- setTimeout(()=>{if(!E)return;E.sealing=false;w.classList.remove('sealing');const nx=E.list.findIndex((x,j)=>j>E.i&&!has(x.id));if(nx>=0){E.i=nx;begin();}else finish();},2300);}
+ setTimeout(()=>{if(!E)return;SFX.play('card');$('#egFx').insertAdjacentHTML('beforeend',getFx(c));const rk=c.type!=='truename'&&window.Battle?.rankOf?Battle.rankOf(c):'';if(rk==='SSR'||rk==='UR')setTimeout(()=>E&&SFX.play('vb_combo'),520);},1050);
+ setTimeout(()=>{if(!E)return;E.sealing=false;w.classList.remove('sealing');const nx=E.list.findIndex((x,j)=>j>E.i&&!has(x.id));if(nx>=0){E.i=nx;begin();}else finish();},tcg(c)?3400:2300);}
 function finish(){const C=(window.CONCEPTS||[]).find(x=>x.id===E.concept);SFX.play('clear');
  E.box.innerHTML=`<div class="eg dw eg-end">${sheetFrame()}<div class="eg-done"><small>ENGRAVED</small><h3>${esc(C?.name||E.concept)}</h3>
-  <div class="eg-fan">${E.list.map((c,i)=>`<div style="--i:${i};--n:${E.list.length}">${cardFace(c)}${records.engraved?.[c.id]?.whole?'<i class="eg-whole-badge">직필</i>':''}</div>`).join('')}</div>
+  <div class="eg-fan">${E.list.map((c,i)=>`<div style="--i:${i};--n:${E.list.length}">${tcg(c)||cardFace(c)}${records.engraved?.[c.id]?.whole?'<i class="eg-whole-badge">직필</i>':''}</div>`).join('')}</div>
   <p>새긴 술식이 손에 익었다. 이제 사냥터에서 이 종족과 마주치면 맞설 수 있다.</p><button class="dw-go seal" data-x>계속 <kbd>Enter</kbd></button></div></div>`;
  E.box.querySelector('[data-x]').onclick=()=>close('done');setTimeout(()=>E?.box.querySelector('[data-x]')?.focus(),50);}
 function close(r){if(!E)return;clearInterval(E.tw);const {box,prev,ok}=E;box.innerHTML='';RPG.handler=prev;E=null;ok(r);}
