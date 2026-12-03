@@ -21,6 +21,7 @@ let swingT=0,map=null,cv=null,ctx=null,raf=0,last=0,busy=false,P=null,evs=[],mon
 const IMG={};
 function img(id){if(!id)return null;if(IMG[id]!==undefined)return IMG[id]||null;const im=new Image();im.onload=()=>{IMG[id]=im;};im.onerror=()=>{IMG[id]=null;};IMG[id]=false;im.src=asset(id+'.webp');return null;}
 const px=id=>id?img('px_'+id):null;
+const ATK_N=7,ATK_T=.5;   // 필드 공격: px_sangcheol_attack1~7(뒤로 빼기 → 치켜들기 → 호 둘 → 내려찍기 불꽃 → 거두기 → 돌아오기), 0.5초
 const G=()=>RPG.state();
 const NPC_PX={'만물상 아저씨':'merchant','길드 접수원':'lina','리나':'lina','밀리':'milly','메이리':'meiri','레오나':'leona','샤를로트':'charlotte','테사':'tessa','넘버 픽시':'npixie'};
 const groundY=()=>map.ground??(map.h-1);
@@ -95,7 +96,7 @@ function puff(x,y,col,n=8){for(let i=0;i<n;i++)parts.push({x,y:y-.3,vx:(Math.ran
 const front=(o,r=1.3)=>(o.x-P.x)*P.face>-.2&&Math.abs(o.x-P.x)<r&&Math.abs(o.y-P.y)<1.4;
 function interact(){
  const m=mons.find(m=>!m.dead&&front(m,1.5));
- if(m){swing=1;swingT=1;SFX.play('vb_hit');return setTimeout(()=>encounter(m,true),440);}
+ if(m){swing=1;swingT=1;SFX.play('vb_hit');return setTimeout(()=>encounter(m,true),ATK_T*1000);}
  const gt=gateNear();if(gt)return gateAct(gt);
  if(!near||near.kind==='door'||near.kind==='trigger'){swingT=1;SFX.play('select');return;}   // 허공에 휘두르기(동작만) — 문은 ↑로 연다
  const e=near;if(e&&e.kind!=='door'&&e.kind!=='trigger')fire(e);
@@ -165,7 +166,7 @@ function loop(now){
   const ex=map.exits||{},side_=P.x<=HW+.15&&ex.left&&RPG.held.has('left')?'left':P.x>=map.w-HW-.15&&ex.right&&RPG.held.has('right')?'right':null;
   if(side_){const lk=(map.exitLock||{})[side_];if(lk&&!RPG.test(lk[0])){busy=true;RPG.held.clear();P.x+=side_==='left'?.6:-.6;RPG.msg('',lk[1]).then(()=>{busy=false;});}else{busy=true;return Field.go(...ex[side_]);}}}
  for(const q of parts){q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.g)q.vy+=GRAV*.5*dt;}parts=parts.filter(q=>q.t>0);
- swing=Math.max(0,swing-dt*4);swingT=Math.max(0,swingT-dt/0.44);
+ swing=Math.max(0,swing-dt*4);swingT=Math.max(0,swingT-dt/ATK_T);
  draw(now);if(raf)raf=requestAnimationFrame(loop);
 }
 function hero(dt){
@@ -278,7 +279,7 @@ function shadow(x,y,S,r=.42){ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx
 //  climb: 사다리 [장 수, 초당 장 수] — px_sangcheol_climb<n>(뒷모습), 멈춰 매달리면 그 자리 장에서 멈춘다. 그림이 없으면 옆모습을 번갈아 뒤집어 흔든다.
 const HERO_ANIM={walk:[8,12],run:[8,16],air:4,climb:[2,6]};
 const climbN=()=>Math.floor((P.climbT||0)*HERO_ANIM.climb[1])%HERO_ANIM.climb[0];
-function heroFrame(){if(P.climb)return 'sangcheol_climb'+(climbN()+1);if(swingT>0){const k=Math.min(3,Math.floor((1-swingT)*4));return 'sangcheol_attack'+(k+1);}
+function heroFrame(){if(P.climb)return 'sangcheol_climb'+(climbN()+1);if(swingT>0){const k=Math.min(ATK_N-1,Math.floor((1-swingT)*ATK_N));return 'sangcheol_attack'+(k+1);}
  if(!P.ground&&!P.climb&&!P.swim)return 'sangcheol_run'+HERO_ANIM.air;
  if((P.ground||P.swim)&&P.vx){const run=Math.abs(P.vx)>WALK+.1,[n,fps]=HERO_ANIM[run?'run':'walk'];return `sangcheol_${run?'run':'walk'}${Math.floor(P.run*fps/(run?1.6:1))%n+1}`;}return 'sangcheol_side';}
 function drawHero(now,S,X,Y){const x=X(P.x),y=Y(P.y),fr=heroFrame(),own=px(fr),im=own||px('sangcheol_side')||px('sangcheol');
