@@ -738,7 +738,7 @@ const stIco=k=>typeof UIArt!=='undefined'?UIArt.st(k):'';
 // 마도서 카드 몸통(2026.12.03 얇은 틀 개편): 그림 · 이름 띠(속성 아이콘 + 이름) · 문구판(원래 이름 · 식 · 종류) · 랭크 보석
 //  글자 칸은 CSS로 그리고 engine/tcgfit.js가 칸에 맞게 글자 크기를 줄인다(data-fit)
 const spBody=(c,kind)=>{const t=(window.CARD_NAMES||{})[c.id],sub=t&&t!==c.name?`<span class="bx-card-sub">${esc(c.name)}</span>`:'';
- return `${spArt(c)}<div class="tg-name"><i class="bx-card-el">${elIco(Elements.ofCard(c))}</i><b data-fit="line">${esc(t||c.name)}</b></div><div class="tg-band" data-fit="box">${sub}<code>${esc(front(c))}</code><em>${esc(kind)}</em></div><span class="bx-rank">${rankOf(c)}</span>`;};
+ return `${spArt(c)}<div class="tg-name"><i class="bx-card-el">${elIco(Elements.ofCard(c))}</i><b data-fit="line">${esc(t||c.name)}</b></div><div class="tg-band" data-fit="box" data-grow="44">${sub}<code class="tg-math">${(window.MathType&&MathType.card(c))||esc(front(c))}</code></div><span class="bx-rank">${rankOf(c)}<em>${esc(kind)}</em></span>`;};
 const cardTitle=c=>{const t=(window.CARD_NAMES||{})[c.id];return t&&t!==c.name?`<b class="tcg${t.length>11?' xlong':t.length>8?' long':''}">${esc(t)}</b><span class="bx-card-sub">${esc(c.name)}</span>`:`<b>${esc(c.name)}</b>`;};
 const frameKey=c=>c.compound?'ability':c.lent?'support':c.type==='convert'?'convert':c.type==='truename'?'truename':'spell';
 const frameOf=c=>typeof UIArt==='undefined'?'none':UIArt.card(({spell:'tac1',convert:'tac2',truename:'tac2',ability:'tac3',support:'tac3'})[frameKey(c)]);

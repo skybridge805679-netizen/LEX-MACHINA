@@ -9,7 +9,8 @@ from collections import deque
 import os
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'ui-card')
 # 창 판에 질감이 있어 색 따라가기가 들쭉날쭉한 틀은 안쪽 선을 잰 직사각형(%: 왼 위 오른 아래 경계)으로
-RECT = {'gt_ur': (8.5, 7.9, 91.5, 92.1), 'gr_r': (16.3, 18.9, 79.7, 83.9), 'cf_tac3': (13.6, 16.4, 86.2, 86.4)}
+RECT = {'gr_r': (16.3, 18.9, 79.7, 83.9), 'cf_tac3': (13.6, 16.4, 86.2, 86.4)}
+GLOW = {'gt_r', 'gt_sr', 'gt_ssr', 'gt_ur', 'tt_1', 'tt_2', 'tt_3'}   # 창 안에 빛·반짝이가 번진 틀
 FRAMES = {'gt_r': 30, 'gt_sr': 30, 'gt_ssr': 30, 'gt_ur': 30, 'tt_1': 30, 'tt_2': 30, 'tt_3': 30,
           'gr_r': 34, 'gr_sr': 34, 'gr_ssr': 34, 'gr_ur': 34, 'cf_tac1': 34, 'cf_tac2': 34, 'cf_tac3': 30}
 
@@ -43,8 +44,16 @@ def cut(name, tol):
     a = im.getchannel('A')
     inv = Image.eval(mask, lambda v: 255 - v)
     from PIL import ImageChops
-    im.putalpha(ImageChops.multiply(a, inv))
     bb = mask.getbbox()
+    if name in GLOW:
+        # 틀 전체에서 어두운 곳을 밝기만큼 투명하게: 빛·반짝이는 그림 위에 얹히고 검은 얼룩은 사라진다
+        lum = im.convert('L').point(lambda v: max(0, min(255, (v - 28) * 255 // 80)))
+        box = Image.new('L', (W, H), 0)
+        from PIL import ImageDraw
+        ImageDraw.Draw(box).rectangle((0, 0, W, H), fill=255)   # 틀 전체: 그림을 끝까지 깔고 금속 장식만 얹는다
+        keep = ImageChops.composite(lum, Image.new('L', (W, H), 255), box)
+        a = ImageChops.multiply(a, keep)
+    im.putalpha(ImageChops.multiply(a, inv))
     im.save(os.path.join(D, name + '_o.webp'), quality=90, method=6)
     return [round(v, 1) for v in (bb[0] / W * 100, bb[1] / H * 100, 100 - bb[2] / W * 100, 100 - bb[3] / H * 100)]
 

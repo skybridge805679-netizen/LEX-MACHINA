@@ -9,10 +9,18 @@ const TCGFit = (() => {
     if (!el.isConnected || !el.clientWidth || !el.clientHeight) return false;
     const kind = el.dataset.fit;
     el.style.fontSize = ''; el.classList.remove('fit2');
+    if (kind === 'box') [...el.children].forEach(c => { c.style.transform = ''; });
     const base = parseFloat(getComputedStyle(el).fontSize);
     const over = () => kind === 'line'
       ? el.scrollWidth > el.clientWidth + 0.5
       : el.scrollHeight > el.clientHeight + 0.5 || [...el.children].some(c => c.scrollWidth > c.clientWidth + 0.5);
+    // 문구판은 글자를 줄이기 전에 먼저 위로 키운다(data-grow = 카드 높이 % 상한, 카드에 --bandh로 적음)
+    const card = el.closest('.tg'), grow = +el.dataset.grow || 0;
+    if (card && grow) {
+      card.style.removeProperty('--bandh');
+      const h0 = parseFloat(getComputedStyle(card).getPropertyValue('--bandh')) || el.clientHeight / card.clientHeight * 100;
+      for (let h = h0; over() && h < grow; h = Math.min(grow, h + 1.5)) card.style.setProperty('--bandh', Math.min(grow, h + 1.5) + '%');
+    }
     let k = 1;
     while (over() && k > MIN[kind]) { k = Math.round((k - 0.04) * 100) / 100; el.style.fontSize = base * k + 'px'; }
     if (kind === 'line' && over()) {          // 두 줄로
