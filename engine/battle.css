@@ -576,9 +576,9 @@ body:has(> #main .bx), body.vn-mode{overflow:hidden}
 .bx-tcard.framed:hover{min-height:0;transform:translateY(-70px) scale(1.55);z-index:5}
 .bx-tcard.framed i{left:4px;top:3px}
 .bx-tcard.framed b{position:absolute;left:14%;right:14%;top:5.5%;height:9%;display:grid;place-items:center;font-size:12px;text-align:center;white-space:nowrap;overflow:hidden;color:#fff3d6;text-shadow:0 1px 0 #000}
-.bx-tart{position:absolute;left:11%;right:11%;top:17%;height:40%;overflow:hidden;border:1px solid #c9a24e88;box-shadow:inset 0 0 12px #000}
+.bx-tcard.framed>.bx-tart{position:absolute;left:11%;right:11%;top:17%;height:40%;overflow:hidden;border:1px solid #c9a24e88;box-shadow:inset 0 0 12px #000}
 .bx-tart img{width:100%;height:100%;object-fit:cover;display:block}
-.bx-tcard.framed small{position:absolute;left:11%;right:11%;top:59%;margin:0;font:10px/1.35 var(--f-ui);text-align:left;color:#dbe6f4}
+.bx-tcard.framed small{position:absolute;left:15%;right:15%;top:60%;margin:0;font:10px/1.35 var(--f-ui);text-align:left;color:#dbe6f4}
 .bx-tcard.framed em{position:absolute;left:8%;right:8%;bottom:6%;font:700 9.5px var(--f-ui);font-style:normal;color:var(--gold);text-align:center}
 .bx-tcard.framed span{right:5px;top:3px}
 .bx-card.framed b.tcg,.bx-card.framed>b{left:21%;right:21%;font-size:13.5px}
@@ -586,3 +586,10 @@ body:has(> #main .bx), body.vn-mode{overflow:hidden}
 .bx-card.framed .bx-card-el{top:auto;bottom:3.4%;right:8%}
 .bx-card.framed code{font-size:13px;word-break:normal;overflow-wrap:anywhere}
 .bx-card.framed em{bottom:8.5%}
+/* 풀아트(인물 그림) 전술 카드 — TAC_ART_FULL: 그림이 틀 안을 다 채우고 효과문은 아래 어둠 띠 위에 */
+.bx-tcard.framed.full>.bx-tart{left:7.5%;right:7.5%;top:15.5%;bottom:5.5%;height:auto;border:0;box-shadow:inset 0 0 14px #000c}
+.bx-tcard.framed.full .bx-tart img{object-position:50% 18%}
+.bx-tcard.framed.full .bx-tart::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 48%,#050b18d9 66%,#050b18f2)}
+.bx-tcard.framed.full small{top:auto;bottom:13%;left:10%;right:10%;z-index:1;text-shadow:0 1px 2px #000,0 0 6px #000}
+.bx-tcard.framed.full em{z-index:1;bottom:6.5%;text-shadow:0 1px 2px #000}
+.bx-tcard.framed.full i,.bx-tcard.framed.full>span:not(.bx-tart),.bx-tcard.framed.full b{z-index:2}
