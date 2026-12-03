@@ -11,6 +11,11 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'ui
 # 창 판에 질감이 있어 색 따라가기가 들쭉날쭉한 틀은 안쪽 선을 잰 직사각형(%: 왼 위 오른 아래 경계)으로
 RECT = {'gr_r': (16.3, 18.9, 79.7, 83.9), 'cf_tac3': (13.6, 16.4, 86.2, 86.4)}
 GLOW = {'gt_r', 'gt_sr', 'gt_ssr', 'gt_ur', 'tt_1', 'tt_2', 'tt_3'}   # 창 안에 빛·반짝이가 번진 틀
+# 얇은 틀의 창(맨 바깥 금속 선의 안쪽 끝, %: 왼 오른 위 아래) — 2026.12.03 주인님: 틀이 그림을 감싸야 한다.
+#  창 밖(금속 선)은 원래 그림 그대로 불투명, 창 안만 밝기만큼 투명(장식·빛이 그림 위에 얹힘).
+#  engine/tcg.css의 --wl/--wr/--wt/--wb가 같은 값 — 그림은 그 창 안에만 깐다.
+WIN = {'gt_r': (1.3, 1.0, 2.8, 3.0), 'gt_sr': (6.3, 5.4, 2.2, 2.5), 'gt_ssr': (4.3, 4.1, 6.1, 6.3), 'gt_ur': (5.4, 5.7, 2.9, 3.2),
+       'tt_1': (4.3, 4.3, 3.8, 4.3), 'tt_2': (3.5, 3.9, 2.4, 1.6), 'tt_3': (5.2, 5.2, 6.5, 4.3)}
 FRAMES = {'gt_r': 30, 'gt_sr': 30, 'gt_ssr': 30, 'gt_ur': 30, 'tt_1': 30, 'tt_2': 30, 'tt_3': 30,
           'gr_r': 34, 'gr_sr': 34, 'gr_ssr': 34, 'gr_ur': 34, 'cf_tac1': 34, 'cf_tac2': 34, 'cf_tac3': 30}
 
@@ -50,9 +55,13 @@ def cut(name, tol):
         lum = im.convert('L').point(lambda v: max(0, min(255, (v - 28) * 255 // 80)))
         box = Image.new('L', (W, H), 0)
         from PIL import ImageDraw
-        ImageDraw.Draw(box).rectangle((0, 0, W, H), fill=255)   # 틀 전체: 그림을 끝까지 깔고 금속 장식만 얹는다
+        l, r, t, b = WIN[name]
+        ImageDraw.Draw(box).rectangle((W * l / 100, H * t / 100, W * (1 - r / 100), H * (1 - b / 100)), fill=255)   # 창 안만
+        box = box.filter(ImageFilter.GaussianBlur(1))
         keep = ImageChops.composite(lum, Image.new('L', (W, H), 255), box)
-        a = ImageChops.multiply(a, keep)
+        im.putalpha(ImageChops.multiply(a, keep))   # 창 안의 검은 판은 밝기 투명으로 이미 빠짐
+        im.save(os.path.join(D, name + '_o.webp'), quality=90, method=6)
+        return WIN[name]
     im.putalpha(ImageChops.multiply(a, inv))
     im.save(os.path.join(D, name + '_o.webp'), quality=90, method=6)
     return [round(v, 1) for v in (bb[0] / W * 100, bb[1] / H * 100, 100 - bb[2] / W * 100, 100 - bb[3] / H * 100)]

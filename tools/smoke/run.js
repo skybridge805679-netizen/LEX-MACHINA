@@ -471,7 +471,7 @@ const S = {
       if (st.type === 'choice') { await p.evaluate(() => document.querySelector('[data-cmd=strike]').click()); await wait(150); await p.evaluate(a => document.querySelector(`[data-c="${a}"]`).click(), st.a); await wait(1500); continue; }
       if (st.type === 'input') { await p.evaluate(() => document.querySelector('[data-cmd=attack]').click()); await wait(150); await p.fill('#bxWork input', String(+st.val.toPrecision(6))); await p.evaluate(u => { [...document.querySelectorAll('#bxWork [data-u]')].find(x => x.dataset.u === u)?.click(); document.querySelector('#bxWork form').requestSubmit(); }, st.unit); await wait(1500); continue; }
       await p.evaluate(() => document.querySelector('[data-cmd=cast]').click()); await wait(300);
-      const ok = await p.evaluate(name => { const b = [...document.querySelectorAll('#bxHand [data-h]')].find(x => x.querySelector('b')?.textContent === name); if (!b) return false; b.click(); return true; }, st.card);
+      const ok = await p.evaluate(name => { const b = [...document.querySelectorAll('#bxHand [data-h]')].find(x => [x.querySelector('b'), x.querySelector('.bx-card-sub')].some(e => e?.textContent.trim() === name)); if (!b) return false; b.click(); return true; }, st.card);
       if (!ok) throw new Error('패에 필요한 카드가 없음 ' + st.card); await wait(300);
       // 끼우기: 소켓마다 맞는 조각(위장이면 변환 칸에 진짜 값)
       for (let g = 0; g < 8; g++) {
