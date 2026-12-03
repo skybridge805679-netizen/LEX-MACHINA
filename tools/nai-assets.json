@@ -1610,6 +1610,206 @@
       "seed": 3003233,
       "prompt": "1boy, solo, chibi, black messy short hair, dark hoodie jacket with brass tool belt and wrench, dark pants, brown boots, full body, from behind, three-quarter back view, looking up, climbing, right hand reaching up high, left hand at shoulder height, left leg bent stepping up, right leg straight, visible hands and boots, clear silhouette, simple design",
       "note": "사다리 뒷모습(오르는 동작 2장 중 2). 몸통 가운데를 x 24에, 발을 바닥 줄에 맞춰 옮김"
+    },
+    {
+      "id": "bbg_rul_meadow",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106001,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "sunny green meadow outside a small fantasy village, ancient white surveying stone pillars with brass measuring scales and engraved ruler marks, gentle hills, blue sky with clouds, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_rul_border",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106002,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "dirt road at dusk on the border between grassland and rocky mountains, old brass milestone with glowing cyan rune gauge, orange sunset sky, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_steel_mine",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106003,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "wide underground mine cavern, minecart rails, heavy steel support beams and riveted girders, hanging lanterns, iron ore veins, dusty air, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_steel_yard",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106004,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "courtyard of a colossal iron mining fortress, steel scaffolding, giant steam hammers and chains, stacked steel ingots, overcast sky, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_fire_city",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106005,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "volcanic engine city street, rivers of glowing lava in brass channels, smoking chimneys and furnace towers, red ash sky, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_fire_boiler",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106006,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "huge boiler chamber inside a volcano, giant riveted brass pressure boilers, glowing red pipes, rising steam, heat haze, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_water_canal",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106007,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "canal city waterway plaza, stone bridges, brass water wheels, clear blue water channels, white buildings, bright daylight, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_water_dam",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106008,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "giant hydraulic dam workshop, massive brass sluice gates and hydraulic pistons, cascading water, wet stone floor, mist, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_wind_plateau",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106009,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "high windy grass plateau above the clouds, tall brass windmills turning, distant airships, vast sky, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_wind_deck",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106021,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "view from on board a flying airship, wide wooden deck planks filling the foreground, brass railings, masts and ropes at the sides, sea of clouds beyond the railing, bright sunrise sky, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_thunder_tower",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106011,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "interior of a royal machine tower, giant tesla coils crackling with yellow lightning, brass dynamos and gears, dark metal floor, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_thunder_roof",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106012,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "rooftop of a tall machine tower during a thunderstorm, lightning rods, sparks, dark storm clouds, city lights far below, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_crystal_forest",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106013,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "forest of giant glowing purple crystals, crystal trees, sparkling particles, twilight, mystical light, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_crystal_cave",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106014,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "crystal cavern with huge violet and white crystal clusters, reflective crystal floor, soft glow, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_forge_street",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106015,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "craftsman city street lined with foundries and smithies, glowing forge doors, anvils, hanging tools, warm evening light, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_forge_hall",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106016,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "great forging hall, giant anvil on a stone dais, molten metal crucibles, hammers on the walls, sparks flying, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_dungeon_ruin",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106017,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "ancient underground ruins corridor, broken stone pillars, glowing cyan rune circuits on walls, rubble, torchlight, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_field_night",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106018,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "open grassland at night under a starry sky and two moons, faint glowing fireflies, distant city silhouette, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_duel_arena",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106019,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "circular ancient arena of white stone, huge glowing magic circle engraved on the floor, brass rune pylons around the edge, beams of light, epic atmosphere, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
+    },
+    {
+      "id": "bbg_core_reactor",
+      "size": "bg",
+      "w": 1344,
+      "h": 768,
+      "seed": 3106020,
+      "model": "nai-diffusion-5-full-medium",
+      "prompt": "gigantic ancient mana reactor chamber, colossal glowing cyan core sphere suspended by brass rings and chains, catwalks, overwhelming scale, no humans, scenery, battle background, wide open flat ground in the foreground, empty center stage, low horizon, depth, dramatic lighting, fantasy steampunk magitech world, detailed anime background art",
+      "negative": "1girl, 1boy, people, text"
     }
   ]
 }
