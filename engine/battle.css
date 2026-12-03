@@ -6,6 +6,9 @@
 .bx-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 60% 40%,#1b4680 0,#0b1d3c 42%,#040912 80%)}
 .bx.boss .bx-sky{background:radial-gradient(ellipse at 60% 40%,#4a2486 0,#1a0c3c 42%,#06030f 80%)}
 .bx.named .bx-sky{background:radial-gradient(ellipse at 60% 40%,#5a3e12 0,#22180a 42%,#080604 80%)}
+.bx-bgimg{position:absolute;inset:0;background:center 60%/cover no-repeat}
+.bx-bgimg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 60% 48%,#050b1600 0,#050b1640 50%,#050b16b8 100%),linear-gradient(#050b1659,#050b1626 30%,#050b1626 60%,#050b16a6)}
+.bx-bgimg~.bx-floor{opacity:.3}
 .bx-floor{position:absolute;left:-20%;right:-20%;bottom:-24%;height:62%;background:linear-gradient(#4fd8ff38 1px,transparent 1px) 0 0/70px 70px,linear-gradient(90deg,#4fd8ff38 1px,transparent 1px) 0 0/70px 70px;transform:perspective(560px) rotateX(64deg);transform-origin:50% 0;-webkit-mask:linear-gradient(transparent,#000 35%);mask:linear-gradient(transparent,#000 35%);animation:floor 6s linear infinite}
 .bx-aura{position:absolute;left:60%;top:54%;width:min(810px,820px);height:min(810px,820px);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#4fd8ff26,transparent 62%);animation:aura 4s ease-in-out infinite}
 .bx-mon{position:absolute;left:60%;bottom:6%;width:min(612px,620px);aspect-ratio:1;transform:translateX(-50%);transition:filter .35s,transform .35s,left .35s}

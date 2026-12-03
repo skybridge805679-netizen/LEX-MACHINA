@@ -82,7 +82,7 @@ function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st={...Party.stats({...m,lv})}
 function start(k,opts={}){return new Promise(done=>{
  const keys=[k,...(opts.group||[])].filter(x=>QBY[x]);if(!keys.length){toast('몬스터 데이터가 없어요: '+k);return done('flee');}
  Field.stop?.();RPG.scene='battle';const G=RPG.state();
- W={done,vn:!!opts.vn,arena:!!opts.arena,duel:opts.duel||null,sync:G.sync||0,log:[],intel:true,chain:0,more:false,nextPow:1,nextCrit:false,guardUp:1,foes:[],allies:[],t:0,actor:null,target:0,round:0,exp:0,money:0,events:[],forged:null};
+ W={done,bg:opts.bg||null,inDg:RPG.scene==='dungeon',vn:!!opts.vn,arena:!!opts.arena,duel:opts.duel||null,sync:G.sync||0,log:[],intel:true,chain:0,more:false,nextPow:1,nextCrit:false,guardUp:1,foes:[],allies:[],t:0,actor:null,target:0,round:0,exp:0,money:0,events:[],forged:null};
  W.foes=keys.map(x=>{RPG.dex(x,'seen');return mkFoe(x,opts);});
  const arenaLv=W.arena?Math.max(1,Math.round(W.foes.reduce((s,f)=>s+f.info.lv,0)/W.foes.length)):0;
  W.allies=Party.members(G).map(m=>mkAlly(m,arenaLv));
@@ -191,12 +191,16 @@ function calcTear(f){const brk=f.pb?.broken?.size||0,tot=Math.max(1,f.pb?.phases
  return (f.dead||f.down||f.hp<=f.maxHp*.35||brk>=tot)?2:(brk>0||f.hp<f.maxHp*.75)?1:0;}
 function foeArt(f,i){const inf=f.info,tear=calcTear(f);
  return W.duel&&typeof LawArt!=='undefined'?LawArt.html(W.duel.id,{...W.duel.art,cls:'aim-'+W.duel.slot}):MonsterArt.svg(f.k,{subj:inf.subj,elem:inf.elem,concept:inf.concept,tier:inf.tier,glyph:glyph(f.k),tear});}
+// 전투 배경 그림(assets/bbg_*.webp, CLAUDE.md 그림·소리) — 고르는 순서: 전투를 부른 쪽이 준 bg → 율령 결전장 → 지금 맵의 battleBg → 던전 → 몬스터 속성(잡몹 첫 장 · 보스 둘째 장)
+const BBG={rul:['rul_meadow','rul_border'],steel:['steel_mine','steel_yard'],fire:['fire_city','fire_boiler'],water:['water_canal','water_dam'],wind:['wind_plateau','wind_deck'],thunder:['thunder_tower','thunder_roof'],crystal:['crystal_forest','crystal_cave'],forge:['forge_street','forge_hall']};
+function bgOf(){if(W.bg)return W.bg;if(W.duel)return 'duel_arena';const g=RPG.state?.(),mp=g&&(window.MAPS||{})[g.map];if(mp?.battleBg)return mp.battleBg;if(W.inDg)return (window.DUNGEONS||{})[g?.dungeon?.id]?.battleBg||'dungeon_ruin';
+ const l=BBG[B.info.elem]||BBG.rul;return l[B.info.tier==='mob'?0:1];}
 // 전투 화면은 1600×900 설계판 — 창 크기에 맞춰 통째로 확대·축소(battle.css v4, 2026.12.02)
 function fitStage(){document.documentElement.style.setProperty('--bxs',Math.min(innerWidth/1600,innerHeight/900).toFixed(4));}
 addEventListener('resize',fitStage);
 function layout(){fitStage();
  $('#main').innerHTML=`<section class="bx party ${B.info.tier}${W.arena?' arena':''} el-${B.info.elem}" style="${Elements.vars(B.info.elem)}" data-st="intro" aria-label="전투">
-  <div class="bx-stage"><div class="bx-sky"></div><div class="bx-floor"></div><div class="bx-aura"></div>
+  <div class="bx-stage"><div class="bx-sky"></div>${bgOf()?`<div class="bx-bgimg" style="background-image:url('assets/bbg_${bgOf()}.webp')"></div>`:''}<div class="bx-floor"></div><div class="bx-aura"></div>
    <div class="bx-foes n${W.foes.length}" id="bxFoes"></div>
    <div class="bx-fx" id="bxFx"></div><div class="bx-banner" id="bxBanner"></div></div>
   <div class="bx-plate" id="bxPlate"></div>
