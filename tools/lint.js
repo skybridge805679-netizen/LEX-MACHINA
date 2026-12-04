@@ -318,8 +318,10 @@ try {
     if (!g && !/(^|,)\s*(1|one\s+)?(girl|boy)\s*(,|$)/i.test(t)) E(`tools/nai-log.json (${cid})`, `성별을 알 수 없다 — looks에 1girl·1boy를 넣거나 gender: 'other'를 적는다(NAI 캐릭터 칸 첫 태그)`);
   }
   for (const [cid, entry] of Object.entries(naiLog)) charStyle(`tools/nai-log.json (${cid})`, typeof entry === 'string' ? entry : [entry.looks, ...Object.values(entry.outfits || {})].join(', '));
-  for (const it of naiAssets.items || []) {
-    const at = `tools/nai-assets.json (${it.id})`;
+  // 승인 전 초안(tools/nai-drafts/*.json — nai-assets.json에 넣으면 Actions가 바로 뽑으므로 따로 둔다)도 같은 규칙으로 본다
+  const naiDrafts = []; try { for (const f of fs.readdirSync(rel('tools/nai-drafts'))) if (f.endsWith('.json')) for (const it of JSON.parse(fs.readFileSync(rel('tools/nai-drafts/' + f), 'utf8')).items || []) naiDrafts.push([it, `tools/nai-drafts/${f} (${it.id})`]); } catch (e) { if (e.code !== 'ENOENT') E('tools/nai-drafts', '읽지 못함 ' + e.message); }
+  for (const [it, atDraft] of [...(naiAssets.items || []).map(it => [it, null]), ...naiDrafts]) {
+    const at = atDraft || `tools/nai-assets.json (${it.id})`;
     checkPrompt(at, it.prompt, null);   // 프롬프트 칸엔 인물 규칙(가슴 구간·loli)을 요구하지 않는다 — 캐릭터 칸에서 본다
     if (it.cast && it.chars) E(at, 'cast와 chars를 함께 쓰지 않는다 — 인물은 chars 안의 cast로');
     const people = it.chars ? it.chars.map(c => ({ cast: c.cast, outfit: c.outfit, extra: c.prompt })) : (it.cast ? [].concat(it.cast).map((cid, i) => ({ cast: cid, outfit: it.outfit, extra: Array.isArray(it.char) ? it.char[i] : it.char })) : []);
@@ -339,6 +341,14 @@ try {
         if (c.at !== undefined && !okAt(c.at)) E(`${at}#char${i + 1}`, `모르는 위치 at '${c.at}' — A1~E5 또는 left·center·right·top·bottom 조합`);
         for (const k of ['x', 'y']) if (c[k] !== undefined && ![0.1, 0.3, 0.5, 0.7, 0.9].includes(c[k])) W(`${at}#char${i + 1}`, `${k}=${c[k]}는 격자(0.1·0.3·0.5·0.7·0.9)가 아니라 가까운 칸으로 맞춰짐 — at으로 적기를`);
       });
+    }
+    // 품(effort): 캐릭터가 나오는 에셋 = high(23스텝) · 캐릭터가 없는 에셋 = medium(2026.12.04 주인님 지정, tools/nai_batch.py 머리말)
+    if (it.effort !== undefined) {
+      if (!['high', 'medium'].includes(it.effort)) E(at, `effort는 high·medium 중 하나 — '${it.effort}'`);
+      else if (it.effort === 'high' && !people.length) E(at, 'effort high는 캐릭터가 나오는 에셋 — 캐릭터가 없으면 effort medium');
+      else if (it.effort === 'medium' && people.length) E(at, '캐릭터가 나오는 에셋은 effort high(23스텝)');
+      if (it.effort === 'high' && it.steps !== undefined && it.steps !== 23) E(at, `effort high는 23스텝 — steps ${it.steps}`);
+      if (it.effort === 'medium' && it.steps !== undefined) E(at, 'effort medium은 모델 기본 스텝 — steps를 적지 않는다');
     }
     const own = new Set();
     for (const [ci, p] of people.entries()) {

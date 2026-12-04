@@ -21,8 +21,11 @@ NAI_TOKEN=pst-... python3 tools/nai_batch.py bg_lecture_room cg_ch01_dolmen   # 
      좌표는 그림 하나에 켜고 끄는 것이라 인물 하나에만 적으면 나머지는 가운데로 간다 — 쓰면 모두 적는다(lint가 본다).
    · 뽑아 보고 인물이 뒤섞이거나 자리가 어색하면 다른 방식으로 바꿔 다시(같은 seed로 비교).
   사람이 없는 그림(배경·UI·맵 장치)은 cast·chars 없이 prompt만.
-  effort : (선택) "high" — 주인님이 더 들이기로 한 그림(2026.12.04 컷인): tools/nai-style.json의 기본 negative(주인님이 정한 것)를
-           모델과 상관없이 붙인다. medium 모델은 평소 이 기본값 대신 nai.py의 MEDIUM_UC만 쓰므로, 켜지 않은 주문은 지금 그대로
+  effort : (선택) 그림에 들이는 품 — 2026.12.04 주인님 지정: **캐릭터가 나오는 에셋은 "high"(23스텝), 캐릭터가 없는 에셋은 "medium"**.
+           새 주문은 이걸 반드시 적는다(lint가 cast·chars 유무와 맞는지 본다 — 연출 에셋 설계 docs/연출-에셋-설계.md부터).
+           "high"   = 모델 nai-diffusion-5-full + 23스텝(steps를 따로 안 적으면) + tools/nai-style.json의 기본 negative(주인님이 정한 것)
+           "medium" = 모델 nai-diffusion-5-full-medium(14스텝, nai.py MEDIUM_UC) — model을 따로 적어도 이게 이긴다
+           안 적은 옛 주문은 지금 그대로(model 칸을 따른다)
   cutin  : (선택) true — 눈매 컷인. init으로 tools/cutin/tpl_<인물>.png 띠 틀을 주고, 생성 뒤 tools/cutin_band.py apply()로
            띠 안쪽만 불투명·바깥은 밝기만큼 남긴 투명 WebP(1024×512, 모든 컷인이 같은 띠)
   steps  : (선택) 생성 스텝 — 없으면 모델 기본(medium은 14). 주인님이 그림마다 더 들이기로 한 것만(예: 눈매 컷인 23)
@@ -142,8 +145,13 @@ for it in items:
             prompt = ", ".join(t for t in split_tags(prompt) if t.lower() not in own)
             print(f"  {it['id']}: 프롬프트 칸의 인물 외형 태그 {len(moved)}개는 캐릭터 칸으로만 —", ", ".join(moved[:6]))
     eff_model = it.get("model", STYLE["model"])
-    if it.get("effort") == "high" and eff_model == "nai-diffusion-5-full-medium":
-        eff_model = "nai-diffusion-5-full"
+    steps = it.get("steps")
+    if it.get("effort") == "high":      # 캐릭터가 나오는 에셋(2026.12.04 주인님 지정)
+        if eff_model.startswith("nai-diffusion-5-full-medium"):
+            eff_model = "nai-diffusion-5-full"
+        steps = steps or 23
+    elif it.get("effort") == "medium":  # 캐릭터가 없는 에셋
+        eff_model = "nai-diffusion-5-full-medium"
     extra_neg = join(STYLE["negative"] if (it.get("effort") == "high" and eff_model.startswith("nai-diffusion-5-full-medium")) else "", it.get("negative", ""))
     try:
         try:
@@ -151,7 +159,7 @@ for it in items:
                                      init=(ROOT / init) if init else None, strength=it.get("strength", 0.6),
                                      negative=extra_neg, chars=chars, style=it.get("style"),
                                      rating=it.get("rating"), nsfw=it.get("nsfw"), item_id=it["id"],
-                                     steps_override=it.get("steps")))
+                                     steps_override=steps))
         except SystemExit:
             raise   # 캐릭터 칸을 버리고 한 줄로 합쳐 다시 뽑지 않는다(그게 외형이 섞이던 원인) — 실패로 남긴다
     except SystemExit as e:  # 한 장이 실패해도 나머지는 계속
