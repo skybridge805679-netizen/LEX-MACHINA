@@ -5,6 +5,12 @@
 //                               필드가 안 보이면(VN 문제 등) 균열 빛만 번쩍인다.
 //  TransFX.bossPlate(host, {name, sub, el})  보스 이름판(assets/ui-deco/bn_plate): 가운데서 양쪽으로 열리며 이름이 새겨지고,
 //                               발밑 기운(fx_boss_aura)이 속성 색으로 솟는다. Promise — 다 보이고 나면 풀린다.
+//  ── 율령 결전(§4 C) ──
+//  TransFX.armor(host, x, y, {el, size})  부위 파괴: 갑주 파편(assets/ui-fx/shards/as_<n>, tools/fx_split.py로 낱개로 자른 것)이
+//                               (x, y)에서 터져 돌며 떨어지고, 속성 빛 테두리가 번쩍인다.
+//  TransFX.pillar(host, x, y, {el, h})  핵 드러남: 핵 자리 밑에서 빛기둥(fx_core_pillar)이 속성 색으로 솟는다.
+//  TransFX.seal(host, {el, sfx}) 계약: 마법진 세 겹(fx_seal_outer·inner·sigil)이 서로 반대로 돌며 좁혀 들어와
+//                               가운데 인장에서 한 번 번쩍한다. Promise — 번쩍임까지 끝나면 풀린다.
 //  그림이 없으면 조용히 건너뛴다. 전투 연출 속도(records.battleSpeed)를 따른다.
 const TransFX = (() => {
   const FX = 'assets/ui-fx/', DECO = 'assets/ui-deco/';
@@ -12,6 +18,7 @@ const TransFX = (() => {
   const imgs = {};
   const img = src => imgs[src] || (imgs[src] = Object.assign(new Image(), { src }));
   const preload = () => { EL.forEach(e => img(FX + 'tr_crack_' + e + '.webp')); img(FX + 'fx_boss_aura.webp'); img(DECO + 'bn_plate.webp'); };
+  const preloadDuel = () => { for (let i = 0; i < 30; i++) img(FX + 'shards/as_' + i + '.webp'); ['fx_core_pillar', 'fx_seal_outer', 'fx_seal_inner', 'fx_seal_sigil'].forEach(n => img(FX + n + '.webp')); };
   const spd = () => (typeof records !== 'undefined' && records.battleSpeed) || 1;
   const elOf = id => (typeof Elements !== 'undefined' ? Elements.get(id) : null) || { color: '#bff4ff', glow: '#4fd8ff' };
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -190,8 +197,35 @@ const TransFX = (() => {
     };
     requestAnimationFrame(draw);
   }
+  // ── 율령 결전 ──
+  // 파편 낱개 크기(원본 1344×768에서 자른 px) — tools/fx_split.py 결과, as_<번호>.webp
+  const SHARD = [[139,171],[131,130],[114,142],[134,126],[129,115],[122,133],[125,121],[120,95],[97,132],[113,114],[97,105],[114,91],[101,88],[120,104],[104,117],[91,83],[66,115],[93,83],[93,102],[135,85],[79,108],[107,72],[85,94],[92,70],[76,89],[78,94],[102,112],[72,107],[95,116],[102,85]];
+  function armor(host, x, y, o = {}) {
+    if (!host) return;
+    const e = elOf(o.el), k = spd(), sc = (o.size || 260) / 420, n = o.n || 14;
+    const box = document.createElement('div'); box.className = 'tfx-armor'; box.style.cssText = `left:${x}px;top:${y}px;--elg:${e.glow}`;
+    const pick = SHARD.map((_, i) => i).sort(() => Math.random() - .5).slice(0, n);
+    box.innerHTML = `<b class="tfx-armor-flash"></b>` + pick.map(i => { const [w, h] = SHARD[i], a = rnd(-Math.PI * .95, -Math.PI * .05) + (Math.random() < .25 ? Math.PI : 0), d = rnd(120, 340) * sc * 1.6;
+      return `<img src="${FX}shards/as_${i}.webp" alt="" style="width:${(w * sc).toFixed(0)}px;height:${(h * sc).toFixed(0)}px;--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d * .8).toFixed(0)}px;--fall:${rnd(160, 320).toFixed(0)}px;--r:${rnd(-540, 540).toFixed(0)}deg;--d:${rnd(0, 70).toFixed(0)}ms">`; }).join('');
+    box.style.setProperty('--k', k); host.appendChild(box); setTimeout(() => box.remove(), 1500 * k);
+  }
+  function pillar(host, x, y, o = {}) {
+    if (!host) return;
+    const e = elOf(o.el), k = spd(), h = o.h || 520;
+    const d = document.createElement('div'); d.className = 'tfx-pillar'; d.style.cssText = `left:${x}px;top:${y}px;height:${h}px;--elg:${e.glow};--k:${k}`;
+    d.innerHTML = `<i></i><img src="${FX}fx_core_pillar.webp" alt="">`; host.appendChild(d); setTimeout(() => d.remove(), 1700 * k);
+  }
+  function seal(host, o = {}) {
+    return new Promise(ok => {
+      host = host || document.body; const e = elOf(o.el), k = spd();
+      const d = document.createElement('div'); d.className = 'tfx-seal'; d.style.cssText = `--elg:${e.glow};--el:${e.color};--k:${k}`;
+      d.innerHTML = ['outer', 'inner', 'sigil'].map(n => `<div class="tfx-ring ${n}"><i style="-webkit-mask-image:url(${FX}fx_seal_${n}.webp);mask-image:url(${FX}fx_seal_${n}.webp)"></i><img src="${FX}fx_seal_${n}.webp" alt=""></div>`).join('') + '<b class="tfx-seal-flash"></b>';
+      host.appendChild(d); if (o.sfx && typeof SFX !== 'undefined') SFX.play(o.sfx);
+      setTimeout(ok, 1900 * k); setTimeout(() => d.remove(), 2500 * k);
+    });
+  }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preload); else preload();
-  return { shatter, bossPlate, strike, pieces };
+  return { shatter, bossPlate, strike, pieces, armor, pillar, seal, preloadDuel };
 })();

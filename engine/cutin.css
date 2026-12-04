@@ -3,6 +3,17 @@
 .eyecut-dim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--elg) 22%,transparent),#000a 70%);animation:eyecut-dim var(--ms) ease forwards}
 .eyecut-slide{position:absolute;left:-2%;width:104%;aspect-ratio:2/1;top:50%;animation:eyecut-slide var(--ms) cubic-bezier(.16,1,.3,1) forwards}
 .eyecut-slide img,.eyecut-slide canvas{position:absolute;inset:0;width:100%;height:100%}
+.eyecut-flip{position:absolute;inset:0}
+/* 적 쪽(cut_foe_*): 거울에 비춘 판 위에 그린다 — 그림만 다시 뒤집어 제 모습(이미 반대 띠로 뽑힘), 오른쪽으로 빠진다, 이름패는 오른쪽 */
+.eyecut.foe .eyecut-flip{transform:scaleX(-1)}
+.eyecut.foe .eyecut-flip img{transform:scaleX(-1)}
+.eyecut.foe .eyecut-slide{animation-name:eyecut-slide-foe}
+.eyecut.foe .eyecut-dim{background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--elg) 18%,#300a),#000c 70%)}
+.eyecut.foe .eyecut-tag{left:auto;right:5%;text-align:right;transform:skewX(10deg);padding:8px 18px 10px 26px;border-left:0;border-right:4px solid var(--elg);
+  background:linear-gradient(265deg,#160408ee 30%,color-mix(in srgb,var(--elg) 30%,#2e0710e0) 75%,transparent);animation-name:eyecut-tag-foe}
+.eyecut.foe .eyecut-tag small{color:#ff8a8a;text-shadow:0 0 10px #ff4a4a}
+@keyframes eyecut-slide-foe{0%{transform:translate(0,-50%) scale(1)}80%{transform:translate(2.5%,-50%) scale(1);opacity:1}100%{transform:translate(60%,-50%) scale(.98);opacity:0}}
+@keyframes eyecut-tag-foe{0%{transform:translateX(120%) skewX(10deg);opacity:0}18%{transform:translateX(0) skewX(10deg);opacity:1}82%{opacity:1}100%{transform:translateX(30px) skewX(10deg);opacity:0}}
 .eyecut-slide img{filter:drop-shadow(0 0 18px color-mix(in srgb,var(--elg) 60%,transparent))}
 .eyecut-back{filter:blur(1.5px)}
 /* 띠 물들이기: screen이라 밝은 곳은 거의 그대로, 검게 남은 곳만 속성 빛으로 — 그림 띠(tools/cutin_band.py BAND)와 같은 꼴 */

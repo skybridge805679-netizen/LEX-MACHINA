@@ -9,11 +9,14 @@ NAI가 띠까지 직접 그리면 기울기·두께가 그림마다 달라진다
 모든 컷인이 같은 띠(BAND)라 게임에서는 그림 한 장을 그대로 얹으면 된다(1024×512, 띠 위 끝 왼쪽 165 → 오른쪽 75,
 아래 끝 왼쪽 435 → 오른쪽 345 px).
 
-python3 tools/cutin_band.py        # tools/cutin/tpl_<속성>.png 와 mask.png 를 다시 만든다
+적 쪽 컷인(`cut_foe_*`, 2026.12.04 율령 결전 — 연출-에셋-설계 C)은 띠를 좌우로 뒤집는다(띠 위 끝 왼쪽 75 → 오른쪽 165).
+틀 `tpl_foe_<율령>.png`·`mask_foe.png`, 주문 `cutin: "foe"`이면 apply(foe=True). 오른쪽에서 들어오는 적, 왼쪽에서 들어오는 동료가 서로 마주 본다.
+
+python3 tools/cutin_band.py        # tools/cutin/tpl_<인물>.png·tpl_foe_<율령>.png 와 mask.png·mask_foe.png 를 다시 만든다
 """
 import sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageChops
+from PIL import Image, ImageDraw, ImageFilter, ImageChops, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "tools/cutin"
@@ -24,23 +27,26 @@ GLOW = {"sangcheol": "#4fd8ff", "orpheia": "#9ff4ff", "meiri": "#5fe8ff", "tessa
         "philia": "#a8eaff", "calorie": "#ff7a3a", "entro": "#ffb38a", "vespa": ("#bfefff", "#ff4a4a"), "mer": "#6a7aff",
         "berna": "#3ae0d0", "cavita": "#ff6ad5", "marten": "#b07aff", "pasca": "#7aff9a", "melty": "#ffcc33",
         "micra": "#7affd8", "zaira": "#ffd36a", "rezona": "#ff7ad1", "shafty": "#ffe94f", "geary": "#fff0a0"}
+# 결전이 있는 율령(메이리는 처음부터 동료, 상철·오르페이아는 적이 아님)
+FOES = [k for k in GLOW if k not in ("sangcheol", "orpheia", "meiri")]
 
 
 def hexrgb(h):
     h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
-def mask(feather=1.5):
+def mask(feather=1.5, foe=False):
     m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).polygon(BAND, fill=255)
-    return m.filter(ImageFilter.GaussianBlur(feather)) if feather else m
+    m = m.filter(ImageFilter.GaussianBlur(feather)) if feather else m
+    return ImageOps.mirror(m) if foe else m
 
 
 def _edge(y0, y1, t):   # 띠 가장자리 선 위의 점(x = t·W)
     return (t * W, y0 + (y1 - y0) * t)
 
 
-def template(glow):
-    """검은 바탕 · 띠 안은 중간 밝기 얼룩(NAI가 얼굴을 그릴 자리) · 띠 위아래 가장자리에 속성 빛줄기(glow가 두 색이면 위·아래)."""
+def template(glow, foe=False):
+    """적 쪽(foe)은 같은 틀을 좌우로 뒤집는다. 검은 바탕 · 띠 안은 중간 밝기 얼룩(NAI가 얼굴을 그릴 자리) · 띠 위아래 가장자리에 속성 빛줄기(glow가 두 색이면 위·아래)."""
     top, bot = (glow, glow) if isinstance(glow, str) else glow
     im = Image.new("RGB", (W, H), (0, 0, 0))
     inner = Image.new("RGB", (W, H), (0, 0, 0)); d = ImageDraw.Draw(inner)
@@ -57,14 +63,14 @@ def template(glow):
             g.line([p0, p1], fill=c, width=3)
     halo = glowl.filter(ImageFilter.GaussianBlur(14))
     im = ImageChops.add(im, halo); im = ImageChops.add(im, halo); im = ImageChops.lighter(im, glowl)
-    return im
+    return ImageOps.mirror(im) if foe else im
 
 
-def apply(im, m=None):
+def apply(im, m=None, foe=False):
     """생성된 그림 → 투명 컷인(RGBA). 띠 안쪽은 불투명, 그 밖(띠 가장자리·바깥)은 밝기(가장 밝은 채널)만큼 — 색은 검은 바탕에서 되돌린다."""
     rgb = im.convert("RGB").resize((W, H))
     # 불투명은 띠 안쪽(가장자리에서 22px 들어간 곳)만 — NAI가 그린 띠 가장자리는 틀과 몇 px씩 어긋나므로, 가장자리 근처는 밝기로 정해 곧은 잘림선이 안 보이게
-    m = m or mask(0).filter(ImageFilter.MinFilter(45)).filter(ImageFilter.GaussianBlur(6))
+    m = m or mask(0, foe).filter(ImageFilter.MinFilter(45)).filter(ImageFilter.GaussianBlur(6))
     r, g, b = rgb.split()
     lum = ImageChops.lighter(ImageChops.lighter(r, g), b)
     # 띠 밖: 어두운 바탕은 0, 빛은 그대로(약간 올려 가장자리 빛이 묽어지지 않게)
@@ -87,6 +93,9 @@ def apply(im, m=None):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     mask(0).save(OUT / "mask.png")
+    mask(0, True).save(OUT / "mask_foe.png")
     for k, v in GLOW.items():
         template(v).save(OUT / f"tpl_{k}.png")
-    print("틀", len(GLOW), "장 + mask.png →", OUT.relative_to(ROOT))
+    for k in FOES:
+        template(GLOW[k], True).save(OUT / f"tpl_foe_{k}.png")
+    print("틀", len(GLOW), "+ 적", len(FOES), "장 + mask.png·mask_foe.png →", OUT.relative_to(ROOT))

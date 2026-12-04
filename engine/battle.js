@@ -103,8 +103,11 @@ function start(k,opts={}){return new Promise(done=>{
  layout();SFX.play('vb_start');B.state='intro';
  const title=W.duel?`${W.duel.name} — ${DU().part} · Lv ${inf.lv}`:W.foes.length>1?`${W.foes.map(f=>f.info.cname).join(' · ')}`:`${inf.cname} ${TIER[inf.tier]} · Lv ${inf.lv}`;
  const ban=()=>banner(W.duel?(DU().core?'律靈 · 核':'律靈 · 部位'):inf.tier==='boss'?'BOSS BATTLE':W.foes.length>1?`ENCOUNTER ×${W.foes.length}`:inf.tier==='named'?'NAMED':'ENCOUNTER',title,1300);
- const bossIntro=!W.duel&&inf.tier==='boss'&&typeof TransFX!=='undefined';   // 보스는 이름판이 열리며 등장
- window.setTimeout(()=>{if(!W)return;(bossIntro?TransFX.bossPlate(document.body,{name:inf.mname||inf.cname,sub:`BOSS BATTLE · LV ${inf.lv}`,el:inf.elem}).then(ok=>ok||ban()):ban()).then(()=>{if(W)nextTurn(opening());});},tz);
+ const bossIntro=!W.duel&&inf.tier==='boss'&&typeof TransFX!=='undefined';
+ // 율령 결전은 적 쪽 눈매 컷인(cut_foe_*)이 오른쪽 띠로 먼저 — 그림이 없으면 배너만(연출-에셋-설계 C)
+ const foeFace=W.duel&&typeof EyeCutin!=='undefined'&&(window.PARTY_DEFS?.[W.duel.id]?.face);if(W.duel&&typeof TransFX!=='undefined')TransFX.preloadDuel?.();
+ const duelIntro=()=>foeFace?EyeCutin.play(foeFace,{foe:true,badge:'律靈 決戰',name:W.duel.name,host:$('#bxFx'),ms:Math.round(1700*(records.battleSpeed??1))}).then(ok=>ok?new Promise(r=>setTimeout(r,1500)):0):Promise.resolve();   // 보스는 이름판이 열리며 등장
+ window.setTimeout(()=>{if(!W)return;duelIntro().then(()=>W&&(bossIntro?TransFX.bossPlate(document.body,{name:inf.mname||inf.cname,sub:`BOSS BATTLE · LV ${inf.lv}`,el:inf.elem}).then(ok=>ok||ban()):ban()).then(()=>{if(W)nextTurn(opening());}));},tz);
  RPG.handler=keys;
 });}
 // 설명은 같은 종류마다 처음 TIP_N번만 길게 — 그 뒤엔 짧은 한 줄(기록 records.tips, 2026.12.03)
@@ -144,9 +147,9 @@ function duelAdvance(){const M=W.duel?.multi;if(!M)return;let changed=false;cons
  W.foes.forEach((f,i)=>{if(!f.dead||!f.duel||f.duelDone)return;f.duelDone=true;const r=M.onKill(f.k)||{};changed=true;
   if(r.next){const n=mkFoe(r.next,{...W.opts,duelParts:{[r.next]:r.nextInfo}});n.ct=now+K.turn/n.spd*.8;n.intent=pickIntent(n);W.foes[i]=n;RPG.dex(r.next,'seen');
    banner('재무장',`${f.duel.part} — 다음 술식`,900);W.log.push({t:`${f.duel.part}: 술식이 한 겹 더 남았다`,c:'bad'});}
-  else if(r.broke){banner('BREAK',`${f.duel.part} 파괴!`,1100);SFX.play('vb_break');LawArt.face($('#bxMon'),'hurt',1600);W.log.push({t:`${f.duel.part} 파괴!`,c:'ok'});}
+  else if(r.broke){banner('BREAK',`${f.duel.part} 파괴!`,1100);if(typeof TransFX!=='undefined'){const q=foeXY(f);if(q)TransFX.armor(q.fx,q.x,q.y,{el:f.info.elem,size:Math.max(220,q.w*2.2)});}SFX.play('vb_break');LawArt.face($('#bxMon'),'hurt',1600);W.log.push({t:`${f.duel.part} 파괴!`,c:'ok'});}
   if(r.core&&!W.foes.some(x=>x.duel?.core)){const c=mkFoe(r.core,{...W.opts,duelParts:{[r.core]:r.coreInfo}});c.ct=now+K.turn/c.spd;c.intent=pickIntent(c);W.foes.push(c);RPG.dex(r.core,'seen');
-   setTimeout(()=>{if(W)banner('律靈 · 核','핵이 드러났다 — 마지막 실전 술식',1300);},r.broke?1150:0);}});
+   setTimeout(()=>{if(!W)return;banner('律靈 · 核','핵이 드러났다 — 마지막 실전 술식',1300);if(typeof TransFX!=='undefined'){const q=foeXY(c);if(q)TransFX.pillar(q.fx,q.x,q.y+q.w*.4,{el:c.info.elem,h:Math.max(420,q.fx.clientHeight*.9)});}},r.broke?1150:0);}});
  if(!changed)return;if(!W.foes[W.target]||W.foes[W.target].dead){const i=W.foes.findIndex(x=>!x.dead);if(i>=0){W.target=i;B=W.foes[i].pb;}}foesDraw();}
 function endAction(kind,o={}){if(!W)return;const a=W.actor;
  duelAdvance();

@@ -30,3 +30,40 @@
   -webkit-mask-position:100% 0;mask-position:100% 0;animation:tfxDraw var(--ms,520ms) cubic-bezier(.2,.9,.3,1) forwards}
 @keyframes tfxDraw{0%{-webkit-mask-position:100% 0;mask-position:100% 0;opacity:1}35%{-webkit-mask-position:0 100%;mask-position:0 100%;opacity:1}100%{-webkit-mask-position:0 100%;mask-position:0 100%;opacity:0;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(1.08)}}
 .tfx-parts{position:absolute;pointer-events:none;z-index:5}
+/* ── 율령 결전(TransFX.armor·pillar·seal) ── */
+.tfx-armor{position:absolute;width:0;height:0;pointer-events:none;z-index:6}
+.tfx-armor img{position:absolute;left:0;top:0;transform:translate(-50%,-50%);filter:drop-shadow(0 0 6px var(--elg));opacity:0;
+  animation:tfxShard calc(1.25s * var(--k,1)) cubic-bezier(.15,.7,.4,1) var(--d) forwards}
+@keyframes tfxShard{0%{opacity:1;transform:translate(-50%,-50%) scale(.6) rotate(0)}
+  45%{opacity:1;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(calc(var(--r) * .6))}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx) * 1.25),calc(-50% + var(--dy) + var(--fall))) scale(.9) rotate(var(--r))}}
+.tfx-armor-flash{position:absolute;left:0;top:0;width:340px;height:340px;transform:translate(-50%,-50%) scale(.2);border-radius:50%;
+  background:radial-gradient(circle,#fff 0,color-mix(in srgb,var(--elg) 70%,transparent) 22%,transparent 62%);mix-blend-mode:screen;
+  animation:tfxFlash calc(.5s * var(--k,1)) ease-out forwards}
+@keyframes tfxFlash{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+/* 핵 빛기둥: 아래(핵 자리)에서 위로 솟는다 — 흰 빛 그림 + 같은 모양 속성 색 */
+.tfx-pillar{position:absolute;aspect-ratio:768/1344;transform:translate(-50%,-92%) scaleY(0);transform-origin:50% 92%;pointer-events:none;z-index:6;
+  animation:tfxPillar calc(1.6s * var(--k,1)) cubic-bezier(.2,.9,.3,1) forwards}
+.tfx-pillar img,.tfx-pillar i{position:absolute;inset:0;width:100%;height:100%}
+.tfx-pillar img{opacity:.85;mix-blend-mode:screen}
+.tfx-pillar i{background:var(--elg);mix-blend-mode:screen;filter:blur(3px);-webkit-mask:url(../assets/ui-fx/fx_core_pillar.webp) center/100% 100%;mask:url(../assets/ui-fx/fx_core_pillar.webp) center/100% 100%}
+@keyframes tfxPillar{0%{opacity:0;transform:translate(-50%,-92%) scaleY(0) scaleX(.6)}20%{opacity:1;transform:translate(-50%,-92%) scaleY(1.05) scaleX(1.1)}
+  60%{opacity:1;transform:translate(-50%,-92%) scaleY(1) scaleX(1)}100%{opacity:0;transform:translate(-50%,-92%) scaleY(1.1) scaleX(.5)}}
+/* 계약 마법진 세 겹: 바깥은 시계, 안쪽은 반시계로 돌며 좁혀 들고, 인장이 피어나며 번쩍 */
+.tfx-seal{position:fixed;inset:0;z-index:8600;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--elg) 16%,transparent),#000a 75%);animation:tfxSealBg calc(2.5s * var(--k,1)) ease forwards}
+.tfx-seal>*{position:absolute;left:50%;top:50%;translate:-50% -50%}
+.tfx-ring{width:min(78vh,760px);aspect-ratio:1}
+.tfx-ring img,.tfx-ring i{position:absolute;inset:0;width:100%;height:100%}
+.tfx-ring img{opacity:.55}
+.tfx-ring i{background:var(--elg);mix-blend-mode:screen;-webkit-mask-size:100% 100%;mask-size:100% 100%;filter:drop-shadow(0 0 8px var(--elg))}
+.tfx-ring.outer{animation:tfxRingO calc(2.4s * var(--k,1)) cubic-bezier(.3,.8,.3,1) forwards}
+.tfx-ring.inner{width:min(58vh,560px);animation:tfxRingI calc(2.4s * var(--k,1)) cubic-bezier(.3,.8,.3,1) forwards}
+.tfx-ring.sigil{width:min(40vh,380px);opacity:0;animation:tfxSigil calc(2.4s * var(--k,1)) ease-out forwards}
+@keyframes tfxRingO{0%{opacity:0;transform:scale(1.6) rotate(-90deg)}25%{opacity:1}70%{opacity:1;transform:scale(1) rotate(40deg)}100%{opacity:0;transform:scale(.92) rotate(60deg)}}
+@keyframes tfxRingI{0%{opacity:0;transform:scale(1.9) rotate(120deg)}30%{opacity:1}70%{opacity:1;transform:scale(1) rotate(-40deg)}100%{opacity:0;transform:scale(.9) rotate(-60deg)}}
+@keyframes tfxSigil{0%,45%{opacity:0;transform:scale(.4) rotate(-30deg)}72%{opacity:1;transform:scale(1.08) rotate(0)}80%{transform:scale(1)}100%{opacity:0;transform:scale(1.3)}}
+.tfx-seal-flash{width:100vmax;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0,color-mix(in srgb,var(--elg) 60%,transparent) 18%,transparent 55%);
+  mix-blend-mode:screen;opacity:0;animation:tfxSealFlash calc(2.4s * var(--k,1)) ease-out forwards}
+@keyframes tfxSealFlash{0%,70%{opacity:0;transform:scale(.1)}76%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.2)}}
+@keyframes tfxSealBg{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}

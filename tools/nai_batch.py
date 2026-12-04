@@ -26,7 +26,7 @@ NAI_TOKEN=pst-... python3 tools/nai_batch.py bg_lecture_room cg_ch01_dolmen   # 
            "high"   = 모델 nai-diffusion-5-full + 23스텝(steps를 따로 안 적으면) + tools/nai-style.json의 기본 negative(주인님이 정한 것)
            "medium" = 모델 nai-diffusion-5-full-medium(14스텝, nai.py MEDIUM_UC) — model을 따로 적어도 이게 이긴다
            안 적은 옛 주문은 지금 그대로(model 칸을 따른다)
-  cutin  : (선택) true — 눈매 컷인. init으로 tools/cutin/tpl_<인물>.png 띠 틀을 주고, 생성 뒤 tools/cutin_band.py apply()로
+  cutin  : (선택) true — 눈매 컷인("foe"면 적 쪽, 띠가 좌우로 뒤집힌 tpl_foe_<율령>.png). init으로 tools/cutin/tpl_<인물>.png 띠 틀을 주고, 생성 뒤 tools/cutin_band.py apply()로
            띠 안쪽만 불투명·바깥은 밝기만큼 남긴 투명 WebP(1024×512, 모든 컷인이 같은 띠)
   steps  : (선택) 생성 스텝 — 없으면 모델 기본(medium은 14). 주인님이 그림마다 더 들이기로 한 것만(예: 눈매 컷인 23)
 """
@@ -170,7 +170,7 @@ for it in items:
         im = Image.open(png)
         if it.get("cutin"):
             from cutin_band import apply as cutin_apply
-            cutin_apply(im).save(ROOT / f"assets/{it['id']}.webp", "WEBP", quality=90, method=5)
+            cutin_apply(im, foe=it["cutin"] == "foe").save(ROOT / f"assets/{it['id']}.webp", "WEBP", quality=90, method=5)
             print("  컷인: 띠 밖 투명")
         elif it.get("silhouette"):
             # 모브용 검은 실루엣: 알파만 살려 먹빛 단색으로 칠하고, 선이 무르지 않게 2배로 키운다

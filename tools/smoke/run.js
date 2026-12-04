@@ -668,7 +668,8 @@ const S = {
     await p.evaluate(() => { RPG.training(); window._r = null; Duel.start('c09', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('hub');
     for (let n = 0; n < 12; n++) {
       const s = await p.evaluate(() => { if (Battle._b()) return 'battle'; const g = document.querySelector('[data-go]'); if (g && !g.disabled) { g.click(); return 'go'; } if (document.querySelector('.dx-win [data-ok]')) { document.querySelector('.dx-win [data-ok]').click(); return 'ok'; } return 'none'; });
-      if (s === 'ok' || s === 'none') break;
+      if (s === 'ok') break;
+      if (s === 'none') { if (n < 11 && await p.evaluate(() => !!Duel._d())) { await wait(1500); continue; } break; }   // 계약 연출(마법진·동료 컷인) 동안은 기다린다
       await wait(1800); await winBattle(p); if (n === 0) await shot('mid'); await wait(3500);
     }
     await wait(600); await shot('end');

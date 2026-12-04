@@ -2,7 +2,9 @@
 //  그림은 모두 같은 띠(tools/cutin_band.py BAND: 1024×512에서 위 끝 165→75, 아래 끝 435→345)라 이펙트를 그림 좌표로 그린다.
 //  층: 화면 어둡게 + 속성 빛 번쩍 → 뒤 캔버스(띠 뒤로 지나가는 것) → 그림 → 띠 물들이기(screen — 띠 안에 남은 검은 바탕을 속성 빛으로 들어 올림) → 앞 캔버스(띠 가장자리 빛 쓸기 · 띠 안 속도선 · 율령 이펙트) → 이름패
 //  이펙트는 그림 없이 캔버스로만(새 에셋 없음). 율령 → 이펙트 종류는 FX, 종류마다 그리는 법은 KIND.
-//  EyeCutin.play(얼굴 id, {badge, name, quote, host, ms}) — 그림이 없으면 false(부르는 쪽이 옛 초상 컷인으로)
+//  EyeCutin.play(얼굴 id, {badge, name, quote, host, ms, foe}) — 그림이 없으면 false(부르는 쪽이 옛 초상 컷인으로)
+//  foe: 율령 결전의 적 쪽 컷인(cut_foe_*, 2026.12.04 연출-에셋-설계 C). 띠가 좌우로 뒤집힌 그림이라, 이펙트·등장·이름패를
+//       통째로 거울에 비춰(.eyecut-flip) 같은 율령 이펙트가 반대 띠를 따라가고, 오른쪽으로 빠진다. 계약 뒤의 동료 컷인과 마주 본다.
 window.EyeCutin = (() => {
   const W = 1024, H = 512, TOP = x => 165 - 90 * x / W, BOT = x => 435 - 90 * x / W;
   const FX = {
@@ -113,7 +115,8 @@ window.EyeCutin = (() => {
         g.fillStyle = gr; g.fillRect(x - 90, 0, 102, H);
         if (t > s.gn) { s.gn = t + .04; s.gl = Array.from({ length: 6 }, () => [x - R(0, 260), R(40, 470), R(30, 160), R(3, 14)]); }
         for (const [gx, gy, gw, gh] of s.gl) { g.fillStyle = rgba(Math.random() < .5 ? s.c : '#ffffff', .5 * a); g.fillRect(gx, gy, gw, gh); }
-        g.font = '600 13px Orbitron,monospace'; g.fillStyle = rgba(s.c, .9 * a); g.fillText(`SCAN ${String(Math.round(p * 100)).padStart(3, '0')}%`, Math.min(x + 14, W - 110), CL(x) - 150); } },
+        g.font = '600 13px Orbitron,monospace'; g.fillStyle = rgba(s.c, .9 * a); const tx = Math.min(x + 14, W - 110), ty = CL(x) - 150, lab = `SCAN ${String(Math.round(p * 100)).padStart(3, '0')}%`;
+        if (s.foe) { g.save(); g.translate(tx + 48, 0); g.scale(-1, 1); g.fillText(lab, -48, ty); g.restore(); } else g.fillText(lab, tx, ty); } },
     iris: { init: () => {},
       draw: (g, s, t, T) => { const p = Math.min(1, t / T), a = Math.max(0, 1 - t / (T + .25)), r = eo(p) * 607;
         for (const [w, k] of [[30, .18], [10, .45], [3, 1]]) { g.strokeStyle = w < 5 ? `rgba(255,255,255,${a * k})` : rgba(s.c, a * k); g.lineWidth = w; g.beginPath(); g.arc(CX, CY, Math.max(1, r), 0, 7); g.stroke(); }
@@ -142,7 +145,9 @@ window.EyeCutin = (() => {
       draw: (g, s, t, T) => { const p = Math.min(1, t / T), y = eo(p) * H, a = p < 1 ? 1 : Math.max(0, 1 - (t - T) / .2);
         const gr = g.createLinearGradient(0, y - 60, 0, y + 6); gr.addColorStop(0, rgba(s.c, 0)); gr.addColorStop(1, rgba(s.c, .7 * a)); g.fillStyle = gr; g.fillRect(0, y - 60, W, 66);
         g.fillStyle = rgba(s.c, .95 * a); for (const d of s.dr) { const l = d.l * Math.min(1, p * 1.6); g.fillRect(d.x - d.r * .45, y, d.r * .9, l); g.beginPath(); g.arc(d.x, y + l, d.r, 0, 7); g.fill(); } } },
-    shatter: { init: (s, im) => { s.im = im; s.sh = []; const nx = 10, ny = 5, cw = W / nx, ch = H / ny;
+    shatter: { init: (s, im) => { s.im = im; s.sh = [];
+        if (s.foe) { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.translate(W, 0); x.scale(-1, 1); x.drawImage(im, 0, 0, W, H); s.im = c; }   // 거울 캔버스에 그리므로 그림을 미리 뒤집어 둔다
+        const nx = 10, ny = 5, cw = W / nx, ch = H / ny;
         for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const x = i * cw, y = j * ch, q = [[x, y], [x + cw, y], [x + cw, y + ch], [x, y + ch]];
           for (const tri of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) { const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3, an = Math.atan2(cy - CY, cx - CX) + R(-.6, .6), d = R(260, 620);
             s.sh.push({ tri, cx, cy, dx: Math.cos(an) * d, dy: Math.sin(an) * d, rot: R(-2, 2), dl: R(0, .3) }); } } },
@@ -156,25 +161,25 @@ window.EyeCutin = (() => {
   };
 
   const has = new Map();
-  function ready(face) {   // 그림이 있는지(한 번 불러 본 결과를 기억)
-    if (has.has(face)) return has.get(face);
-    const im = new Image(); const p = new Promise(r => { im.onload = () => r(im); im.onerror = () => r(null); }); im.src = `assets/cut_ally_${face}.webp`;
-    has.set(face, p); return p;
+  function ready(face, foe) {   // 그림이 있는지(한 번 불러 본 결과를 기억)
+    const key = (foe ? 'foe:' : '') + face; if (has.has(key)) return has.get(key);
+    const im = new Image(); const p = new Promise(r => { im.onload = () => r(im); im.onerror = () => r(null); }); im.src = `assets/cut_${foe ? 'foe' : 'ally'}_${face}.webp`;
+    has.set(key, p); return p;
   }
   let cur = null;
   async function play(face, o = {}) {
     const fx = FX[face]; if (!fx) return false;
-    const im = await ready(face); if (!im) return false;
+    const foe = !!o.foe, im = await ready(face, foe); if (!im) return false;
     const host = o.host || document.querySelector('#bxFx') || document.body, ms = o.ms || 1350;
     if (cur) cur.stop();
-    const box = document.createElement('div'); box.className = 'eyecut'; box.style.setProperty('--elg', fx.c); box.style.setProperty('--ms', ms + 'ms');
+    const box = document.createElement('div'); box.className = 'eyecut' + (foe ? ' foe' : ''); box.style.setProperty('--elg', fx.c); box.style.setProperty('--ms', ms + 'ms');
     const ent = INTRO[o.entry] ? o.entry : (ENTRY[face] || 'slide'), ins = Math.round(Math.min(480, Math.max(260, ms * .3))), T = ins / 1000;
     box.classList.add('in-' + ent); box.style.setProperty('--in', ins + 'ms');
-    box.innerHTML = `<div class="eyecut-dim"></div><div class="eyecut-slide"><div class="eyecut-in"><canvas class="eyecut-back" width="${W}" height="${H}"></canvas><img src="${im.src}" alt=""><div class="eyecut-tint"></div><canvas class="eyecut-front" width="${W}" height="${H}"></canvas></div><canvas class="eyecut-intro" width="${W}" height="${H}"></canvas></div>`
+    box.innerHTML = `<div class="eyecut-dim"></div><div class="eyecut-slide"><div class="eyecut-flip"><div class="eyecut-in"><canvas class="eyecut-back" width="${W}" height="${H}"></canvas><img src="${im.src}" alt=""><div class="eyecut-tint"></div><canvas class="eyecut-front" width="${W}" height="${H}"></canvas></div><canvas class="eyecut-intro" width="${W}" height="${H}"></canvas></div></div>`
       + (o.name ? `<div class="eyecut-tag"><small>${esc(o.badge || '')}</small><b>${esc(o.name)}</b>${o.quote ? `<em>${esc(o.quote)}</em>` : ''}</div>` : '');
     host.appendChild(box);
     const back = box.querySelector('.eyecut-back').getContext('2d'), front = box.querySelector('.eyecut-front').getContext('2d'), introC = box.querySelector('.eyecut-intro'), intro = introC.getContext('2d');
-    const si = { ...fx }; INTRO[ent].init(si, im); let introOn = true;
+    const si = { ...fx, foe }; INTRO[ent].init(si, im); let introOn = true;
     const s = { ...fx, dt: 0, lines: Array.from({ length: 14 }, () => ({ x: R(0, W + 300), y: R(80, 440), l: R(80, 260), v: R(900, 1600), a: R(.08, .22) })) };
     const kind = KIND[fx.k]; kind.init(s);
     const sb = { ...s }; // 뒤 캔버스: 같은 종류를 묽게 한 겹(깊이감)

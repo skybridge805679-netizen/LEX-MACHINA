@@ -128,10 +128,15 @@ async function go(){if(!D||D.busy)return;const its=items(),x=its[D.sel];if(x.don
 function cut(src){if(!src)return Promise.resolve();return new Promise(ok=>{const box=RPG.layer(),prev=RPG.handler;box.innerHTML=`<div class="dx-cut"><img src="${esc(src)}" alt=""><span>눌러서 계속 ▶</span></div>`;
  const done=()=>{box.innerHTML='';RPG.handler=prev;ok();};box.querySelector('.dx-cut').onclick=done;RPG.handler=e=>{if(RPG.isOk(e)||RPG.isCancel(e)){e.preventDefault();done();}};});}
 async function calm(){const r=R();r.done=1;if(!D.arena){save();RPG.setFlag('duel_'+D.id,1);}SFX.play('vb_purify');
- render();await cut(LawArt.cg(D.id,'calm'));if(!D)return;banner('律靈 鎭靜',`${lawName(D.ch)} — 이해의 계약`,1800).then(()=>{if(!D)return;
+ render();await contractFx();if(!D)return;await cut(LawArt.cg(D.id,'calm'));if(!D)return;banner('律靈 鎭靜',`${lawName(D.ch)} — 이해의 계약`,1800).then(()=>{if(!D)return;
   const box=RPG.layer();box.innerHTML=`<div class="dx-win"><small>CONTRACT</small><h3>${esc(lawName(D.ch))}</h3><p>억눌려 있던 법칙이 제자리로 돌아갔다. 갑주를 벗은 율령이 처음으로 고개를 들었다.</p>
    <ul><li>이 일대의 개념 ${D.pl.coreConcepts.length}개 · 실전 술식 ${D.pl.parts.reduce((s,p)=>s+p.qs.length,0)+1}문제를 모두 깼어요.</li>${D.ch.body?`<li>오르페이아 몸 설계도 — 「${esc(D.ch.body)}」</li>`:''}</ul><button class="bx-go" data-ok>계속 ▶</button></div>`;
   const ok=()=>{box.innerHTML='';end('win');};box.querySelector('[data-ok]').onclick=ok;RPG.handler=e=>{if(RPG.isOk(e)){e.preventDefault();ok();}};});}
+// 계약 연출(연출-에셋-설계 C): 마법진 세 겹이 좁혀 들어와 번쩍 → 같은 율령의 동료 컷인(cut_ally)이 왼쪽에서 — 결전 시작의 적 컷인(오른쪽)과 마주 본다
+async function contractFx(){if(typeof TransFX!=='undefined')await TransFX.seal(document.body,{el:D.ch.elem});if(!D)return;
+ const face=window.PARTY_DEFS?.[D.id]?.face;if(!face||typeof EyeCutin==='undefined')return;const k=records.battleSpeed??1;
+ const host=document.createElement('div');host.style.cssText='position:fixed;inset:0;z-index:8700;pointer-events:none';document.body.appendChild(host);   // 화면 전체(결전 그림 칸에 갇히지 않게)
+ if(await EyeCutin.play(face,{badge:'律靈 契約',name:lawName(D.ch),host,ms:Math.round(1900*k)}))await new Promise(r=>setTimeout(r,1800*k));host.remove();}
 function flee(){if(!D||D.busy)return;SFX.play('select');end(R().done?'win':'flee');}
 function end(res){const d=D.done;D=null;RPG.handler=null;d(res);}
 function keys(e){if(!D||D.busy)return;const n=items().length;
