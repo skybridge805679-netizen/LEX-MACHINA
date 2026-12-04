@@ -7289,6 +7289,150 @@
       "prompt": "no humans, side-scrolling game background, floating skyport above moonlit sea of clouds at night, airship navigation lights and starry sky, parallax background layer, wide, no text",
       "w": 1216,
       "h": 832
+    },
+    {
+      "id": "pxm_gate_crack",
+      "w": 768,
+      "h": 1280,
+      "outSize": [
+        84,
+        144
+      ],
+      "seed": 3311001,
+      "transparent": true,
+      "trim": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one massive thick fortress wall segment of huge cracked stone blocks reinforced with rusted iron bands and bolts, a deep jagged glowing orange fracture splitting it from top to bottom, chunks of rubble breaking off, heavy, imposing, menacing, blocks the whole passage, front view, isolated object, side view, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "pxm_gate_valve",
+      "w": 768,
+      "h": 1280,
+      "outSize": [
+        84,
+        144
+      ],
+      "seed": 3311011,
+      "transparent": true,
+      "trim": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one massive riveted steel bulkhead door sealed shut, thick iron plates, yellow and black hazard stripes, a huge rusted brass valve wheel lock in the center, steam leaking from the seams, heavy pipes on both sides, heavy, imposing, menacing, blocks the whole passage, front view, isolated object, side view, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "pxm_gate_ice",
+      "w": 768,
+      "h": 1280,
+      "outSize": [
+        86,
+        144
+      ],
+      "seed": 3311021,
+      "transparent": true,
+      "trim": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one massive thick wall of jagged blue glacier ice, sharp icicle spikes jutting outward, frozen chains trapped inside, cold mist, frozen barrier, heavy, imposing, menacing, blocks the whole passage, front view, isolated object, side view, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "pxm_gate_seal",
+      "w": 768,
+      "h": 1280,
+      "outSize": [
+        72,
+        144
+      ],
+      "seed": 3311032,
+      "transparent": true,
+      "trim": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one massive sealed iron gate wrapped in heavy chains, a giant glowing violet magic rune circle seal on the front, crackling arcane energy, huge padlock, forbidding barrier, heavy, imposing, menacing, blocks the whole passage, front view, isolated object, side view, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "pxm_gate_heat",
+      "w": 768,
+      "h": 1280,
+      "outSize": [
+        82,
+        144
+      ],
+      "seed": 3311041,
+      "transparent": true,
+      "trim": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one massive furnace blast door of blackened iron glowing red hot, scorching orange flames bursting from vents, molten metal dripping, hazard stripes, heavy, imposing, menacing, blocks the whole passage, front view, isolated object, side view, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "pxm_gate_press",
+      "w": 768,
+      "h": 1280,
+      "outSize": [
+        76,
+        144
+      ],
+      "seed": 3311051,
+      "transparent": true,
+      "trim": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one massive hydraulic crusher press, a huge heavy steel piston block slammed down between two thick iron columns, hazard stripes, oil pipes, industrial barrier, heavy, imposing, menacing, blocks the whole passage, front view, isolated object, side view, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "pxm_gate_gear",
+      "w": 768,
+      "h": 1280,
+      "outSize": [
+        76,
+        144
+      ],
+      "seed": 3311062,
+      "transparent": true,
+      "trim": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one massive vault door of thick brass and iron locked by giant interlocking cogwheels and heavy bolts, complex clockwork lock mechanism in the center, heavy, imposing, menacing, blocks the whole passage, front view, isolated object, side view, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "pxm_gate_bell",
+      "w": 768,
+      "h": 1280,
+      "outSize": [
+        86,
+        144
+      ],
+      "seed": 3311072,
+      "transparent": true,
+      "trim": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one massive heavy iron frame gate with a giant bronze bell hanging in the middle, rippling violet sonic shockwave force field filling the frame, resonance barrier, heavy, imposing, menacing, blocks the whole passage, front view, isolated object, side view, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "pxm_gate_arc",
+      "w": 768,
+      "h": 1280,
+      "outSize": [
+        82,
+        144
+      ],
+      "seed": 3311082,
+      "transparent": true,
+      "trim": true,
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one massive electric barrier, two heavy brass tesla coil towers with a dense wall of crackling bright yellow lightning arcs between them, sparks flying, danger, heavy, imposing, menacing, blocks the whole passage, front view, isolated object, side view, flat lighting, plain white background, no text"
     }
   ]
 }

@@ -30,7 +30,7 @@ window.MAPS['side-canal'] = { id: 'side-canal', side: true, name: '시험 거리
   plats: [[9, 6.4, 3], [14, 5, 3], [22, 6.2, 4]],
   ladders: [[18, 5, 9]],
   water: [[19.4, 7.4, 2.6, 1.6]],           // 깊은 물 — 부력(buoy)으로 헤엄
-  gates: [{ id: 'crack', x: 27.6, w: 1, h: 3, need: 'shatter' }],   // 금 간 벽 — 응력 집중으로 부숨
+  gates: [{ id: 'crack', x: 27.3, h: 3, need: 'shatter' }],   // 금 간 벽 — 응력 집중으로 부숨
   exits: { left: ['side-plaza', 43, 9, 'left'] },
   events: [
     { id: 'save', kind: 'save', x: 30 },

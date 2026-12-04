@@ -32,7 +32,7 @@ window.MAPS = window.MAPS || {};
     plats: [[11, 5, 3], [24, 5, 4], [27.6, 3.2, 3]],
     secret: { plats: [[15.4, 3.6, 2.4], [18.8, 2.2, 2.6]] },
     water: [[33, 5.2, 4.4, 1.8]],
-    gates: [{ id: 'valve', x: 41.6, w: 1, h: 2.6, need: 'torque' }],
+    gates: [{ id: 'valve', x: 41.3, h: 2.6, need: 'torque' }],
     exits: { right: ['arcadia-gate', 1.2, 7, 'right'] },
     events: [
       { id: 'save', kind: 'save', x: 5 },
@@ -68,7 +68,7 @@ window.MAPS = window.MAPS || {};
     d1.plats = [...(d1.plats || []), [8.4, 2.6, 2.4], [50.6, 3.4, 5.4]];
     d1.ladders = [...(d1.ladders || []), [50.4, 3.4, 6]];
     d1.secret = { ...(d1.secret || {}), ladders: [...(d1.secret?.ladders || []), [9.6, 2.6, 6]] };
-    d1.gates = [...(d1.gates || []), { id: 'market-crack', x: 52.8, y: 1, w: 1, h: 2.4, need: 'shatter' }];
+    d1.gates = [...(d1.gates || []), { id: 'market-crack', x: 52.5, y: 1, h: 2.4, need: 'shatter' }];
     d1.events.push(
       door('to-roof', 9.2, '지붕길', ['arcadia-roof', 3, 4, 'right'], { y: 2.6 }),
       door('to-archive', 30.4, '지하 서고 계단', ['arcadia-archive', 2, 8, 'right'], { cond: 'chDone_ch01', lock: '지하 서고는 길드 직원만 드나든다. 지금은 문이 잠겨 있다.' }),
@@ -107,8 +107,8 @@ window.MAPS = window.MAPS || {};
     plats: [[3, 4.6, 8], [14, 3.4, 10]],
     ladders: [[10.6, 4.6, 8], [14.6, 3.4, 8]],
     secret: { plats: [[6, 2.6, 3]] },
-    gates: [{ id: 'gear-shelf', x: 21, y: 0.8, w: 1, h: 2.6, need: 'micro_key' },
-            { id: 'spine-door', x: 25, w: 1.2, h: 3, need: 'master_gear', note: '도시 한가운데를 꿰뚫는 승강축의 문이다. 거대한 톱니가 맞물리지 않은 채 멈춰 있다.' }],
+    gates: [{ id: 'gear-shelf', x: 20.7, y: 0.8, h: 2.6, need: 'micro_key' },
+            { id: 'spine-door', x: 24.8, h: 3, need: 'master_gear', note: '도시 한가운데를 꿰뚫는 승강축의 문이다. 거대한 톱니가 맞물리지 않은 채 멈춰 있다.' }],
     exits: {},
     events: [
       door('up', 1.6, '길드 거리로', ['arcadia-d1', 30.4, 6, 'right']),
@@ -126,7 +126,7 @@ window.MAPS = window.MAPS || {};
     plats: [[7, 4.6, 7], [17, 4.4, 9]],
     ladders: [[6.6, 4.6, 7]],
     water: [[21.4, 5.4, 3.6, 1.6]],
-    gates: [{ id: 'crack', x: 43.2, w: 1, h: 2.8, need: 'shatter', note: '금이 간 벽 너머로 찬 바람이 분다. 한 점에 힘을 모으면 부서질 것 같은데…' }],
+    gates: [{ id: 'crack', x: 42.9, h: 2.8, need: 'shatter', note: '금이 간 벽 너머로 찬 바람이 분다. 한 점에 힘을 모으면 부서질 것 같은데…' }],
     exits: { left: ['arcadia-d1', 68.8, 6, 'left'], right: ['arcadia-mine', 1.2, 9, 'right'] } },
     { save: 3, 'lab-prefix': 9.4, 'sluice-sign': 5,
       sp1: [10, 4.6], sp2: 15, sp3: [21, 4.4], sp4: 28, sn1: 32, sboss: 37.6 },
@@ -164,7 +164,7 @@ window.MAPS = window.MAPS || {};
     props: [['pxb_lamp', 3], ['pxb_shop', 12], ['pxb_barracks', 24], ['pxb_crates', 31], ['pxb_lamp', 34], ['pxf_anvil_furnace', 44], ['pxb_lamp', 58]],
     plats: [[50, 4.2, 9]],
     ladders: [[49.6, 4.2, 8]],
-    gates: [{ id: 'armory', x: 54.6, y: 1.6, w: 1, h: 2.6, need: 'hyd_lift' }],
+    gates: [{ id: 'armory', x: 54.3, y: 1.6, h: 2.6, need: 'hyd_lift' }],
     exits: { left: ['arcadia-wall', 44.8, 10, 'left'], right: ['arcadia-tower', 1.2, 21, 'right'] },
     exitLock: { right: ['chDone_ch05', '북측 망루로 가는 길은 보강 공사로 막혀 있다.'] } },
     { save: 6, 'steel-shop-door': 12, 'steel-smith': 14.4, 'steel-tablet': 17, 'rune-stress': 19, 'rune-vessel': 20.6, 'lab-d2-stress': 30, 'lab-d2-beam': 32,
@@ -181,7 +181,7 @@ window.MAPS = window.MAPS || {};
     w: 34, h: 9, ground: 8, view: 300, wall: 'pxl_smithy_wall', look: { floor: '#2a1c14', ceil: '#1c120c', under: '#140c08' }, mini: { x: 4.5, y: 6, w: 3, region: 'd2' },
     props: [['pxf_anvil_furnace', 8], ['pxf_steam_boiler', 15], ['pxf_steam_pipe', 21], ['pxf_steam_boiler', 30]],
     plats: [[10, 6, 6]],
-    gates: [{ id: 'core-heat', x: 26, w: 1.2, h: 3, need: 'thermo_veil' }],
+    gates: [{ id: 'core-heat', x: 25.8, h: 3, need: 'thermo_veil' }],
     exits: {},
     events: [
       door('out', 1.6, '성채 마당으로', ['arcadia-d2', 44, 8, 'left']),
@@ -200,7 +200,7 @@ window.MAPS = window.MAPS || {};
     props: [['pxf_bed', 6, 5], ['pxf_bed', 9, 5], ['pxf_table', 13, 5], ['pxf_shelf', 4, 10], ['pxf_crane', 24, 10]],
     plats: [[0, 5, 22]],
     ladders: [[21.4, 5, 10]],
-    gates: [{ id: 'store', x: 8, w: 1, h: 2.6, need: 'torque' }],
+    gates: [{ id: 'store', x: 7.7, h: 2.6, need: 'torque' }],
     exits: {},
     events: [
       door('out', 1.6, '성채 마당으로', ['arcadia-d2', 24, 8, 'left'], { y: 5 }),
@@ -217,7 +217,7 @@ window.MAPS = window.MAPS || {};
     w: 50, h: 10, ground: 9, bg: ['pxl_steel_night'], floor: 'pxg_sewer_stone', haze: 0, look: { sky: '#0a0c12', floor: '#24201c', trim: '#6a5a40' }, mini: { x: 26, y: 7, region: 'd2' },
     props: [['pxf_minecart', 10], ['pxf_crane', 25], ['pxf_minecart', 33, null, { flip: 1 }]],
     plats: [[14, 7, 5], [18, 5.2, 5]],
-    gates: [{ id: 'ice', x: 39, w: 1.2, h: 3, need: 'melt', note: '빙결갱 입구가 두꺼운 얼음으로 막혀 있다. 열을 가하면 풀릴 것 같다.' }],
+    gates: [{ id: 'ice', x: 38.8, h: 3, need: 'melt', note: '빙결갱 입구가 두꺼운 얼음으로 막혀 있다. 열을 가하면 풀릴 것 같다.' }],
     exits: { left: ['arcadia-sluice', 46.6, 7, 'left'] },
     events: [
       { id: 'save', kind: 'save', x: 28 },
@@ -278,7 +278,7 @@ window.MAPS = window.MAPS || {};
   M['arcadia-salon'] = { id: 'arcadia-salon', side: true, pixel: true, name: '제3구역 · 상회가 살롱', bgm: 'bgm_daily',
     w: 24, h: 7, ground: 6.4, view: 280, wall: 'pxl_manor_wall', look: { floor: '#3a1e22', ceil: '#24121a', under: '#1a0c10' }, mini: { x: 15.5, y: 0, w: 2, region: 'd3' },
     props: [['pxf_door', 1.6], ['pxf_velvet_sofa', 7], ['pxf_table', 10.4], ['pxf_fireplace', 13.6], ['pxf_velvet_sofa', 16.6, null, { flip: 1 }], ['pxf_frame', 10.4, 4.4]],
-    gates: [{ id: 'cellar-ice', x: 19.6, w: 1, h: 2.4, need: 'melt' }],
+    gates: [{ id: 'cellar-ice', x: 19.3, h: 2.4, need: 'melt' }],
     exits: {},
     events: [
       door('out', 1.6, '귀족가 대로로', ['arcadia-noble', 28, 7, 'left']),
@@ -310,8 +310,8 @@ window.MAPS = window.MAPS || {};
     props: [['pxf_bookshelf_tall', 7, 5], ['pxf_desk', 12, 5], ['pxf_bookshelf_tall', 17, 5], ['pxf_steam_boiler', 12], ['pxf_steam_pipe', 18], ['pxf_steam_boiler', 28]],
     plats: [[0, 5, 30]],
     ladders: [[3.4, 5, 10]],
-    gates: [{ id: 'vault', x: 23, y: 2.4, w: 1, h: 2.6, need: 'micro_key' },
-            { id: 'pipe-ice', x: 21, w: 1.2, h: 3, need: 'melt' }],
+    gates: [{ id: 'vault', x: 22.7, y: 2.4, h: 2.6, need: 'micro_key' },
+            { id: 'pipe-ice', x: 20.8, h: 3, need: 'melt' }],
     exits: {},
     events: [
       door('out', 1.6, '정원으로', ['arcadia-garden', 38, 9, 'left'], { y: 5 }),
@@ -328,7 +328,7 @@ window.MAPS = window.MAPS || {};
     w: 52, h: 9, ground: 8, ...D3, mini: { x: 22.5, y: 2, w: 5, region: 'd3' },
     props: [['pxb_lamp', 4], ['pxb_crates', 9], ['pxb_steam_station', 24], ['pxf_steam_pipe', 38], ['pxf_gondola', 46, 3.4]],
     plats: [[35, 6, 3], [37.6, 4, 3], [39.4, 1, 4]],
-    gates: [{ id: 'steam-heat', x: 47.4, w: 1.2, h: 3, need: 'thermo_veil' }],
+    gates: [{ id: 'steam-heat', x: 47.2, h: 3, need: 'thermo_veil' }],
     exits: { left: ['arcadia-noble', 62.8, 7, 'left'] },
     events: [
       { id: 'portal', kind: 'portal', x: 12, name: '중앙 증기역' },
@@ -350,7 +350,7 @@ window.MAPS = window.MAPS || {};
     props: [['pxf_velvet_sofa', 30], ['pxf_velvet_sofa', 34], ['pxf_pipe_organ', 18], ['pxf_walllamp', 26, 7]],
     plats: [[12, 8.2, 14], [14, 6.2, 4], [19, 4.4, 5], [15, 0.8, 5]],
     ladders: [[25.4, 8.2, 11]],
-    gates: [{ id: 'dressing', x: 6, w: 1.2, h: 3, need: 'prism' }],
+    gates: [{ id: 'dressing', x: 5.8, h: 3, need: 'prism' }],
     exits: {},
     events: [
       door('out', 38.4, '귀족가 대로로', ['arcadia-noble', 49, 7, 'left']),
@@ -368,7 +368,7 @@ window.MAPS = window.MAPS || {};
     w: 30, h: 9, ground: 8, view: 300, wall: 'pxl_manor_wall', look: { floor: '#2a3036', ceil: '#1a2026', under: '#10161a' }, mini: { x: 25, y: 0, w: 3, region: 'd3' },
     props: [['pxf_steam_pipe', 8], ['pxf_potted', 12], ['pxf_steam_boiler', 26]],
     plats: [[10, 6, 6]],
-    gates: [{ id: 'boiler-heat', x: 20, w: 1.2, h: 3, need: 'thermo_veil' }],
+    gates: [{ id: 'boiler-heat', x: 19.8, h: 3, need: 'thermo_veil' }],
     exits: {},
     events: [
       door('out', 1.6, '증기역으로', ['arcadia-station', 30, 8, 'left']),

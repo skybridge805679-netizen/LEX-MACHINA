@@ -14,8 +14,8 @@
 const Side=(()=>{
 const U=48, GRAV=40, WALK=5.4, RUN=8.4, JUMP=13.2, CLIMB=4.2, HW=.34, HH=1.25, DASH=17, GLIDE=2.4, SWIM=4.2;
 //  율령의 힘(engine/powers.js · data/powers.js, 엔진-설계 §12): gates(방해물 — 힘으로 치움) · water(깊은 물 — 부력) · secret(숨은 발판·사다리 — 눈금 투시)
-//   gates?:[{id, x(왼쪽), y?(위 — 없으면 바닥에서 h), w?:1, h?:2.5, need:힘 id, look?, note?, say?, run?, cond?}] · water?:[[x,y,w,h]] · secret?:{plats:[[x,y,w]], ladders:[[x,위,아래]]}
-let gates=[],parts=[],hintT=0,spaceHeld=false;
+//   gates?:[{id, x(왼쪽), y?(위 — 없으면 바닥에서 h), w?:1.6, h?:2.6(몸 높이), top?(막는 위 끝), need:힘 id, look?, note?, say?, run?, cond?}] — 몸은 바닥에 서고 막는 칸은 천장(위 덩어리·발판 밑면, 없으면 맵 위 너머)까지: 짧은 막대처럼 보여 뛰어넘을 수 있을 것 같지 않게(2026.12.04) · water?:[[x,y,w,h]] · secret?:{plats:[[x,y,w]], ladders:[[x,위,아래]]}
+let gates=[],gcache=new Map(),parts=[],hintT=0,spaceHeld=false;
 const pw=id=>typeof Powers!=='undefined'&&Powers.has(id);
 let swingT=0,map=null,cv=null,ctx=null,raf=0,last=0,busy=false,P=null,evs=[],mons=[],cam=0,camY=0,sc=1,dpr=1,fade=0,blink=0,swing=0,near=null,on=false;
 const IMG={};
@@ -31,7 +31,7 @@ const isDusk=()=>!map.noDusk&&typeof Life!=='undefined'&&RPG.state()&&Life.Day.n
 const feetOf=e=>e.y??groundY();
 
 function enter(m){
- map=m;const g=G();gates=(map.gates||[]).filter(x=>RPG.test(x.show)&&!(typeof Powers!=='undefined'&&Powers.opened(map.id,x)));parts=[];on=true;RPG.scene='field';busy=false;cancelAnimationFrame(raf);
+ map=m;gcache=new Map();const g=G();gates=(map.gates||[]).filter(x=>RPG.test(x.show)&&!(typeof Powers!=='undefined'&&Powers.opened(map.id,x)));parts=[];on=true;RPG.scene='field';busy=false;cancelAnimationFrame(raf);
  document.body.classList.add('vn-mode');
  $('#main').innerHTML=`<section class="rpg side" aria-label="필드"><canvas id="rpgCv"></canvas><div class="rpg-hud" id="rpgHud"></div><div class="rpg-keys">← → 이동 · Shift 달리기 · Space 점프 · ↑ 문·사다리·계단 · Z 조사/공구로 치기${pw('jet')?' · X 돌진':''} · M 지도 · Esc 메뉴</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
  cv=$('#rpgCv');ctx=cv.getContext('2d');resize();
@@ -49,7 +49,14 @@ function resize(){if(!cv)return;dpr=Math.min(2,window.devicePixelRatio||1);const
 window.addEventListener('resize',()=>{if(on)resize();});
 
 // ── 충돌: 바닥·막힌 덩어리·발판(위에서만)
-const gateRect=x=>{const h=x.h??2.5;return [x.x,x.y??(groundY()-h),x.w??1,h];};
+const GATE_W=1.6,GATE_H=2.6,gateBot=x=>x.y!=null?x.y+(x.h??GATE_H):groundY();
+// 방해물이 막는 칸 = 몸 위 끝에서 처음 만나는 덩어리·발판 밑면까지, 없으면 맵 위 너머(-4) — 활공·상승 기류로도 넘지 못한다
+function gateCalc(x){const w=x.w??GATE_W,b=gateBot(x),min=b-(x.h??GATE_H);let t=-4;
+ for(const [bx,by,bw,bh] of map.blocks||[])if(bx<x.x+w&&bx+bw>x.x&&by+bh<=min+.01&&by+bh>t)t=by+bh;
+ for(const [px,py,pw_] of map.plats||[])if(px<x.x+w&&px+pw_>x.x&&py<=min+.01&&py>t)t=py;
+ t=x.top??t;return [x.x,t,w,b-t];}
+const gateRect=x=>{let r=gcache.get(x);if(!r){r=gateCalc(x);gcache.set(x,r);}return r;};
+const gateBody=x=>{const b=gateBot(x),h=x.h??GATE_H;return [x.x,b-h,x.w??GATE_W,h];};
 const blocks=()=>gates.length?[...(map.blocks||[]),...gates.map(gateRect)]:map.blocks||[];
 const plats=()=>map.secret?.plats&&pw('gauge')?[...(map.plats||[]),...map.secret.plats]:map.plats||[];
 const ladders=()=>map.secret?.ladders&&pw('gauge')?[...(map.ladders||[]),...map.secret.ladders]:map.ladders||[];
@@ -103,7 +110,7 @@ function interact(){
 }
 async function gateAct(gt){busy=true;P.vx=0;swingT=1;
  const ok=await Powers.tryGate(map.id,gt);
- if(ok){const [gx,gy,gw,gh]=gateRect(gt),col=gt.look==='ice'||Powers.lookOf(gt)==='ice'?'#bfefff':Powers.lookOf(gt)==='valve'?'#c9a24e':'#9aa8bd';
+ if(ok){const [gx,gy,gw,gh]=gateBody(gt),col=gt.look==='ice'||Powers.lookOf(gt)==='ice'?'#bfefff':Powers.lookOf(gt)==='valve'?'#c9a24e':'#9aa8bd';
   for(let i=0;i<26;i++)parts.push({x:gx+Math.random()*gw,y:gy+Math.random()*gh,vx:(Math.random()-.5)*6,vy:-Math.random()*6,t:.9,col,s:.1+Math.random()*.14,g:1});
   gates=gates.filter(x=>x!==gt);}
  busy=false;Field.hud();}
@@ -263,7 +270,7 @@ function draw(now){
   ctx.restore();}
  // 알림 말풍선
  const mm=mons.find(m=>!m.dead&&front(m,1.5));if(mm&&!busy)bubble('Z 공구로 치기(선제)',X(mm.x),Y(mm.y)-S*1.75,S,'#ffb547');
- else if(!busy&&gateNear()){const gt=gateNear(),[gx,gy,gw]=gateRect(gt),p=(window.POWERS||{})[gt.need],ok=pw(gt.need);bubble(ok?`Z ${p?.icon||''} ${p?.name||'치우기'}`:'Z 살펴보기',X(gx+gw/2),Y(gy)-S*.25,S,ok?'#ffb547':'#bff3ff');}
+ else if(!busy&&gateNear()){const gt=gateNear(),[gx,gy,gw]=gateBody(gt),p=(window.POWERS||{})[gt.need],ok=pw(gt.need);bubble(ok?`Z ${p?.icon||''} ${p?.name||'치우기'}`:'Z 살펴보기',X(gx+gw/2),Y(gy)-S*.25,S,ok?'#ffb547':'#bff3ff');}
  else if(near&&!busy){const t=near.kind==='portal'?'Z 포탈':near.kind==='door'?`↑ ${near.name||'들어가기'}`:near.kind==='npc'?'Z 말 걸기':near.kind==='save'?'Z 기록하기':'Z 살펴보기';bubble(t,X(near.x),Y(feetOf(near))-S*1.75,S);}
 
  ctx.restore();
@@ -306,10 +313,21 @@ function vtile(im,cx,top,bot,PS){ctx.save();ctx.imageSmoothingEnabled=false;cons
  ctx.drawImage(im,0,0,im.width,t,x,top,w,th);ctx.beginPath();ctx.rect(x,top+th,w,bot-top-th);ctx.clip();for(let yy=top+th;yy<bot;yy+=mh)ctx.drawImage(im,0,m0,im.width,m1-m0,x,yy,w,mh);ctx.restore();}
 // 바닥 맞춤으로 세우기(높이 h px에 맞추고 너비는 그림 비율)
 function stand(im,cx,bot,h){ctx.save();ctx.imageSmoothingEnabled=false;const w=h*im.width/im.height;ctx.drawImage(im,cx-w/2,bot-h,w,h);ctx.restore();}
-const GATE_IMG={crack:'pxm_crack',valve:'pxm_valve',ice:'pxm_ice',seal:'pxm_seal',heat:'pxm_magma_wall',press:'pxm_block',gear:'pxm_gear_lock',bell:'pxm_resonance_bell',arc:'pxm_laser_arc'};
-// 방해물 — 그림(pxm_*)이 있으면 그림, 없으면 아래 도형(자리 표시)
+const GATE_IMG={crack:'pxm_gate_crack',valve:'pxm_gate_valve',ice:'pxm_gate_ice',seal:'pxm_gate_seal',heat:'pxm_gate_heat',press:'pxm_gate_press',gear:'pxm_gate_gear',bell:'pxm_gate_bell',arc:'pxm_gate_arc'};
+// 몸 위로 천장까지 잇는 기둥 — 띠(그림 제 몸의 [위,아래] 비율 띠를 위아래 뒤집어 가며 이어 이음매가 없게) · 없으면 벽돌(pxm_block, 테두리 장식은 떼고 벽돌 면만)을 쌓아 문이 벽에 박힌 모양
+const GATE_BAND={crack:[.2,.62],ice:[.32,.72],press:[.3,.62],arc:[.3,.72]};
 function drawGate(gt,now,S,X,Y){const [gx,gy,gw,gh]=gateRect(gt),look=Powers.lookOf(gt),x=X(gx),y=Y(gy),w=X(gw),h=Y(gh);
- const gim=img(gt.img||GATE_IMG[look]);if(gim){stand(gim,x+w/2,y+h,h);if(look==='crack'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25+.2*Math.sin(now/350);const g=ctx.createRadialGradient(x+w/2,y+h/2,0,x+w/2,y+h/2,h*.6);g.addColorStop(0,'#ff9a3c');g.addColorStop(1,'#ff9a3c00');ctx.fillStyle=g;ctx.fillRect(x-h,y,w+2*h,h);ctx.restore();}return;}
+ const gim=img(gt.img||GATE_IMG[look]);
+ if(gim){const bot=y+h,bh=w*gim.height/gim.width,btop=bot-bh,band=GATE_BAND[look];ctx.save();ctx.imageSmoothingEnabled=false;
+  if(band){const s0=Math.round(gim.height*band[0]),s1=Math.round(gim.height*band[1]),sh=(s1-s0)*w/gim.width,seam=btop+bh*band[0];
+   ctx.save();ctx.beginPath();ctx.rect(x,y,w,Math.max(0,seam-y));ctx.clip();
+   for(let yy=seam,k=0;yy>y-1;yy-=sh,k++){if(k%2===0){ctx.save();ctx.translate(0,yy);ctx.scale(1,-1);ctx.drawImage(gim,0,s0,gim.width,s1-s0,x,0,w,sh);ctx.restore();}else ctx.drawImage(gim,0,s0,gim.width,s1-s0,x,yy-sh,w,sh);}
+   ctx.restore();ctx.beginPath();ctx.rect(x,Math.max(y,seam),w,bot-Math.max(y,seam));ctx.clip();}
+  else{const bim=img('pxm_block'),seam=btop+bh*.35;if(bim&&seam>y){const sx=Math.round(bim.width*.09),sy=Math.round(bim.height*.09),iw=bim.width-2*sx,ih=bim.height-2*sy,th=w*ih/iw;ctx.save();ctx.beginPath();ctx.rect(x,y,w,seam-y);ctx.clip();for(let yy=seam;yy>y-th;yy-=th)ctx.drawImage(bim,sx,sy,iw,ih,x,yy-th,w,th);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x,y,w,seam-y);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x,y,Math.max(2,w*.05),seam-y);ctx.fillRect(x+w-Math.max(2,w*.05),y,Math.max(2,w*.05),seam-y);ctx.restore();}
+   ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();}
+  ctx.drawImage(gim,x,btop,w,bh);ctx.restore();
+  if(look==='crack'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22+.18*Math.sin(now/350);const cy=btop+bh/2,g=ctx.createRadialGradient(x+w/2,cy,0,x+w/2,cy,bh*.6);g.addColorStop(0,'#ff9a3c');g.addColorStop(1,'#ff9a3c00');ctx.fillStyle=g;ctx.fillRect(x-bh,cy-bh*.6,w+2*bh,bh*1.2);ctx.restore();}
+  return;}
  ctx.save();
  if(look==='crack'){ctx.fillStyle='#4a4f5c';ctx.fillRect(x,y,w,h);ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1;for(let yy=0;yy<gh;yy+=.5){ctx.beginPath();ctx.moveTo(x,y+Y(yy));ctx.lineTo(x+w,y+Y(yy));ctx.stroke();}
   ctx.strokeStyle='#ffd58a';ctx.lineWidth=Math.max(1.5,S*.05);ctx.globalAlpha=.55+.35*Math.sin(now/350);ctx.beginPath();ctx.moveTo(x+w*.5,y+h*.08);ctx.lineTo(x+w*.35,y+h*.3);ctx.lineTo(x+w*.6,y+h*.45);ctx.lineTo(x+w*.4,y+h*.68);ctx.lineTo(x+w*.55,y+h*.9);ctx.moveTo(x+w*.6,y+h*.45);ctx.lineTo(x+w*.85,y+h*.52);ctx.stroke();}
