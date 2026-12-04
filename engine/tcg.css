@@ -85,6 +85,8 @@
 .bx-tcard.tg .tg-band em{font-size:.95em;letter-spacing:0;margin-top:auto}
 .bx-tcard .bx-trank.t1{color:#e8d3a0}.bx-tcard .bx-trank.t2{color:#bfe3ff;text-shadow:0 0 5px #3a8cff}.bx-tcard .bx-trank.t3{color:#ffd76a;text-shadow:0 0 6px #ff9d2a}
 
+/* 카드는 어느 flex 줄에서도 눌려 찌그러지지 않는다(TCG 비율 고정 — 2026.12.04 보상 카드가 좁고 길게 눌리던 것) */
+.bx-card.tg,.bx-tcard.tg{flex-shrink:0}
 /* 상태 */
 .bx-tcard.tg:not(.static):hover{transform:translateY(-70px) scale(1.55);z-index:5;filter:drop-shadow(0 0 12px var(--elg,#4fd8ff)) drop-shadow(0 8px 12px #000b)}
 .bx-tcard.tg.off{filter:grayscale(.75) brightness(.75) drop-shadow(0 8px 12px #000b)}

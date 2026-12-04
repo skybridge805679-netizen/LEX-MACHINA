@@ -139,7 +139,7 @@
 .bx-keys{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.bx-keys button{display:flex;flex-direction:column;align-items:flex-start;padding:5px 10px;border:1px solid #2c5384;background:#0a1730;color:#fff;border-radius:2px;text-align:left}
 .bx-keys b{font:700 16px var(--f-mono);color:#bff4ff}.bx-keys small{font-size:11px;color:var(--ink3)}.bx-keys.sym b{color:#d8ccff}
 /* 승리 */
-.bx-pop.p-win .bx-win{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:min(520px,608px);padding:22px 26px;background:linear-gradient(160deg,#0a1a36f2,#050b16f2);border:1px solid var(--gold);box-shadow:0 0 40px #f0c76a33,0 24px 60px #000c;animation:popin2 .4s ease-out}
+.bx-pop.p-win .bx-win{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:572px;padding:22px 26px;background:linear-gradient(160deg,#0a1a36f2,#050b16f2);border:1px solid var(--gold);box-shadow:0 0 40px #f0c76a33,0 24px 60px #000c;animation:popin2 .4s ease-out}
 @keyframes popin2{from{opacity:0;transform:translate(30px,-50%)}}
 .bx-win small{font:700 14px var(--f-tech);letter-spacing:.5em;color:var(--gold);text-shadow:0 0 10px #f0c76a}
 .bx-win h3{margin:4px 0 12px;font:400 30px var(--f-title)}
@@ -415,7 +415,11 @@
 .bx-tcard b{font-size:14px}
 .bx-reward .bx-tcard{width:150px;min-height:120px}
 .bx-reward .bx-tcard small{display:block}
-.bx-reward>div{flex-wrap:nowrap}
+.bx-reward>div{flex-wrap:wrap;justify-content:center}
+/* 보상 카드는 TCG 규격(tcg.css 150×227) 그대로 — 한 줄 nowrap에서 결과 창 폭에 눌려 좁고 길게 찌그러지던 것(2026.12.04 주인님 지적). 줄이지 않고, 건너뛰기는 아랫줄로 */
+.bx-reward .bx-tcard.tg{flex:0 0 auto;min-height:0}
+.bx-reward .bx-tcard.tg:hover{min-height:0}
+.bx-reward .bx-skip{flex:0 0 100%;padding:6px 14px}
 .bx-win .bx-tcard small{font:12px/1.4 var(--f-ui);letter-spacing:0;color:var(--ink2);display:block}
 .bx-win .bx-tcard b{font:400 15px var(--f-title);letter-spacing:0}
 .bx-win .bx-reward header small{font:12px var(--f-ui);letter-spacing:0}
