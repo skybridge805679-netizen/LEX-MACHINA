@@ -12,8 +12,9 @@ const persist=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta));}catc
 
 // ── 등장인물. 스탠딩은 NovelAI로 새로 만든 st_* 그림(tools/nai-assets.json).
 const CAST={
- orpheia:{name:'오르페이아',cls:'c-orpheia',stand:{neutral:'st_orpheia_neutral',smile:'st_orpheia_smile',excited:'st_orpheia_excited',worry:'st_orpheia_worry',explain:'st_orpheia_explain',surprised:'st_orpheia_surprised',pout:'st_orpheia_pout',shy:'st_orpheia_shy',serious:'st_orpheia_serious',teary:'st_orpheia_teary',nude:'st_orpheia_nude'},
+ orpheia:{name:'오르페이아',cls:'c-orpheia',stand:{neutral:'st_orpheia_neutral',smile:'st_orpheia_smile',excited:'st_orpheia_excited',worry:'st_orpheia_worry',explain:'st_orpheia_explain',surprised:'st_orpheia_surprised',pout:'st_orpheia_pout',shy:'st_orpheia_shy',serious:'st_orpheia_serious',teary:'st_orpheia_teary',nude:'st_orpheia_nude',body_smile:'st_orpheia_body_smile',body_shy:'st_orpheia_body_shy',body_nude:'st_orpheia_body_nude'},
   face:{neutral:'neutral',smile:'smile',excited:'smile',worry:'worry',explain:'serious',surprised:'serious',pout:'worry',shy:'relief',serious:'serious',teary:'worry'}},
+ // 잡몹 몬무스 13인
  npixie:{name:'넘버 픽시',cls:'c-other',stand:{neutral:'st_npixie_overcharge',overcharge:'st_npixie_overcharge',tamed:'st_npixie_tamed',shy:'st_npixie_tamed',smile:'st_npixie_tamed',nude:'st_npixie_nude'}},
  mimic:{name:'미믹 페어리',cls:'c-other',stand:{neutral:'st_mimic_overcharge',overcharge:'st_mimic_overcharge',tamed:'st_mimic_tamed',shy:'st_mimic_tamed',smile:'st_mimic_tamed',nude:'st_mimic_nude'}},
  islime:{name:'아이언 슬라임걸',cls:'c-other',stand:{neutral:'st_islime_overcharge',overcharge:'st_islime_overcharge',tamed:'st_islime_tamed',shy:'st_islime_tamed',smile:'st_islime_tamed',nude:'st_islime_nude'}},
@@ -23,33 +24,75 @@ const CAST={
  automata:{name:'태엽 오토마타걸',cls:'c-other',stand:{neutral:'st_automata_overcharge',overcharge:'st_automata_overcharge',tamed:'st_automata_tamed',shy:'st_automata_tamed',smile:'st_automata_tamed',nude:'st_automata_nude'}},
  harpy:{name:'스톰 하피걸',cls:'c-other',stand:{neutral:'st_harpy_overcharge',overcharge:'st_harpy_overcharge',tamed:'st_harpy_tamed',shy:'st_harpy_tamed',smile:'st_harpy_tamed',nude:'st_harpy_nude'}},
  raiju:{name:'라이주 걸',cls:'c-other',stand:{neutral:'st_raiju_overcharge',overcharge:'st_raiju_overcharge',tamed:'st_raiju_tamed',shy:'st_raiju_tamed',smile:'st_raiju_tamed',nude:'st_raiju_nude'}},
- tessa:{name:'테사',cls:'c-other',stand:{neutral:'st_tessa_armor',armor:'st_tessa_armor',dmg:'st_tessa_dmg',shy:'st_tessa_dmg',smile:'st_tessa_dmg',nude:'st_tessa_nude'}},
+ m_larmor:{name:'리빙아머 걸',cls:'c-other',stand:{neutral:'st_m_larmor_overcharge',overcharge:'st_m_larmor_overcharge',tamed:'st_m_larmor_tamed',shy:'st_m_larmor_tamed',smile:'st_m_larmor_tamed',nude:'st_m_larmor_nude'}},
+ m_imp:{name:'마그마 임프걸',cls:'c-other',stand:{neutral:'st_m_imp_overcharge',overcharge:'st_m_imp_overcharge',tamed:'st_m_imp_tamed',shy:'st_m_imp_tamed',smile:'st_m_imp_tamed',nude:'st_m_imp_nude'}},
+ m_alraune:{name:'오일 알라우네',cls:'c-other',stand:{neutral:'st_m_alraune_overcharge',overcharge:'st_m_alraune_overcharge',tamed:'st_m_alraune_tamed',shy:'st_m_alraune_tamed',smile:'st_m_alraune_tamed',nude:'st_m_alraune_nude'}},
+ m_sylph:{name:'실프 페어리',cls:'c-other',stand:{neutral:'st_m_sylph_overcharge',overcharge:'st_m_sylph_overcharge',tamed:'st_m_sylph_tamed',shy:'st_m_sylph_tamed',smile:'st_m_sylph_tamed',nude:'st_m_sylph_nude'}},
+ // 중보스 몬무스 8인
+ b_minotaur:{name:'아이언 미노타우로스',cls:'c-other',stand:{neutral:'st_b_minotaur_overcharge',overcharge:'st_b_minotaur_overcharge',tamed:'st_b_minotaur_tamed',shy:'st_b_minotaur_tamed',smile:'st_b_minotaur_tamed',nude:'st_b_minotaur_nude'}},
+ b_cerberus:{name:'헬하운드 케르베로스',cls:'c-other',stand:{neutral:'st_b_cerberus_overcharge',overcharge:'st_b_cerberus_overcharge',tamed:'st_b_cerberus_tamed',shy:'st_b_cerberus_tamed',smile:'st_b_cerberus_tamed',nude:'st_b_cerberus_nude'}},
+ b_scylla:{name:'심해 스킬라',cls:'c-other',stand:{neutral:'st_b_scylla_overcharge',overcharge:'st_b_scylla_overcharge',tamed:'st_b_scylla_tamed',shy:'st_b_scylla_tamed',smile:'st_b_scylla_tamed',nude:'st_b_scylla_nude'}},
+ b_basilisk:{name:'크리스탈 바실리스크',cls:'c-other',stand:{neutral:'st_b_basilisk_overcharge',overcharge:'st_b_basilisk_overcharge',tamed:'st_b_basilisk_tamed',shy:'st_b_basilisk_tamed',smile:'st_b_basilisk_tamed',nude:'st_b_basilisk_nude'}},
+ b_oni:{name:'흑철 오니 히메',cls:'c-other',stand:{neutral:'st_b_oni_overcharge',overcharge:'st_b_oni_overcharge',tamed:'st_b_oni_tamed',shy:'st_b_oni_tamed',smile:'st_b_oni_tamed',nude:'st_b_oni_nude'}},
+ b_centaur:{name:'질풍 켄타우로스',cls:'c-other',stand:{neutral:'st_b_centaur_overcharge',overcharge:'st_b_centaur_overcharge',tamed:'st_b_centaur_tamed',shy:'st_b_centaur_tamed',smile:'st_b_centaur_tamed',nude:'st_b_centaur_nude'}},
+ b_manticore:{name:'뇌전 만티코어',cls:'c-other',stand:{neutral:'st_b_manticore_overcharge',overcharge:'st_b_manticore_overcharge',tamed:'st_b_manticore_tamed',shy:'st_b_manticore_tamed',smile:'st_b_manticore_tamed',nude:'st_b_manticore_nude'}},
+ b_sphinx:{name:'황금 스핑크스',cls:'c-other',stand:{neutral:'st_b_sphinx_overcharge',overcharge:'st_b_sphinx_overcharge',tamed:'st_b_sphinx_tamed',shy:'st_b_sphinx_tamed',smile:'st_b_sphinx_tamed',nude:'st_b_sphinx_nude'}},
+ // 18 율령 몬무스 여왕
  meiri:{name:'메이리',cls:'c-other',stand:{neutral:'st_meiri_smile',smile:'st_meiri_smile',excited:'st_meiri_smile',angry:'st_meiri_angry',pout:'st_meiri_angry',surprised:'st_meiri_surprised',shy:'st_meiri_shy',nude:'st_meiri_nude'}},
- leona:{name:'레오나',cls:'c-other',stand:{neutral:'st_leona_serious',serious:'st_leona_serious',shy:'st_leona_shy',dmg:'st_leona_dmg',nude:'st_leona_nude'}},
- charlotte:{name:'샤를로트',cls:'c-other',stand:{neutral:'st_charlotte_smug',smug:'st_charlotte_smug',angry:'st_charlotte_angry',shy:'st_charlotte_shy',nude:'st_charlotte_nude'}},
- celestia:{name:'세레스티아',cls:'c-other',stand:{neutral:'st_celestia_smile',smile:'st_celestia_smile',worry:'st_celestia_worry',shy:'st_celestia_shy',nude:'st_celestia_nude'}},
+ tessa:{name:'테사',cls:'c-other',stand:{neutral:'st_tessa_armor',armor:'st_tessa_armor',dmg:'st_tessa_dmg',shy:'st_tessa_dmg',smile:'st_tessa_dmg',nude:'st_tessa_nude'}},
+ torca:{name:'토르카',cls:'c-other',stand:{neutral:'st_torca_armor',armor:'st_torca_armor',dmg:'st_torca_dmg',shy:'st_torca_dmg',smile:'st_torca_dmg',nude:'st_torca_nude'}},
+ philia:{name:'필리아',cls:'c-other',stand:{neutral:'st_philia_armor',armor:'st_philia_armor',dmg:'st_philia_dmg',shy:'st_philia_dmg',smile:'st_philia_dmg',nude:'st_philia_nude'}},
+ calorie:{name:'칼로리',cls:'c-other',stand:{neutral:'st_calorie_armor',armor:'st_calorie_armor',dmg:'st_calorie_dmg',shy:'st_calorie_dmg',smile:'st_calorie_dmg',nude:'st_calorie_nude'}},
+ entro:{name:'엔트로',cls:'c-other',stand:{neutral:'st_entro_armor',armor:'st_entro_armor',dmg:'st_entro_dmg',shy:'st_entro_dmg',smile:'st_entro_dmg',nude:'st_entro_nude'}},
+ vespa:{name:'베스파',cls:'c-other',stand:{neutral:'st_vespa_armor',armor:'st_vespa_armor',dmg:'st_vespa_dmg',shy:'st_vespa_dmg',smile:'st_vespa_dmg',nude:'st_vespa_nude'}},
+ mer:{name:'메르',cls:'c-other',stand:{neutral:'st_mer_armor',armor:'st_mer_armor',dmg:'st_mer_dmg',shy:'st_mer_dmg',smile:'st_mer_dmg',nude:'st_mer_nude'}},
+ berna:{name:'베르나',cls:'c-other',stand:{neutral:'st_berna_armor',armor:'st_berna_armor',dmg:'st_berna_dmg',shy:'st_berna_dmg',smile:'st_berna_dmg',nude:'st_berna_nude'}},
+ cavita:{name:'카비타',cls:'c-other',stand:{neutral:'st_cavita_armor',armor:'st_cavita_armor',dmg:'st_cavita_dmg',shy:'st_cavita_dmg',smile:'st_cavita_dmg',nude:'st_cavita_nude'}},
+ marten:{name:'마르텐',cls:'c-other',stand:{neutral:'st_marten_armor',armor:'st_marten_armor',dmg:'st_marten_dmg',shy:'st_marten_dmg',smile:'st_marten_dmg',nude:'st_marten_nude'}},
+ pasca:{name:'파스카',cls:'c-other',stand:{neutral:'st_pasca_armor',armor:'st_pasca_armor',dmg:'st_pasca_dmg',shy:'st_pasca_dmg',smile:'st_pasca_dmg',nude:'st_pasca_nude'}},
+ melty:{name:'멜티',cls:'c-other',stand:{neutral:'st_melty_armor',armor:'st_melty_armor',dmg:'st_melty_dmg',shy:'st_melty_dmg',smile:'st_melty_dmg',nude:'st_melty_nude'}},
+ micra:{name:'미크라',cls:'c-other',stand:{neutral:'st_micra_armor',armor:'st_micra_armor',dmg:'st_micra_dmg',shy:'st_micra_dmg',smile:'st_micra_dmg',nude:'st_micra_nude'}},
+ zaira:{name:'자이라',cls:'c-other',stand:{neutral:'st_zaira_armor',armor:'st_zaira_armor',dmg:'st_zaira_dmg',shy:'st_zaira_dmg',smile:'st_zaira_dmg',nude:'st_zaira_nude'}},
+ rezona:{name:'레조나',cls:'c-other',stand:{neutral:'st_rezona_armor',armor:'st_rezona_armor',dmg:'st_rezona_dmg',shy:'st_rezona_dmg',smile:'st_rezona_dmg',nude:'st_rezona_nude'}},
+ shafty:{name:'샤프티',cls:'c-other',stand:{neutral:'st_shafty_armor',armor:'st_shafty_armor',dmg:'st_shafty_dmg',shy:'st_shafty_dmg',smile:'st_shafty_dmg',nude:'st_shafty_nude'}},
+ geary:{name:'기어리',cls:'c-other',stand:{neutral:'st_geary_armor',armor:'st_geary_armor',dmg:'st_geary_dmg',shy:'st_geary_dmg',smile:'st_geary_dmg',nude:'st_geary_nude'}},
+ // 왕도 휴먼족 히로인 22인
+ leona:{name:'레오나',cls:'c-other',stand:{neutral:'st_leona_serious',serious:'st_leona_serious',shy:'st_leona_shy',dmg:'st_leona_dmg',sub:'st_leona_sub',nude:'st_leona_nude'}},
+ charlotte:{name:'샤를로트',cls:'c-other',stand:{neutral:'st_charlotte_smug',smug:'st_charlotte_smug',angry:'st_charlotte_angry',shy:'st_charlotte_shy',dmg:'st_charlotte_dmg',nude:'st_charlotte_nude'}},
+ celestia:{name:'세레스티아',cls:'c-other',stand:{neutral:'st_celestia_smile',smile:'st_celestia_smile',worry:'st_celestia_worry',shy:'st_celestia_shy',dmg:'st_celestia_dmg',nude:'st_celestia_nude',fetish:'st_celestia_nude_fetish'}},
  lina:{name:'리나',cls:'c-other',stand:{neutral:'st_lina_smile',smile:'st_lina_smile',shy:'st_lina_shy',worry:'st_lina_shy',nude:'st_lina_nude'}},
  elena:{name:'엘레나',cls:'c-other',stand:{neutral:'st_elena_smug',smug:'st_elena_smug',smile:'st_elena_smug',shy:'st_elena_shy',dmg:'st_elena_dmg',nude:'st_elena_nude'}},
- milly:{name:'밀리',cls:'c-other',stand:{neutral:'st_milly_smile',smile:'st_milly_smile',shy:'st_milly_shy',nude:'st_milly_nude'}},
- ariana:{name:'아리아나',cls:'c-other',stand:{neutral:'st_ariana_smile',smile:'st_ariana_smile',shy:'st_ariana_shy',nude:'st_ariana_nude'}},
- sylphia:{name:'실피아',cls:'c-other',stand:{neutral:'st_sylphia_smile',smile:'st_sylphia_smile',smug:'st_sylphia_smile',nude:'st_sylphia_nude'}},
- victoria:{name:'빅토리아',cls:'c-other',stand:{neutral:'st_victoria_smile',smile:'st_victoria_smile',nude:'st_victoria_nude'}},
- vivian:{name:'비비안',cls:'c-other',stand:{neutral:'st_vivian_smug',smug:'st_vivian_smug',smile:'st_vivian_smug',nude:'st_vivian_nude'}},
+ milly:{name:'밀리',cls:'c-other',stand:{neutral:'st_milly_smile',smile:'st_milly_smile',shy:'st_milly_shy',apron:'st_milly_apron',nude:'st_milly_nude'}},
+ ariana:{name:'아리아나',cls:'c-other',stand:{neutral:'st_ariana_smile',smile:'st_ariana_smile',shy:'st_ariana_shy',dmg:'st_ariana_dmg',nude:'st_ariana_nude'}},
+ sylphia:{name:'실피아',cls:'c-other',stand:{neutral:'st_sylphia_smile',smile:'st_sylphia_smile',smug:'st_sylphia_smile',shy:'st_sylphia_shy',nude:'st_sylphia_nude'}},
+ victoria:{name:'빅토리아',cls:'c-other',stand:{neutral:'st_victoria_smile',smile:'st_victoria_smile',shy:'st_victoria_shy',nude:'st_victoria_nude',fetish:'st_victoria_nude_fetish'}},
+ vivian:{name:'비비안',cls:'c-other',stand:{neutral:'st_vivian_smug',smug:'st_vivian_smug',smile:'st_vivian_smug',shy:'st_vivian_dmg',dmg:'st_vivian_dmg',nude:'st_vivian_nude'}},
+ claudia:{name:'클라우디아',cls:'c-other',stand:{neutral:'st_claudia_smile',smile:'st_claudia_smile',shy:'st_claudia_shy',nude:'st_claudia_nude'}},
+ sakurako:{name:'사쿠라코',cls:'c-other',stand:{neutral:'st_sakurako_smile',smile:'st_sakurako_smile',shy:'st_sakurako_shy',nude:'st_sakurako_nude'}},
+ rei:{name:'레이',cls:'c-other',stand:{neutral:'st_rei_smile',smile:'st_rei_smile',shy:'st_rei_shy',nude:'st_rei_nude'}},
+ brun:{name:'브룬',cls:'c-other',stand:{neutral:'st_brun_smile',smile:'st_brun_smile',shy:'st_brun_shy',nude:'st_brun_nude'}},
+ bella:{name:'벨라',cls:'c-other',stand:{neutral:'st_bella_smile',smile:'st_bella_smile',shy:'st_bella_shy',nude:'st_bella_nude'}},
+ iris:{name:'이리스',cls:'c-other',stand:{neutral:'st_iris_smile',smile:'st_iris_smile',shy:'st_iris_shy',nude:'st_iris_nude'}},
+ noa:{name:'노아',cls:'c-other',stand:{neutral:'st_noa_smile',smile:'st_noa_smile',shy:'st_noa_shy',nude:'st_noa_nude'}},
+ luna:{name:'루나',cls:'c-other',stand:{neutral:'st_luna_smile',smile:'st_luna_smile',shy:'st_luna_shy',nude:'st_luna_nude'}},
+ sola:{name:'솔라',cls:'c-other',stand:{neutral:'st_sola_smug',smug:'st_sola_smug',smile:'st_sola_smug',shy:'st_sola_shy',nude:'st_sola_nude'}},
+ isolde:{name:'이졸데',cls:'c-other',stand:{neutral:'st_isolde_smug',smug:'st_isolde_smug',smile:'st_isolde_smug',shy:'st_isolde_shy',nude:'st_isolde_nude'}},
+ veronica:{name:'베로니카',cls:'c-other',stand:{neutral:'st_veronica_smug',smug:'st_veronica_smug',smile:'st_veronica_smug',shy:'st_veronica_shy',nude:'st_veronica_nude'}},
+ seraphina:{name:'세라피나',cls:'c-other',stand:{neutral:'st_seraphina_smile',smile:'st_seraphina_smile',shy:'st_seraphina_shy',nude:'st_seraphina_nude'}},
+ nyx:{name:'닉스',cls:'c-other',stand:{neutral:'st_nyx_smug',smug:'st_nyx_smug',smile:'st_nyx_smug',shy:'st_nyx_shy',nude:'st_nyx_nude'}},
  me:{name:'상철',cls:'c-player',stand:{}},
 };
 // 모브: 검은 실루엣(assets/mob_*.webp). 대사 이름표가 아래 이름이면 그 실루엣이 자동으로 선다. 장마다 @mob 이름=원형 으로 덮어쓴다.
 const MOB_TYPES=['soldier_ancient','official_ancient','king_ancient','scholar','farmer','blacksmith','merchant','elder_man','woman_elder','woman','court_lady','noble_joseon','soldier_joseon','soldier_modern','man_modern','crowd','child'];
 for(const m of MOB_TYPES)CAST['mob_'+m]={name:'',cls:'c-mob',stand:{neutral:'mob_'+m}};
 const MOB_BY_NAME={'길드 서기':'scholar','성문 경비병':'soldier_ancient','밧줄 상인':'merchant','구경꾼':'crowd','목수':'blacksmith','해설사':'woman','미군 통역':'man_modern','부여 사람':'farmer','시녀':'court_lady','원광':'scholar','화공':'scholar','노인':'elder_man','모아 엄마':'woman_elder','모아 아빠':'elder_man','모아 남동생':'man_modern','방송국 스태프':'man_modern','촌사람':'farmer','손자':'child','와공':'blacksmith','유생':'scholar','격군':'soldier_joseon','피란민':'woman_elder','신문 배달 소년':'child','해산 군인':'soldier_modern','국밥집 주인':'woman','소금 장수':'elder_man','도고 상인':'merchant','의주 상인':'merchant','여각 주인':'elder_man','전령':'soldier_ancient','젊은 병사':'soldier_ancient','석공':'farmer','귀족':'official_ancient','집사':'scholar','스님':'none','관리':'official_ancient','병사':'soldier_ancient','신라 수군':'soldier_ancient','김춘추':'official_ancient','늙은 병사':'soldier_ancient','늙은 도방 병사':'soldier_ancient','고구려 병사':'soldier_ancient','백제 병사':'soldier_ancient','감독관':'soldier_ancient',
- '태학 박사':'official_ancient','백제 관리':'official_ancient','고구려 관리':'official_ancient','귀족':'official_ancient','사신':'official_ancient','신라 사신':'official_ancient','시험관':'official_ancient','준왕':'king_ancient',
+ '태학 박사':'official_ancient','백제 관리':'official_ancient','고구려 관리':'official_ancient','사신':'official_ancient','신라 사신':'official_ancient','시험관':'official_ancient','준왕':'king_ancient',
  '선비':'scholar','고흥':'scholar','젊은 관리':'scholar','문벌 도령':'scholar','승객':'scholar','응시생들':'crowd',
  '농부':'farmer','농민':'farmer','만적':'farmer','대장장이':'blacksmith','송나라 상인':'merchant','강 행수':'merchant','다점 주인':'merchant',
  '늙은 내관':'elder_man','이야기꾼':'woman_elder','부여 가':'official_ancient','동예 사람':'farmer','신지의 부하':'soldier_ancient','천군':'elder_man','아낙':'woman','제사장':'elder_man','파수꾼':'soldier_ancient','상궁':'court_lady','대감':'noble_joseon','군관':'soldier_joseon','교관':'soldier_modern',
- '구경꾼':'crowd','아이들':'crowd','절 아이':'child','역부':'farmer','기와장이':'farmer','최치원':'scholar','화랑':'soldier_ancient','왕':'king_ancient','호족':'official_ancient','청년':'scholar','서경 사람':'farmer','이성계':'soldier_ancient','최영':'soldier_ancient','장인':'blacksmith','역관':'scholar','상인':'merchant','점원':'man_modern','발해 수군':'soldier_ancient','무덤지기':'elder_man','당 상인':'merchant','당 관리':'official_ancient','중년 남자':'man_modern','소손녕':'soldier_ancient','서희':'official_ancient','학생':'man_modern','의병':'soldier_joseon','기자':'man_modern',
- // 공학 오르페이아 신규 인물(아직 스탠딩 주문 전인 인물만 이름표로 유지)
- '토르카':'none','필리아':'none','칼로리':'none','엔트로':'none','베스파':'none','메르':'none','베르나':'none','카비타':'none','마르텐':'none','파스카':'none','멜티':'none','미크라':'none','자이라':'none','레조나':'none','샤프티':'none','기어리':'none',
- '클라우디아':'none','사쿠라코':'none','레이':'none','브룬':'none','벨라':'none','이리스':'none','노아':'none','루나':'none','솔라':'none','그란츠':'none','발트 경':'none','마법사 청년':'none','광산 감독':'blacksmith','하숙집 손님':'man_modern'};
-const ALIAS={'넘버 픽시':'npixie','미믹 페어리':'mimic','아이언 슬라임걸':'islime','샐러맨더 걸':'salamander','운디네 슬라임':'undine','크리스탈 아라크네':'arachne','태엽 오토마타걸':'automata','스톰 하피걸':'harpy','라이주 걸':'raiju','테사':'tessa','응력의 테사':'tessa','메이리':'meiri','눈금의 율령':'meiri','레오나':'leona','샤를로트':'charlotte','세레스티아':'celestia','리나':'lina','엘레나':'elena','밀리':'milly','아리아나':'ariana','실피아':'sylphia','빅토리아':'victoria','비비안':'vivian','셀레스트':'celeste','야화':'celeste','웅녀':'ungnyeo','츠바키':'tsubaki','춘메이':'chunmei','이랑':'irang','은실':'eunsil','사라':'sara','초아':'choa','바다':'bada','엘리':'ellie','고요':'goyo','모아':'moa','울림':'ullim','봄내':'bomnae','쇠별':'soebyeol','단비':'danbi','마루':'maru','서리':'seori','아라':'ara','가온':'gaon','도담':'dodam','하늬':'haneui','혜진':'hyejin','명월':'myeongwol','설아':'seola','매향':'maehyang','초련':'choryeon','화선':'hwaseon','다솜':'dasom','새벽':'saebyeok','한별':'hanbyeol','보리':'bori','단오':'dano','소담':'sodam','여울':'yeoul','해랑':'haerang','오르페이아':'orpheia','오르페이아(폰)':'orpheia','사연':'sayeon','묵':'muk','윤슬':'yunseul','누리':'nuri','나루':'naru','달래':'dallae','노을':'noeul','가람':'garam','나':'me','주인님':'me','상철':'me'};
+ '아이들':'crowd','절 아이':'child','역부':'farmer','기와장이':'farmer','최치원':'scholar','화랑':'soldier_ancient','왕':'king_ancient','호족':'official_ancient','청년':'scholar','서경 사람':'farmer','이성계':'soldier_ancient','최영':'soldier_ancient','장인':'blacksmith','역관':'scholar','상인':'merchant','점원':'man_modern','발해 수군':'soldier_ancient','무덤지기':'elder_man','당 상인':'merchant','당 관리':'official_ancient','중년 남자':'man_modern','소손녕':'soldier_ancient','서희':'official_ancient','학생':'man_modern','의병':'soldier_joseon','기자':'man_modern',
+ '그란츠':'official_ancient','발트 경':'official_ancient','마법사 청년':'scholar','광산 감독':'blacksmith','하숙집 손님':'man_modern','근위병':'soldier_ancient'};
+const ALIAS={'넘버 픽시':'npixie','미믹 페어리':'mimic','아이언 슬라임걸':'islime','샐러맨더 걸':'salamander','운디네 슬라임':'undine','크리스탈 아라크네':'arachne','태엽 오토마타걸':'automata','스톰 하피걸':'harpy','라이주 걸':'raiju','리빙아머 걸':'m_larmor','마그마 임프걸':'m_imp','오일 알라우네':'m_alraune','실프 페어리':'m_sylph','아이언 미노타우로스':'b_minotaur','헬하운드 케르베로스':'b_cerberus','심해 스킬라':'b_scylla','크리스탈 바실리스크':'b_basilisk','흑철 오니 히메':'b_oni','질풍 켄타우로스':'b_centaur','뇌전 만티코어':'b_manticore','황금 스핑크스':'b_sphinx','메이리':'meiri','눈금의 율령':'meiri','테사':'tessa','응력의 테사':'tessa','토르카':'torca','비틀림의 토르카':'torca','필리아':'philia','굽힘의 필리아':'philia','칼로리':'calorie','엔트로':'entro','베스파':'vespa','메르':'mer','베르나':'berna','카비타':'cavita','마르텐':'marten','파스카':'pasca','멜티':'melty','미크라':'micra','자이라':'zaira','레조나':'rezona','샤프티':'shafty','기어리':'geary','레오나':'leona','샤를로트':'charlotte','세레스티아':'celestia','리나':'lina','엘레나':'elena','밀리':'milly','아리아나':'ariana','실피아':'sylphia','빅토리아':'victoria','비비안':'vivian','클라우디아':'claudia','사쿠라코':'sakurako','레이':'rei','브룬':'brun','벨라':'bella','이리스':'iris','노아':'noa','루나':'luna','솔라':'sola','이졸데':'isolde','베로니카':'veronica','세라피나':'seraphina','닉스':'nyx','오르페이아':'orpheia','오르페이아(폰)':'orpheia','나':'me','주인님':'me','상철':'me'};
 const EXPR_FX={surprised:'shake',excited:'hop',smile:'hop',shy:'hop',pout:'tilt',worry:'sink',stern:'nod'};
 const OLD={};
 const MISSING=new Set();
