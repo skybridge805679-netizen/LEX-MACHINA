@@ -138,10 +138,38 @@ def dedupe(s):
     return ", ".join(out)
 
 
+_LOG = None
+_GENDER_TAG = re.compile(r"^(?:1|one\s+)?(girl|boy|other)$", re.IGNORECASE)
+
+
+def cast_gender(cast):
+    """nai-log.json 인물의 gender 칸(girl·boy·other). 없으면 None."""
+    global _LOG
+    if not cast:
+        return None
+    if _LOG is None:
+        _LOG = json.loads((Path(__file__).with_name("nai-log.json")).read_text(encoding="utf-8"))
+    e = _LOG.get(cast)
+    return e.get("gender") if isinstance(e, dict) else None
+
+
+def lead_gender(prompt, gender=None):
+    """캐릭터 칸 맨 앞 태그를 성별 낱말로 — NAI는 캐릭터 프롬프트의 첫 태그로 인물을 가른다
+    (girl = 여캐, boy = 남캐, 그 밖 = other). 칸 어디에 있든 girl/1girl/boy/1boy를 걷어 내고 하나만 맨 앞에 둔다.
+    gender를 주지 않으면 칸 안의 태그로 판단하고, 둘 다 없으면 손대지 않는다(= other)."""
+    tags = split_tags(prompt)
+    found = [m.group(1).lower() for t in tags if (m := _GENDER_TAG.match(t))]
+    g = (gender or (found[0] if found else "")).lower()
+    if g not in ("girl", "boy", "other"):
+        return prompt
+    rest = [t for t in tags if not _GENDER_TAG.match(t)]
+    return ", ".join(([g] if g != "other" else []) + rest)
+
+
 def char_params(chars):
     """인물 목록 → NAI 캐릭터 칸 필드(v4_prompt·v4_negative_prompt의 char_captions + characterPrompts).
     characterPrompts는 웹 화면의 「캐릭터 프롬프트」 칸 그 자체 — 모델과 상관없이 늘 보낸다(그래야 그림 메타데이터를 NAI에 끌어 넣었을 때도 칸이 나뉘어 보인다)."""
-    chars = chars or []
+    chars = [dict(c, prompt=lead_gender(c.get("prompt", ""), c.get("gender") or cast_gender(c.get("cast")))) for c in (chars or [])]
     xy = lambda c: {"x": c.get("x", 0.5), "y": c.get("y", 0.5)}
     coords = any("x" in c or "y" in c for c in chars)
     return {
@@ -170,9 +198,8 @@ def generate(prompt, w, h, seed, model, init=None, strength=0.6, noise=0.1, nega
     인물마다 따로 적어서 머리색·옷이 서로 섞이지 않게 하고, x·y(5×5 격자)로 화면 위치를 정한다.
     동작은 source#/target#/mutual# 태그(예: source#carrying, target#carrying)로 누가 누구에게 하는지 적는다."""
     prompt = sanitize_prompt(prompt)
-    # 캐릭터 칸은 인원수 대신 성별 낱말로(1girl → girl) — 인원수는 프롬프트 칸이 센다(NAI 캐릭터 프롬프트 관례)
-    one = lambda t: re.sub(r"\b1(girl|boy|other)\b", r"\1", t)
-    chars = [dict(c, prompt=one(dedupe(sanitize_prompt(c.get("prompt", ""), c.get("cast"))))) for c in (chars or [])]
+    # 캐릭터 칸: 인원수 대신 성별 낱말을 맨 앞에(1girl → girl, char_params의 lead_gender) — 인원수는 프롬프트 칸이 센다
+    chars = [dict(c, prompt=dedupe(sanitize_prompt(c.get("prompt", ""), c.get("cast")))) for c in (chars or [])]
     mode = resolve_rating(prompt, chars, rating=rating, nsfw=nsfw, item_id=item_id)
     if style:
         full = f"{style}, {prompt}"

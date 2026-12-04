@@ -11,7 +11,7 @@ NAI_TOKEN=pst-... python3 tools/nai_batch.py bg_lecture_room cg_ch01_dolmen   # 
   cast   : 인물 id(하나 또는 목록, tools/nai-log.json) — 그 외형(+outfit)이 인물마다 캐릭터 칸 하나로 들어간다
   outfit : (선택) nai-log.json outfits의 키
   char   : (선택) cast 인물의 캐릭터 칸에 더할 표정·자세·동작(인물이 여럿이면 목록으로 인물 순서대로)
-  chars  : (cast 대신, 위치·인물 네거티브까지 손으로) [{cast?, outfit?, prompt, uc?, x?, y?}] — prompt는 외형 뒤에 붙는다
+  chars  : (cast 대신, 위치·인물 네거티브까지 손으로) [{cast?, outfit?, prompt, uc?, x?, y?}] — prompt는 외형 뒤에 붙는다, gender(girl·boy·other)로 첫 태그를 정할 수 있다
   사람이 없는 그림(배경·UI·맵 장치)은 cast·chars 없이 prompt만.
 """
 

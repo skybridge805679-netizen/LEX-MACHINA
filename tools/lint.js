@@ -310,6 +310,13 @@ try {
   const tagsOf = t => (t || '').replace(/-?\d+(?:\.\d+)?::[^:]+::/g, '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
   const STYLE_IN_CHAR = /\bartist:|\b(best quality|very aesthetic|masterpiece|amazing quality|highres|best details|year \d{4})\b/i;
   const charStyle = (where, t) => { const m = (t || '').match(STYLE_IN_CHAR); if (m) E(where, `작화·작풍 태그 '${m[0]}'는 캐릭터 칸이 아니라 프롬프트 칸(style)에`); };
+  // NAI는 캐릭터 칸 첫 태그로 성별을 가른다(girl·boy, 없으면 other) — nai.py lead_gender가 맨 앞으로 옮기니 외형에 성별 태그나 gender 칸이 있어야 한다
+  for (const [cid, entry] of Object.entries(naiLog)) {
+    const t = typeof entry === 'string' ? entry : entry.looks || '';
+    const g = typeof entry === 'object' && entry.gender;
+    if (g && !['girl', 'boy', 'other'].includes(g)) E(`tools/nai-log.json (${cid})`, `gender는 girl·boy·other 중 하나 — '${g}'`);
+    if (!g && !/(^|,)\s*(1|one\s+)?(girl|boy)\s*(,|$)/i.test(t)) E(`tools/nai-log.json (${cid})`, `성별을 알 수 없다 — looks에 1girl·1boy를 넣거나 gender: 'other'를 적는다(NAI 캐릭터 칸 첫 태그)`);
+  }
   for (const [cid, entry] of Object.entries(naiLog)) charStyle(`tools/nai-log.json (${cid})`, typeof entry === 'string' ? entry : [entry.looks, ...Object.values(entry.outfits || {})].join(', '));
   for (const it of naiAssets.items || []) {
     const at = `tools/nai-assets.json (${it.id})`;
