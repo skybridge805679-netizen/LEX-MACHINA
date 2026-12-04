@@ -501,8 +501,8 @@ function hit(t,list){
  if(first)W.sync=Math.min(100,W.sync+(weak?20:12)*list.length);if(W.passBonus){W.sync=Math.min(100,W.sync+10);W.passBonus=false;}
  W.log.push({t:`${a.name}: ${t}`,c:'ok'});SFX.play(weak&&W.chain>=2?'vb_purify':list.length>1||weak?'vb_combo':'vb_break');
  const sp=B.phases[list[0]].type==='spell';fxBeam(sp);
- if(reso)fxCutin(a.id,'RESONANCE · 술식공명',`상철의 무술 × ${Elements.get(ce).hanja} ${arte}!`,ce||f.info.elem,'serious',960);
- else if(B.noch)fxCutin(a.id,'NO-SPELL · 무술(無術)',`${arte} — 장벽째 꿰뚫는다!`,ce||f.info.elem,'serious',960);
+ if(reso)fxCutin(a.id,'RESONANCE · 술식공명',`상철의 무술 × ${Elements.get(ce).hanja} ${arte}!`,ce||f.info.elem,'serious',960,true);
+ else if(B.noch)fxCutin(a.id,'NO-SPELL · 무술(無術)',`${arte} — 장벽째 꿰뚫는다!`,ce||f.info.elem,'serious',960,true);
  else if(weak||list.length>1)fxCutin(a.id,weak?(downNow?'WEAK · BREAK!':'WEAK HIT!'):`CHAIN ×${list.length}`,`${Elements.get(ce||f.info.elem).hanja} · ${arte}!`,ce||f.info.elem,'smile',860);
  if(W.duel)LawArt.face($('#bxMon'),last?'hurt':'angry',1400);
  setTimeout(()=>{if(!W)return;fxClass(monSel(f),'hit');impact(f,.5+Math.min(2.6,dmg/f.maxHp*3)+(weak?.4:0)+(crit?.2:0)+(list.length>1?.3:0)+(last?.3:0));floatAt(f,`${Elements.get(ce||f.info.elem).hanja} ${arte}`,'arte');
@@ -701,7 +701,7 @@ function scan(){const ex=B.ex,box=RPG.layer();const prev=RPG.handler;const f=W.f
   ${ex.find&&!leak(ex.find)?`<section><h4>약점(구할 것)</h4><p>${esc(ex.find)}</p></section>`:''}${ex.key&&!leak(ex.key)?`<section><h4>공략</h4><p>${esc(ex.key)}</p></section>`:''}
   ${(ex.mistakes||[]).length?`<section><h4>이 종족의 함정 기술</h4><ul>${ex.mistakes.map(m=>`<li><b>${esc(m[0])}</b><span>${esc(m[1])}</span></li>`).join('')}</ul></section>`:''}</div></div>`;
  const done=()=>{box.innerHTML='';RPG.handler=prev;};box.querySelector('[data-close]').onclick=done;RPG.handler=e=>{if(RPG.isCancel(e)||RPG.isOk(e)){e.preventDefault();done();}};}
-function burst(){const ph=B.phases[B.i];W.sync=0;SFX.play('vb_purify');fxCutin('orpheia','ORPHEIA BURST','술식 해석 완료 — 빈틈이 보여요, 주인님!','thunder','excited',1050);banner('ORPHEIA BURST','오르페이아가 한 수 보여 줘요',900);
+function burst(){const ph=B.phases[B.i];W.sync=0;SFX.play('vb_purify');fxCutin('orpheia','ORPHEIA BURST','술식 해석 완료 — 빈틈이 보여요, 주인님!','thunder','excited',1050,true);banner('ORPHEIA BURST','오르페이아가 한 수 보여 줘요',900);
  if(ph.type==='free'){const c=RPG.cards().find(c=>c.concept===ph.concept&&c.type==='spell'&&c.lhs);if(c){B.hint=c.id;say(`이 문제는 「${c.name}」부터예요. 빛나는 카드를 골라요!`,'hit');}}
  else if(ph.type==='spell'){const r=B.phases[spellLeft().filter(ready)[0]];B.hint=r.card;say(`「${r.say}」엔 「${cardBy(r.card).name}」이에요. 빛나는 카드를 골라요!`,'hit');}
  else if(ph.type==='choice'){const wrong=B.q.ch.map((_,i)=>i+1).filter(n=>n!==B.q.a&&!B.tried.has(n)&&!B.elim.has(n));wrong.sort(()=>Math.random()-.5).slice(0,Math.max(1,wrong.length-1)).forEach(n=>B.elim.add(n));say('가짜 약점을 지워 뒀어요. 남은 곳에서 골라요!','hit');}
@@ -724,10 +724,12 @@ const STRIP_LINES={
  raiju:['찌릿…?! 뇌전 리본이 끊어졌어!','히으읏♥ 방전이 멈추질 않아서 온몸이 저릿저릿해…!'],
 };
 function say(t,kind){const s=$('#bxSay');if(!s)return;const ph=typeof RPG!=='undefined'&&RPG.portraitHtml?RPG.portraitHtml('orpheia',kind==='hurt'?'worry':kind==='hit'?'excited':'explain','bx-say-port'):'';s.innerHTML=`${ph}<p class="${kind||''}">${esc(t)}</p>`;}
-function fxCutin(who,badge,quote,elem,expr='serious',ms=900){
+// eye: 눈매 컷인(engine/cutin.js, cut_ally_<얼굴>) — 그림이 없으면 아래 초상 컷인으로
+function fxCutin(who,badge,quote,elem,expr='serious',ms=900,eye=false){
  const fx=$('#bxFx');if(!fx)return;fx.querySelectorAll('.bx-cutin:not(.allout)').forEach(x=>x.remove());
  const p=typeof RPG!=='undefined'&&RPG.portrait?RPG.portrait(who,expr):null,d=Party.def?.(who);
- const nm=p?.name||d?.name||(who==='orpheia'?'오르페이아':'상철'),el=elem||d?.elem||'rul';
+ const nm=p?.name||(d?.name!==who&&d?.name)||(who==='orpheia'?'오르페이아':'상철'),el=elem||d?.elem||'rul';
+ if(eye&&typeof EyeCutin!=='undefined'){EyeCutin.play(d?.face||who,{badge,name:nm,quote,host:fx,ms:Math.max(ms,1350)}).then(ok=>{if(!ok)fxCutin(who,badge,quote,elem,expr,ms,false);});return;}
  const art=p?`<span class="bx-cutin-art${p.phone?' phone':''}" style="--py:${p.py}"><img src="${esc(p.src)}"${p.fb?` data-fb="${esc(p.fb)}"`:''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.parentElement.remove()" alt=""></span>`:`<span class="bx-cutin-sigil">${who==='sangcheol'?'無':Elements.get(el).hanja}</span>`;
  const div=document.createElement('div');div.className='bx-cutin';div.style.cssText=Elements.vars(el);
  div.innerHTML=`${art}<div class="bx-cutin-txt"><small>${esc(badge)}</small><b>${esc(nm)}</b><em>${esc(quote)}</em></div>`;
