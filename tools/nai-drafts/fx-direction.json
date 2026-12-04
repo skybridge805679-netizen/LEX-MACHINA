@@ -592,7 +592,9 @@
    "effort": "medium",
    "prompt": "engraving rune circle, single continuous thin white line drawing, runic letters around, front view, symmetrical, isolated on pure black background, no text, no letters",
    "note": "각인 — 원을 그어 나가듯 드러냄",
-   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 3943909265,
+   "done": "2026-12-04 후보 1 — assets/ui-fx/fx_rune_draw.webp(흰색 + 밝기 알파)"
   },
   {
    "id": "fx_halo",
@@ -602,7 +604,9 @@
    "effort": "medium",
    "prompt": "radiant light rays bursting outward from the center, halo, glow, effect, isolated on pure black background, no text, no letters",
    "note": "카드 획득 후광 — 랭크마다 색·빛살 수·회전 속도로 다르게",
-   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 2400456615,
+   "done": "2026-12-04 후보 0 — assets/ui-fx/fx_halo.webp(흰색 + 밝기 알파)"
   },
   {
    "id": "vc_ribbon",

@@ -186,16 +186,20 @@ function cardFace(c){const lb=Board.labelsOf(c);let f='';try{if(c.lhs)f=`<div cl
  return `<div class="eg-cardf t-${c.type}"><header><small>${esc(TYPE[c.type]||'')}</small><em>${esc(c.id.toUpperCase())}</em></header><b>${esc(c.name)}</b><div class="eg-cardf-art">${f||`<p>${esc((c.keys||[]).join(' · ')||c.effect||'')}</p>`}</div>
   <table>${Object.values(c.sym||{}).slice(0,4).map(s=>`<tr><th>${esc(s.label)}</th><td>${esc(s.name||'')}</td><td>${esc(s.unit||'')}</td></tr>`).join('')}</table>${c.note?`<em class="nt">※ ${esc(c.note)}</em>`:''}</div>`;}
 // TCG 앞면이 있는 카드는 그것으로(진명은 도면 카드 그대로)
-function tcg(c){return c.type!=='truename'&&window.Battle?.cardFace?Battle.cardFace(c):'';}
+function tcg(c){return c.type!=='truename'&&typeof Battle!=="undefined"&&Battle.cardFace?Battle.cardFace(c):'';}
 function getFx(c){const f=tcg(c);if(!f)return `<div class="eg-reveal">${cardFace(c)}<p>마도서에 각인했다</p></div>`;
  const r=Battle.rankOf(c),nm=(window.CARD_NAMES||{})[c.id]||c.name;
- return `<div class="eg-get r-${r.toLowerCase()}"><div class="eg-rays"></div><div class="eg-flip"><div class="eg-back"></div><div class="eg-front">${f}</div></div><p><b>${esc(r)}</b>${esc(nm)}</p><small>마도서에 각인했다</small></div>`;}
+ return `<div class="eg-get r-${r.toLowerCase()}"><div class="eg-halo">${'<i></i>'.repeat(3)}</div><div class="eg-flip"><div class="eg-back"></div><div class="eg-front">${f}</div></div><p><b>${esc(r)}</b>${esc(nm)}</p><small>마도서에 각인했다</small></div>`;}
+// 각인 원(fx_rune_draw): 램이 찍히는 순간 각도 마스크로 원을 그어 나가고, 카드가 나오면 카드 쪽으로 접혀 사라진다 — 색은 카드 랭크
+const RUNE_C={R:'#cfd8e6',SR:'#7cc4ff',SSR:'#ffd27a',UR:'#e6c4ff'};
+function runeFx(c){const rk=c.type!=='truename'&&typeof Battle!=="undefined"&&Battle.rankOf?Battle.rankOf(c):'',col=RUNE_C[rk]||'#5fe0ff',u='assets/ui-fx/fx_rune_draw.webp';
+ return `<div class="eg-rune" style="--rc:${col}"><i style="-webkit-mask-image:url(${u});mask-image:url(${u})"></i><img src="${u}" alt=""></div>`;}
 function seal(){if(E.sealing)return;E.sealing=true;const c=card();RPG.giveCard(c.id);const R=records.engraved||(records.engraved={});
  const r=R[c.id]||(R[c.id]={tries:0,whole:false,at:0});r.tries+=Math.max(1,E.tries);r.whole=r.whole||E.whole;r.at=r.at||Date.now();save();
  const w=E.box.querySelector('.eg');w.classList.add('sealing');SFX.play('vb_go');
- setTimeout(()=>{if(!E)return;SFX.play('thud');SFX.play('vb_break');$('#egFx').innerHTML=`<div class="eg-sparks">${[...Array(16)].map(()=>`<i style="--x:${(Math.random()*2-1)*280}px;--y:${-20-Math.random()*120}px;--r:${Math.random()*180}deg"></i>`).join('')}</div>`;},300);
+ setTimeout(()=>{if(!E)return;SFX.play('thud');SFX.play('vb_break');$('#egFx').innerHTML=runeFx(c)+`<div class="eg-sparks">${[...Array(16)].map(()=>`<i style="--x:${(Math.random()*2-1)*280}px;--y:${-20-Math.random()*120}px;--r:${Math.random()*180}deg"></i>`).join('')}</div>`;},300);
  setTimeout(()=>{if(!E)return;SFX.play('stamp');const st=$('#egStamp');if(st)st.innerHTML='<i class="dw-st new">刻印</i>';},800);
- setTimeout(()=>{if(!E)return;SFX.play('card');$('#egFx').insertAdjacentHTML('beforeend',getFx(c));const rk=c.type!=='truename'&&window.Battle?.rankOf?Battle.rankOf(c):'';if(rk==='SSR'||rk==='UR')setTimeout(()=>E&&SFX.play('vb_combo'),520);},1050);
+ setTimeout(()=>{if(!E)return;SFX.play('card');$('#egFx .eg-rune')?.classList.add('fold');$('#egFx').insertAdjacentHTML('beforeend',getFx(c));const rk=c.type!=='truename'&&typeof Battle!=="undefined"&&Battle.rankOf?Battle.rankOf(c):'';if(rk==='SSR'||rk==='UR')setTimeout(()=>E&&SFX.play('vb_combo'),520);},1050);
  setTimeout(()=>{if(!E)return;E.sealing=false;w.classList.remove('sealing');const nx=E.list.findIndex((x,j)=>j>E.i&&!has(x.id));if(nx>=0){E.i=nx;begin();}else finish();},tcg(c)?3400:2300);}
 function finish(){const C=(window.CONCEPTS||[]).find(x=>x.id===E.concept);SFX.play('clear');
  E.box.innerHTML=`<div class="eg dw eg-end">${sheetFrame()}<div class="eg-done"><small>ENGRAVED</small><h3>${esc(C?.name||E.concept)}</h3>
