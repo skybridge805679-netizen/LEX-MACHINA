@@ -124,6 +124,33 @@ const S = {
     await p.evaluate(() => { RPG.menu(); }); await wait(500); await shot('menu');
   },
   // 지도 화면(기반, 엔진-설계 §12-1): 밟은 방·칸 기록 → M으로 열기 → 방·지금 자리·자리 미정 표시 → 닫기
+  // 상철의 스마트폰(engine/phone.js·talk.js): 시험 톡 도착 알림 → 폰 홈 → 톡 앱에서 답장 고르기 → 가로 앱(마도서) → 저장 앱 → 닫으면 톡의 do 실행
+  async phone(p, shot) {
+    await p.mouse.click(800, 450); await wait(1000);   // 첫 화면(눌러서 시작)을 먼저 넘긴다 — 안 넘기면 첫 키가 그 화면의 「시작」으로 먹힌다
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(900);
+    if (!(await p.$('.tk-note'))) throw new Error('톡 도착 알림이 없다');
+    const n = await p.evaluate(() => Talk.unread()); if (n !== 1) throw new Error('읽지 않은 톡 ' + n);
+    await shot('note');
+    await p.keyboard.press('Escape'); await wait(600);
+    if (!(await p.$('.ph-home'))) throw new Error('폰 홈 화면이 안 열림');
+    await shot('home');
+    await p.click('[data-app=talk]'); await wait(500); await p.click('[data-room]'); await wait(300);
+    await p.waitForSelector('.tk-replies button', { timeout: 8000 }); await shot('chat');
+    await p.click('.tk-replies button'); await p.waitForFunction(() => RPG.state().talk.got['test-talk-1']?.done, null, { timeout: 8000 }); await wait(300);
+    await shot('chat-done');
+    await p.keyboard.press('Escape'); await wait(200); await p.keyboard.press('Escape'); await wait(400);
+    await p.click('[data-app=book]'); await wait(700);
+    if (!(await p.$('.ph.land .pm-body h2'))) throw new Error('가로 앱(마도서)이 안 그려짐');
+    await shot('book');
+    await p.click('[data-back]'); await wait(500); await p.click('[data-app=save]'); await wait(400);
+    await p.click('[data-save="1"]'); await wait(300);
+    const saved = await p.evaluate(() => RPG.saves().find(s => s.id === '1').snap?.label); if (!saved) throw new Error('슬롯 1에 저장 안 됨');
+    await shot('save');
+    await p.click('[data-back]'); await wait(400); await p.keyboard.press('Escape'); await wait(600);
+    if (await p.$('.ph')) throw new Error('폰이 안 닫힘');
+    const f = await p.evaluate(() => RPG.flag('testTalkYes')); if (!f) throw new Error('톡 답장의 do가 실행되지 않음');
+    if (await p.evaluate(() => Talk.unread())) throw new Error('읽었는데 읽지 않음이 남음');
+  },
   async minimap(p, shot) {
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(900);
     await p.evaluate(() => { Field.go('side-plaza', 2, 9, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(600);

@@ -28,7 +28,7 @@ function enter(){
  if(map.side&&typeof Side!=='undefined'){cancelAnimationFrame(raf);raf=0;return Side.enter(map);}   // 횡스크롤 맵(engine/side.js)
  RPG.scene='field';busy=false;cancelAnimationFrame(raf);if(typeof Minimap!=='undefined')Minimap.mark(map.id,0);
  document.body.classList.add('vn-mode');
- $('#main').innerHTML=`<section class="rpg" aria-label="필드"><canvas id="rpgCv"></canvas><div class="rpg-hud" id="rpgHud"></div><div class="rpg-keys">방향키 이동 · Shift 달리기 · Enter/Z 조사·대화 · M 지도 · Esc 메뉴</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
+ $('#main').innerHTML=`<section class="rpg" aria-label="필드"><canvas id="rpgCv"></canvas><div class="rpg-hud" id="rpgHud"></div><div class="rpg-keys">방향키 이동 · Shift 달리기 · Enter/Z 조사·대화 · M 지도 · Esc 폰</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
  cv=$('#rpgCv');ctx=cv.getContext('2d');resize();
  // 이벤트: 조건(cond)이 맞고 한 번만(once) 이벤트로 이미 쓴 것이 아니면 놓는다
  evs=(map.events||[]).filter(e=>RPG.test(e.cond)&&!g.gone.includes(map.id+':'+e.id)).map(e=>({...e,solid:e.kind!=='door'&&e.kind!=='trigger'}));
@@ -48,7 +48,7 @@ window.addEventListener('resize',()=>{if(RPG.scene==='field')resize();});
 function goalHtml(){if(!G()?.storyMode)return '';const t=((window.MAPS||{})._storyGoals||[]).find(([c])=>RPG.test(c))?.[1];return t?`<div class="rpg-goal"><b>▶ 다음</b><span>${esc(t)}</span></div>`:'';}
 function hud(){const h=$('#rpgHud');if(!h)return;const g=G(),r=RPG.rank(),pct=Math.max(0,g.hp/g.hpMax*100);
  h.innerHTML=`<div class="rpg-place">${esc(map.name)}</div><div class="rpg-hp"><span>집중력</span><i><b style="width:${pct}%" class="${pct<30?'low':''}"></b></i><em>${g.hp}/${g.hpMax}</em></div><div class="rpg-rank">모험가 랭크 <b>${r.name}</b> <small>${r.pts}점</small></div>${typeof Life!=='undefined'?`<div class="rpg-day">${esc(Life.Day.label())}</div>`:''}${goalHtml()}${typeof Quest!=='undefined'?Quest.hudHtml():''}`;
- if(typeof Quest!=='undefined')Quest.check();}
+ if(typeof Quest!=='undefined')Quest.check();if(typeof Talk!=='undefined')Talk.check();}
 
 // ── 입력
 function keys(e){

@@ -44,7 +44,7 @@ function draw(){if(!S)return;const g=G().dungeon,{nodes,rows}=S.map,opt=options(
  $('#main').innerHTML=`<section class="rpg dg" aria-label="던전"><div class="dg-wrap"><header class="dg-top"><small>DUNGEON${S.D.elem&&window.Elements?` · ${esc(Elements.get(S.D.elem).hanja)}`:''}</small><h2>${esc(S.D.name)}</h2><span>${esc(F.name||'')}</span>
    <div class="dg-leg">${Object.entries(ICON).map(([k,v])=>`<i class="${k}">${v[0]} ${v[1]}</i>`).join('')}</div><button class="dw-btn" data-quit>나가기</button></header>
   <div class="dg-map"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${lines}${dots}</svg></div>
-  <footer class="dg-foot">←→ 고르기 · Enter 나아가기 · Esc 메뉴</footer></div><div id="rpgLayer" class="rpg-layer"></div></section>`;
+  <footer class="dg-foot">←→ 고르기 · Enter 나아가기 · Esc 폰</footer></div><div id="rpgLayer" class="rpg-layer"></div></section>`;
  $('#main').querySelectorAll('.dg-node.can').forEach(el=>el.onclick=()=>go(+el.dataset.n));
  $('#main').querySelector('[data-quit]').onclick=quit;
  RPG.handler=keys;}

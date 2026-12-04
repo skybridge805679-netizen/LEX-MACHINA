@@ -33,7 +33,7 @@ const feetOf=e=>e.y??groundY();
 function enter(m){
  map=m;gcache=new Map();const g=G();gates=(map.gates||[]).filter(x=>RPG.test(x.show)&&!(typeof Powers!=='undefined'&&Powers.opened(map.id,x)));parts=[];on=true;RPG.scene='field';busy=false;cancelAnimationFrame(raf);
  document.body.classList.add('vn-mode');
- $('#main').innerHTML=`<section class="rpg side" aria-label="필드"><canvas id="rpgCv"></canvas><div class="rpg-hud" id="rpgHud"></div><div class="rpg-keys">← → 이동 · Shift 달리기 · Space 점프 · ↑ 문·사다리·계단 · Z 조사/공구로 치기${pw('jet')?' · X 돌진':''} · M 지도 · Esc 메뉴</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
+ $('#main').innerHTML=`<section class="rpg side" aria-label="필드"><canvas id="rpgCv"></canvas><div class="rpg-hud" id="rpgHud"></div><div class="rpg-keys">← → 이동 · Shift 달리기 · Space 점프 · ↑ 문·사다리·계단 · Z 조사/공구로 치기${pw('jet')?' · X 돌진':''} · M 지도 · Esc 폰</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
  cv=$('#rpgCv');ctx=cv.getContext('2d');resize();
  evs=(map.events||[]).filter(e=>RPG.test(e.cond)&&!g.gone.includes(map.id+':'+e.id)).map(e=>({...e}));
  mons=(map.monsters||[]).map(m=>m.pool?{...m,q:Encounter.candidates(m.pool)[0]||null}:{...m}).filter(m=>m.q&&(m.pool||!g.defeated[m.q])&&RPG.test(m.cond))

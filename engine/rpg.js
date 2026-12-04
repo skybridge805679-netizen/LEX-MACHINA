@@ -1,7 +1,7 @@
 'use strict';
 // RPG 엔진 핵심 — 진행 상태·세이브 포인트·장면 전환·입력·메시지 창·이벤트 실행기. 설계: docs/엔진-설계.md
 //  장면: field(타일 탑뷰, engine/field.js) · world(월드맵, engine/world.js) · battle(턴제 전투, engine/battle.js) · vn(비주얼 노벨, vn.js의 VN.scene)
-//  진행 상태 G는 세이브 포인트에서만 저장하고, 게임 오버 때 마지막 세이브 포인트로 되돌린다.
+//  진행 상태 G는 폰의 「저장」 앱(어디서나 — 2026.12.04 주인님 지정)과 세이브 포인트(◆ — 회복 + 그 자리 저장)에서 저장하고, 게임 오버 때 가장 최근 저장으로 되돌린다.
 //  학습 기록(records.quiz — 풀이 기록·첫 시도, records.dex — 도감 목격·처치)은 core.js의 records에 따로 남아 되돌리지 않는다(docs/배틀-설계.md 원칙 3).
 const RPG=(()=>{
 const SAVE_KEY='orpheia-mech-rpg-v2', HP_MAX=100, SLOTS=['1','2','3'];   // v2(2026.11.30): 파티·덱·커뮤·하루 칸 — v1 세이브는 버림(출시 전)
@@ -24,7 +24,8 @@ function fresh(story=false){const s=(story?(window.MAPS||{})._storyStart:null)||
   bonds:{},                                // 커뮤 {대상:{rank,pts}}(학습-장치 ④-2, 6단계)
   day:{n:1,slot:s?.slot||'낮'},town:{},             // 하루 시간 칸·마을 발전(6단계)
   stats:{calc:0,prec:0,nerve:0,craft:0,talk:0},   // 상철 다섯 능력치: 계산력·정밀함·배짱·손재주·말솜씨(3단계)
-  hunt:{},quests:{},qs:{},qtrack:null,hints:{}};   // qs·qtrack: 의뢰 진행·추적(engine/quest.js)
+  hunt:{},quests:{},qs:{},qtrack:null,hints:{},   // qs·qtrack: 의뢰 진행·추적(engine/quest.js)
+  talk:{got:{},seq:0}};                   // 폰 톡(engine/talk.js): 도착한 대화·읽음·기록
  // 시험장: _start.engrave = 처음부터 각인해 둔 개념·마디(그 개념의 새길 카드를 마도서에 직접 넣는다)
  for(const k of s.engrave||[])for(const c of (window.CONCEPTS||[]).filter(c=>c.id===k||c.part===k))if(typeof Engrave!=='undefined')for(const x of Engrave.core(c.id))if(!g.cards.includes(x.id))g.cards.push(x.id);
  if(typeof Party!=='undefined'){for(const id of (s.party||['sangcheol','rul01']))Party.join(g,id);if(s.lv)for(const m of Object.values(g.party.members)){m.lv=s.lv;m.hp=Party.stats(m).hp;}}
@@ -87,7 +88,7 @@ function portraitHtml(who,expr='smile',cls=''){
  return `<span class="rpg-port${cls?' '+cls:''}${p.phone?' phone':''}" style="--py:${p.py}"><img src="${esc(p.src)}"${p.fb?` data-fb="${esc(p.fb)}"`:''} onerror="${onerr}" alt=""></span>`;
 }
 
-// ── 세이브 포인트(그 밖에서는 저장하지 않는다 — 퀵 세이브로 게임 오버를 피해 가지 못하게)
+// ── 저장: meta.point = 가장 최근 저장(폰 「빠른 저장」·세이브 포인트·슬롯 저장 모두 여기를 갱신 — 게임 오버는 여기로) · 슬롯 1~3
 function snap(label){return {g:JSON.parse(JSON.stringify(G)),time:Date.now(),label:label||mapName(),rank:rank().name};}
 function mapName(){return (window.MAPS||{})[G?.map]?.name||'';}
 function savePoint(label){if(G?.training)return;meta.point=snap(label);persist();}
@@ -116,8 +117,8 @@ function continueGame(){const all=[meta.point,...SLOTS.map(s=>meta.slots[s])].fi
 function gameOver(){
  scene='over';stopAll();BGM.play('');document.body.classList.add('vn-mode');
  $('#main').innerHTML=`<section class="rpg-over"><div><small>GAME OVER</small><h2>집중력이 바닥났어요</h2>
-  <p>마지막 세이브 포인트(${esc(meta.point?.label||'처음')})로 돌아가요.<br>맵의 위치·HP·그 뒤에 쓰러뜨린 몬스터는 되돌아가지만, <b>풀이 기록과 도감은 그대로 남아요.</b></p>
-  <div class="rpg-over-btns"><button class="primary" data-r>세이브 포인트에서 다시</button><button class="quiet" data-t>타이틀로</button></div></div></section>`;
+  <p>마지막 저장(${esc(meta.point?.label||'처음')})으로 돌아가요.<br>맵의 위치·HP·그 뒤에 쓰러뜨린 몬스터는 되돌아가지만, <b>풀이 기록과 도감은 그대로 남아요.</b></p>
+  <div class="rpg-over-btns"><button class="primary" data-r>마지막 저장에서 다시</button><button class="quiet" data-t>타이틀로</button></div></div></section>`;
  $('[data-r]').onclick=()=>loadSnap(meta.point||{g:fresh(false)});$('[data-t]').onclick=()=>Title.show();
  handler=e=>{if(e.key==='Enter'||e.key===' ')$('[data-r]').click();};}
 function stopAll(){Field.stop?.();handler=null;held.clear();}
@@ -196,6 +197,10 @@ async function run(cmds,ctx={}){
    case 'tactic':{if((window.TACTICS||{})[a[0]]){G.deck.push(a[0]);SFX.play('card');await msg('',`전술 카드 「${TACTICS[a[0]].name}」을(를) 덱에 넣었다.`);}break;}
    case 'relic':{if((window.RELICS||{})[a[0]]&&!(G.relics||[]).includes(a[0])){G.relics=[...(G.relics||[]),a[0]];SFX.play('clear');await msg('',`공학 유물 「${RELICS[a[0]].name}」 — ${RELICS[a[0]].note}`);}break;}
    case 'hp':{const p=a[0]||0;for(const m of Object.values(G.party?.members||{})){const mx=Party.stats(m).hp;m.hp=Math.max(1,Math.min(mx,(m.hp??mx)+Math.round(mx*p)));}if(p<0){SFX.play('wrong');await msg('',`파티가 다쳤다(최대 HP의 ${Math.round(-p*100)}%).`);}else if(p>0)await msg('',`파티 HP가 ${Math.round(p*100)}% 회복되었다.`);break;}
+   // 폰(engine/phone.js·talk.js): 톡 보내기(두 번째가 참이면 바로 폰을 열어 읽게) · 폰 열기 · 커뮤 점수
+   case 'talk':{if(typeof Talk==='undefined')break;Talk.deliver(a[0]);if(a[1])await menu('talk');break;}
+   case 'phone':await menu(a[0]);break;
+   case 'bond':if(typeof Life!=='undefined')await Life.Bonds.add(a[0],a[1]??1);break;
    case 'item':{G.items[a[0]]=(G.items[a[0]]||0)+(a[1]??1);SFX.play('card');await msg('',`「${(window.EQUIP||{})[a[0]]?.name||a[0]}」를 얻었다.`);break;}
    default:console.warn('모르는 이벤트 명령',op);
   }
@@ -222,8 +227,8 @@ async function savePrompt(){G.hp=G.hpMax;Party.healAll(G);Field.hud?.();savePoin
 function vn(id,label){return new Promise(ok=>{const back=scene;scene='vn';Field.stop?.();held.clear();
  VN.scene(id,label,G.flags,flags=>{G.flags={...G.flags,...flags};scene=back;if(back==='world')World.enter();else Field.enter();ok();});});}
 
-// ── 메뉴(필드·월드맵에서 Esc/X): engine/menu.js
-function menu(){return PauseMenu.open();}
+// ── 메뉴(필드·월드맵에서 Esc/X): 상철의 스마트폰(engine/phone.js — 앱 내용은 engine/menu.js의 탭) · app을 주면 그 앱부터
+function menu(app){if(G&&!G.talk)G.talk={got:{},seq:0};return typeof Phone!=='undefined'?Phone.open(app):PauseMenu.open();}
 function toTitle(){stopAll();scene=null;Title.show();}
 // 훈련장: 저장하지 않는 진행 상태(모든 카드)
 function training(){G={...fresh(false),cards:['*'],training:true};}
@@ -232,6 +237,6 @@ function loadSlot(id){loadSnap(id==='point'?meta.point:meta.slots[id]);}
 function lastSave(){return [meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time)[0]||null;}
 function lastPoint(){return meta.point?.label||'';}
 
-return {newStory,enterStoryMap,portrait,portraitHtml,hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
+return {saveSlot,newStory,enterStoryMap,portrait,portraitHtml,hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
  get scene(){return scene;},set scene(v){scene=v;},get handler(){return handler;},set handler(v){handler=v;},held,isOk,isCancel,layer,HP_MAX,fill};
 })();

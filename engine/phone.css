@@ -1,0 +1,112 @@
+/* 상철의 스마트폰(engine/phone.js) + 톡(engine/talk.js) — 폰 틀은 지구의 스마트폰, 화면 안은 마법공학 청사진 */
+.ph-wrap{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 55%,#0a1a33cc,#020610ee 75%);z-index:20}
+.ph{position:relative;height:92%;aspect-ratio:9/19;padding:12px;border-radius:46px;background:linear-gradient(145deg,#2a3140,#0b0e15 40%,#1b2130);box-shadow:0 0 0 2px #3a4456,0 0 0 4px #07090e,0 30px 60px #000c,inset 0 0 0 1px #ffffff14}
+.ph.land{height:auto;width:min(94%,1280px);aspect-ratio:auto;height:90%;border-radius:40px}
+.ph-cam{position:absolute;left:50%;top:20px;width:92px;height:24px;margin-left:-46px;border-radius:14px;background:#04060a;box-shadow:inset 0 0 0 1px #ffffff10}
+.ph.land .ph-cam{left:20px;top:50%;width:24px;height:92px;margin:-46px 0 0}
+.ph-scr{position:relative;height:100%;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;background:#06101f;background-image:radial-gradient(ellipse at 30% 0%,#163a66 0,transparent 60%),radial-gradient(ellipse at 100% 100%,#2a1850 0,transparent 55%),linear-gradient(#4fd8ff0c 1px,transparent 1px),linear-gradient(90deg,#4fd8ff0c 1px,transparent 1px);background-size:auto,auto,26px 26px,26px 26px}
+.ph.land .ph-scr{border-radius:28px}
+.ph-stat{display:flex;align-items:center;gap:8px;height:44px;padding:14px 28px 0;font:600 13px var(--f-ui);color:#e8f4ff;flex:none}
+.ph.land .ph-stat{height:30px;padding:8px 26px 0 56px}
+.ph-stat b{margin-right:auto;font-weight:600}
+.ph-sig{display:flex;align-items:flex-end;gap:2px;height:12px}
+.ph-sig i{width:3px;background:#e8f4ff;border-radius:1px}
+.ph-sig i:nth-child(1){height:4px}.ph-sig i:nth-child(2){height:6px}.ph-sig i:nth-child(3){height:9px}.ph-sig i:nth-child(4){height:12px}
+.ph-bat{position:relative;width:24px;height:12px;border:1.5px solid #e8f4ffcc;border-radius:3px;padding:1.5px}
+.ph-bat::after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:4px;background:#e8f4ffcc;border-radius:0 1px 1px 0}
+.ph-bat i{display:block;height:100%;width:80%;background:#7affb0;border-radius:1px}
+.ph-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.ph-home-bar{flex:none;width:130px;height:5px;margin:8px auto 10px;border-radius:3px;background:#e8f4ffaa;cursor:pointer}
+.ph.land .ph-home-bar{margin:6px auto 8px}
+@keyframes ph-up{from{transform:translateY(60%);opacity:0}to{transform:none;opacity:1}}
+@keyframes ph-turn-land{from{transform:rotate(-90deg) scale(.5);opacity:.3}to{transform:none;opacity:1}}
+@keyframes ph-turn-port{from{transform:rotate(90deg) scale(1.3);opacity:.3}to{transform:none;opacity:1}}
+.ph.up{animation:ph-up .32s cubic-bezier(.2,.9,.3,1)}
+.ph.turn-land{animation:ph-turn-land .42s cubic-bezier(.2,.9,.3,1)}
+.ph.turn-port{animation:ph-turn-port .38s cubic-bezier(.2,.9,.3,1)}
+/* 홈 화면 */
+.ph-home{flex:1;display:flex;flex-direction:column;padding:6px 18px 0;min-height:0}
+.ph-clock{text-align:center;padding:14px 0 10px}
+.ph-clock b{display:block;font:400 54px/1 var(--f-title,'Do Hyeon',sans-serif);color:#fff;text-shadow:0 0 22px #4fd8ff66}
+.ph-clock small{display:block;margin-top:8px;font-size:14px;color:#bcd2ea}
+.ph-widget{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:10px 14px;margin:4px 2px 14px;border-radius:18px;background:#ffffff12;backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px #ffffff14}
+.ph-widget div:last-child{grid-column:1/-1}
+.ph-widget small{display:block;font-size:12px;color:#9fb6cf}
+.ph-widget b{font:700 18px var(--f-tech,Orbitron,monospace);color:var(--gold,#f0c76a)}
+.ph-apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;align-content:start;flex:1}
+.ph-dock{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 8px;margin:8px -4px 0;border-radius:24px;background:#ffffff16;backdrop-filter:blur(8px)}
+.ph-app{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px 0;background:none;border:0;color:#e8f4ff;cursor:pointer;font:500 12px var(--f-ui)}
+.ph-app i{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;font:400 26px var(--f-title,'Do Hyeon',serif);font-style:normal;color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 85%,#fff),color-mix(in srgb,var(--ac) 55%,#0a1428));box-shadow:0 4px 10px #0007,inset 0 1px 0 #ffffff55;text-shadow:0 1px 3px #0006;transition:transform .12s}
+.ph-app span{white-space:nowrap;text-shadow:0 1px 3px #000}
+.ph-app:hover i,.ph-app.cur i{transform:translateY(-2px) scale(1.06);box-shadow:0 0 0 2px #fff,0 0 16px var(--ac),0 6px 12px #0008}
+.ph-app em{position:absolute;top:-4px;right:calc(50% - 34px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ff3b4f;color:#fff;font:700 12px/20px var(--f-tech,Orbitron,monospace);font-style:normal;box-shadow:0 0 0 2px #06101f}
+/* 앱 */
+.ph-appbar{display:flex;align-items:baseline;gap:10px;padding:6px 16px 10px;flex:none;border-bottom:1px solid #ffffff14}
+.ph.land .ph-appbar{padding:4px 26px 8px 56px}
+.ph-appbar button{width:34px;height:34px;border-radius:50%;border:0;background:#ffffff14;color:#fff;font:400 26px/30px var(--f-ui);cursor:pointer;align-self:center}
+.ph-appbar button:hover{background:#ffffff2a}
+.ph-appbar b{font:400 22px var(--f-title,'Do Hyeon',sans-serif);color:#fff}
+.ph-appbar small{color:#9fb6cf;font-size:12px}
+.ph-pane{flex:1;min-height:0;overflow:auto;padding:12px 16px}
+.ph-pm{position:relative;inset:auto;display:block;padding:0;gap:0;background:none;backdrop-filter:none;animation:none;overflow:hidden}
+.ph-pm .pm-body{height:100%;padding:10px 26px 16px 56px}
+.ph-note{font-size:13px;color:#9fb6cf;margin:2px 2px 12px;line-height:1.5}
+.ph-slot{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:12px;margin-bottom:8px;border-radius:14px;background:#ffffff0e;box-shadow:inset 0 0 0 1px #ffffff14}
+.ph-slot b{display:block;color:#fff;font-size:15px}
+.ph-slot small{display:block;color:#9fb6cf;font-size:12px;margin-top:2px}
+.ph-slot span{display:flex;flex-direction:column;gap:5px}
+.ph-slot button,.ph-ask button{min-height:32px;padding:0 12px;border-radius:9px;border:1px solid #ffffff30;background:#123a55;color:#fff;font:600 13px var(--f-ui);cursor:pointer}
+.ph-slot button:hover:not(:disabled),.ph-ask button:hover{border-color:#4fd8ff}
+.ph-slot button:disabled{opacity:.35;cursor:default}
+.ph-ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px;border-radius:14px;background:#ffffff10}
+.ph-ask.in{grid-column:1/-1;padding:10px;background:#00000040}
+.ph-ask p{flex-basis:100%;margin:0 0 4px;color:#fff}
+.ph-ask p small{color:#9fb6cf}
+.ph-ask button.go{background:#2a6a8a}
+/* 톡 */
+.tk-empty{padding:40px 10px;text-align:center;color:#9fb6cf}
+.tk-list{display:flex;flex-direction:column;margin:-12px -16px}
+.tk-room{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-items:center;gap:0 10px;padding:10px 16px;border:0;border-bottom:1px solid #ffffff10;background:none;color:#e8f4ff;text-align:left;cursor:pointer;position:relative}
+.tk-room:hover,.tk-room.cur{background:#ffffff10}
+.tk-room>.tk-av{grid-row:1/3}
+.tk-room>div{grid-row:1/3;min-width:0}
+.tk-room b{display:block;font-size:15px}
+.tk-room small{display:block;color:#9fb6cf;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-room em{font-style:normal;font-size:11px;color:#7f97b2;align-self:end}
+.tk-room>i{grid-column:3;grid-row:2;justify-self:end;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff3b4f;color:#fff;font:700 12px/20px var(--f-tech,Orbitron,monospace);font-style:normal;text-align:center}
+.tk-av{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;flex:none;overflow:hidden;background:var(--av,#5f8fd6);color:#fff;font:400 20px var(--f-title,'Do Hyeon',sans-serif);box-shadow:inset 0 0 0 1px #ffffff30}
+.tk-av.art img{width:100%;height:auto;object-fit:cover;object-position:50% var(--py,7%);transform:scale(2.2);transform-origin:50% 0}
+.tk-av.sm{width:36px;height:36px;font-size:17px}
+.tk-host{display:flex;flex-direction:column;padding:0}
+.tk-chat{flex:1;min-height:0;overflow:auto;padding:10px 14px 6px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.tk-day{align-self:center;margin:6px 0 2px;padding:2px 12px;border-radius:10px;background:#00000040;color:#9fb6cf;font-size:12px}
+.tk-sys{align-self:center;color:#7f97b2;font-size:12px}
+.tk-row{display:flex;gap:8px;align-items:flex-start;max-width:86%;animation:tk-in .22s ease-out}
+.tk-row>div{min-width:0}
+.tk-row small{display:block;font-size:12px;color:#9fb6cf;margin:0 0 2px 2px}
+.tk-row p{margin:0;padding:8px 12px;border-radius:4px 16px 16px 16px;background:#e9f1fb;color:#14202e;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.tk-row.me{align-self:flex-end}
+.tk-row.me p{border-radius:16px 4px 16px 16px;background:#5fe08a;color:#06210f}
+.tk-typing p{display:flex;gap:4px;padding:12px 14px}
+.tk-typing p i{width:7px;height:7px;border-radius:50%;background:#7a8aa0;animation:tk-dot 1s infinite}
+.tk-typing p i:nth-child(2){animation-delay:.15s}.tk-typing p i:nth-child(3){animation-delay:.3s}
+@keyframes tk-dot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+@keyframes tk-in{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.tk-input{flex:none;padding:0 12px}
+.tk-replies{display:flex;flex-direction:column;gap:6px;padding:10px 0 4px;border-top:1px solid #ffffff14}
+.tk-replies button{padding:10px 14px;border-radius:18px;border:1px solid #5fe08a66;background:#0d2a1c;color:#d8ffe6;font:600 14px var(--f-ui);text-align:left;cursor:pointer}
+.tk-replies button.cur,.tk-replies button:hover{background:#1c5a36;border-color:#5fe08a;box-shadow:0 0 12px #5fe08a55}
+/* 화면 위 알림 · 필드 구석 폰 배지 */
+.tk-note{position:absolute;top:14px;right:18px;z-index:30;display:flex;gap:10px;align-items:center;width:min(380px,60%);padding:10px 14px;border-radius:18px;background:#0e1a2ce8;backdrop-filter:blur(8px);box-shadow:0 10px 30px #000a,inset 0 0 0 1px #ffffff20;color:#e8f4ff;cursor:pointer;animation:tk-note .38s cubic-bezier(.2,.9,.3,1)}
+.tk-note.out{transition:transform .36s,opacity .36s;transform:translateY(-130%);opacity:0}
+.tk-note small{display:block;font:700 11px var(--f-tech,Orbitron,monospace);letter-spacing:.08em;color:#5fe08a}
+.tk-note b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-note>div{min-width:0}
+@keyframes tk-note{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}
+.tk-badge{position:absolute;right:18px;bottom:52px;z-index:6;width:44px;height:58px;border-radius:12px;border:2px solid #9fb6cf;background:#0b1424e0;cursor:pointer;opacity:.75;transition:opacity .15s}
+.tk-badge:hover,.tk-badge.has{opacity:1}
+.tk-badge i{position:absolute;left:6px;right:6px;top:6px;bottom:10px;border-radius:5px;background:linear-gradient(160deg,#1d4a7a,#0a1a33)}
+.tk-badge::after{content:"";position:absolute;left:50%;bottom:4px;width:12px;height:2px;margin-left:-6px;border-radius:1px;background:#9fb6cf}
+.tk-badge b{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#ff3b4f;color:#fff;font:700 12px/22px var(--f-tech,Orbitron,monospace);box-shadow:0 0 0 2px #06101f;animation:tk-pulse 1.4s infinite}
+.tk-badge.has{border-color:#5fe08a;box-shadow:0 0 14px #5fe08a66}
+@keyframes tk-pulse{0%,100%{transform:none}50%{transform:scale(1.15)}}

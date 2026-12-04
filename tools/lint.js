@@ -474,6 +474,8 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     if (c.startsWith('power:') && !POW[c.slice(6)]) E(w, `조건 ${c}: 없는 율령의 힘`);
     { const q = c.match(/^(qactive|qready):(.*)$/); if (q && !QUESTS[q[2]]) E(w, `조건 ${c}: 없는 의뢰`); } } };
   try { load('data/quests.js'); } catch (e) { E('data/quests.js', '읽기 실패 ' + e.message); }
+  try { load('data/talks.js'); } catch (e) { E('data/talks.js', '읽기 실패 ' + e.message); }
+  const PHONE_APPS = [...fs.readFileSync(rel('engine/phone.js'), 'utf8').matchAll(/\b(\w+):\['[^']+','.'/g)].map(m => m[1]);
   const QUESTS = W_.QUESTS || {};
   const cmds = (list, at) => { for (const c of list || []) { const [op, ...a] = c; const w = `${at} [${op}]`;
     if (op === 'go') { if (!MAPS[a[0]]) E(w, `없는 맵 ${a[0]}`); else if (!walk(a[0], a[1], a[2])) E(w, `${a[0]} (${a[1]},${a[2]})는 걸을 수 없는 칸`); }
@@ -502,6 +504,9 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'money' || op === 'hp') { if (typeof a[0] !== 'number') E(w, '숫자가 아니다'); }
     else if (op === 'choice') a[0].forEach(o => cmds(o[1], w));
     else if (op === 'if') { condCheck(a[0], w); cmds(a[1], w); cmds(a[2], w); }
+    else if (op === 'talk') { if (!(W_.TALKS || {})[a[0]]) E(w, `없는 톡 ${a[0]}`); }
+    else if (op === 'phone') { if (a[0] && !PHONE_APPS.includes(a[0])) E(w, `없는 폰 앱 ${a[0]}`); }
+    else if (op === 'bond') { if (!(W_.PARTY_DEFS || {})[a[0]]) E(w, `없는 동료 ${a[0]}`); if (a[1] != null && typeof a[1] !== 'number') E(w, '점수가 숫자가 아니다'); }
     else if (!['msg', 'set', 'add', 'heal', 'save', 'gone', 'wait', 'sfx', 'sleep', 'review', 'nextch', 'portal'].includes(op)) E(w, `모르는 명령 ${op}`); } };
   // 생활(data/life.js): 마을 시설 단계의 상점·품목 · 공방 제작의 장치·목표·등급 장비 · 커뮤 표
   try { load('data/party.js'); load('data/life.js'); const EQ = W_.EQUIP || {};
@@ -522,6 +527,18 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
       if (D.cond) condCheck(D.cond, at); cmds(D.rewards, at + ' rewards'); cmds(D.accept, at + ' accept'); cmds(D.done, at + ' done');
       if (D.next && !QUESTS[D.next]) E(at, `없는 다음 의뢰 ${D.next}`);
       const seen = new Set([id]); for (let n = D.next; n; n = QUESTS[n]?.next) { if (seen.has(n)) { E(at, '연작이 고리를 이룬다'); break; } seen.add(n); } } }
+  // 톡(data/talks.js): 연락처·단체방·줄 모양·답장 갈래·do 명령·조건
+  { const CT = W_.CONTACTS || {}, PD = W_.PARTY_DEFS || {}, known = id => !!(CT[id] || PD[id]);
+    for (const [id, c] of Object.entries(CT)) if (!c.name && !PD[id]) E('data/talks.js ' + id, '연락처 이름 없음');
+    for (const [id, t] of Object.entries(W_.TALKS || {})) { const at = 'data/talks.js ' + id, mem = Array.isArray(t.with) ? t.with : [t.with];
+      if (!mem.length || mem.some(m => !known(m))) E(at, `없는 연락처 ${mem.filter(m => !known(m)).join(', ') || '(with 없음)'}`);
+      if (t.cond) condCheck(t.cond, at); cmds(t.after, at + ' after');
+      const walkL = (L, w) => { if (!Array.isArray(L) || !L.length) return E(w, '줄이 없다');
+        for (const l of L) { if (!Array.isArray(l)) { E(w, '줄은 [누가, 글] 모양'); continue; } const [who, x] = l;
+          if (who === 'reply') { if (!Array.isArray(x) || !x.length) E(w, '답장 칸에 갈래가 없다'); else x.forEach((o, i) => { if (typeof o[0] !== 'string' || !o[0]) E(w, `답장 ${i + 1} 글 없음`); if (o[1] && o[1].length) walkL(o[1], w + ` 답장${i + 1}`); }); }
+          else if (who === 'do') cmds(x, w + ' do');
+          else { if (who !== 'me' && who !== 'sys' && !mem.includes(who)) E(w, `방에 없는 사람이 말한다 ${who}`); if (typeof x !== 'string' || !x) E(w, `${who}의 글이 없다`); } } };
+      walkL(t.lines, at); } }
   try { load('data/dungeons.js'); const KINDS = new Set(['battle', 'elite', 'rest', 'event', 'shop', 'treasure']);
     for (const [id, D] of Object.entries(W_.DUNGEONS || {})) { const at = 'data/dungeons.js ' + id;
       if (!(D.floors || []).length) E(at, '층이 없다');

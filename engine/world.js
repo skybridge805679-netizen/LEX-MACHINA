@@ -12,7 +12,7 @@ function enter(){
  if(!g.node||!nodes[g.node])g.node=Object.keys(nodes)[0];
  sel=g.node;RPG.scene='world';Field.stop?.();
  document.body.classList.add('vn-mode');BGM.play(W().bgm||'bgm_outing');
- $('#main').innerHTML=`<section class="rpg rpg-world" aria-label="월드맵"><div class="rpg-hud" id="rpgHud"></div><svg class="rpg-wmap" viewBox="0 0 100 62" preserveAspectRatio="xMidYMid meet"></svg><div class="rpg-winfo" id="rpgWinfo"></div><div class="rpg-keys">방향키 거점 고르기 · Enter 들어가기 · Esc 메뉴</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
+ $('#main').innerHTML=`<section class="rpg rpg-world" aria-label="월드맵"><div class="rpg-hud" id="rpgHud"></div><svg class="rpg-wmap" viewBox="0 0 100 62" preserveAspectRatio="xMidYMid meet"></svg><div class="rpg-winfo" id="rpgWinfo"></div><div class="rpg-keys">방향키 거점 고르기 · Enter 들어가기 · Esc 폰</div><div id="rpgLayer" class="rpg-layer"></div></section>`;
  draw();RPG.handler=keys;
 }
 function draw(){
