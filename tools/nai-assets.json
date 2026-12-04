@@ -3296,8 +3296,15 @@
       "h": 512,
       "seed": 3200001,
       "model": "nai-diffusion-5-full-medium",
+      "cast": "sangcheol",
       "rating": "sfw",
-      "prompt": "1boy, solo, extreme close-up horizontal anime battle cut-in banner, sharp intense eyes gleaming beneath dark hood shadow, gripping heavy brass wrench, glowing cyan mathematical engineering formulas and rune circles streaking horizontally, dynamic speed lines, dramatic rim lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_sangcheol.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1boy, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, glowing cyan engineering formulas and equations floating, blueprint grid lines, rune circle, measurement scale marks, dynamic angle, dramatic lighting, black background, no text",
+      "char": "hood up, face hidden in deep shadow, sharp glint of light in the eyes, serious"
     },
     {
       "id": "cut_ally_orpheia",
@@ -3306,9 +3313,14 @@
       "seed": 3200002,
       "model": "nai-diffusion-5-full-medium",
       "cast": "orpheia",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_orpheia.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, holographic cyan digital interface lines, floating musical notes and staff lines, glowing data particles, dynamic angle, dramatic lighting, black background, no text",
+      "char": "white maid headdress, looking at viewer, determined eyes, focused"
     },
     {
       "id": "cut_ally_meiri",
@@ -3317,9 +3329,14 @@
       "seed": 3200003,
       "model": "nai-diffusion-5-full-medium",
       "cast": "meiri",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_meiri.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, glowing cyan ruler tick marks and measuring scales, blueprint grid lines, stained glass light, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, focused eyes, calm"
     },
     {
       "id": "cut_ally_tessa",
@@ -3328,9 +3345,14 @@
       "seed": 3200004,
       "model": "nai-diffusion-5-full-medium",
       "cast": "tessa",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_tessa.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, shattering steel fragments, glowing stress crack lines, silver metallic sparks, flying dragon scale shards, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, glaring, fierce"
     },
     {
       "id": "cut_ally_torca",
@@ -3339,9 +3361,14 @@
       "seed": 3200005,
       "model": "nai-diffusion-5-full-medium",
       "cast": "torca",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_torca.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, twisting spiral metal ribbons, torque vortex, violet and bronze sparks, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, smirk, narrowed eyes, confident"
     },
     {
       "id": "cut_ally_philia",
@@ -3350,9 +3377,14 @@
       "seed": 3200006,
       "model": "nai-diffusion-5-full-medium",
       "cast": "philia",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_philia.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, bending steel beams, floating stone fragments and marble dust, pale cyan light arcs, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, stern, glowing eyes"
     },
     {
       "id": "cut_ally_calorie",
@@ -3361,9 +3393,14 @@
       "seed": 3200007,
       "model": "nai-diffusion-5-full-medium",
       "cast": "calorie",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_calorie.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, roaring orange flames, embers, heat haze, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, fierce grin, intense eyes"
     },
     {
       "id": "cut_ally_entro",
@@ -3372,9 +3409,14 @@
       "seed": 3200008,
       "model": "nai-diffusion-5-full-medium",
       "cast": "entro",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_entro.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, phoenix feathers of golden pink light, swirling ash turning into light, warm smoke wisps, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, soft determined eyes"
     },
     {
       "id": "cut_ally_vespa",
@@ -3383,9 +3425,14 @@
       "seed": 3200009,
       "model": "nai-diffusion-5-full-medium",
       "cast": "vespa",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_vespa.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, split effect, icy frost crystals and blue cold mist on the left side, crimson flames on the right side, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, cold sharp gaze"
     },
     {
       "id": "cut_ally_mer",
@@ -3394,9 +3441,14 @@
       "seed": 3200010,
       "model": "nai-diffusion-5-full-medium",
       "cast": "mer",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_mer.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, deep sea water, rising bubbles, bioluminescent jellyfish glow, blue and violet light, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, half-closed eyes, calm"
     },
     {
       "id": "cut_ally_berna",
@@ -3405,9 +3457,14 @@
       "seed": 3200011,
       "model": "nai-diffusion-5-full-medium",
       "cast": "berna",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_berna.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, high-pressure water jets, splashing water spray, teal water streams, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, sharp eyes, focused"
     },
     {
       "id": "cut_ally_cavita",
@@ -3416,9 +3473,14 @@
       "seed": 3200012,
       "model": "nai-diffusion-5-full-medium",
       "cast": "cavita",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_cavita.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, swirling water vortex, bursting bubbles, magenta and aqua bubbles, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, smug, haughty eyes"
     },
     {
       "id": "cut_ally_marten",
@@ -3427,9 +3489,14 @@
       "seed": 3200013,
       "model": "nai-diffusion-5-full-medium",
       "cast": "marten",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_marten.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, amethyst crystal shards, prismatic light refraction, faceted crystals, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, cold elegant gaze"
     },
     {
       "id": "cut_ally_pasca",
@@ -3438,9 +3505,14 @@
       "seed": 3200014,
       "model": "nai-diffusion-5-full-medium",
       "cast": "pasca",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_pasca.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, flowing water streams, pink lotus petals and green leaves, brass piston glints, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, gentle but determined eyes"
     },
     {
       "id": "cut_ally_melty",
@@ -3449,9 +3521,14 @@
       "seed": 3200015,
       "model": "nai-diffusion-5-full-medium",
       "cast": "melty",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_melty.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, flowing molten gold liquid metal, golden drips, warm golden glow, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, confident, intense eyes"
     },
     {
       "id": "cut_ally_micra",
@@ -3460,9 +3537,14 @@
       "seed": 3200016,
       "model": "nai-diffusion-5-full-medium",
       "cast": "micra",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_micra.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, precision laser crosshair targeting lines, spiraling metal shavings, cold white-blue cutting sparks, mint green measurement scale, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, expressionless, focused"
     },
     {
       "id": "cut_ally_zaira",
@@ -3471,9 +3553,14 @@
       "seed": 3200017,
       "model": "nai-diffusion-5-full-medium",
       "cast": "zaira",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_zaira.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, fierce wind streaks, scattered golden feathers, speed lines, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, fierce glare"
     },
     {
       "id": "cut_ally_rezona",
@@ -3482,9 +3569,14 @@
       "seed": 3200018,
       "model": "nai-diffusion-5-full-medium",
       "cast": "rezona",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_rezona.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, concentric sound wave ripples, rose pink and violet waveforms, resonance vibration, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, smug, half-closed eyes"
     },
     {
       "id": "cut_ally_shafty",
@@ -3493,9 +3585,14 @@
       "seed": 3200019,
       "model": "nai-diffusion-5-full-medium",
       "cast": "shafty",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_shafty.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, crackling yellow lightning bolts, electric sparks, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, wild glare"
     },
     {
       "id": "cut_ally_geary",
@@ -3504,9 +3601,14 @@
       "seed": 3200020,
       "model": "nai-diffusion-5-full-medium",
       "cast": "geary",
-      "outfit": "default",
       "rating": "sfw",
-      "prompt": "extreme close-up horizontal anime skill cut-in banner, upper face and eyes focus, intense determined expression, glowing elemental magic runes and speed lines slashing across dark background, dramatic lighting, no text"
+      "effort": "high",
+      "steps": 23,
+      "init": "tools/cutin/tpl_geary.png",
+      "strength": 0.82,
+      "cutin": true,
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, yellow lightning arcing through brass clockwork gears, electric sparks, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, calm cold gaze"
     },
     {
       "id": "cut_strip_npixie_t1",
