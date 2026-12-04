@@ -239,3 +239,7 @@
 /* 기록실(옛 VN 타이틀) */
 .vn-title h1.lx-legacy .lx-word{font-size:64px;margin:4px 0 2px}
 .vn-title h1.lx-legacy .lx-word>span{display:flex;font:800 .36em var(--f-lex);letter-spacing:.9em;color:var(--gold);margin:0 0 .12em}
+/* 영문 부제 ZERO MANA, ALL LAW(2026.12.04 주인님이 고름) — 로고 바로 아래, 라틴 대문자 작게 */
+.lx-sub{display:block;font:700 17px var(--f-lex);font-style:normal;letter-spacing:.62em;color:#cfeeff;text-shadow:0 0 10px #4fd8ffaa;margin:-2px 0 12px}
+.lx-splash .lx-sub{font-size:14px;margin:10px 0 0;padding-left:.62em}
+.vn-title h1.lx-legacy .lx-sub{font-size:13px;margin:6px 0 0}
