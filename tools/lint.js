@@ -451,7 +451,8 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
 // ── 맵(RPG 엔진: data/maps/*.js, docs/엔진-설계.md) — 타일·이벤트·몬스터·명령·월드맵
 {
   const M = {}; const ctxM = { window: M, VN: { defScene: () => {} }, console };
-  for (const f of fs.readdirSync(rel('data/maps')).filter(f => f.endsWith('.js') && !f.endsWith('-scenes.js')).sort()) { try { vm.runInNewContext(fs.readFileSync(rel('data/maps/' + f), 'utf8'), ctxM); } catch (e) { E('data/maps/' + f, '불러오기 실패 ' + e.message); } }
+  const mapOrder = [...fs.readFileSync(rel('index.html'), 'utf8').matchAll(/data\/maps\/([\w.-]+\.js)/g)].map(m => m[1]), ord = f => { const i = mapOrder.indexOf(f); return i < 0 ? 1e9 : i; };   // index.html 순서대로(뒤 파일이 앞 파일의 맵을 고쳐 잇는다)
+  for (const f of fs.readdirSync(rel('data/maps')).filter(f => f.endsWith('.js') && !f.endsWith('-scenes.js')).sort((a, b) => ord(a) - ord(b) || a.localeCompare(b))) { try { vm.runInNewContext(fs.readFileSync(rel('data/maps/' + f), 'utf8'), ctxM); } catch (e) { E('data/maps/' + f, '불러오기 실패 ' + e.message); } }
   const FIELD = fs.readFileSync(rel('engine/field.js'), 'utf8');
   const TILESET = new Set([...FIELD.matchAll(/'(.)':\{n:'[^']*',c:'[^']*'(,[^}]*)?\}/g)].map(m => m[1]));
   const SOLID = new Set([...FIELD.matchAll(/'(.)':\{n:'[^']*',c:'[^']*',[^}]*solid:1/g)].map(m => m[1]));
@@ -547,7 +548,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
       for (const l of [...(mp.ladders || []), ...(mp.secret?.ladders || [])]) if (!(l[1] < l[2])) E(at, `사다리 ${l} 위·아래가 거꾸로`);
       // 율령의 힘(엔진-설계 §12): 방해물 · 깊은 물 · 숨은 발판
       for (const g of mp.gates || []) { const ga = `${at} 방해물 ${g.id}`; if (!g.id) E(ga, 'id가 없다'); if (!POW[g.need]) E(ga, `없는 율령의 힘 ${g.need}`);
-        if (g.look && !['crack', 'valve', 'ice', 'seal'].includes(g.look)) E(ga, `모르는 모양 ${g.look}`); if (!(g.x >= 0 && g.x + (g.w ?? 1) <= mp.w)) E(ga, '맵 밖'); condCheck(g.cond, ga); condCheck(g.show, ga); cmds(g.run, ga); }
+        if (g.look && !['crack', 'valve', 'ice', 'seal', 'heat', 'press', 'gear', 'bell', 'arc'].includes(g.look)) E(ga, `모르는 모양 ${g.look}`); if (!(g.x >= 0 && g.x + (g.w ?? 1) <= mp.w)) E(ga, '맵 밖'); condCheck(g.cond, ga); condCheck(g.show, ga); cmds(g.run, ga); }
       for (const r of mp.water || []) if (r.length !== 4 || !(r[2] > 0 && r[3] > 0)) E(at, `물 영역 ${r}는 [x,y,w,h]`);
       if ((mp.water || []).length && !Object.values(POW).some(p => p.kind === 'move' && POW.buoy)) E(at, '깊은 물을 건널 힘(buoy)이 data/powers.js에 없다');
     } else if (!mp.tiles?.length) { E(at, '타일 없음'); continue; }

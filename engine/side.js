@@ -306,7 +306,7 @@ function vtile(im,cx,top,bot,PS){ctx.save();ctx.imageSmoothingEnabled=false;cons
  ctx.drawImage(im,0,0,im.width,t,x,top,w,th);ctx.beginPath();ctx.rect(x,top+th,w,bot-top-th);ctx.clip();for(let yy=top+th;yy<bot;yy+=mh)ctx.drawImage(im,0,m0,im.width,m1-m0,x,yy,w,mh);ctx.restore();}
 // 바닥 맞춤으로 세우기(높이 h px에 맞추고 너비는 그림 비율)
 function stand(im,cx,bot,h){ctx.save();ctx.imageSmoothingEnabled=false;const w=h*im.width/im.height;ctx.drawImage(im,cx-w/2,bot-h,w,h);ctx.restore();}
-const GATE_IMG={crack:'pxm_crack',valve:'pxm_valve',ice:'pxm_ice',seal:'pxm_seal'};
+const GATE_IMG={crack:'pxm_crack',valve:'pxm_valve',ice:'pxm_ice',seal:'pxm_seal',heat:'pxm_magma_wall',press:'pxm_block',gear:'pxm_gear_lock',bell:'pxm_resonance_bell',arc:'pxm_laser_arc'};
 // 방해물 — 그림(pxm_*)이 있으면 그림, 없으면 아래 도형(자리 표시)
 function drawGate(gt,now,S,X,Y){const [gx,gy,gw,gh]=gateRect(gt),look=Powers.lookOf(gt),x=X(gx),y=Y(gy),w=X(gw),h=Y(gh);
  const gim=img(gt.img||GATE_IMG[look]);if(gim){stand(gim,x+w/2,y+h,h);if(look==='crack'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25+.2*Math.sin(now/350);const g=ctx.createRadialGradient(x+w/2,y+h/2,0,x+w/2,y+h/2,h*.6);g.addColorStop(0,'#ff9a3c');g.addColorStop(1,'#ff9a3c00');ctx.fillStyle=g;ctx.fillRect(x-h,y,w+2*h,h);ctx.restore();}return;}

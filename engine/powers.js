@@ -14,7 +14,9 @@ const gkey=(mapId,g)=>mapId+':'+g.id;
 function opened(mapId,g){return !!G()?.opened?.[gkey(mapId,g)];}
 function open(mapId,g){const s=G();(s.opened||(s.opened={}))[gkey(mapId,g)]=1;}
 const LOOK_NOTE={crack:'금이 간 벽이다. 한 점에 힘을 모으면 부서질 것 같은데…',valve:'녹슬어 굳은 밸브 핸들이다. 맨손으로는 꿈쩍도 하지 않는다.',
- ice:'두껍게 얼어붙어 있다. 열을 가하면 풀릴 것 같다.',water:'깊은 물이다. 이대로 들어가면 가라앉는다.',seal:'낯선 술식이 걸린 봉인이다.'};
+ ice:'두껍게 얼어붙어 있다. 열을 가하면 풀릴 것 같다.',water:'깊은 물이다. 이대로 들어가면 가라앉는다.',seal:'낯선 술식이 걸린 봉인이다.',
+ heat:'뜨거운 증기가 쉬지 않고 뿜어 나온다. 이대로 들어가면 데고 만다.',press:'무거운 압착문이다. 사람 힘으로는 한 치도 안 들린다.',
+ gear:'톱니가 촘촘히 맞물린 자물쇠다. 맞물림을 정확히 읽어야 풀릴 것 같다.',bell:'수정처럼 맑은 벽이 낮게 웅웅 울린다. 같은 소리로 흔들면…?',arc:'방전되어 멈춘 장치다. 전기가 흐르면 움직일 것 같다.'};
 const lookOf=g=>g.look||D()[g.need]?.look||'seal';
 function note(g){return g.note||LOOK_NOTE[lookOf(g)]||'지금은 지나갈 수 없다.';}
 // 방해물 앞에서 Z: 힘이 있으면 치우고 true, 없으면 힌트만
