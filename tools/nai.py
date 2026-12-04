@@ -2,8 +2,13 @@
 """NovelAI 이미지 생성(에셋용). 클라우드 세션에서는 네트워크 프록시가 Authorization 헤더를 넣고,
 내 PC에서 돌릴 때는 환경 변수 NAI_TOKEN(pst-로 시작하는 Persistent API Token)을 쓴다.
 
-python3 tools/nai.py OUT.png "장면 프롬프트" [--w 832 --h 1216 --seed N --model MODEL]
-화풍·품질·네거티브는 tools/nai-style.json 에서 읽는다."""
+python3 tools/nai.py OUT.png "장면 프롬프트" [--char "인물 프롬프트" …] [--cast 인물id …] [--w 832 --h 1216 --seed N --model MODEL]
+
+프롬프트 칸 두 갈래(2026.12.04 주인님 지정 — NAI의 캐릭터 프롬프트 칸을 따로 쓴다):
+ · 프롬프트 칸(base_caption) = 수위 + 작화·작풍(tools/nai-style.json style 또는 주문의 style) + 장면(인원수 태그·구도·배경·조명·카메라)
+ · 캐릭터 칸(char_captions · characterPrompts) = 인물마다 외형(nai-log.json looks) + 의상 + 그 인물의 표정·자세·동작
+ 인물 외형을 프롬프트 칸에 섞지 않는다(머리색·옷이 다른 인물로 번진다). 작화 태그(artist:·품질)는 캐릭터 칸에 넣지 않는다.
+네거티브도 같다: 공통 네거티브는 프롬프트 칸, 인물만의 네거티브는 그 인물의 uc."""
 import argparse, io, json, os, random, re, subprocess, sys, time, zipfile
 from pathlib import Path
 
@@ -104,12 +109,70 @@ def rating_uc(mode):
     return f"{SFW_GUARD_UC}, {MEDIUM_UC}"
 
 
+def split_tags(s):
+    """쉼표로 태그를 나눈다 — 가중치 블록(1.5::a, b::)·{…}·[…] 안의 쉼표는 나누지 않는다."""
+    out, cur, depth, w = [], "", 0, False
+    i = 0
+    while i < len(s or ""):
+        ch = s[i]
+        if s.startswith("::", i):
+            w = not w; cur += "::"; i += 2; continue
+        if ch in "{[(": depth += 1
+        elif ch in "}])": depth = max(0, depth - 1)
+        if ch == "," and depth == 0 and not w:
+            out.append(cur.strip()); cur = ""
+        else:
+            cur += ch
+        i += 1
+    if cur.strip(): out.append(cur.strip())
+    return [t for t in out if t]
+
+
+def dedupe(s):
+    """같은 태그가 두 번 들어가면 처음 것만 남긴다."""
+    seen, out = set(), []
+    for t in split_tags(s):
+        k = t.lower()
+        if k not in seen:
+            seen.add(k); out.append(t)
+    return ", ".join(out)
+
+
+def char_params(chars):
+    """인물 목록 → NAI 캐릭터 칸 필드(v4_prompt·v4_negative_prompt의 char_captions + characterPrompts).
+    characterPrompts는 웹 화면의 「캐릭터 프롬프트」 칸 그 자체 — 모델과 상관없이 늘 보낸다(그래야 그림 메타데이터를 NAI에 끌어 넣었을 때도 칸이 나뉘어 보인다)."""
+    chars = chars or []
+    xy = lambda c: {"x": c.get("x", 0.5), "y": c.get("y", 0.5)}
+    coords = any("x" in c or "y" in c for c in chars)
+    return {
+        "pos": [{"char_caption": c["prompt"], "centers": [xy(c)]} for c in chars],
+        "neg": [{"char_caption": c.get("uc", ""), "centers": [xy(c)]} for c in chars],
+        "coords": coords,
+        "list": [{"prompt": c["prompt"], "uc": c.get("uc", ""), "center": xy(c), "enabled": True} for c in chars],
+    }
+
+
+def caption_params(base, neg, chars):
+    """프롬프트 칸 + 캐릭터 칸을 한 번에 — generate·인페인트(nai_layers·px_motion)가 같이 쓴다."""
+    cp = char_params(chars)
+    out = {
+        "negative_prompt": neg,
+        "v4_prompt": {"caption": {"base_caption": base, "char_captions": cp["pos"]}, "use_coords": cp["coords"], "use_order": True, "legacy_uc": False},
+        "v4_negative_prompt": {"caption": {"base_caption": neg, "char_captions": cp["neg"]}, "use_coords": False, "use_order": False, "legacy_uc": False},
+    }
+    if cp["list"]:
+        out["characterPrompts"] = cp["list"]
+    return out
+
+
 def generate(prompt, w, h, seed, model, init=None, strength=0.6, noise=0.1, negative="", chars=None, style=None, rating=None, nsfw=None, item_id=None):
     """chars: [{"prompt": 인물 프롬프트, "uc": 인물 네거티브, "x": 0.1~0.9, "y": 0.1~0.9}] — NAI 멀티 캐릭터 프롬프트.
     인물마다 따로 적어서 머리색·옷이 서로 섞이지 않게 하고, x·y(5×5 격자)로 화면 위치를 정한다.
     동작은 source#/target#/mutual# 태그(예: source#carrying, target#carrying)로 누가 누구에게 하는지 적는다."""
     prompt = sanitize_prompt(prompt)
-    chars = [dict(c, prompt=sanitize_prompt(c.get("prompt", ""), c.get("cast"))) for c in (chars or [])]
+    # 캐릭터 칸은 인원수 대신 성별 낱말로(1girl → girl) — 인원수는 프롬프트 칸이 센다(NAI 캐릭터 프롬프트 관례)
+    one = lambda t: re.sub(r"\b1(girl|boy|other)\b", r"\1", t)
+    chars = [dict(c, prompt=one(dedupe(sanitize_prompt(c.get("prompt", ""), c.get("cast"))))) for c in (chars or [])]
     mode = resolve_rating(prompt, chars, rating=rating, nsfw=nsfw, item_id=item_id)
     if style:
         full = f"{style}, {prompt}"
@@ -130,21 +193,13 @@ def generate(prompt, w, h, seed, model, init=None, strength=0.6, noise=0.1, nega
     params = {
         "params_version": 4 if is_v5 else 3, "width": w, "height": h, "scale": STYLE["scale"], "sampler": sampler,
         "steps": steps, "n_samples": 1, "seed": seed, "ucPreset": 2 if is_medium else 3, "qualityToggle": STYLE.get("quality", True),
-        "noise_schedule": "karras", "negative_prompt": neg,
-        "v4_prompt": {"caption": {"base_caption": full, "char_captions": [
-            {"char_caption": c["prompt"], "centers": [{"x": c.get("x", 0.5), "y": c.get("y", 0.5)}]} for c in chars]},
-            "use_coords": any("x" in c for c in chars), "use_order": True, "legacy_uc": False},
-        "v4_negative_prompt": {"caption": {"base_caption": neg, "char_captions": [
-            {"char_caption": c.get("uc", ""), "centers": [{"x": c.get("x", 0.5), "y": c.get("y", 0.5)}]} for c in chars]},
-            "use_coords": False, "use_order": False, "legacy_uc": False},
+        "noise_schedule": "karras",
+        **caption_params(full, neg, chars),
     }
     if is_v5:
         params["cfg_rescale"] = 0.0
         params["legacy_uc"] = False
         params["add_original_image"] = True
-    if chars and not is_v5:
-        params["characterPrompts"] = [{"prompt": c["prompt"], "uc": c.get("uc", ""),
-                                       "center": {"x": c.get("x", 0.5), "y": c.get("y", 0.5)}, "enabled": True} for c in chars]
     action = "generate"
     if init:  # i2i: 기존 그림을 바탕으로 다시 그린다(strength가 클수록 많이 바뀜)
         import base64
@@ -178,8 +233,18 @@ if __name__ == "__main__":
     ap.add_argument("--w", type=int, default=832); ap.add_argument("--h", type=int, default=1216)
     ap.add_argument("--seed", type=int, default=None); ap.add_argument("--model", default=STYLE["model"])
     ap.add_argument("--init", default=None, help="i2i 바탕 그림"); ap.add_argument("--strength", type=float, default=0.6)
+    ap.add_argument("--char", action="append", default=[], help="캐릭터 칸 하나(여러 번 쓰면 인물 여럿)")
+    ap.add_argument("--cast", action="append", default=[], help="tools/nai-log.json 인물 id — 외형을 캐릭터 칸에 넣는다(--char와 순서대로 짝)")
     a = ap.parse_args()
     seed = a.seed if a.seed is not None else random.randint(1, 2**32 - 1)
-    png = generate(a.prompt, a.w, a.h, seed, a.model, init=a.init, strength=a.strength)
+    LOG = json.loads((Path(__file__).with_name("nai-log.json")).read_text(encoding="utf-8"))
+    n = max(len(a.char), len(a.cast))
+    chars = []
+    for i in range(n):
+        cid = a.cast[i] if i < len(a.cast) else None
+        e = LOG.get(cid, {}) if cid else {}
+        looks = e.get("looks", "") if isinstance(e, dict) else str(e)
+        chars.append({"cast": cid, "prompt": ", ".join(x for x in (looks, a.char[i] if i < len(a.char) else "") if x)})
+    png = generate(a.prompt, a.w, a.h, seed, a.model, init=a.init, strength=a.strength, chars=chars)
     Path(a.out).write_bytes(png)
     print(f"{a.out} seed={seed}")

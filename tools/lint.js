@@ -304,9 +304,31 @@ try {
       for (const [ok, op] of Object.entries(entry.outfits || {})) checkPrompt(`tools/nai-log.json (${cid}.outfits.${ok})`, op, null);
     }
   }
+  // 프롬프트 칸 / 캐릭터 칸 구분(2026.12.04 주인님 지정 — tools/nai.py 머리말):
+  //  프롬프트 칸(it.prompt) = 장면만 · 캐릭터 칸 = nai-log looks(+outfit) + it.char 또는 chars[].prompt
+  const looksOf = (cid, outfit) => { const e = naiLog[cid]; if (!e) return ''; if (typeof e === 'string') return e; return [e.looks, outfit ? (e.outfits || {})[outfit] : ''].filter(Boolean).join(', '); };
+  const tagsOf = t => (t || '').replace(/-?\d+(?:\.\d+)?::[^:]+::/g, '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+  const STYLE_IN_CHAR = /\bartist:|\b(best quality|very aesthetic|masterpiece|amazing quality|highres|best details|year \d{4})\b/i;
+  const charStyle = (where, t) => { const m = (t || '').match(STYLE_IN_CHAR); if (m) E(where, `작화·작풍 태그 '${m[0]}'는 캐릭터 칸이 아니라 프롬프트 칸(style)에`); };
+  for (const [cid, entry] of Object.entries(naiLog)) charStyle(`tools/nai-log.json (${cid})`, typeof entry === 'string' ? entry : [entry.looks, ...Object.values(entry.outfits || {})].join(', '));
   for (const it of naiAssets.items || []) {
-    checkPrompt(`tools/nai-assets.json (${it.id})`, it.prompt, typeof it.cast === 'string' ? it.cast : null);
-    for (const [ci, c] of (it.chars || []).entries()) checkPrompt(`tools/nai-assets.json (${it.id}#char${ci + 1})`, c.prompt, typeof c.cast === 'string' ? c.cast : null);
+    const at = `tools/nai-assets.json (${it.id})`;
+    checkPrompt(at, it.prompt, null);   // 프롬프트 칸엔 인물 규칙(가슴 구간·loli)을 요구하지 않는다 — 캐릭터 칸에서 본다
+    if (it.cast && it.chars) E(at, 'cast와 chars를 함께 쓰지 않는다 — 인물은 chars 안의 cast로');
+    const people = it.chars ? it.chars.map(c => ({ cast: c.cast, outfit: c.outfit, extra: c.prompt })) : (it.cast ? [].concat(it.cast).map((cid, i) => ({ cast: cid, outfit: it.outfit, extra: Array.isArray(it.char) ? it.char[i] : it.char })) : []);
+    if (it.char && !it.cast) E(at, 'char는 cast 인물의 캐릭터 칸 — cast 없이 쓰지 않는다');
+    if (Array.isArray(it.cast) && it.cast.length > 1 && it.char && !Array.isArray(it.char)) E(at, '인물이 여럿이면 char를 인물 순서대로 목록으로');
+    const own = new Set();
+    for (const [ci, p] of people.entries()) {
+      const where = `${at}#char${ci + 1}`;
+      if (p.cast && !naiLog[p.cast]) { E(where, `nai-log.json에 외형이 없는 인물 '${p.cast}'`); continue; }
+      const full = [p.cast ? looksOf(p.cast, p.outfit) : '', p.extra || ''].filter(Boolean).join(', ');
+      checkPrompt(where, full, typeof p.cast === 'string' ? p.cast : null);
+      charStyle(where, p.extra);
+      if (p.cast) for (const t of tagsOf(looksOf(p.cast, p.outfit))) if (!['1girl', '1boy', 'solo'].includes(t)) own.add(t);
+    }
+    const leak = tagsOf(it.prompt).filter(t => own.has(t));
+    if (leak.length) W(at, `인물 외형 태그가 프롬프트 칸에도 있음(${leak.slice(0, 4).join(', ')}${leak.length > 4 ? ' …' : ''}) — 캐릭터 칸으로만(배치 도구가 생성 때 옮기긴 함)`);
   }
 } catch (e) { W('tools/nai-rules.json', '프롬프트 규칙 점검 실패: ' + e.message); }
 

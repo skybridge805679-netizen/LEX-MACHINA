@@ -8,7 +8,7 @@ python3 tools/px_motion.py tools/px-motion/sangcheol.json --pick walk1=1 walk2=0
 요령(docs/엔진-설계.md §11-2 「인물 필드 도트 규격」):
  · 기준 그림은 투명 배경 원본(assets/gen/px_<id>_side.png, 384×512 = 게임 48×64의 8배)이다. 모든 프레임이 같은 캔버스·같은 발 바닥선을 쓴다.
  · 머리는 마스크에서 빼서 그대로 둔다 — 얼굴·머리색이 프레임마다 흔들리지 않게. 다리만(걷기) · 머리 아래 몸(달리기) · 몸 + 앞쪽 위(휘두르기)를 다시 그린다.
- · 인페인트 프롬프트는 그림 전체 설명 + 그 프레임의 자세(부위 설명만 넣으면 그 칸 안에 작은 그림을 통째로 그린다 — nai_layers.py 경험).
+ · 프롬프트 칸(scene: 인원수·옆모습·전신)과 캐릭터 칸(prompt 외형 + 그 프레임의 자세)을 나눈다(tools/nai.py 머리말). 캐릭터 칸은 그림 전체 설명 + 그 프레임의 자세(부위 설명만 넣으면 그 칸 안에 작은 그림을 통째로 그린다 — nai_layers.py 경험).
  · 화풍은 도트 전용(style) — 주인님 인물용 작가 화풍은 쓰지 않는다. 네거티브는 기준 도트 항목(tools/nai-assets.json)의 것을 그대로.
  · 마스크는 8px 격자에 맞춘다. 결과는 원본과 부드러운 마스크로 합성한 뒤 최근접(NEAREST)으로 게임 크기로 줄인다.
 """
@@ -16,7 +16,7 @@ import argparse, base64, io, json, subprocess, sys, time, zipfile
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 sys.path.insert(0, str(Path(__file__).parent))
-from nai import sanitize_prompt
+from nai import sanitize_prompt, caption_params
 
 ROOT = Path(__file__).resolve().parents[1]
 INPAINT = "nai-diffusion-5-full-medium-inpainting"
@@ -26,12 +26,12 @@ def b64(im):
     b = io.BytesIO(); im.save(b, "PNG"); return base64.b64encode(b.getvalue()).decode()
 
 
-def infill(img, mask, prompt, seed, style, negative, strength=1.0):
+def infill(img, mask, scene, char, seed, style, negative, strength=1.0):
+    """프롬프트 칸 = 수위·투명 배경·도트 화풍·장면(scene), 캐릭터 칸 = 인물 외형 + 이 프레임의 자세(char) — tools/nai.py 머리말."""
     W, H = img.size
-    full = f"general, transparent background, {style}, {sanitize_prompt(prompt)}"
-    cap = lambda t: {"caption": {"base_caption": t, "char_captions": []}, "use_coords": False, "use_order": True, "legacy_uc": False}
+    full = ", ".join(x for x in ("general, transparent background", style, sanitize_prompt(scene)) if x)
     p = {"params_version": 4, "width": W, "height": H, "scale": 5, "sampler": "k_euler_ancestral", "steps": 14, "n_samples": 1, "seed": seed,
-         "ucPreset": 2, "qualityToggle": True, "noise_schedule": "karras", "negative_prompt": negative, "v4_prompt": cap(full), "v4_negative_prompt": cap(negative),
+         "ucPreset": 2, "qualityToggle": True, "noise_schedule": "karras", **caption_params(full, negative, [{"prompt": sanitize_prompt(char)}]),
          "image": b64(img), "mask": b64(mask.convert("L")), "strength": strength, "noise": 0.0, "add_original_image": False,
          "cfg_rescale": 0, "legacy_uc": False, "extra_noise_seed": seed}
     body = json.dumps({"input": full, "model": INPAINT, "action": "infill", "parameters": p})
@@ -106,7 +106,7 @@ def main():
         for i, pose in enumerate(A["frames"], 1):
             for k in range(S.get("n", 2)):
                 seed = S.get("seed", 5100) + list(S["anims"]).index(anim) * 1000 + i * 37 + k * 7919
-                new = infill(base, m, f"{S['prompt']}, {pose}", seed, style, neg)
+                new = infill(base, m, S.get("scene", "1boy, solo, side view, full body"), f"{S['prompt']}, {pose}", seed, style, neg)
                 im = compose(base, new, m); im.save(out / f"{anim}{i}_{k}.png"); print("생성", anim, i, k)
 
 

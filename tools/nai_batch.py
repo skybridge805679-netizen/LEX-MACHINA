@@ -4,12 +4,21 @@
 NAI_TOKEN=pst-... python3 tools/nai_batch.py            # 전부
 NAI_TOKEN=pst-... python3 tools/nai_batch.py bg_lecture_room cg_ch01_dolmen   # 골라서
 원본 PNG는 assets/gen/, 게임용 WebP는 assets/ 에 둔다(Pillow가 없으면 PNG만).
+
+주문(items[]) — 프롬프트 칸과 캐릭터 칸을 나눠 적는다(2026.12.04 주인님 지정, 자세히는 tools/nai.py 머리말):
+  prompt : 프롬프트 칸 = 장면만(인원수 태그 1girl·2girls·solo, 구도, 배경, 조명, 카메라). 인물 외형·옷은 넣지 않는다
+  style  : (선택) 작화·작풍을 이 주문만 바꿀 때. 없으면 tools/nai-style.json style
+  cast   : 인물 id(하나 또는 목록, tools/nai-log.json) — 그 외형(+outfit)이 인물마다 캐릭터 칸 하나로 들어간다
+  outfit : (선택) nai-log.json outfits의 키
+  char   : (선택) cast 인물의 캐릭터 칸에 더할 표정·자세·동작(인물이 여럿이면 목록으로 인물 순서대로)
+  chars  : (cast 대신, 위치·인물 네거티브까지 손으로) [{cast?, outfit?, prompt, uc?, x?, y?}] — prompt는 외형 뒤에 붙는다
+  사람이 없는 그림(배경·UI·맵 장치)은 cast·chars 없이 prompt만.
 """
 
 import json, random, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-from nai import generate, sanitize_prompt, STYLE
+from nai import generate, sanitize_prompt, STYLE, split_tags, dedupe
 
 ROOT = Path(__file__).resolve().parents[1]
 SIZES = {"bg": (1216, 832), "stand": (832, 1216), "square": (1024, 1024), "pixel_char": (384, 512), "pixel_obj": (512, 512)}
@@ -52,6 +61,37 @@ def join(*parts):
     return ", ".join(p for p in parts if p)
 
 
+# 인물이 여럿인데 위치를 안 적었으면 가로로 고르게 벌린다(5×5 격자 값 0.1~0.9)
+SPREAD = {1: [0.5], 2: [0.3, 0.7], 3: [0.2, 0.5, 0.8], 4: [0.1, 0.3, 0.7, 0.9]}
+
+
+def char_list(it):
+    """주문 → 캐릭터 칸 목록. chars가 있으면 그것(외형 + prompt), 없고 cast가 있으면 인물마다 하나(외형 + outfit + char)."""
+    if it.get("chars"):
+        if it.get("cast"):
+            sys.exit(f"{it['id']}: cast와 chars를 함께 쓰지 않는다 — 인물은 chars 안의 cast로")
+        return [dict(c, prompt=sanitize_prompt(join(looks(c.get("cast"), c.get("outfit")), c.get("prompt", "")), c.get("cast"))) for c in it["chars"]]
+    cast = it.get("cast")
+    if not cast:
+        return None
+    ids = [cast] if isinstance(cast, str) else list(cast)
+    extra = it.get("char", "")
+    if isinstance(extra, list):
+        extras = extra
+    elif len(ids) == 1 or not extra:
+        extras = [extra] * len(ids)
+    else:
+        sys.exit(f"{it['id']}: 인물이 여럿이면 char를 인물 순서대로 목록으로 적는다")
+    out = []
+    for i, cid in enumerate(ids):
+        c = {"cast": cid, "prompt": sanitize_prompt(join(looks(cid, it.get("outfit")), extras[i] if i < len(extras) else ""), cid)}
+        if len(ids) > 1:
+            c["x"] = SPREAD.get(len(ids), [0.5] * len(ids))[i] if len(ids) in SPREAD else 0.5
+            c["y"] = 0.5
+        out.append(c)
+    return out
+
+
 gen = ROOT / "assets/gen"; gen.mkdir(parents=True, exist_ok=True)
 failed = False
 skipped = 0  # 이미 있는 그림 — 한 줄씩 찍지 않고 끝에 개수만
@@ -63,25 +103,25 @@ for it in items:
         skipped += 1; continue
     w, h = (it["w"], it["h"]) if ("w" in it and "h" in it) else SIZES[it.get("size", "bg")]
     seed = it.get("seed") or default_seed(it.get("cast")) or random.randint(1, 2**32 - 1)
-    prompt = sanitize_prompt(join("transparent background" if it.get("transparent") else "", looks(it.get("cast"), it.get("outfit")), it.get("prompt", "")), it.get("cast"))
+    # 프롬프트 칸: 장면만(인물 외형은 캐릭터 칸으로 — 여기서 cast로 sanitize하지 않는다)
+    prompt = sanitize_prompt(join("transparent background" if it.get("transparent") else "", it.get("prompt", "")))
     init = it.get("init")
-    chars = [dict(c, prompt=sanitize_prompt(join(looks(c.get("cast"), c.get("outfit")), c.get("prompt", "")), c.get("cast"))) for c in it["chars"]] if it.get("chars") else None
+    chars = char_list(it)
+    if chars:   # 옛 주문 호환: 프롬프트 칸에 섞여 있던 인물 외형 태그(그 인물 looks에 있는 것)는 캐릭터 칸으로만
+        own = {t.lower() for c in chars for t in split_tags(looks(c.get("cast"), c.get("outfit")) if c.get("cast") else "")}
+        own -= {"1girl", "1boy", "solo"}   # 인원수 태그는 프롬프트 칸에 남긴다
+        moved = [t for t in split_tags(prompt) if t.lower() in own]
+        if moved:
+            prompt = ", ".join(t for t in split_tags(prompt) if t.lower() not in own)
+            print(f"  {it['id']}: 프롬프트 칸의 인물 외형 태그 {len(moved)}개는 캐릭터 칸으로만 —", ", ".join(moved[:6]))
     try:
         try:
             png.write_bytes(generate(prompt, w, h, seed, it.get("model", STYLE["model"]),
                                      init=(ROOT / init) if init else None, strength=it.get("strength", 0.6),
                                      negative=it.get("negative", ""), chars=chars, style=it.get("style"),
                                      rating=it.get("rating"), nsfw=it.get("nsfw"), item_id=it["id"]))
-        except SystemExit as e:
-            if not chars:
-                raise
-            # 멀티 캐릭터 형식을 서버가 거절하면 인물 프롬프트를 이어 붙여 한 번 더
-            print("  인물별 프롬프트 거절, 한 줄로 다시:", e)
-            flat = prompt + ", " + ", ".join(c["prompt"].replace("source#", "").replace("target#", "").replace("mutual#", "") for c in chars)
-            png.write_bytes(generate(flat, w, h, seed, it.get("model", STYLE["model"]),
-                                     init=(ROOT / init) if init else None, strength=it.get("strength", 0.6),
-                                     negative=it.get("negative", ""), style=it.get("style"),
-                                     rating=it.get("rating"), nsfw=it.get("nsfw"), item_id=it["id"]))
+        except SystemExit:
+            raise   # 캐릭터 칸을 버리고 한 줄로 합쳐 다시 뽑지 않는다(그게 외형이 섞이던 원인) — 실패로 남긴다
     except SystemExit as e:  # 한 장이 실패해도 나머지는 계속
         print("실패", it["id"], e); failed = True; continue
     print("생성", png.name, "seed", seed)

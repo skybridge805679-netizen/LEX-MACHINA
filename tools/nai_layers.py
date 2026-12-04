@@ -24,10 +24,11 @@ import argparse, base64, io, json, random, subprocess, sys, time, zipfile
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 sys.path.insert(0, str(Path(__file__).parent))
-from nai import STYLE, generate, rating_prefix, rating_uc, resolve_rating, sanitize_prompt
+from nai import STYLE, generate, rating_prefix, rating_uc, resolve_rating, sanitize_prompt, caption_params
 
 ROOT = Path(__file__).resolve().parents[1]
 INPAINT = "nai-diffusion-5-full-medium-inpainting"
+CAST = None   # 주문서의 cast(tools/nai-log.json id) — 캐릭터 칸 sanitize(가슴 구간·loli 규칙)에 쓴다
 NEG_EXTRA = "text, sign, signboard, label, sticker, english text, japanese text, speech bubble, frame, border, signature"
 
 
@@ -36,14 +37,15 @@ def b64(im):
 
 
 def infill(img, mask, prompt, seed, rating=None, item_id=None):
+    """prompt = (프롬프트 칸 장면, 캐릭터 칸 인물) 짝 — 프롬프트 칸엔 수위·작화·장면만, 인물 외형·표정·갑주는 캐릭터 칸(tools/nai.py 머리말)."""
     W, H = img.size
-    clean_p = sanitize_prompt(prompt)
-    mode = resolve_rating(clean_p, rating=rating, item_id=item_id)
-    full = f"{rating_prefix(mode)}{STYLE['style']}, {clean_p}"
+    scene, char = prompt
+    scene, char = sanitize_prompt(scene), sanitize_prompt(char, CAST)
+    mode = resolve_rating(f"{scene}, {char}", rating=rating, item_id=item_id)
+    full = f"{rating_prefix(mode)}{STYLE['style']}, {scene}"
     neg = rating_uc(mode) + ", " + NEG_EXTRA
-    cap = lambda t: {"caption": {"base_caption": t, "char_captions": []}, "use_coords": False, "use_order": True, "legacy_uc": False}
     p = {"params_version": 4, "width": W, "height": H, "scale": STYLE["scale"], "sampler": "k_euler_ancestral", "steps": 14, "n_samples": 1, "seed": seed,
-         "ucPreset": 2, "qualityToggle": True, "noise_schedule": "karras", "negative_prompt": neg, "v4_prompt": cap(full), "v4_negative_prompt": cap(neg),
+         "ucPreset": 2, "qualityToggle": True, "noise_schedule": "karras", **caption_params(full, neg, [{"prompt": char}]),
          "image": b64(img), "mask": b64(mask.convert("L")), "strength": 1.0, "noise": 0.0, "add_original_image": False,
          "cfg_rescale": 0, "legacy_uc": False, "extra_noise_seed": seed}
     body = json.dumps({"input": full, "model": INPAINT, "action": "infill", "parameters": p})
@@ -104,14 +106,19 @@ def main():
     out = ROOT / S["out"]; work = ROOT / "assets/gen" / S["id"]; out.mkdir(parents=True, exist_ok=True); work.mkdir(parents=True, exist_ok=True)
     do = lambda k: not a.only or k in a.only
     seed = S.get("seed") or random.randint(1, 2**32 - 1)
-    P = lambda extra="", face=None: ", ".join(x for x in ["transparent background" if TRANSPARENT else "", S["prompt"], extra, face or S.get("face", ""), S.get("tail", "")] if x)   # 인페인트도 투명 배경 태그를 앞에
+    # 프롬프트 칸 = 투명 배경 + 장면(scene: 인원수) + 구도(tail) · 캐릭터 칸 = 인물 외형(prompt) + 덧그릴 것(갑주·찢어짐) + 표정
+    global CAST
+    CAST = S.get("cast")
+    scene = lambda: ", ".join(x for x in ["transparent background" if TRANSPARENT else "", S.get("scene", "1girl, solo"), S.get("tail", "")] if x)   # 투명 배경 태그는 맨 앞에
+    P = lambda extra="", face=None: (scene(), ", ".join(x for x in [S["prompt"], extra, face or S.get("face", "")] if x))
     W, H = S.get("size", [832, 1216])
     base_p = work / "base.png"
     if S.get("baseImage"):   # 이미 뽑아 둔 본체를 쓴다(고른 그림을 고정)
         Image.open(ROOT / S["baseImage"]).convert("RGBA").save(base_p)
     elif do("base") or not base_p.exists():
-        bp = ", ".join(x for x in ["transparent background" if S.get("transparent", True) else "", S.get("baseExtra", ""), S["prompt"], S.get("face", ""), S.get("tail", "")] if x)   # 투명 배경·옷차림 지시는 맨 앞에(뒤에 두면 약하다)
-        base_p.write_bytes(generate(bp, W, H, seed, STYLE["model"], rating=S.get("baseRating", "sfw"), item_id=f"{S['id']}_base")); print("본체", seed)
+        bp = ", ".join(x for x in ["transparent background" if S.get("transparent", True) else "", S.get("scene", "1girl, solo"), S.get("tail", "")] if x)   # 프롬프트 칸: 투명 배경을 맨 앞에
+        bc = ", ".join(x for x in [S.get("baseExtra", ""), S["prompt"], S.get("face", "")] if x)   # 캐릭터 칸: 옷차림 지시를 맨 앞에(뒤에 두면 약하다)
+        base_p.write_bytes(generate(bp, W, H, seed, STYLE["model"], rating=S.get("baseRating", "sfw"), item_id=f"{S['id']}_base", chars=[{"prompt": bc, "cast": CAST}])); print("본체", seed)
     global TRANSPARENT
     body = Image.open(base_p).convert("RGBA")
     TRANSPARENT = body.getchannel("A").getextrema()[0] < 10   # 진짜 투명 배경인가(아니면 흰 배경을 따는 옛 방식)
