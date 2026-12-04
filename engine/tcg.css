@@ -151,3 +151,6 @@
 .bx-tac .bx-tcard.tg .tg-band{font-size:12.5px}
 .bx-tac .bx-tcard.tg>.bx-trank{font-size:11px}
 .bx.party .bx-foes{bottom:300px}
+/* 무대가 300px 띠 위로 줄었으니(376px) 몬스터도 줄여 이름표(약 75px)가 순서 줄을 덮지 않게 */
+.bx.party .bx-foe .bx-mon,.bx.party .bx-foes.n1 .bx-mon,.bx.party .bx-foes.n2 .bx-mon,.bx.party.boss .bx-foes.n1 .bx-mon{height:295px}
+.bx.party .bx-foes.n3 .bx-mon{height:280px}

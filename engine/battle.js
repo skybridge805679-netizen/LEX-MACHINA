@@ -208,12 +208,13 @@ function calcTear(f){const brk=f.pb?.broken?.size||0,tot=Math.max(1,f.pb?.phases
 function duelArt(){const a=W.duel.art;return typeof a==='function'?a():a;}
 function foeArt(f,i){const inf=f.info,tear=calcTear(f);
  return W.duel&&typeof LawArt!=='undefined'?LawArt.html(W.duel.id,{...duelArt(),cls:'aim-'+DU().slot}):MonsterArt.svg(f.k,{subj:inf.subj,elem:inf.elem,concept:inf.concept,tier:inf.tier,glyph:glyph(f.k),tear});}
-// 전투 배경 그림(assets/bbg_*.webp, CLAUDE.md 그림·소리) — 고르는 순서: 전투를 부른 쪽이 준 bg → 율령 결전장 → 지금 맵의 battleBg → 던전 → 몬스터 속성(잡몹 첫 장 · 보스 둘째 장)
+// 전투 배경 그림(assets/bbg_*.webp, CLAUDE.md 그림·소리) — 고르는 순서: 전투를 부른 쪽이 준 bg → 율령 결전장 → 지금 맵의 battleBg → 던전 → 맵 지역(MINIMAP.regions[].battleBg) → 몬스터 속성(잡몹 첫 장 · 보스 둘째 장)
 const BBG={rul:['rul_meadow','rul_border'],steel:['steel_mine','steel_yard'],fire:['fire_city','fire_boiler'],water:['water_canal','water_dam'],wind:['wind_plateau','wind_deck'],thunder:['thunder_tower','thunder_roof'],crystal:['crystal_forest','crystal_cave'],forge:['forge_street','forge_hall']};
-function bgOf(){if(W.bg)return W.bg;if(W.duel)return 'duel_arena';const g=RPG.state?.(),mp=g&&(window.MAPS||{})[g.map];if(mp?.battleBg)return mp.battleBg;if(W.inDg)return (window.DUNGEONS||{})[g?.dungeon?.id]?.battleBg||'dungeon_ruin';
+function bgOf(){if(W.bg)return W.bg;if(W.duel)return 'duel_arena';const g=RPG.state?.(),mp=g&&(window.MAPS||{})[g.map];if(mp?.battleBg)return mp.battleBg;const rg=mp?.mini?.region&&(window.MINIMAP?.regions||{})[mp.mini.region];if(W.inDg)return (window.DUNGEONS||{})[g?.dungeon?.id]?.battleBg||'dungeon_ruin';if(rg?.battleBg)return rg.battleBg;
  const l=BBG[B.info.elem]||BBG.rul;return l[B.info.tier==='mob'?0:1];}
 // 전투 화면은 1600×900 설계판 — 창 크기에 맞춰 통째로 확대·축소(battle.css v4, 2026.12.02)
-function fitStage(){document.documentElement.style.setProperty('--bxs',Math.min(innerWidth/1600,innerHeight/900).toFixed(4));}
+// 좌우·위아래 남는 자리까지 배경이 덮도록 창 크기를 설계판 좌표로도 넘긴다(--bxvw·--bxvh)
+function fitStage(){const s=Math.min(innerWidth/1600,innerHeight/900),r=document.documentElement.style;r.setProperty('--bxs',s.toFixed(4));r.setProperty('--bxvw',(innerWidth/s).toFixed(1)+'px');r.setProperty('--bxvh',(innerHeight/s).toFixed(1)+'px');}
 addEventListener('resize',fitStage);
 function layout(){fitStage();
  $('#main').innerHTML=`<section class="bx party ${B.info.tier}${W.arena?' arena':''} el-${B.info.elem}" style="${Elements.vars(B.info.elem)}" data-st="intro" aria-label="전투">

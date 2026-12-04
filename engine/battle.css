@@ -482,6 +482,8 @@
 body:has(> #main .bx), body.vn-mode{overflow:hidden}
 .bx-stage{inset:0;overflow:visible}
 .bx-sky{inset:-400px -900px}.bx-floor{left:-900px;right:-900px;bottom:-400px;height:900px}
+/* 배경 그림은 설계판이 아니라 창 전체를 덮는다(설계판 비율과 창 비율이 달라도 좌우·위아래 빈칸 없이) */
+.bx-bgimg{inset:auto;left:calc((1600px - var(--bxvw,1600px))/2);top:calc((900px - var(--bxvh,900px))/2);width:var(--bxvw,1600px);height:var(--bxvh,900px)}
 /* 적 정보 — 접기 탭을 세로 글자 대신 위쪽 가로 머리로 */
 .bx-intel{left:20px;top:16px;bottom:auto;width:450px;max-height:530px;transform:none}
 .bx[data-st=cmd] .bx-intel{max-height:530px}

@@ -12,7 +12,7 @@ window.MAPS = window.MAPS || {};
     run: opt.cond ? [['if', opt.cond, [['go', ...to]], [['msg', '', opt.lock || '지금은 들어갈 수 없다.']]]] : [['go', ...to]] });
   // 지역 색(지도 화면)
   window.MINIMAP = { cell: 12, ...(window.MINIMAP || {}), regions: { ...(window.MINIMAP?.regions || {}),
-    d1: { name: '제1구역 · 하층 공방가', color: '#e0a84a' }, d2: { name: '제2구역 · 강철 성채', color: '#9db3cf' }, d3: { name: '제3구역 · 귀족가·증기역', color: '#ec6f7d' } } };
+    d1: { name: '제1구역 · 하층 공방가', color: '#e0a84a', battleBg: 'forge_street' }, d2: { name: '제2구역 · 강철 성채', color: '#9db3cf', battleBg: 'steel_yard' }, d3: { name: '제3구역 · 귀족가·증기역', color: '#ec6f7d', battleBg: 'water_canal' } } };
   const D1 = { bg: ['pxl_town_far'], bgNight: ['pxl_town_dusk'], floor: 'pxg_cobble' };
   const D2 = { bg: ['pxl_steel_far'], bgNight: ['pxl_steel_night'], floor: 'pxg_steel_grate' };
   const D3 = { bg: ['pxl_noble_far'], bgNight: ['pxl_noble_night'], floor: 'pxg_marble_noble' };
@@ -378,4 +378,15 @@ window.MAPS = window.MAPS || {};
     monsters: [
       { id: 'v1', pool: { parts: ['2-7'], n: [1, 2] }, x: 15, move: 'patrol', r: 2.5 },
     ] };
+
+  // 전투 배경(assets/bbg_*.webp) — 맵에 battleBg가 없으면 몬스터 속성 기본 그림이 나와 장소와 어긋난다(2026.12.04).
+  // 장소에 맞춰 고른 초안: 시나리오에서 장소 분위기가 바뀌면 여기만 고치면 된다. 지역 기본값은 MINIMAP.regions[].battleBg
+  const BATTLE_BG = {
+    'arcadia-sluice': 'water_dam', 'arcadia-river': 'water_canal', 'arcadia-roof': 'forge_street', 'arcadia-archive': 'dungeon_ruin',
+    'arcadia-d2': 'steel_yard', 'arcadia-wall': 'steel_yard', 'arcadia-furnace': 'fire_boiler', 'arcadia-barracks': 'forge_hall',
+    'arcadia-mine': 'steel_mine', 'arcadia-tower': 'thunder_roof',
+    'arcadia-noble': 'water_canal', 'arcadia-garden': 'rul_meadow', 'arcadia-manor': 'forge_hall', 'arcadia-station': 'forge_street',
+    'arcadia-opera': 'thunder_tower', 'arcadia-bath': 'fire_boiler',
+  };
+  for (const [id, bg] of Object.entries(BATTLE_BG)) if (M[id] && !M[id].battleBg) M[id].battleBg = bg;
 })();
