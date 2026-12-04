@@ -70,7 +70,7 @@
    "char": "looking at viewer, fierce, angry, clenched teeth",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
    "model": "nai-diffusion-5-full-medium",
-   "seed": 4281846993,
+   "seed": 580368835,
    "done": "assets/cut_foe_calorie.webp"
   },
   {
@@ -88,7 +88,7 @@
    "char": "looking at viewer, narrowed eyes, bored, smug",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
    "model": "nai-diffusion-5-full-medium",
-   "seed": 44647710,
+   "seed": 3777130913,
    "done": "assets/cut_foe_entro.webp"
   },
   {
