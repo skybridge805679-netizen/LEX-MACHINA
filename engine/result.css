@@ -1,0 +1,108 @@
+/* 전투 결과(리설트) 화면 — engine/result.js. 설계판 1600×900 안(.bx-pop.p-win). 모든 연출은 --t0(승리 리본이 걷히는 때) 뒤에,
+   연출 속도 --k(records.battleSpeed)를 곱한다. .rs-skip이면 끝 모습으로. */
+.bx-pop.p-win:has(.rs){pointer-events:auto;z-index:20}
+.rs{position:absolute;inset:0;overflow:hidden;color:#f4f8ff;outline:0;--d:calc(var(--t0) * var(--k))}
+.rs *{box-sizing:border-box}
+.rs .a,.rs [style*="--i"]{animation-fill-mode:both}
+/* 결과 화면 동안 전투 HUD는 걷는다 */
+.bx:has(.rs) :is(.bx-cmd,.bx-tl,.bx-plate,.bx-intel,.bx-hand,.bx-tac,.bx-next,.bx-log,.bx-party,.bx-banner){opacity:0!important;pointer-events:none!important;transition:opacity .3s}
+.bx:has(.rs) .bx-say{left:40px;right:auto;top:auto;bottom:34px;width:560px;max-width:560px;z-index:21;animation:rsIn .45s 2.3s both}
+
+/* 바탕: 어둠 → 속성 색 사선 판 · 망점 · 금선 두 줄 */
+.rs-bg>i{position:absolute;inset:0;display:block}
+.rs-bg .v{background:linear-gradient(100deg,#02060fee 0%,#040b1ce8 55%,#02060ff2 100%);clip-path:polygon(0 0,0 0,0 100%,0 100%);animation:rsWipe .36s var(--d) cubic-bezier(.7,0,.3,1) forwards}
+.rs-bg .slab{background:linear-gradient(160deg,color-mix(in srgb,var(--elg) 55%,transparent),color-mix(in srgb,var(--el) 20%,transparent) 60%,transparent);
+  clip-path:polygon(0 0,46% 0,30% 100%,0 100%);opacity:0;transform:translateX(-60%);animation:rsSlab .5s calc(var(--d) + .08s) cubic-bezier(.2,.9,.3,1) forwards}
+.rs-bg .dots{background:radial-gradient(circle,#ffffff2e 1.6px,transparent 2.2px) 0 0/14px 14px;clip-path:polygon(0 0,40% 0,24% 100%,0 100%);opacity:0;animation:rsFade .6s calc(var(--d) + .3s) forwards;
+  -webkit-mask:linear-gradient(170deg,#000 0%,transparent 75%);mask:linear-gradient(170deg,#000 0%,transparent 75%)}
+.rs-bg .ln{height:3px;inset:auto;left:-10%;width:130%;background:linear-gradient(90deg,transparent,var(--gold) 20%,#fff5d0 50%,var(--gold) 80%,transparent);transform-origin:0 50%;transform:rotate(-11deg) scaleX(0);animation:rsLine .5s forwards}
+.rs-bg .ln.a{top:20%;animation-delay:calc(var(--d) + .2s)}
+.rs-bg .ln.b{top:84%;height:2px;opacity:.6;animation-delay:calc(var(--d) + .3s)}
+@keyframes rsWipe{to{clip-path:polygon(0 0,115% 0,100% 100%,0 100%)}}
+@keyframes rsSlab{to{opacity:1;transform:none}}
+@keyframes rsFade{to{opacity:1}}
+@keyframes rsLine{to{transform:rotate(-11deg) scaleX(1)}}
+
+/* RESULT 글자 */
+.rs-title{position:absolute;left:56px;top:34px;margin:0;transform:skewX(-9deg)}
+.rs-title span{display:block;font:900 128px/1 var(--f-lex);letter-spacing:.04em;color:#fff;
+  text-shadow:6px 6px 0 color-mix(in srgb,var(--elg) 70%,#000),0 0 30px color-mix(in srgb,var(--elg) 60%,transparent);
+  clip-path:inset(0 100% 0 0);animation:rsTitle .42s calc(var(--d) + .2s) cubic-bezier(.3,.9,.3,1) forwards}
+@keyframes rsTitle{to{clip-path:inset(-20% -10% -20% 0)}}
+.rs-tags{display:flex;gap:10px;margin:10px 0 0 6px}
+.rs-tags b{font:700 15px var(--f-tech);letter-spacing:.14em;padding:5px 14px;background:#0a1830;border:1px solid #4a6a96;color:#cfe3ff;animation:rsIn .3s calc(var(--d) + .55s) both}
+.rs-tags b.pf{background:linear-gradient(90deg,#ffd27a,#ffefb8);color:#2a1a02;border-color:#fff3c6;box-shadow:0 0 18px #ffd27a88}
+.rs-tags b.nc{background:linear-gradient(90deg,#bff4ff,#d8c4ff);color:#0a1430;border-color:#fff}
+
+/* MVP 눈매 띠 */
+.rs-mvp{position:absolute;left:-40px;top:250px;width:860px}
+.rs-band{display:block;width:860px;height:430px;object-fit:contain;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--elg) 55%,transparent)) drop-shadow(0 18px 30px #000c);
+  opacity:0;transform:translateX(-120px) rotate(-3deg);animation:rsBand .55s calc(var(--d) + .15s) cubic-bezier(.2,.9,.25,1) forwards}
+@keyframes rsBand{to{opacity:1;transform:rotate(-3deg)}}
+.rs-mvp-tag{position:absolute;left:96px;bottom:-24px;transform:skewX(-9deg);animation:rsIn .4s calc(var(--d) + .55s) both}
+.rs-mvp-tag small{display:inline-block;font:900 20px var(--f-lex);letter-spacing:.3em;padding:3px 12px 3px 16px;background:var(--gold);color:#1a1205}
+.rs-mvp-tag b{display:block;font:400 54px/1.05 var(--f-title);text-shadow:4px 4px 0 #000a,0 0 16px color-mix(in srgb,var(--elg) 70%,transparent)}
+.rs-mvp-tag em{font:500 16px var(--f-ui);font-style:normal;color:#bcd3f0}
+
+/* 정산판(오른쪽) — 사선 줄이 차례로 */
+.rs-board{position:absolute;right:42px;top:34px;width:760px;max-height:776px;overflow-y:auto;overflow-x:hidden;padding:4px 18px 4px 26px;scrollbar-width:thin}
+.rs-row{position:relative;margin:0 0 10px;transform:skewX(-10deg);background:linear-gradient(90deg,#071430f2,#0b1d40e6 70%,#0b1d40b0);border-left:6px solid var(--elg);box-shadow:0 8px 20px #0008;
+  animation:rsRow .38s calc(var(--d) + .4s + var(--i) * .09s) cubic-bezier(.2,.9,.3,1) both}
+.rs-row>div{transform:skewX(10deg);display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px 20px}
+@keyframes rsRow{from{opacity:0;transform:skewX(-10deg) translateX(140px)}to{opacity:1}}
+@keyframes rsIn{from{opacity:0;transform:translateY(14px)}}
+.rs-row label{font:600 14px var(--f-ui);color:#8fa8cc;letter-spacing:.06em}
+.rs-num{font:700 30px var(--f-tech);color:#fff;text-shadow:0 0 12px color-mix(in srgb,var(--elg) 60%,transparent);min-width:120px}
+.rs-row small{font:13px var(--f-ui);color:#9fb6d8}.rs-row small em{color:var(--gold);font-style:normal}
+.rs-head{border-left-color:var(--gold);background:linear-gradient(90deg,#1a1405f0,#0b1d40e6 60%,#0b1d40a0)}
+.rs-head b{font:400 30px var(--f-title);line-height:1.15}.rs-head span{font:600 15px var(--f-ui);color:var(--gold)}
+/* 파티 EXP */
+.rs-mem{list-style:none;margin:2px 0 0;padding:0;flex-basis:100%;display:grid;gap:5px}
+.rs-mem li{position:relative;display:grid;grid-template-columns:118px 110px 70px 1fr 56px;align-items:center;gap:10px;padding:3px 0;animation:rsIn .3s calc(var(--d) + .75s + var(--j) * .07s) both}
+.rs-mem li.ko{opacity:.55}
+.rs-eye{height:30px;background:#0a1830 center 48%/250px auto no-repeat;border:1px solid #3a5a86;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.rs-mem b{font:600 16px var(--f-ui)}
+.rs-lv{font:700 14px var(--f-tech);font-style:normal;color:#bcd3f0}.rs-lv i{font-style:normal;color:#fff}
+.rs-mem li.lvup .rs-lv i{color:var(--gold);text-shadow:0 0 10px #ffd27a}
+.rs-bar{height:10px;background:#050c1c;border:1px solid #2c4a74;transform:skewX(-20deg);overflow:hidden}
+.rs-bar i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--elg) 70%,#fff),var(--elg));box-shadow:0 0 10px var(--elg);transition:width calc(.65s * var(--k)) cubic-bezier(.3,.8,.3,1)}
+.rs-mem small{font:700 13px var(--f-tech);color:#9fb6d8;text-align:right}
+.rs-up{position:absolute;right:60px;top:50%;font:900 22px var(--f-lex);font-style:italic;color:#ffe9a8;text-shadow:3px 3px 0 #7a3a00,0 0 14px #ffb347;opacity:0;transform:translateY(-50%) scale(2.4) rotate(-8deg);pointer-events:none}
+.rs-up.on{animation:rsStamp .3s cubic-bezier(.6,0,.9,.5) forwards}
+@keyframes rsStamp{to{opacity:1;transform:translateY(-50%) scale(1) rotate(-8deg)}}
+/* 은화·조각 */
+.rs-drops{display:flex;flex-wrap:wrap;gap:6px}.rs-drops i{font:600 13px var(--f-ui);font-style:normal;padding:3px 10px;background:#0f2a4a;border:1px solid #3a6a9a;color:#cfe3ff}
+/* 랭크 */
+.rs-rk{display:grid;place-items:center;width:46px;height:46px;font:900 30px/1 var(--f-lex);color:#ffe9b0;background:radial-gradient(circle,#7a2a14,#3a0f08);border:2px solid #d9a64a;border-radius:50%;box-shadow:0 0 14px #ffb34766}
+.rs-gauge{flex:1 1 260px;height:14px;background:#050c1c;border:1px solid #6a5a2a;transform:skewX(-20deg);overflow:hidden}
+.rs-gauge i{display:block;height:100%;background:linear-gradient(90deg,#d98a1a,#ffd27a,#fff3c6);box-shadow:0 0 12px #ffb347;transition:width calc(.7s * var(--k)) cubic-bezier(.3,.8,.3,1)}
+.rs-rank small{flex-basis:100%}
+.rs-rkup{font:900 18px var(--f-lex);letter-spacing:.1em;color:#2a1a02;background:linear-gradient(90deg,#ffd27a,#fff3c6);padding:3px 12px;opacity:0;transform:scale(1.8)}
+.rs-rkup.on{animation:rsStamp2 .3s ease-out forwards}
+@keyframes rsStamp2{to{opacity:1;transform:none}}
+.rs-misc b.bad{color:#ff9a9a}.rs-misc b{font:700 16px var(--f-tech)}
+.rs-ev .bx-ev{margin:0;flex-basis:100%}
+/* 보상 카드 — 뒤집히며 깔림 */
+.rs-rew{margin:6px 0 10px;animation:rsIn .35s calc(var(--d) + .4s + var(--i) * .09s) both}
+.rs-rew .bx-reward{margin:0;background:#06112af0;border:1px solid #3a5a86;box-shadow:0 8px 20px #0008}
+.rs-rew .bx-reward header{font:600 15px var(--f-ui)}
+.rs-rew .bx-reward .bx-tcard.tg{animation:rsDeal .45s both}
+.rs-rew .bx-reward .bx-tcard.tg:nth-child(1){animation-delay:calc(var(--d) + 1.6s * var(--k))}
+.rs-rew .bx-reward .bx-tcard.tg:nth-child(2){animation-delay:calc(var(--d) + 1.72s * var(--k))}
+.rs-rew .bx-reward .bx-tcard.tg:nth-child(3){animation-delay:calc(var(--d) + 1.84s * var(--k))}
+@keyframes rsDeal{from{opacity:0;transform:translateY(-60px) rotateY(90deg) rotate(-8deg)}to{opacity:1}}
+.rs-rew .bx-relic{margin:10px 0 0}
+/* 계속·풀이 복기는 오른쪽 아래에 붙박이(정산판이 길어져도 버튼이 밀려나지 않게) — 복기는 위로 펼침 */
+.rs-foot{position:absolute;right:60px;bottom:26px;width:740px;display:flex;align-items:center;gap:14px;animation:rsIn .35s calc(var(--d) + .5s + var(--i) * .09s) both}
+.rs-foot details{position:relative;flex:1}
+.rs-foot summary{display:inline-block;cursor:pointer;padding:8px 14px;border:1px solid #2c5384;background:#06112ae6;font:600 14px var(--f-ui);color:#bcd3f0}
+.rs-foot details[open]>ol{position:absolute;left:0;bottom:calc(100% + 8px);width:740px;max-height:560px;overflow:auto;margin:0;padding:12px 16px 12px 34px;border:1px solid #3a5a86;background:#050c1cf7;box-shadow:0 -10px 30px #000c}
+.rs-foot ol{font-size:14px;line-height:1.7}.rs-foot code{display:block;font-family:var(--f-mono);color:#a9e6ff}
+.rs-foot .bx-go{margin-left:auto;padding:12px 30px;font-size:18px}
+.rs-foot .bx-go kbd{font:600 11px var(--f-mono);opacity:.7;margin-left:6px}
+/* 넘김: 끝 모습으로 */
+.rs.rs-skip *,.rs.rs-skip{animation-delay:0s!important;animation-duration:1ms!important;transition:none!important}
+.bx:has(.rs.rs-skip) .bx-say{animation:none}
+/* 정산판 안에서는 건너뛰기를 카드 오른쪽에(아랫줄로 내리면 판이 넘친다) */
+.rs-rew .bx-reward>div{flex-wrap:nowrap;justify-content:flex-start;align-items:center}
+.rs-rew .bx-reward .bx-skip{flex:0 0 auto;margin-left:auto;align-self:center}
