@@ -3294,7 +3294,7 @@
       "id": "cut_ally_sangcheol",
       "w": 1024,
       "h": 512,
-      "seed": 3200001,
+      "seed": 3200201,
       "model": "nai-diffusion-5-full-medium",
       "cast": "sangcheol",
       "rating": "sfw",
@@ -3303,8 +3303,8 @@
       "init": "tools/cutin/tpl_sangcheol.png",
       "strength": 0.82,
       "cutin": true,
-      "prompt": "1boy, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, glowing cyan engineering formulas and equations floating, blueprint grid lines, rune circle, measurement scale marks, dynamic angle, dramatic lighting, black background, no text",
-      "char": "hood up, face hidden in deep shadow, sharp glint of light in the eyes, serious"
+      "prompt": "1boy, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, glowing cyan engineering formulas and equations floating, blueprint grid lines, rune circle, measurement scale marks, dynamic angle, dramatic lighting, black background, no text",
+      "char": "hood, sharp eyes, looking at viewer, serious, determined"
     },
     {
       "id": "cut_ally_orpheia",
@@ -3358,7 +3358,7 @@
       "id": "cut_ally_torca",
       "w": 1024,
       "h": 512,
-      "seed": 3200005,
+      "seed": 3200205,
       "model": "nai-diffusion-5-full-medium",
       "cast": "torca",
       "rating": "sfw",
@@ -3367,7 +3367,7 @@
       "init": "tools/cutin/tpl_torca.png",
       "strength": 0.82,
       "cutin": true,
-      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, twisting spiral metal ribbons, torque vortex, violet and bronze sparks, dynamic angle, dramatic lighting, black background, no text",
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, twisting spiral metal ribbons, torque vortex, violet and bronze sparks, dynamic angle, dramatic lighting, black background, no text",
       "char": "looking at viewer, smirk, narrowed eyes, confident"
     },
     {
@@ -3518,7 +3518,7 @@
       "id": "cut_ally_melty",
       "w": 1024,
       "h": 512,
-      "seed": 3200015,
+      "seed": 3200215,
       "model": "nai-diffusion-5-full-medium",
       "cast": "melty",
       "rating": "sfw",
@@ -3527,7 +3527,7 @@
       "init": "tools/cutin/tpl_melty.png",
       "strength": 0.82,
       "cutin": true,
-      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, flowing molten gold liquid metal, golden drips, warm golden glow, dynamic angle, dramatic lighting, black background, no text",
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, molten gold liquid metal flowing along the band edges, golden drips falling outside the band, warm golden glow, dynamic angle, dramatic lighting, black background, no text",
       "char": "looking at viewer, confident, intense eyes"
     },
     {
@@ -3550,7 +3550,7 @@
       "id": "cut_ally_zaira",
       "w": 1024,
       "h": 512,
-      "seed": 3200117,
+      "seed": 3200217,
       "model": "nai-diffusion-5-full-medium",
       "cast": "zaira",
       "rating": "sfw",
@@ -3559,14 +3559,14 @@
       "init": "tools/cutin/tpl_zaira.png",
       "strength": 0.82,
       "cutin": true,
-      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, fierce wind streaks, scattered golden feathers, speed lines, dynamic angle, dramatic lighting, black background, no text",
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, fierce wind streaks, scattered golden feathers, speed lines, dynamic angle, dramatic lighting, black background, no text",
       "char": "looking at viewer, fierce glare"
     },
     {
       "id": "cut_ally_rezona",
       "w": 1024,
       "h": 512,
-      "seed": 3200118,
+      "seed": 3200218,
       "model": "nai-diffusion-5-full-medium",
       "cast": "rezona",
       "rating": "sfw",
@@ -3575,7 +3575,7 @@
       "init": "tools/cutin/tpl_rezona.png",
       "strength": 0.82,
       "cutin": true,
-      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, concentric sound wave ripples, rose pink and violet waveforms, resonance vibration, dynamic angle, dramatic lighting, black background, no text",
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, concentric sound wave ripples, rose pink and violet waveforms, resonance vibration, dynamic angle, dramatic lighting, black background, no text",
       "char": "looking at viewer, smug, half-closed eyes"
     },
     {
