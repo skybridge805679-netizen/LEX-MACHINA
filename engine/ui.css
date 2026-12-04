@@ -219,3 +219,23 @@
 .tt-logo:has(.tt-emblem){top:15.5%}
 .tt-emblem{position:absolute;left:-8px;top:-126px;width:168px;filter:drop-shadow(0 0 18px #4fd8ff55) drop-shadow(0 6px 10px #000a);animation:logoin 1s ease-out}
 .sh-ico{width:30px;height:30px;vertical-align:-9px;margin-right:8px}.sh header .sh-ico{width:24px;height:24px;vertical-align:-6px;margin-right:4px}
+/* ── 제목 글자 LEX MACHINA(2026.12.04 주인님 지정 — 옛 「공학 오르페이아」) : 라틴 대문자(Cinzel) + 시안 발광 + 황동 테
+   「LEX」는 양옆 눈금 선 사이에 작게, 「MACHINA」는 크게. 타이틀·시작 화면·기록실이 같이 쓴다(.lx-word) */
+.lx-word{display:block;width:max-content;max-width:100%;font-family:var(--f-lex);font-weight:900;line-height:.92;color:#f4fbff;letter-spacing:.06em;
+ text-shadow:0 0 2px #fff,0 0 26px #4fd8ffaa,0 0 60px #4fd8ff44,0 4px 0 #0a2a55,0 6px 14px #000c}
+.lx-word>span{display:flex;align-items:center;gap:.5em;font-size:.36em;font-weight:800;letter-spacing:.9em;padding-left:.9em;margin-bottom:.12em;color:var(--gold);
+ text-shadow:0 0 14px #d9a44199,0 2px 0 #3a2508}
+.lx-word>span::before,.lx-word>span::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,#f0c76a00,#f0c76a 30%,#4fd8ff);box-shadow:0 0 8px #4fd8ff88}
+.lx-word>span::after{background:linear-gradient(90deg,#4fd8ff,#f0c76a 70%,#f0c76a00)}
+.lx-word>span::before{max-width:1.4em}
+/* 타이틀 */
+.tt-logo h1.lx-word{margin:14px 0 14px;font-family:var(--f-lex);font-weight:900;font-size:clamp(56px,6.4vw,108px);letter-spacing:.06em;line-height:.92}
+.tt-logo p b{font:400 1.12em var(--f-title);color:#fff;letter-spacing:.06em;margin-right:4px;text-shadow:0 0 12px #4fd8ff88}
+/* 시작 화면(누르면 시작) */
+.vn-splash h1.lx-splash{margin:0 0 18px;font:inherit;text-shadow:none}
+.lx-splash small{display:block;font:700 13px var(--f-tech);letter-spacing:.5em;color:var(--cyan);text-shadow:0 0 10px #4fd8ff;margin-bottom:12px}
+.lx-splash .lx-word{font-size:76px;margin:0 auto}.lx-splash .lx-word>span::before{max-width:none}
+.lx-splash em{display:block;margin-top:12px;font:400 22px var(--f-title);font-style:normal;letter-spacing:.3em;color:var(--ink2)}
+/* 기록실(옛 VN 타이틀) */
+.vn-title h1.lx-legacy .lx-word{font-size:64px;margin:4px 0 2px}
+.vn-title h1.lx-legacy .lx-word>span{display:flex;font:800 .36em var(--f-lex);letter-spacing:.9em;color:var(--gold);margin:0 0 .12em}

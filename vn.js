@@ -869,7 +869,7 @@ function menu(k){
 // 시작 화면: 브라우저는 사용자가 한 번 누르기 전엔 소리를 막는다. 여기서 한 번 눌러야 타이틀 BGM이 바로 나온다.
 function splash(){
  document.body.classList.add('vn-mode');
- $('#main').innerHTML=`<section class="vn-splash" tabindex="0"><img class="vn-title-bg" src="${asset('bg_riverside_day.webp')}" alt=""><img class="vn-emblem-splash" src="${asset('emblem_gold.webp')}" alt="오르페이아의 문장"><div class="vn-splash-body"><span class="vn-seal">電脳侍女</span><h1><span class="vn-title-brush">공학</span>오르페이아</h1><p class="vn-splash-press">화면을 눌러 시작</p><small>소리가 함께 나와요 ♪</small></div></section>`;
+ $('#main').innerHTML=`<section class="vn-splash" tabindex="0"><img class="vn-title-bg" src="${asset('bbg_core_reactor.webp')}" alt=""><img class="vn-emblem-splash" src="${asset('emblem_gold.webp')}" alt="오르페이아의 문장"><div class="vn-splash-body"><h1 class="lx-splash" aria-label="LEX MACHINA 렉스 마키나"><small>ORPHEIA · 律令機械</small><b class="lx-word"><span>LEX</span>MACHINA</b><em>렉스 마키나</em></h1><p class="vn-splash-press">화면을 눌러 시작</p><small>소리가 함께 나와요 ♪</small></div></section>`;
  const el=$('.vn-splash');el.focus();
  let gone=false;const go=e=>{if(gone)return;if(e.type==='keydown'&&['Shift','Control','Alt','Meta','Tab'].includes(e.key))return;gone=true;el.removeEventListener('pointerdown',go);document.removeEventListener('keydown',go);el.classList.add('strum');SFX.play('vb_purify');setTimeout(title,650);};
  el.addEventListener('pointerdown',go);document.addEventListener('keydown',go);
@@ -893,7 +893,7 @@ function title(o){
  if(typeof Title!=='undefined'&&!o?.legacy)return Title.show();
  const cont=latest(),st=Quiz.stats();backfill();
  const art='cg_title_mech';   // 기계공학판 타이틀 그림이 아직 없으면 아래 onerror가 배경 + 스탠딩으로 바꾼다
- $('#main').innerHTML=`<section class="vn-title"><img class="vn-title-bg vn-title-art" src="${asset(art+'.webp')}" alt=""><img class="vn-emblem-title" src="${asset('emblem_gold.webp')}" alt=""><img class="vn-title-chr" src="${asset('st_orpheia_smile.webp')}" alt=""><div class="vn-title-body"><img class="vn-crest" src="${asset('emblem_gold.webp')}" alt="오르페이아의 문장"><small>機械工學 · 일반기계기사 필기</small><h1><span class="vn-title-brush">공학</span>오르페이아<span>마력 0의 지구인, 공학으로 살아남기</span></h1><span class="vn-seal big">電脳<br>侍女</span>
+ $('#main').innerHTML=`<section class="vn-title"><img class="vn-title-bg vn-title-art" src="${asset(art+'.webp')}" alt=""><img class="vn-emblem-title" src="${asset('emblem_gold.webp')}" alt=""><img class="vn-title-chr" src="${asset('st_orpheia_smile.webp')}" alt=""><div class="vn-title-body"><img class="vn-crest" src="${asset('emblem_gold.webp')}" alt="오르페이아의 문장"><small>機械工學 · 일반기계기사 필기</small><h1 class="lx-legacy"><span class="vn-title-brush">ORPHEIA</span><b class="lx-word"><span>LEX</span>MACHINA</b><span>렉스 마키나 — 마력 0의 지구인, 공학으로 살아남기</span></h1><span class="vn-seal big">電脳<br>侍女</span>
  <p class="vn-title-sub">기사 기출 ${st.total}문항 · 연습 문제 ${st.drills}문항 · 풀어 본 기출 ${st.seen} · 최근 정답 ${st.right}</p>
  <div class="vn-title-menu"><button class="primary" data-t="back">◀ 타이틀로</button><button data-t="chsel">📖 장 다시 보기</button><button data-t="notebook">📐 공학 노트</button>${sideOpen().map(x=>`<button data-t="side" data-s="${x.id}">${x.icon} 외전 · ${esc(byId[x.id].subtitle)}</button>`).join('')}<button data-t="gal">🎞 갤러리 · CG·음악·엔딩</button>${profileOpen()?'<button data-t="prof">👤 인물 프로필</button>':''}<button data-t="config">설정</button></div>
  <p class="vn-title-note">기록실 — 지나온 장과 그림, 노트를 다시 보는 곳이에요. 모험은 타이틀의 「새 모험」에서.</p></div></section>`;

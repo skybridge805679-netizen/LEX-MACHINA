@@ -1,13 +1,14 @@
-/* 공학 오르페이아 — 마법공학 청사진(2026.11.30 주인님 지정: 역사 두루마리 갈색을 버리고 세계관에 맞게)
+/* 렉스 마키나(LEX MACHINA, 옛 이름 공학 오르페이아) — 마법공학 청사진(2026.11.30 주인님 지정: 역사 두루마리 갈색을 버리고 세계관에 맞게)
    짙은 남색 청사진 위에 시안빛 룬 회로, 황동 리벳과 눈금. 창은 모서리 괄쇠(┏ ┓)와 격자.
    토큰 이름(--paper·--ink·--seal …)은 옛 이름을 그대로 두고 값만 청사진으로 바꿨다 — 화면 조각별 모양은 theme.css에서. */
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Do+Hyeon&family=Orbitron:wght@500;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Do+Hyeon&family=Orbitron:wght@500;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;600&family=Cinzel:wght@600;800;900&display=swap');
 :root{
  color-scheme:dark;
  /* 창(옛 한지) = 청사진 판, 글자(옛 먹) = 밝은 청백 */
  --paper:#0e1d36;--paper2:#132a4a;--paper-edge:#2c5384;--ink:#e6f1ff;--ink2:#b9cbe6;--ink3:#7f97ba;
  /* 강조: 황동(옛 낙관), 시안 발광(옛 청록), 룬 보라 */
  --seal:#d9a441;--seal2:#f0c76a;--cheong:#1f8fb8;--cheong2:#4fd8ff;--hwang:#d9a441;--jjok:#1d4f80;--rune:#a98bff;
+ --f-lex:'Cinzel','Times New Roman',serif;   /* 영문 제목 LEX MACHINA — 라틴 대문자(2026.12.04 주인님 지정 제목) */
  --night:#050b16;--veil:#050b16cc;
  --text:#e6f1ff;--muted:#8ea6c8;--gold:#f0c76a;--cyan:#4fd8ff;--red:#ff5a6e;--green:#4fe3a0;
  --f-body:'IBM Plex Sans KR','Noto Sans KR',system-ui,sans-serif;--f-ui:'IBM Plex Sans KR','Noto Sans KR',system-ui,sans-serif;
