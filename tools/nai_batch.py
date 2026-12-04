@@ -24,6 +24,8 @@ NAI_TOKEN=pst-... python3 tools/nai_batch.py bg_lecture_room cg_ch01_dolmen   # 
   effort : (선택) 그림에 들이는 품 — 2026.12.04 주인님 지정: **캐릭터가 나오는 에셋은 "high"(23스텝), 캐릭터가 없는 에셋은 "medium"**.
            새 주문은 이걸 반드시 적는다(lint가 cast·chars 유무와 맞는지 본다 — 연출 에셋 설계 docs/연출-에셋-설계.md부터).
            "high"   = 모델 nai-diffusion-5-full + 23스텝(steps를 따로 안 적으면) + tools/nai-style.json의 기본 negative(주인님이 정한 것)
+                      예외(2026.12.04 주인님 지정): 눈매 컷인(cutin)은 model 칸의 nai-diffusion-5-full-medium을 그대로 쓴다(23스텝 + 기본 negative).
+                      띠 틀 i2i에서 full은 띠를 얼굴로 채우지 못하고 비우는 일이 잦았다(같은 seed 비교 — 동료 컷인 20장도 full-medium 23스텝)
            "medium" = 모델 nai-diffusion-5-full-medium(14스텝, nai.py MEDIUM_UC) — model을 따로 적어도 이게 이긴다
            안 적은 옛 주문은 지금 그대로(model 칸을 따른다)
   cutin  : (선택) true — 눈매 컷인("foe"면 적 쪽, 띠가 좌우로 뒤집힌 tpl_foe_<율령>.png). init으로 tools/cutin/tpl_<인물>.png 띠 틀을 주고, 생성 뒤 tools/cutin_band.py apply()로
@@ -147,7 +149,7 @@ for it in items:
     eff_model = it.get("model", STYLE["model"])
     steps = it.get("steps")
     if it.get("effort") == "high":      # 캐릭터가 나오는 에셋(2026.12.04 주인님 지정)
-        if eff_model.startswith("nai-diffusion-5-full-medium"):
+        if eff_model.startswith("nai-diffusion-5-full-medium") and not it.get("cutin"):   # 눈매 컷인은 예외(아래 머리말)
             eff_model = "nai-diffusion-5-full"
         steps = steps or 23
     elif it.get("effort") == "medium":  # 캐릭터가 없는 에셋
