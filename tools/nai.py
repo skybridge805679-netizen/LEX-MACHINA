@@ -139,6 +139,7 @@ def dedupe(s):
 
 
 _LOG = None
+_COUNT_TAG = re.compile(r"^(solo|solo focus|multiple (girls|boys)|\d+\+?(girls|boys|others))$", re.IGNORECASE)   # 인원수는 프롬프트 칸이 센다
 _GENDER_TAG = re.compile(r"^(?:1|one\s+)?(girl|boy|other)$", re.IGNORECASE)
 
 
@@ -156,13 +157,13 @@ def cast_gender(cast):
 def lead_gender(prompt, gender=None):
     """캐릭터 칸 맨 앞 태그를 성별 낱말로 — NAI는 캐릭터 프롬프트의 첫 태그로 인물을 가른다
     (girl = 여캐, boy = 남캐, 그 밖 = other). 칸 어디에 있든 girl/1girl/boy/1boy를 걷어 내고 하나만 맨 앞에 둔다.
-    gender를 주지 않으면 칸 안의 태그로 판단하고, 둘 다 없으면 손대지 않는다(= other)."""
+    solo·2girls 같은 인원수 태그도 걷어 낸다(인원수는 프롬프트 칸 몫). gender를 주지 않으면 칸 안의 태그로 판단하고, 둘 다 없으면 손대지 않는다(= other)."""
     tags = split_tags(prompt)
     found = [m.group(1).lower() for t in tags if (m := _GENDER_TAG.match(t))]
     g = (gender or (found[0] if found else "")).lower()
     if g not in ("girl", "boy", "other"):
         return prompt
-    rest = [t for t in tags if not _GENDER_TAG.match(t)]
+    rest = [t for t in tags if not _GENDER_TAG.match(t) and not _COUNT_TAG.match(t)]
     return ", ".join(([g] if g != "other" else []) + rest)
 
 
