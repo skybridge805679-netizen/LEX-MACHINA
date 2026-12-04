@@ -16,6 +16,10 @@
 //                               그 위에 내려앉는다. 글자는 Cinzel. Promise — ms(기본 1400) 뒤 풀린다.
 //  TransFX.levelUp(host, [속성…])  레벨업한 인물마다 빛 줄기(fx_levelup_rise)가 그 속성 색으로 LEVEL UP 배너 뒤에 솟는다(상철은 null = 시안).
 //  TransFX.rankSeal(host, {rank, from})  모험가 랭크가 오르면 빈 인장(vc_rank_seal)이 찍히듯 내려오고 랭크 글자(F~S)가 새겨진다. Promise.
+//  ── 율령의 힘 · 길 열림(§4 F) ──
+//  TransFX.power({kind, el, name, desc, key, icon})  힘을 얻을 때: 힘 종류 문장(pw_sigil_<clear·move·sense>)이 율령 속성 색으로 화면 가운데
+//                               떠오르며 고리가 퍼지고 이름이 새겨진다. Promise — 다 보이고 잠시 뒤(또는 누르면) 풀린다.
+//  TransFX.gateBreak(rect, {el})  방해물이 무너질 때: 화면 좌표 rect({left,top,width,height})에 빛 균열(fx_gate_crack)이 위아래로 번지고 번쩍.
 //  그림이 없으면 조용히 건너뛴다. 전투 연출 속도(records.battleSpeed)를 따른다.
 const TransFX = (() => {
   const FX = 'assets/ui-fx/', DECO = 'assets/ui-deco/';
@@ -263,8 +267,32 @@ const TransFX = (() => {
       setTimeout(() => { d.classList.add('out'); ok(); }, 2300 * k); setTimeout(() => d.remove(), 2700 * k);
     });
   }
+  // ── 율령의 힘(§4 F)
+  function power(o = {}) {
+    return new Promise(ok => {
+      const e = elOf(o.el), k = spd(), kind = ['clear', 'move', 'sense'].includes(o.kind) ? o.kind : 'clear', src = `${FX}pw_sigil_${kind}.webp`;
+      const d = document.createElement('div'); d.className = 'tfx-pow'; d.style.cssText = `--el:${e.color};--elg:${e.glow};--k:${k}`;
+      d.innerHTML = `<div class="tfx-pow-sg"><b class="ring"></b><b class="ring r2"></b><i style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i><img src="${src}" alt=""></div>
+        <div class="tfx-pow-tx"><small>LAW POWER · 율령의 힘</small><b>${o.icon ? `<em>${esc(o.icon)}</em>` : ''}${esc(o.name || '')}</b>${o.desc ? `<p>${esc(o.desc)}</p>` : ''}${o.key ? `<kbd>${esc(o.key)}</kbd>` : ''}</div>`;
+      document.body.appendChild(d); if (typeof SFX !== 'undefined') { SFX.play('card'); setTimeout(() => SFX.play('vb_combo'), 420 * k); }
+      let done = false; const close = () => { if (done) return; done = true; d.classList.add('out'); setTimeout(() => d.remove(), 450 * k); ok(); };
+      const t = setTimeout(close, 3200 * k); d.addEventListener('click', () => { clearTimeout(t); close(); });
+    });
+  }
+  // 방해물 균열은 필드에서 갑자기 쓰이니 미리 받아 둔다
+  if (typeof Image !== 'undefined') setTimeout(() => { new Image().src = `${FX}fx_gate_crack.webp`; }, 2000);
+  function gateBreak(rect, o = {}) {
+    return new Promise(ok => {
+      if (!rect) return ok();
+      const e = elOf(o.el), k = spd(), h = rect.height * 1.5, w = Math.max(rect.width * 1.6, h * .42);
+      const d = document.createElement('div'); d.className = 'tfx-gate';
+      d.style.cssText = `left:${rect.left + rect.width / 2 - w / 2}px;top:${rect.top + rect.height / 2 - h / 2}px;width:${w}px;height:${h}px;--el:${e.color};--elg:${e.glow};--k:${k}`;
+      d.innerHTML = `<i style="-webkit-mask-image:url(${FX}fx_gate_crack.webp);mask-image:url(${FX}fx_gate_crack.webp)"></i><img src="${FX}fx_gate_crack.webp" alt=""><b></b>`;
+      document.body.appendChild(d); setTimeout(ok, 620 * k); setTimeout(() => d.remove(), 1200 * k);
+    });
+  }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preload); else preload();
-  return { shatter, bossPlate, strike, pieces, armor, pillar, seal, preloadDuel, victory, levelUp, rankSeal, preloadWin };
+  return { shatter, bossPlate, strike, pieces, armor, pillar, seal, preloadDuel, victory, levelUp, rankSeal, preloadWin, power, gateBreak };
 })();

@@ -15,7 +15,7 @@ const Side=(()=>{
 const U=48, GRAV=40, WALK=5.4, RUN=8.4, JUMP=13.2, CLIMB=4.2, HW=.34, HH=1.25, DASH=17, GLIDE=2.4, SWIM=4.2;
 //  율령의 힘(engine/powers.js · data/powers.js, 엔진-설계 §12): gates(방해물 — 힘으로 치움) · water(깊은 물 — 부력) · secret(숨은 발판·사다리 — 눈금 투시)
 //   gates?:[{id, x(왼쪽), y?(위 — 없으면 바닥에서 h), w?:1.6, h?:2.6(몸 높이), top?(막는 위 끝), need:힘 id, look?, note?, say?, run?, cond?}] — 몸은 바닥에 서고 막는 칸은 천장(위 덩어리·발판 밑면, 없으면 맵 위 너머)까지: 짧은 막대처럼 보여 뛰어넘을 수 있을 것 같지 않게(2026.12.04) · water?:[[x,y,w,h]] · secret?:{plats:[[x,y,w]], ladders:[[x,위,아래]]}
-let gates=[],gcache=new Map(),parts=[],hintT=0,spaceHeld=false;
+let gates=[],gcache=new Map(),parts=[],hintT=0,spaceHeld=false,lastS=1;
 const pw=id=>typeof Powers!=='undefined'&&Powers.has(id);
 let swingT=0,map=null,cv=null,ctx=null,raf=0,last=0,busy=false,P=null,evs=[],mons=[],cam=0,camY=0,sc=1,dpr=1,fade=0,blink=0,swing=0,near=null,on=false;
 const IMG={};
@@ -108,11 +108,14 @@ function interact(){
  if(!near||near.kind==='door'||near.kind==='trigger'){swingT=1;SFX.play('select');return;}   // 허공에 휘두르기(동작만) — 문은 ↑로 연다
  const e=near;if(e&&e.kind!=='door'&&e.kind!=='trigger')fire(e);
 }
+// 맵 좌표 칸 → 화면(뷰포트) 좌표 — 연출 층(TransFX)이 필드 위 그 자리에 얹을 때
+function toScreen(x,y,w,h){const r=cv?.getBoundingClientRect();if(!r)return null;const k=r.width/(cv.width/dpr);return {left:r.left+(x-cam)*lastS*k,top:r.top+(y-camY)*lastS*k,width:w*lastS*k,height:h*lastS*k};}
 async function gateAct(gt){busy=true;P.vx=0;swingT=1;
- const ok=await Powers.tryGate(map.id,gt);
- if(ok){const [gx,gy,gw,gh]=gateBody(gt),col=gt.look==='ice'||Powers.lookOf(gt)==='ice'?'#bfefff':Powers.lookOf(gt)==='valve'?'#c9a24e':'#9aa8bd';
-  for(let i=0;i<26;i++)parts.push({x:gx+Math.random()*gw,y:gy+Math.random()*gh,vx:(Math.random()-.5)*6,vy:-Math.random()*6,t:.9,col,s:.1+Math.random()*.14,g:1});
-  gates=gates.filter(x=>x!==gt);}
+ const [gx,gy,gw,gh]=gateBody(gt),col=gt.look==='ice'||Powers.lookOf(gt)==='ice'?'#bfefff':Powers.lookOf(gt)==='valve'?'#c9a24e':'#9aa8bd';
+ const burst=()=>{for(let i=0;i<26;i++)parts.push({x:gx+Math.random()*gw,y:gy+Math.random()*gh,vx:(Math.random()-.5)*6,vy:-Math.random()*6,t:.9,col,s:.1+Math.random()*.14,g:1});gates=gates.filter(x=>x!==gt);};
+ // 빛 균열이 번진 뒤 방해물이 부서진다(연출 에셋 설계 §4 F) — 연출 층이 없으면 바로 부서짐
+ const ok=await Powers.tryGate(map.id,gt,async p=>{if(typeof TransFX!=='undefined'&&TransFX.gateBreak){await TransFX.gateBreak(toScreen(gx,gy,gw,gh),{el:p?.from?Party.def(p.from)?.elem:null});}burst();});
+ if(ok&&gates.includes(gt))burst();
  busy=false;Field.hud();}
 async function fire(e){
  busy=true;P.vx=0;
@@ -229,7 +232,7 @@ function draw(now){
  // 바닥 쪽으로 어둡게(인물이 잘 보이게)
  const sh=ctx.createLinearGradient(0,H*.45,0,H);sh.addColorStop(0,'rgba(5,11,22,0)');sh.addColorStop(1,'rgba(5,11,22,.55)');ctx.fillStyle=sh;ctx.fillRect(0,0,W,H);
  ctx.save();ctx.translate(-cam*S,-camY*S);
- const X=v=>v*S,Y=v=>v*S;
+ const X=v=>v*S,Y=v=>v*S;lastS=S;
  // 뒤쪽 건물·소품(도트: 원본 48px = 한 칸) · 실내 벽(wall, wallSink = 벽 그림 아래쪽에 그려진 바닥 두께, 원본 px)
  const PS=S/48;ctx.imageSmoothingEnabled=false;
  const wim=map.wall&&img(map.wall);if(wim){const tw=wim.width*PS,th=wim.height*PS,top=Y(groundY())+(map.wallSink||0)*PS-th;for(let x=Math.floor(cam*S/tw)*tw;x<X(cam+viewW)+tw;x+=tw)ctx.drawImage(wim,x,top,tw,th);if(top>camY*S){ctx.fillStyle=lk.ceil||'#2a1a10';ctx.fillRect(X(cam)-2,camY*S,W+4,top-camY*S);}}
@@ -374,5 +377,5 @@ function drawEvent(e,now,S,X,Y){const x=X(e.x),y=Y(feetOf(e));
   const done=e.kind==='lab'?records.lab?.[e.concept]?.done:(typeof Engrave!=='undefined'&&Engrave.done(e.concept));if(!done){ctx.fillStyle='#ffb547';ctx.font=`bold ${S*.3}px sans-serif`;ctx.textAlign='center';ctx.fillText('?',x,y-S*1.25+Math.sin(now/300)*S*.05);}return;}
  if(e.kind==='observe'){if(records.observe?.[e.concept])return;const p=(Math.sin(now/260+e.x)+1)/2;ctx.fillStyle=`rgba(255,226,140,${.35+.5*p})`;ctx.beginPath();const cy=y-S*.4;ctx.moveTo(x,cy-S*.25);ctx.lineTo(x+S*.07,cy);ctx.lineTo(x+S*.25,cy);ctx.lineTo(x+S*.07,cy+S*.07);ctx.lineTo(x,cy+S*.25);ctx.lineTo(x-S*.07,cy+S*.07);ctx.lineTo(x-S*.25,cy);ctx.lineTo(x-S*.07,cy);ctx.closePath();ctx.fill();}
 }
-return {enter,stop,get on(){return on;},get map(){return map;},_p:()=>P,_m:()=>mons,_busy:()=>busy,_e:()=>evs,_g:()=>gates};
+return {enter,stop,toScreen,get on(){return on;},get map(){return map;},_p:()=>P,_m:()=>mons,_busy:()=>busy,_e:()=>evs,_g:()=>gates};
 })();

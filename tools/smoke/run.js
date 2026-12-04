@@ -107,7 +107,7 @@ const S = {
     if (!await p.evaluate(() => /금이 간/.test(document.querySelector('#rpgLayer')?.textContent || ''))) throw new Error('힘 없이 금 간 벽을 살펴도 힌트가 안 나옴');
     await ok(); await wait(300);
     if (await p.evaluate(() => Side._g().length) !== 1) throw new Error('힘 없이 방해물이 사라짐');
-    await p.evaluate(() => RPG.setFlag('pow_shatter', 1)); await z(); await wait(500); await ok(); await wait(500);
+    await p.evaluate(() => RPG.setFlag('pow_shatter', 1)); await z(); await wait(330); await shot('crack'); await wait(900); await ok(); await wait(500);
     if (await p.evaluate(() => Side._g().length) !== 0 || !await p.evaluate(() => RPG.state().opened?.['side-canal:crack'])) throw new Error('응력 집중으로 금 간 벽이 안 부서짐');
     await shot('broken');
     await p.evaluate(() => { RPG.held.add('right'); }); await wait(500); await p.evaluate(() => RPG.held.delete('right'));

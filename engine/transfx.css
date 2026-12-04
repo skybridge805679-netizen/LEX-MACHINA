@@ -101,3 +101,31 @@
 .tfx-rank.hit .tfx-rank-box{animation:tfxShake calc(.3s*var(--k)) calc(.3s*var(--k))}
 @keyframes tfxStamp{0%{opacity:0;transform:scale(2.6) rotate(-14deg)}70%{opacity:1}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
 @keyframes tfxShake{0%,100%{translate:0 0}25%{translate:-6px 3px}50%{translate:5px -3px}75%{translate:-3px 2px}}
+
+/* ── 율령의 힘 · 길 열림(§4 F) ── */
+.tfx-pow{position:fixed;inset:0;z-index:8600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+  background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--elg) 22%,#02060fcc),#02060fe6 62%);animation:tfxFadeIn calc(.3s*var(--k)) both;transition:opacity calc(.4s*var(--k))}
+.tfx-pow.out{opacity:0}
+@keyframes tfxFadeIn{from{opacity:0}}
+.tfx-pow-sg{position:relative;width:340px;height:340px;animation:tfxPowSg calc(.7s*var(--k)) cubic-bezier(.2,1.3,.4,1) both}
+.tfx-pow-sg>i,.tfx-pow-sg>img{position:absolute;inset:0;width:100%;height:100%}
+.tfx-pow-sg>i{background:var(--elg);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;filter:drop-shadow(0 0 18px var(--elg))}
+.tfx-pow-sg>img{mix-blend-mode:screen;opacity:.65}
+.tfx-pow-sg .ring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid var(--elg);box-shadow:0 0 24px var(--elg),inset 0 0 24px var(--elg);opacity:0;animation:tfxPowRing calc(.9s*var(--k)) calc(.25s*var(--k)) ease-out both}
+.tfx-pow-sg .ring.r2{animation-delay:calc(.45s*var(--k));border-width:2px}
+@keyframes tfxPowSg{0%{opacity:0;transform:scale(.3) rotate(-90deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes tfxPowRing{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(5)}}
+.tfx-pow-tx{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.tfx-pow-tx small{font:700 15px var(--f-lex);letter-spacing:.4em;padding-left:.4em;color:var(--gold);animation:tfxVicTxt calc(.4s*var(--k)) calc(.5s*var(--k)) ease-out both}
+.tfx-pow-tx b{font:400 52px/1.1 var(--f-title);color:#fff;text-shadow:0 0 18px var(--elg),3px 3px 0 #000a;animation:tfxVicTxt calc(.45s*var(--k)) calc(.6s*var(--k)) ease-out both}
+.tfx-pow-tx b em{font-style:normal;margin-right:12px;color:var(--elg)}
+.tfx-pow-tx p{margin:0;max-width:640px;font:500 17px/1.5 var(--f-ui);color:#cfe3ff;animation:tfxVicTxt calc(.4s*var(--k)) calc(.8s*var(--k)) ease-out both}
+.tfx-pow-tx kbd{font:600 14px var(--f-mono);padding:4px 12px;border:1px solid var(--elg);color:#e9fbff;background:#0a1830;animation:tfxVicTxt calc(.4s*var(--k)) calc(.95s*var(--k)) ease-out both}
+.tfx-gate{position:fixed;z-index:8400;pointer-events:none}
+.tfx-gate>i,.tfx-gate>img{position:absolute;inset:0;width:100%;height:100%;transform:scaleY(0);animation:tfxCrack calc(.42s*var(--k)) cubic-bezier(.3,.9,.3,1) forwards,tfxCrackOut calc(.5s*var(--k)) calc(.62s*var(--k)) ease-in forwards}
+.tfx-gate>i{background:var(--elg);-webkit-mask-size:100% 100%;mask-size:100% 100%;filter:drop-shadow(0 0 14px var(--elg))}
+.tfx-gate>img{mix-blend-mode:screen;opacity:.8}
+.tfx-gate>b{position:absolute;inset:18% 20%;border-radius:50%;background:radial-gradient(closest-side,#fff,color-mix(in srgb,var(--elg) 60%,transparent) 50%,transparent);opacity:0;animation:tfxGateFlash calc(.5s*var(--k)) calc(.4s*var(--k)) ease-out}
+@keyframes tfxCrack{to{transform:scaleY(1)}}
+@keyframes tfxCrackOut{to{opacity:0;transform:scaleY(1.06) scaleX(2.2)}}
+@keyframes tfxGateFlash{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(1.6)}}

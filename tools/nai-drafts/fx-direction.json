@@ -669,7 +669,9 @@
    "effort": "medium",
    "prompt": "single emblem, shattering barrier sigil, hammer and broken chain, thin white glowing lines, front view, symmetrical, isolated on pure black background, no text, no letters",
    "note": "율령의 힘 획득 — 힘 종류 문장, 속성 색으로",
-   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 1914681693,
+   "done": "2026-12-04 후보 0 — assets/ui-fx/pw_sigil_clear.webp(흰색 + 밝기 알파)"
   },
   {
    "id": "pw_sigil_move",
@@ -679,7 +681,9 @@
    "effort": "medium",
    "prompt": "single emblem, wing and arrow sigil, motion lines, thin white glowing lines, front view, symmetrical, isolated on pure black background, no text, no letters",
    "note": "율령의 힘 획득 — 힘 종류 문장, 속성 색으로",
-   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 427487153,
+   "done": "2026-12-04 후보 1 — assets/ui-fx/pw_sigil_move.webp(흰색 + 밝기 알파)"
   },
   {
    "id": "pw_sigil_sense",
@@ -689,7 +693,9 @@
    "effort": "medium",
    "prompt": "single emblem, eye and compass sigil, radar rings, thin white glowing lines, front view, symmetrical, isolated on pure black background, no text, no letters",
    "note": "율령의 힘 획득 — 힘 종류 문장, 속성 색으로",
-   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 3405774515,
+   "done": "2026-12-04 후보 1 — assets/ui-fx/pw_sigil_sense.webp(흰색 + 밝기 알파)"
   },
   {
    "id": "fx_gate_crack",
@@ -699,7 +705,9 @@
    "effort": "medium",
    "prompt": "vertical cracks of light splitting a tall door shape, glowing fissures, effect, isolated on pure black background, no text, no letters",
    "note": "방해물이 무너질 때 겹치는 빛 균열",
-   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 3800448615,
+   "done": "2026-12-04 후보 1 — assets/ui-fx/fx_gate_crack.webp(흰색 + 밝기 알파)"
   },
   {
    "id": "fx_portal_swirl",

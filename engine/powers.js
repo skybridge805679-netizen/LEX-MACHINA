@@ -19,17 +19,18 @@ const LOOK_NOTE={crack:'금이 간 벽이다. 한 점에 힘을 모으면 부서
  gear:'톱니가 촘촘히 맞물린 자물쇠다. 맞물림을 정확히 읽어야 풀릴 것 같다.',bell:'수정처럼 맑은 벽이 낮게 웅웅 울린다. 같은 소리로 흔들면…?',arc:'방전되어 멈춘 장치다. 전기가 흐르면 움직일 것 같다.'};
 const lookOf=g=>g.look||D()[g.need]?.look||'seal';
 function note(g){return g.note||LOOK_NOTE[lookOf(g)]||'지금은 지나갈 수 없다.';}
-// 방해물 앞에서 Z: 힘이 있으면 치우고 true, 없으면 힌트만
-async function tryGate(mapId,g){
+// 방해물 앞에서 Z: 힘이 있으면 치우고 true, 없으면 힌트만 — fx(p)가 있으면 치운 직후 그것(무너짐 연출)을 기다린 뒤 대사
+async function tryGate(mapId,g,fx){
  const p=D()[g.need];
  if(!has(g.need)||!RPG.test(g.cond)){SFX.play('wrong');await RPG.msg('',note(g));return false;}
  const who=p?.from?Party.def(p.from).name:'';
  SFX.play('vb_hit');open(mapId,g);
+ if(fx)await fx(p);   // 무너짐 연출(side.js — 빛 균열·파편, 연출 에셋 설계 §4 F)
  await RPG.msg(who,g.say||`「${p?.name||g.need}」!`);
  if(g.run)await RPG.run(g.run,{id:gkey(mapId,g)});
  return true;}
 // 합류 때 알림: 그 율령이 주는 힘
-async function announce(memberId){for(const p of from(memberId)){SFX.play('card');await RPG.msg('',`율령의 힘 「${p.name}」을(를) 쓸 수 있게 되었다! — ${p.desc}${p.key?` (${p.key})`:''}`);}}
+async function announce(memberId){for(const p of from(memberId)){if(typeof TransFX!=='undefined'&&TransFX.power)await TransFX.power({kind:p.kind,el:Party.def(memberId)?.elem,name:p.name,desc:p.desc,key:p.key,icon:p.icon});else SFX.play('card');await RPG.msg('',`율령의 힘 「${p.name}」을(를) 쓸 수 있게 되었다! — ${p.desc}${p.key?` (${p.key})`:''}`);}}
 // 포탈
 async function portal(ev){
  const s=G(),mapId=s.map,key=mapId+':'+(ev?.id||'portal');s.portals=s.portals||{};
