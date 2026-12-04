@@ -41,6 +41,9 @@ async function portal(ev){
  const k=await RPG.choice([...others.map(([,p])=>p.name),'그만두기'],'','어느 포탈로 건너갈까?');
  if(k<0||k>=others.length)return;
  const p=others[k][1],m=(window.MAPS||{})[p.map];if(!m){toast('맵이 없어요: '+p.map);return;}
- SFX.play('confirm');Field.go(p.map,p.x,p.y??(m.side?(m.ground??m.h-1):p.y),'right');return 'moved';}
+ SFX.play('confirm');
+ // 소용돌이가 화면을 덮은 뒤 맵을 바꾸고, 새 맵 위로 걷힌다(연출 에셋 설계 §4 G)
+ const pf=typeof TransFX!=='undefined'&&TransFX.portal?await TransFX.portal({el:ev?.el}):null;
+ Field.go(p.map,p.x,p.y??(m.side?(m.ground??m.h-1):p.y),'right');pf?.out();return 'moved';}
 return {has,list,from,opened,open,tryGate,note,lookOf,announce,portal};
 })();

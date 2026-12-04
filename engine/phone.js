@@ -56,7 +56,8 @@ function open(start){return new Promise(ok=>{const prev=RPG.handler;box=RPG.laye
   return `<p class="ph-note">어디서나 저장할 수 있어요. 쓰러지면 가장 최근 저장으로 돌아가요(풀이 기록·도감은 그대로).</p>${RPG.saves().map(({id,snap})=>{const nm=id==='point'?'최근 저장':`슬롯 ${id}`;
    return `<div class="ph-slot"><div><b>${nm}</b><small>${snap?`${fmt(snap.time)} · ${esc(snap.label||'')} · 랭크 ${esc(snap.rank||'')}`:'비어 있음'}</small></div><span><button data-save="${id}">${id==='point'?'빠른 저장':'저장'}</button><button data-load="${id}"${snap?'':' disabled'}>불러오기</button></span>${ask===id?`<div class="ph-ask in"><p>지금 진행을 두고 이 기록을 불러올까요?</p><button class="go" data-yes>불러오기</button><button data-no>취소</button></div>`:''}</div>`;}).join('')}`;}
  function wireSave(el){
-  el.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save;if(id==='point'){RPG.savePoint();SFX.play('save');}else RPG.saveSlot(id);toast(id==='point'?'저장했어요':`슬롯 ${id}에 저장했어요`);draw();});
+  el.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.save;if(id==='point'){RPG.savePoint();SFX.play('save');}else RPG.saveSlot(id);toast(id==='point'?'저장했어요':`슬롯 ${id}에 저장했어요`);draw();
+   if(typeof TransFX!=='undefined'&&TransFX.saveRing)TransFX.saveRing(box.querySelector('.ph-scr'));});   // 저장 고리(연출 에셋 설계 §4 G)
   el.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{ask=b.dataset.load;draw();});
   el.querySelector('[data-yes]')?.addEventListener('click',async()=>{const id=ask;ask=null;await close();RPG.loadSlot(id);});
   el.querySelector('[data-no]')?.addEventListener('click',()=>{ask=null;draw();});}

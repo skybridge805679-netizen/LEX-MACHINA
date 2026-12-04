@@ -20,6 +20,10 @@
 //  TransFX.power({kind, el, name, desc, key, icon})  힘을 얻을 때: 힘 종류 문장(pw_sigil_<clear·move·sense>)이 율령 속성 색으로 화면 가운데
 //                               떠오르며 고리가 퍼지고 이름이 새겨진다. Promise — 다 보이고 잠시 뒤(또는 누르면) 풀린다.
 //  TransFX.gateBreak(rect, {el})  방해물이 무너질 때: 화면 좌표 rect({left,top,width,height})에 빛 균열(fx_gate_crack)이 위아래로 번지고 번쩍.
+//  ── 자주 보는 작은 것(§4 G) ──
+//  TransFX.portal({el})  포탈 이동: 소용돌이(fx_portal_swirl)가 돌며 커져 화면을 덮는다. Promise — 다 덮이면 풀리고,
+//                               그 값의 out()을 부르면(맵을 바꾼 뒤) 더 커지며 걷힌다.
+//  TransFX.saveRing(host, {color})  저장: 데이터 눈금 고리(fx_save_ring)가 host(폰 화면) 가운데서 돌며 「SAVED」.
 //  그림이 없으면 조용히 건너뛴다. 전투 연출 속도(records.battleSpeed)를 따른다.
 const TransFX = (() => {
   const FX = 'assets/ui-fx/', DECO = 'assets/ui-deco/';
@@ -291,8 +295,28 @@ const TransFX = (() => {
       document.body.appendChild(d); setTimeout(ok, 620 * k); setTimeout(() => d.remove(), 1200 * k);
     });
   }
+  // ── 포탈 이동 · 저장 고리(§4 G)
+  function portal(o = {}) {
+    return new Promise(ok => {
+      const e = elOf(o.el), k = spd(), src = `${FX}fx_portal_swirl.webp`;
+      const d = document.createElement('div'); d.className = 'tfx-portal'; d.style.cssText = `--elg:${e.glow};--el:${e.color};--k:${k}`;
+      d.innerHTML = `<div class="sw"><i style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i><img src="${src}" alt=""></div><b></b>`;
+      document.body.appendChild(d);
+      const out = () => { d.classList.add('out'); setTimeout(() => d.remove(), 650 * k); };
+      setTimeout(() => ok({ out }), 640 * k);
+      setTimeout(() => { if (d.isConnected && !d.classList.contains('out')) out(); }, 6000);   // 부르는 쪽이 잊어도 걷힌다
+    });
+  }
+  function saveRing(host, o = {}) {
+    if (!host) return;
+    const k = spd(), src = `${FX}fx_save_ring.webp`;
+    host.querySelector('.tfx-save')?.remove();
+    const d = document.createElement('div'); d.className = 'tfx-save'; d.style.cssText = `--c:${o.color || '#ffd36a'};--k:${k}`;
+    d.innerHTML = `<div class="rg"><i style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i><i class="r2" style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i></div><b>SAVED</b>`;
+    host.appendChild(d); setTimeout(() => d.remove(), 1500 * k);
+  }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preload); else preload();
-  return { shatter, bossPlate, strike, pieces, armor, pillar, seal, preloadDuel, victory, levelUp, rankSeal, preloadWin, power, gateBreak };
+  return { shatter, bossPlate, strike, pieces, armor, pillar, seal, preloadDuel, victory, levelUp, rankSeal, preloadWin, power, gateBreak, portal, saveRing };
 })();

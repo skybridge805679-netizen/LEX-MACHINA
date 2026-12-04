@@ -717,7 +717,9 @@
    "effort": "medium",
    "prompt": "swirling vortex portal, spiral light, white glow, front view, effect, isolated on pure black background, no text, no letters",
    "note": "포탈 이동 — 돌리며 커짐",
-   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 983930545,
+   "done": "2026-12-04 후보 0 — assets/ui-fx/fx_portal_swirl.webp(흰색 + 밝기 알파)"
   },
   {
    "id": "fx_save_ring",
@@ -727,7 +729,9 @@
    "effort": "medium",
    "prompt": "thin circular light ring with small data glyphs, holographic, white glow, front view, isolated on pure black background, no text, no letters",
    "note": "저장 — 폰 화면 위에서 도는 고리",
-   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 2602018896,
+   "done": "2026-12-04 후보 1 — 십자선·안쪽 빛을 걷고 고리 띠만 남김(가운데 510,505 · 반지름 262~335) → assets/ui-fx/fx_save_ring.webp"
   }
  ]
 }
