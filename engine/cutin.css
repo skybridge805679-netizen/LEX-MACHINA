@@ -13,5 +13,31 @@
 .eyecut-tag b{font:400 34px/1.1 var(--f-title,'Do Hyeon',sans-serif);color:#fff;text-shadow:0 0 18px var(--elg),0 2px 6px #000}
 .eyecut-tag em{font:600 15px var(--f-ui,sans-serif);font-style:normal;color:#e6f6ff;text-shadow:0 1px 4px #000}
 @keyframes eyecut-dim{0%{opacity:0}12%{opacity:1}82%{opacity:1}100%{opacity:0}}
-@keyframes eyecut-slide{0%{transform:translate(70%,-50%) scale(1.06);opacity:0}13%{transform:translate(0,-50%) scale(1);opacity:1}80%{transform:translate(-2.5%,-50%) scale(1);opacity:1}100%{transform:translate(-60%,-50%) scale(.98);opacity:0}}
+/* 바깥(.eyecut-slide)은 머무는 동안 조금 흐르다 왼쪽으로 빠지기만 — 나타나는 건 안쪽(.eyecut-in)이 율령마다 다르게(engine/cutin.js ENTRY·INTRO) */
+@keyframes eyecut-slide{0%{transform:translate(0,-50%) scale(1)}80%{transform:translate(-2.5%,-50%) scale(1);opacity:1}100%{transform:translate(-60%,-50%) scale(.98);opacity:0}}
+.eyecut-in{position:absolute;inset:0;animation:var(--in) cubic-bezier(.16,1,.3,1) both}
+.eyecut-intro{pointer-events:none}
+.in-slide .eyecut-in{animation-name:ein-slide}
+.in-dash .eyecut-in{animation-name:ein-dash}
+.in-slash .eyecut-in{animation-name:ein-slash;animation-timing-function:cubic-bezier(.7,0,.2,1)}
+.in-scan .eyecut-in{animation-name:ein-scan;animation-timing-function:linear}
+.in-iris .eyecut-in{animation-name:ein-iris;animation-timing-function:cubic-bezier(.33,1,.68,1)}
+.in-bolt .eyecut-in{animation-name:ein-bolt;animation-timing-function:linear}
+.in-burst .eyecut-in{animation-name:ein-burst;animation-timing-function:ease-out}
+.in-bloom .eyecut-in{animation-name:ein-bloom;animation-timing-function:ease-out}
+.in-twist .eyecut-in{animation-name:ein-twist}
+.in-drip .eyecut-in{animation-name:ein-drip;animation-timing-function:cubic-bezier(.33,1,.68,1)}
+.in-shatter .eyecut-in{animation-name:ein-shatter;animation-timing-function:linear}
+@keyframes ein-slide{from{transform:translateX(70%) scale(1.06);opacity:0}to{transform:none;opacity:1}}
+@keyframes ein-dash{from{transform:translateX(-70%) scaleX(1.25);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
+/* 띠 가운데 줄(위 끝·아래 끝의 한가운데)에서 띠 기울기 그대로 위아래로 벌어진다 */
+@keyframes ein-slash{0%,40%{clip-path:polygon(0 58.6%,100% 41%,100% 41%,0 58.6%)}100%{clip-path:polygon(0 -20%,100% -37.6%,100% 120.4%,0 138%)}}
+@keyframes ein-scan{0%{clip-path:inset(0 100% 0 0);transform:none}25%{transform:translateX(-1%)}35%{transform:translateX(.8%)}50%{transform:translateX(-.4%)}60%{transform:none}100%{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes ein-iris{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@keyframes ein-bolt{0%{opacity:0;filter:brightness(4)}6%{opacity:1}20%{opacity:0}38%{opacity:0}44%{opacity:1;filter:brightness(3)}56%{opacity:.25}70%{opacity:1;filter:brightness(2)}100%{opacity:1;filter:none}}
+@keyframes ein-burst{0%{transform:scale(.55);opacity:0;filter:brightness(3) blur(4px)}35%{transform:scale(.55);opacity:.5;filter:brightness(3) blur(4px)}60%{transform:scale(1.08);opacity:1;filter:brightness(1.8)}100%{transform:none;opacity:1;filter:none}}
+@keyframes ein-bloom{from{transform:scale(.94);opacity:0;filter:blur(16px) brightness(2.6)}to{transform:none;opacity:1;filter:none}}
+@keyframes ein-twist{from{transform:rotate(-16deg) scale(.5);opacity:0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
+@keyframes ein-drip{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes ein-shatter{0%,97%{opacity:0}100%{opacity:1}}
 @keyframes eyecut-tag{0%{transform:translateX(-120%) skewX(-10deg);opacity:0}18%{transform:translateX(0) skewX(-10deg);opacity:1}82%{opacity:1}100%{transform:translateX(-30px) skewX(-10deg);opacity:0}}

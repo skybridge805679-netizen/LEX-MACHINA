@@ -84,6 +84,77 @@ window.EyeCutin = (() => {
     g.restore();
   }
 
+  // 등장 연출(2026.12.04 주인님: 「오른쪽에서 슉 들어오는 것 말고 나타나는 데에도 연출을」) — 율령마다 띠가 나타나는 방식이 다르다.
+  //  CSS(.in-<종류> .eyecut-in)가 띠를 어떻게 드러낼지(잘라 열기·홍채·주사선…), 아래 INTRO가 그동안 앞에 얹는 빛(캔버스)을 맡는다.
+  //  slide 오른쪽에서 돌진 · dash 왼쪽에서 분사 · slash 한 줄 베기 뒤 위아래로 열림 · scan 주사선이 훑으며 해독 · iris 눈동자에서 동그랗게 퍼짐
+  //  bolt 낙뢰에 번쩍이며 깜빡 · burst 안으로 꺼졌다 터지듯 · bloom 빛이 모여 피어남 · twist 비틀려 감기며 · drip 위에서 녹아내리며 · shatter 조각이 날아와 맞춰짐
+  const ENTRY = {
+    sangcheol: 'scan', orpheia: 'iris', meiri: 'scan', tessa: 'shatter', torca: 'twist', philia: 'bloom', calorie: 'burst', entro: 'bloom',
+    vespa: 'slash', mer: 'bloom', berna: 'dash', cavita: 'burst', marten: 'shatter', pasca: 'bloom', melty: 'drip', micra: 'scan',
+    zaira: 'slash', rezona: 'iris', shafty: 'bolt', geary: 'twist',
+  };
+  const CX = 512, CY = 256, eo = p => 1 - Math.pow(1 - p, 3), CL = x => 300 - 90 * x / W;   // 띠 가운데 줄
+  const jag = (x0, y0, x1, y1, n, amp) => { const pts = [[x0, y0]]; for (let i = 1; i < n; i++) { const k = i / n; pts.push([x0 + (x1 - x0) * k + R(-amp, amp), y0 + (y1 - y0) * k + R(-amp * .4, amp * .4)]); } pts.push([x1, y1]); return pts; };
+  const line = (g, pts) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], q[1]); };
+  const glowLine = (g, pts, c, a) => { for (const [w, k] of [[26, .16], [10, .4], [3, 1]]) { g.strokeStyle = w < 5 ? `rgba(255,255,255,${a * k})` : rgba(c, a * k); g.lineWidth = w; line(g, pts); g.stroke(); } };
+  // INTRO[종류] = {init(s, im), draw(g, s, t, T)} — T는 등장 길이(초), t > T 뒤로 조금 더 사그라든다
+  const INTRO = {
+    slide: { init: s => { s.st = Array.from({ length: 22 }, () => ({ y: R(60, 460), l: R(160, 420), v: R(2400, 3600), x: W + R(0, 300) })); },
+      draw: (g, s, t, T, dir = -1) => { const a = Math.max(0, 1 - t / (T + .15)); for (const q of s.st) { const x = dir < 0 ? q.x - q.v * t : W - (q.x - q.v * t) - q.l; g.strokeStyle = rgba(s.c, .55 * a); g.lineWidth = 3; g.beginPath(); g.moveTo(x, q.y); g.lineTo(x + q.l, q.y - q.l * .088); g.stroke(); } } },
+    dash: { init: s => INTRO.slide.init(s), draw: (g, s, t, T) => INTRO.slide.draw(g, s, t, T, 1) },
+    slash: { init: () => {},
+      draw: (g, s, t, T) => { const p = t / T, q = Math.min(1, p / .4), x0 = W * (1 - eo(q)), a = p < .4 ? 1 : Math.max(0, 1 - (p - .4) / .8);
+        glowLine(g, [[x0, CL(x0)], [W + 10, CL(W + 10)]], s.c2 || s.c, a);
+        if (p < .45) { g.fillStyle = `rgba(255,255,255,${.9})`; g.beginPath(); g.arc(x0, CL(x0), 9, 0, 7); g.fill(); g.fillStyle = rgba(s.c, .35); g.beginPath(); g.arc(x0, CL(x0), 36, 0, 7); g.fill(); }
+        if (p > .4 && p < .7) { g.fillStyle = `rgba(255,255,255,${.5 * (1 - (p - .4) / .3)})`; g.fillRect(0, 0, W, H); } } },
+    scan: { init: s => { s.gl = []; s.gn = 0; },
+      draw: (g, s, t, T) => { const p = Math.min(1, t / T), x = p * W, a = p < 1 ? 1 : Math.max(0, 1 - (t - T) / .15);
+        const gr = g.createLinearGradient(x - 90, 0, x + 12, 0); gr.addColorStop(0, rgba(s.c, 0)); gr.addColorStop(.85, rgba(s.c, .35 * a)); gr.addColorStop(1, `rgba(255,255,255,${.95 * a})`);
+        g.fillStyle = gr; g.fillRect(x - 90, 0, 102, H);
+        if (t > s.gn) { s.gn = t + .04; s.gl = Array.from({ length: 6 }, () => [x - R(0, 260), R(40, 470), R(30, 160), R(3, 14)]); }
+        for (const [gx, gy, gw, gh] of s.gl) { g.fillStyle = rgba(Math.random() < .5 ? s.c : '#ffffff', .5 * a); g.fillRect(gx, gy, gw, gh); }
+        g.font = '600 13px Orbitron,monospace'; g.fillStyle = rgba(s.c, .9 * a); g.fillText(`SCAN ${String(Math.round(p * 100)).padStart(3, '0')}%`, Math.min(x + 14, W - 110), CL(x) - 150); } },
+    iris: { init: () => {},
+      draw: (g, s, t, T) => { const p = Math.min(1, t / T), a = Math.max(0, 1 - t / (T + .25)), r = eo(p) * 607;
+        for (const [w, k] of [[30, .18], [10, .45], [3, 1]]) { g.strokeStyle = w < 5 ? `rgba(255,255,255,${a * k})` : rgba(s.c, a * k); g.lineWidth = w; g.beginPath(); g.arc(CX, CY, Math.max(1, r), 0, 7); g.stroke(); }
+        for (let i = 1; i <= 3; i++) { const rr = r * (1 - i * .18); if (rr > 4) { g.strokeStyle = rgba(i % 2 && s.c2 ? s.c2 : s.c, .5 * a); g.lineWidth = 2; g.beginPath(); g.arc(CX, CY, rr, 0, 7); g.stroke(); } }
+        if (p < .3) { const k = 1 - p / .3; g.fillStyle = `rgba(255,255,255,${.8 * k})`; g.beginPath(); g.arc(CX, CY, 14 + 40 * p, 0, 7); g.fill(); } } },
+    bolt: { init: s => { s.hits = [0, .38, .7].map(() => null); },
+      draw: (g, s, t, T) => { [0, .38, .7].forEach((k, i) => { const t0 = k * T; if (t < t0) return; const age = t - t0; if (age > .16) return;
+          if (!s.hits[i]) { const x1 = R(260, 780); s.hits[i] = jag(x1 + R(-200, 200), -20, x1, CL(x1), 9, 46); }
+          const a = 1 - age / .16; glowLine(g, s.hits[i], s.c, a); g.fillStyle = `rgba(255,255,240,${.55 * a})`; g.fillRect(0, 0, W, H); }); } },
+    burst: { init: s => { s.ray = Array.from({ length: 28 }, (_, i) => ({ a: i / 28 * 6.283 + R(-.08, .08), l: R(.6, 1) })); },
+      draw: (g, s, t, T) => { const p = Math.min(1, t / T), pre = .35;
+        if (p < pre) { const k = p / pre, r = 260 * (1 - eo(k)); g.strokeStyle = rgba(s.c, .8); g.lineWidth = 4; g.beginPath(); g.ellipse(CX, CY, r * 2, r, -.17, 0, 7); g.stroke(); g.fillStyle = rgba(s.c2 || s.c, .25 * k); g.beginPath(); g.arc(CX, CY, 30 * k + 6, 0, 7); g.fill(); return; }
+        const k = (t - pre * T) / (T * (1 - pre) + .2); if (k > 1) return; const r = eo(k) * 760, a = 1 - k;
+        for (const [w, m] of [[34, .2], [6, .9]]) { g.strokeStyle = w > 10 ? rgba(s.c, a * m) : `rgba(255,255,255,${a * m})`; g.lineWidth = w * (1 - k * .6); g.beginPath(); g.ellipse(CX, CY, r, r * .5, -.17, 0, 7); g.stroke(); }
+        g.strokeStyle = rgba(s.c2 || s.c, .8 * a); g.lineWidth = 3; for (const q of s.ray) { const r0 = r * .35, r1 = r * q.l * 1.1; g.beginPath(); g.moveTo(CX + Math.cos(q.a) * r0, CY + Math.sin(q.a) * r0 * .5); g.lineTo(CX + Math.cos(q.a) * r1, CY + Math.sin(q.a) * r1 * .5); g.stroke(); }
+        if (k < .25) { g.fillStyle = `rgba(255,255,255,${.6 * (1 - k / .25)})`; g.fillRect(0, 0, W, H); } } },
+    bloom: { init: s => { s.mo = Array.from({ length: 56 }, () => ({ a: R(0, 6.283), r: R(380, 720), z: R(2, 6), d: R(0, .25), c2: Math.random() < .4 })); },
+      draw: (g, s, t, T) => { const p = Math.min(1, t / T);
+        for (const m of s.mo) { const k = Math.min(1, Math.max(0, (p - m.d) / (1 - m.d))), r = m.r * (1 - eo(k)) + 30; if (k >= 1) continue; g.fillStyle = rgba(m.c2 && s.c2 ? s.c2 : s.c, .9 * (1 - k * .5)); g.beginPath(); g.arc(CX + Math.cos(m.a + k) * r, CY + Math.sin(m.a + k) * r * .55, m.z, 0, 7); g.fill(); }
+        const a = Math.sin(Math.min(1, t / (T + .2)) * Math.PI), gr = g.createRadialGradient(CX, CY, 0, CX, CY, 420); gr.addColorStop(0, `rgba(255,255,255,${.55 * a})`); gr.addColorStop(.4, rgba(s.c, .3 * a)); gr.addColorStop(1, rgba(s.c, 0)); g.fillStyle = gr; g.fillRect(0, 0, W, H); } },
+    twist: { init: () => {},
+      draw: (g, s, t, T) => { const p = Math.min(1, t / T), a = Math.max(0, 1 - t / (T + .2));
+        for (let j = 0; j < 4; j++) { const r = (1 - eo(p)) * 520 + 40 + j * 46, a0 = t * 9 * (j % 2 ? -1 : 1) + j; g.strokeStyle = rgba(j % 2 && s.c2 ? s.c2 : s.c, .75 * a); g.lineWidth = 6 - j; g.beginPath(); g.ellipse(CX, CY, r, r * .55, -.17, a0, a0 + 2.4); g.stroke(); g.beginPath(); g.ellipse(CX, CY, r, r * .55, -.17, a0 + 3.14, a0 + 5.5); g.stroke(); }
+        const u = t / T; if (u > .85 && u < 1.15) { g.fillStyle = `rgba(255,255,255,${.4 * (1 - Math.abs(u - 1) / .15)})`; g.fillRect(0, 0, W, H); } } },
+    drip: { init: s => { s.dr = Array.from({ length: 22 }, () => ({ x: R(0, W), l: R(30, 120), r: R(4, 9) })); },
+      draw: (g, s, t, T) => { const p = Math.min(1, t / T), y = eo(p) * H, a = p < 1 ? 1 : Math.max(0, 1 - (t - T) / .2);
+        const gr = g.createLinearGradient(0, y - 60, 0, y + 6); gr.addColorStop(0, rgba(s.c, 0)); gr.addColorStop(1, rgba(s.c, .7 * a)); g.fillStyle = gr; g.fillRect(0, y - 60, W, 66);
+        g.fillStyle = rgba(s.c, .95 * a); for (const d of s.dr) { const l = d.l * Math.min(1, p * 1.6); g.fillRect(d.x - d.r * .45, y, d.r * .9, l); g.beginPath(); g.arc(d.x, y + l, d.r, 0, 7); g.fill(); } } },
+    shatter: { init: (s, im) => { s.im = im; s.sh = []; const nx = 10, ny = 5, cw = W / nx, ch = H / ny;
+        for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const x = i * cw, y = j * ch, q = [[x, y], [x + cw, y], [x + cw, y + ch], [x, y + ch]];
+          for (const tri of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) { const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3, an = Math.atan2(cy - CY, cx - CX) + R(-.6, .6), d = R(260, 620);
+            s.sh.push({ tri, cx, cy, dx: Math.cos(an) * d, dy: Math.sin(an) * d, rot: R(-2, 2), dl: R(0, .3) }); } } },
+      draw: (g, s, t, T) => { const p = Math.min(1, t / T); if (p >= 1) { const a = Math.max(0, 1 - (t - T) / .15); if (a) { g.fillStyle = `rgba(255,255,255,${.5 * a})`; g.fillRect(0, 0, W, H); } return; }
+        g.globalCompositeOperation = 'source-over';
+        for (const h of s.sh) { const k = eo(Math.min(1, Math.max(0, (p - h.dl) / (1 - h.dl)))), m = 1 - k; if (k <= 0) continue;
+          g.save(); g.globalAlpha = Math.min(1, k * 1.6); g.translate(h.cx + h.dx * m, h.cy + h.dy * m); g.rotate(h.rot * m); g.translate(-h.cx, -h.cy);
+          g.beginPath(); g.moveTo(...h.tri[0]); g.lineTo(...h.tri[1]); g.lineTo(...h.tri[2]); g.closePath(); g.save(); g.clip(); g.drawImage(s.im, 0, 0, W, H); g.restore();
+          g.strokeStyle = rgba(s.c2 || s.c, .9 * m + .1); g.lineWidth = 1.5; g.stroke(); g.restore(); }
+        g.globalCompositeOperation = 'lighter'; } },
+  };
+
   const has = new Map();
   function ready(face) {   // 그림이 있는지(한 번 불러 본 결과를 기억)
     if (has.has(face)) return has.get(face);
@@ -97,10 +168,13 @@ window.EyeCutin = (() => {
     const host = o.host || document.querySelector('#bxFx') || document.body, ms = o.ms || 1350;
     if (cur) cur.stop();
     const box = document.createElement('div'); box.className = 'eyecut'; box.style.setProperty('--elg', fx.c); box.style.setProperty('--ms', ms + 'ms');
-    box.innerHTML = `<div class="eyecut-dim"></div><div class="eyecut-slide"><canvas class="eyecut-back" width="${W}" height="${H}"></canvas><img src="${im.src}" alt=""><div class="eyecut-tint"></div><canvas class="eyecut-front" width="${W}" height="${H}"></canvas></div>`
+    const ent = INTRO[o.entry] ? o.entry : (ENTRY[face] || 'slide'), ins = Math.round(Math.min(480, Math.max(260, ms * .3))), T = ins / 1000;
+    box.classList.add('in-' + ent); box.style.setProperty('--in', ins + 'ms');
+    box.innerHTML = `<div class="eyecut-dim"></div><div class="eyecut-slide"><div class="eyecut-in"><canvas class="eyecut-back" width="${W}" height="${H}"></canvas><img src="${im.src}" alt=""><div class="eyecut-tint"></div><canvas class="eyecut-front" width="${W}" height="${H}"></canvas></div><canvas class="eyecut-intro" width="${W}" height="${H}"></canvas></div>`
       + (o.name ? `<div class="eyecut-tag"><small>${esc(o.badge || '')}</small><b>${esc(o.name)}</b>${o.quote ? `<em>${esc(o.quote)}</em>` : ''}</div>` : '');
     host.appendChild(box);
-    const back = box.querySelector('.eyecut-back').getContext('2d'), front = box.querySelector('.eyecut-front').getContext('2d');
+    const back = box.querySelector('.eyecut-back').getContext('2d'), front = box.querySelector('.eyecut-front').getContext('2d'), introC = box.querySelector('.eyecut-intro'), intro = introC.getContext('2d');
+    const si = { ...fx }; INTRO[ent].init(si, im); let introOn = true;
     const s = { ...fx, dt: 0, lines: Array.from({ length: 14 }, () => ({ x: R(0, W + 300), y: R(80, 440), l: R(80, 260), v: R(900, 1600), a: R(.08, .22) })) };
     const kind = KIND[fx.k]; kind.init(s);
     const sb = { ...s }; // 뒤 캔버스: 같은 종류를 묽게 한 겹(깊이감)
@@ -110,6 +184,7 @@ window.EyeCutin = (() => {
       if (!alive) return; const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000); last = now; s.dt = sb.dt = dt;
       back.setTransform(1, 0, 0, 1, 0, 0); back.clearRect(0, 0, W, H); back.globalAlpha = .45; back.setTransform(1.15, 0, 0, 1.15, -W * .075, -H * .075); kind.draw(back, sb, t * .8, dt * .8); back.globalAlpha = 1;
       front.globalCompositeOperation = 'source-over'; front.clearRect(0, 0, W, H); kind.draw(front, s, t, dt); common(front, s, t);
+      if (introOn) { intro.clearRect(0, 0, W, H); if (t < T + .5) { intro.globalCompositeOperation = 'lighter'; INTRO[ent].draw(intro, si, t, T); } else { introOn = false; introC.remove(); } }
       if (now - t0 < ms) raf = requestAnimationFrame(frame); else stop();
     };
     const stop = () => { if (!alive) return; alive = false; cancelAnimationFrame(raf); box.remove(); if (cur && cur.box === box) cur = null; };
@@ -117,5 +192,5 @@ window.EyeCutin = (() => {
     return true;
   }
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  return { play, ready, FX, KIND };
+  return { play, ready, FX, KIND, ENTRY, INTRO };
 })();
