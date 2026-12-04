@@ -1,31 +1,74 @@
-// 챕터 — 마디 2~3개 묶음 = 율령 하나(docs/스토리-설계.md §9-3, docs/배틀-설계.md §4-8). 이야기 대본이 아니라 학습 묶음.
-//  id      : 세이브(records.duel)에 남으니 바꾸지 않는다
-//  parts   : 이 챕터의 마디(PARTS). 개념 = 그 마디에 처음 나오는 개념(CONCEPTS.part)
-//  elem    : 지역 속성(data/elements.js)
-//  duel    : 율령 결전이 있나(0부는 율령 없음 — 무술사 판정이 0부의 끝)
-//  body    : 이 지역에서 얻는 오르페이아 몸 설계도(지역의 첫 챕터에만)
-//  결전 구성(부위·핵 문항)은 engine/duel.js가 data/plan.js의 6단(real) 배정에서 자동으로 만든다. 고칠 때만 아래 형식으로 덮어쓴다:
-//   duelFix: { parts: [{ name, concepts: [개념 id…], qs: [문항 키…] }…], core: '문항 키' }
-//  율령의 이름·모습·성격은 아직 정하지 않았다(스토리 확정 뒤) — 지금은 「〇〇의 율령」으로 부른다.
+// 챕터 — 마디 2~3개 묶음 = 율령 하나(docs/시나리오-대기-확정안.md §2·§5, docs/배틀-설계.md §4-8).
+//  id        : 세이브(records.duel)에 남으니 바꾸지 않는다
+//  parts     : 이 챕터의 마디(PARTS). 개념 = 그 마디에 처음 나오는 개념(CONCEPTS.part)
+//  elem      : 지역 속성(data/elements.js)
+//  duel      : 율령 결전이 있나(0부는 율령 결전 없음 — 무술사 판정·기초 수련)
+//  lawName   : 결전 화면에 띄울 율령 여왕 확정 이름·칭호
+//  partNames : 결전 부위별 고유 갑주 이름({head, shoulder, armL, armR, waist, legs})
+//  body      : 이 지역에서 완성하는 오르페이아 생체의체 설계도 이름
+//  bodyNote  : 설계도 해금 시 오르페이아 내비 모듈 능력 설명(A-3)
 window.CHAPTERS = [
-  { id: 'c01', no: 1, name: '수와 단위', parts: ['0-1', '0-2', '0-3'], elem: 'rul', region: '율 · 시작 마을', duel: false, body: '눈금(단위계)' },
-  { id: 'c02', no: 2, name: '힘과 평형', parts: ['0-4', '0-5', '0-6'], elem: 'rul', region: '율 → 강의 경계', duel: false },
-  { id: 'c03', no: 3, name: '운동과 계산기', parts: ['0-7', '0-8'], elem: 'rul', region: '율 · 길드', duel: false },
-  { id: 'c04', no: 4, name: '응력과 봉', parts: ['1-1', '1-2'], elem: 'steel', region: '강 · 광산 성채', duel: true, body: '골격' },
-  { id: 'c05', no: 5, name: '단면·비틀림·보의 힘', parts: ['1-3', '1-4'], elem: 'steel', region: '강 · 광산 성채', duel: true },
-  { id: 'c06', no: 6, name: '보의 응력·기둥', parts: ['1-5', '1-6'], elem: 'steel', region: '강 · 광산 성채', duel: true },
-  { id: 'c07', no: 7, name: '계·1법칙·이상기체', parts: ['2-1', '2-2', '2-3'], elem: 'fire', region: '화 · 화산 기관 도시', duel: true, body: '심장(동력로·냉각)' },
-  { id: 'c08', no: 8, name: '2법칙·사이클', parts: ['2-4', '2-5'], elem: 'fire', region: '화 · 화산 기관 도시', duel: true },
-  { id: 'c09', no: 9, name: '증기·냉동·열전달', parts: ['2-6', '2-7'], elem: 'fire', region: '화 · 화산 기관 도시', duel: true },
-  { id: 'c10', no: 10, name: '유체의 성질·정수압', parts: ['3-1', '3-2'], elem: 'water', region: '수 · 운하 도시', duel: true, body: '혈관(순환)' },
-  { id: 'c11', no: 11, name: '흐름·관로', parts: ['3-3', '3-4'], elem: 'water', region: '수 · 운하 도시', duel: true },
-  { id: 'c12', no: 12, name: '상사·유체기계', parts: ['3-5', '3-6'], elem: 'water', region: '수 · 운하 도시', duel: true },
-  { id: 'c13', no: 13, name: '금속·열처리·합금', parts: ['4-1', '4-2', '4-3'], elem: 'crystal', region: '정 · 결정 숲 대장간', duel: true, body: '피부(소재)' },
-  { id: 'c14', no: 14, name: '유압', parts: ['4-4', '4-5', '4-6'], elem: 'water', region: '수 · 유압 공방', duel: true, body: '근육(액추에이터)' },
-  { id: 'c15', no: 15, name: '주조·소성·용접', parts: ['5-1', '5-2'], elem: 'forge', region: '단 · 공방 도시', duel: true, body: '손끝(정밀 가공)' },
-  { id: 'c16', no: 16, name: '절삭·측정', parts: ['5-3', '5-4'], elem: 'forge', region: '단 · 공방 도시', duel: true },
-  { id: 'c17', no: 17, name: '운동·운동량·회전', parts: ['5-5', '5-6', '5-7'], elem: 'wind', region: '풍 · 비행선 고원', duel: true, body: '걸음(균형)' },
-  { id: 'c18', no: 18, name: '진동', parts: ['5-8'], elem: 'wind', region: '풍 · 비행선 고원', duel: true },
-  { id: 'c19', no: 19, name: '체결·축·베어링', parts: ['6-1', '6-2'], elem: 'thunder', region: '뇌 · 왕도 기계탑', duel: true, body: '구동계(관절 동력)' },
-  { id: 'c20', no: 20, name: '동력 전달·제동·스프링', parts: ['6-3', '6-4'], elem: 'thunder', region: '뇌 · 왕도 기계탑', duel: true },
+  { id: 'c01', no: 1, name: '수와 단위', parts: ['0-1', '0-2', '0-3'], elem: 'rul', region: '제1구역 · 하층 공방가', duel: false,
+    body: '제1설계도 · 표준 눈금(단위계)', bodyNote: '내비 【분석】 가동 · 차원 불일치 사전 경고' },
+  { id: 'c02', no: 2, name: '힘과 평형', parts: ['0-4', '0-5', '0-6'], elem: 'rul', region: '제1~2구역 · 성벽 공사장', duel: false },
+  { id: 'c03', no: 3, name: '운동과 계산기', parts: ['0-7', '0-8'], elem: 'rul', region: '제1~3구역 · 귀족가 언덕', duel: false },
+  { id: 'c04', no: 4, name: '응력과 봉', parts: ['1-1', '1-2'], elem: 'steel', region: '제2구역 · 강철 성채 용광로', duel: true,
+    lawName: '응력의 여왕 테사',
+    partNames: { head: '흑강 용각 투구', shoulder: '용린 견갑', armL: '좌측 내압 건틀릿', armR: '우측 내압 건틀릿', waist: '리벳 압력 코르셋', legs: '강철 용린 그리브' },
+    body: '제2설계도 · 강철 골격(프레임)', bodyNote: '분석한 적의 장벽별 약점 속성을 이름표에 상시 표시' },
+  { id: 'c05', no: 5, name: '단면·비틀림·보의 힘', parts: ['1-3', '1-4'], elem: 'steel', region: '제2구역 · 심층 권양기 연병장', duel: true,
+    lawName: '비틀림의 여왕 토르카',
+    partNames: { head: '전갈 독침 관', shoulder: '흑요석 갑각 견갑', armL: '좌측 집게 토크갑', armR: '우측 집게 토크갑', waist: '나선 전단 요대', legs: '키틴질 각반' } },
+  { id: 'c06', no: 6, name: '보의 응력·기둥', parts: ['1-5', '1-6'], elem: 'steel', region: '제2구역 · 성벽 북측 망루', duel: true,
+    lawName: '굽힘의 여왕 필리아',
+    partNames: { head: '첨탑 석관', shoulder: '고딕 아치 견갑', armL: '좌측 주춧돌 팔갑', armR: '우측 주춧돌 팔갑', waist: '처짐 보강 요대', legs: '오일러 기둥 각반' } },
+  { id: 'c07', no: 7, name: '계·1법칙·이상기체', parts: ['2-1', '2-2', '2-3'], elem: 'fire', region: '제3구역 · 상회가 지하 화로', duel: true,
+    lawName: '열원의 여왕 칼로리',
+    partNames: { head: '불꽃 화로 화관', shoulder: '황동 밸브 견갑', armL: '좌측 피스톤 완갑', armR: '우측 피스톤 완갑', waist: '보일러 압력 요대', legs: '마그마 각반' },
+    body: '제3설계도 · 열원 심장(동력로)', bodyNote: '아군 WEAK 적중 시 오르페이아 SYNC 충전량 +25%' },
+  { id: 'c08', no: 8, name: '2법칙·사이클', parts: ['2-4', '2-5'], elem: 'fire', region: '제3구역 · 벨몬트 공작저 기관실', duel: true,
+    lawName: '비가역의 여왕 엔트로',
+    partNames: { head: '불사조 금빛 깃관', shoulder: '열기 날개 견갑', armL: '좌측 홍염 날개갑', armR: '우측 홍염 날개갑', waist: '카르노 순환 허리띠', legs: '잿빛 발톱 각반' } },
+  { id: 'c09', no: 9, name: '증기·냉동·열전달', parts: ['2-6', '2-7'], elem: 'fire', region: '제3구역 · 오페라 극장 응축실', duel: true,
+    lawName: '전열의 여왕 베스파',
+    partNames: { head: '빙염 여우 가면', shoulder: '서리불꽃 어깨걸이', armL: '빙결 소매갑', armR: '홍염 소매갑', waist: '열교환 황동 오비', legs: '반반 여우 버선' } },
+  { id: 'c10', no: 10, name: '유체의 성질·정수압', parts: ['3-1', '3-2'], elem: 'water', region: '제4구역 · 대운하 수문청', duel: true,
+    lawName: '정수압의 여왕 메르',
+    partNames: { head: '심해 해파리 수관', shoulder: '진주 수막 견갑', armL: '좌측 점성 수막갑', armR: '우측 점성 수막갑', waist: '부력 코어 코르셋', legs: '심해 베일 스커트' },
+    body: '제4설계도 · 순환 혈관(냉각계)', bodyNote: '전투 개시 시 전술 카드 손패 +1 추가 드로우' },
+  { id: 'c11', no: 11, name: '흐름·관로', parts: ['3-3', '3-4'], elem: 'water', region: '제4구역 · 대운하 급류 수로', duel: true,
+    lawName: '수두의 여왕 베르나',
+    partNames: { head: '해룡 뿔투구', shoulder: '청록 비늘 견갑', armL: '좌측 와류 완갑', armR: '우측 와류 완갑', waist: '베르누이 수두 복대', legs: '지느러미 각반' } },
+  { id: 'c12', no: 12, name: '상사·유체기계', parts: ['3-5', '3-6'], elem: 'water', region: '제4구역 · 심연 배수 터빈실', duel: true,
+    lawName: '관로의 여왕 카비타',
+    partNames: { head: '암모나이트 패각모', shoulder: '심해 진주 견갑', armL: '좌측 촉수 팔찌', armR: '우측 촉수 팔찌', waist: '공동 거품 치마', legs: '보랏빛 흡반 부츠' } },
+  { id: 'c13', no: 13, name: '금속·열처리·합금', parts: ['4-1', '4-2', '4-3'], elem: 'crystal', region: '제5구역 · 자수정 결정동', duel: true,
+    lawName: '결정의 여왕 마르텐',
+    partNames: { head: '자수정 프리즘 티아라', shoulder: '결정 격자 견갑', armL: '좌측 결정 토시', armR: '우측 결정 토시', waist: '담금질 격자 코르셋', legs: '광석 결정 구두' },
+    body: '제5설계도 · 탄성 피부(합금 외피)', bodyNote: '아군 상태 이상(화상·침식) 전투당 첫 1회 자동 정화' },
+  { id: 'c14', no: 14, name: '유압', parts: ['4-4', '4-5', '4-6'], elem: 'water', region: '제5구역 · 유압 승강 공창', duel: true,
+    lawName: '유압의 여왕 파스카',
+    partNames: { head: '분홍 수련 화관', shoulder: '연잎 어깨장식', armL: '좌측 덩굴 소매', armR: '우측 덩굴 소매', waist: '유압 실린더 꽃받침', legs: '수련 뿌리 각반' },
+    body: '제6설계도 · 유압 근육(액추에이터)', bodyNote: '전투 중 율령 기절 시 1회 HP 50% 긴급 재기동' },
+  { id: 'c15', no: 15, name: '주조·소성·용접', parts: ['5-1', '5-2'], elem: 'forge', region: '제5구역 · 백호 대용광로', duel: true,
+    lawName: '소성의 여왕 멜티',
+    partNames: { head: '도가니 금빛 머리장식', shoulder: '주조 용암 견갑', armL: '좌측 단조 완갑', armR: '우측 단조 완갑', waist: '용융 황금 사슬띠', legs: '흑요석 뱀비늘 갑각' },
+    body: '제7설계도 · 정밀 손끝(촉각 관절)', bodyNote: '작업대 합성 술식 실마리 1회 · 공방 가공 오차 완화' },
+  { id: 'c16', no: 16, name: '절삭·측정', parts: ['5-3', '5-4'], elem: 'forge', region: '제5구역 · 왕립 정밀기계창', duel: true,
+    lawName: '절삭의 여왕 미크라',
+    partNames: { head: '마이크로 안테나 헤드셋', shoulder: '태엽 볼레로 견갑', armL: '좌측 초경 커터갑', armR: '우측 초경 커터갑', waist: '마이크로미터 앞치마', legs: '정밀 구체관절 각반' } },
+  { id: 'c17', no: 17, name: '운동·운동량·회전', parts: ['5-5', '5-6', '5-7'], elem: 'wind', region: '제6구역 · 하늘항구 부유갑판', duel: true,
+    lawName: '관성의 여왕 자이라',
+    partNames: { head: '황금 수리 깃투구', shoulder: '창공 기사 견갑', armL: '좌측 수리발톱 완갑', armR: '우측 수리발톱 완갑', waist: '질풍 플라이휠 요대', legs: '황금 사자 각반' },
+    body: '제8설계도 · 자이로 걸음(균형기)', bodyNote: '전투 중 파티원 교대(swap)가 차례를 소모하지 않음' },
+  { id: 'c18', no: 18, name: '진동', parts: ['5-8'], elem: 'wind', region: '제6구역 · 아카데미 시계종탑', duel: true,
+    lawName: '공진의 여왕 레조나',
+    partNames: { head: '음표 악마 뿔장식', shoulder: '박쥐 날개 숄', armL: '좌측 현악 토시', armR: '우측 현악 토시', waist: '고유진동 가죽 코르셋', legs: '공명 가터 부츠' } },
+  { id: 'c19', no: 19, name: '체결·축·베어링', parts: ['6-1', '6-2'], elem: 'thunder', region: '제7구역 · 지하 폐시계탑 주축실', duel: true,
+    lawName: '체결의 여왕 샤프티',
+    partNames: { head: '산양뿔 뇌전관', shoulder: '황동 베어링 견갑', armL: '좌측 볼트 체결갑', armR: '우측 볼트 체결갑', waist: '고압 절연 하네스', legs: '윤활 그리브' },
+    body: '최종 설계도 · 중추 구동계(전신 동력)', bodyNote: '생체의체 완성 — 종장 대마력로 결전 5번째 서포터 현현' },
+  { id: 'c20', no: 20, name: '동력 전달·제동·스프링', parts: ['6-3', '6-4'], elem: 'thunder', region: '제8구역 · 왕성 대기어 중추', duel: true,
+    lawName: '전동의 여왕 기어리',
+    partNames: { head: '시계탑 루비 왕관', shoulder: '황동 태엽 견갑', armL: '좌측 유성기어 완갑', armR: '우측 유성기어 완갑', waist: '감속비 코르셋', legs: '강철 거미 다리장갑' } },
 ];

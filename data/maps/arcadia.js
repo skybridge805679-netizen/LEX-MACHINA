@@ -45,11 +45,18 @@ window.MAPS['arcadia-inn'] = { id: 'arcadia-inn', name: '하숙집 「부러진 
         ['그만둔다', []]], '메이리|smile', '어디부터 손볼까요?']] },
     { id: 'desk', kind: 'sign', x: 2, y: 2, name: '상철의 작전 책상', run: [
       ['msg', '오르페이아|explain', '주인님의 현장 작전 책상이에요. 틀렸거나 오래된 문제를 복습해서 은화를 벌거나, 식어 가는 찻잔을 관찰할 수 있어요.'],
-      ['choice', [
-        ['복습 의뢰판 열기 (은화 벌이)', [['review']]],
-        ['식어 가는 찻잔 온도 관찰하기', [['observe', 'log-exp']]],
-        ['오르페이아와 심야 점검 대화', [['vn', 'sc_arc_orpheia_talk']]],
-        ['닫는다', []]], '오르페이아|smile', '무엇을 확인하실래요?']] },
+      ['if', 'slot:저녁 chDone_ch07',
+        [['choice', [
+          ['복습 의뢰판 열기 (은화 벌이)', [['review']]],
+          ['식어 가는 찻잔 온도 관찰하기', [['observe', 'log-exp']]],
+          ['오르페이아와 심야 점검 대화', [['vn', 'sc_arc_orpheia_talk']]],
+          ['창문 두드리는 엘레나 맞아들이기 (심야 보충수업)', [['vn', 'h_heroine_elena'], ['stat', 'calc', 1]]],
+          ['닫는다', []]], '오르페이아|pout', '어머, 밖에서 누가 다락방 창문을 똑똑 두드리는데요…?']],
+        [['choice', [
+          ['복습 의뢰판 열기 (은화 벌이)', [['review']]],
+          ['식어 가는 찻잔 온도 관찰하기', [['observe', 'log-exp']]],
+          ['오르페이아와 심야 점검 대화', [['vn', 'sc_arc_orpheia_talk']]],
+          ['닫는다', []]], '오르페이아|smile', '무엇을 확인하실래요?']]]] },
     { id: 'door-gh', kind: 'door', x: 15, y: 6, run: [['go', 'arcadia-greenhouse', 1, 5, 'right']] },
     { id: 'door-out', kind: 'door', x: 7, y: 10, run: [['go', 'arcadia-d1', 4, 5, 'down']] },
   ],
@@ -104,24 +111,42 @@ window.MAPS['arcadia-greenhouse'] = { id: 'arcadia-greenhouse', name: '별채 ·
         ['점액 코어의 잔류 응력을 풀어 준다 (전라 조율)', [['vn', 'h_mon_islime']]],
         ['표면 장력을 확인한다', [['msg', '아이언 슬라임걸|nude', '하으읏…♥ 너무 세게 쥐시면 주인님 손가락 모양대로 변형률이 남아 버려요…!']]],
         ['그만둔다', []]], '아이언 슬라임걸|tamed', '더 말랑하게 반죽해 주세요…']] },
-    { id: 'mon-tessa', kind: 'npc', x: 11, y: 7, name: '테사', sprite: 'tessa', cond: 'arcTessaJoined', color: '#c84b6a', run: [
+    { id: 'mon-tessa', kind: 'npc', x: 9, y: 7, name: '테사', sprite: 'tessa', cond: 'arcTessaJoined', color: '#c84b6a', run: [
       ['msg', '테사|dmg', '흥… 강철 성채의 여왕인 이 몸이 왜 평민 하숙집 온실에서 온수 샤워나 받고 있어야 하는 거냐고…!'],
       ['choice', [
         ['테사와 어울린다 (유대 상승)', [['hangout', 'c04']]],
         ['용린 갑주 아래의 열응력을 직접 식혀 준다 (전라 조율)', [['vn', 'h_mon_tessa']]],
         ['그만둔다', []]], '테사|dmg', '뭘 빤히 쳐다봐, 내 계약자…!']] },
-    { id: 'mon-torca', kind: 'npc', x: 13, y: 7, name: '토르카', sprite: 'torca', cond: 'arcTorcaJoined', color: '#7a4b9e', run: [
+    { id: 'mon-torca', kind: 'npc', x: 11, y: 7, name: '토르카', sprite: 'torca', cond: 'arcTorcaJoined', color: '#7a4b9e', run: [
       ['msg', '토르카|dmg', '후훗, 내 전갈 꼬리 독샘이 또 달콤하게 차올랐는데… 오늘 밤에도 직접 비틀림을 풀어 줄 거지, 조율사?♥'],
       ['choice', [
         ['토르카와 어울린다 (유대 상승)', [['hangout', 'c05']]],
         ['전갈 독샘에 고인 최음 잔열을 풀어 준다 (전라 조율)', [['vn', 'h_mon_torca']]],
         ['그만둔다', []]], '토르카|dmg', '사양하지 말고 이리 가까이 와 봐…♥']] },
-    { id: 'mon-philia', kind: 'npc', x: 15, y: 7, name: '필리아', sprite: 'philia', cond: 'arcPhiliaJoined', color: '#6d788a', run: [
+    { id: 'mon-philia', kind: 'npc', x: 12, y: 7, name: '필리아', sprite: 'philia', cond: 'arcPhiliaJoined', color: '#6d788a', run: [
       ['msg', '필리아|dmg', '조, 조율사… 온실 수증기 덕분에 돌가죽이 한결 부드러워졌다만, 그대의 맨손 체온이 더 그립구나…'],
       ['choice', [
         ['필리아와 어울린다 (유대 상승)', [['hangout', 'c06']]],
         ['석조 날개 아래 굳은 가슴을 녹여 준다 (전라 조율)', [['vn', 'h_mon_philia']]],
         ['그만둔다', []]], '필리아|dmg', '내 날개 그늘 안으로 들어오거라…']] },
+    { id: 'mon-calorie', kind: 'npc', x: 13, y: 7, name: '칼로리', sprite: 'calorie', cond: 'arcCalorieJoined', color: '#e86830', run: [
+      ['msg', '칼로리|dmg', '야호, 계약자! 온실 온수조 물 데우는 건 내 꼬리 불꽃 하나로 충분한데, 내 속열은 네가 빼 줘야지!'],
+      ['choice', [
+        ['칼로리와 어울린다 (유대 상승)', [['hangout', 'c07']]],
+        ['용암 문양이 달아오른 몸을 직접 식혀 준다 (전라 조율)', [['vn', 'h_mon_calorie']]],
+        ['그만둔다', []]], '칼로리|dmg', '얼른 이리 와, 뜨끈하게 안아 줄게!']] },
+    { id: 'mon-entro', kind: 'npc', x: 14, y: 7, name: '엔트로', sprite: 'entro', cond: 'arcEntroJoined', color: '#f09848', run: [
+      ['msg', '엔트로|dmg', '주인님, 온실 유리 지붕 아래는 바람이 포근해서 깃털 손질하기 참 좋아요…♪'],
+      ['choice', [
+        ['엔트로와 어울린다 (유대 상승)', [['hangout', 'c08']]],
+        ['불꽃 날개팔 아래 고인 잔열을 보듬어 준다 (전라 조율)', [['vn', 'h_mon_entro']]],
+        ['그만둔다', []]], '엔트로|dmg', '제 날개 품에 쉬러 오신 건가요…?']] },
+    { id: 'mon-vespa', kind: 'npc', x: 16, y: 7, name: '베스파', sprite: 'vespa', cond: 'arcVespaJoined', color: '#d85898', run: [
+      ['msg', '베스파|dmg', '후훗, 서방님~ 차가운 꼬리로 부채질해 드릴까, 아니면 뜨거운 꼬리로 허리를 감아 드릴까?♥'],
+      ['choice', [
+        ['베스파와 어울린다 (유대 상승)', [['hangout', 'c09']]],
+        ['서리와 여우불이 교차하는 나신을 열교환 조율한다 (전라 조율)', [['vn', 'h_mon_vespa']]],
+        ['그만둔다', []]], '베스파|dmg', '오늘 밤은 어느 쪽 가슴부터 녹여 줄래…?♥']] },
   ],
   monsters: [],
 };
@@ -372,9 +397,11 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_outing',
     [],
     { 'to-world': { kind: 'portal', name: '전이 포탈', run: undefined }, 'q-board': { img: 'pxf_noticeboard' }, 'board-d1': { img: 'pxf_blackboard' }, 'door-inn': { name: '하숙집', run: [['go', 'arcadia-inn', 2.6, 6.4, 'right']] }, 'guild-sign': { name: '길드 지부' }, 'shop-door': { name: '만물상' } });
   // 별채 · 몬무스 온실 & 공방 — 유리 벽 너머 저녁 하늘, 실험 장치(LAB) · 화단(조율된 요정들) · 수차 · 정밀 가공 선반
-  side('arcadia-greenhouse', { w: 27, h: 7, view: 300, ground: 6.4, wall: 'pxl_gh_wall', look: { floor: '#4a4036', ceil: '#2a2620', under: '#2a221a' },
-    props: [['pxf_door', 1.6], ['pxf_potted', 3], ['pxf_planter', 12.4], ['pxf_planter', 16.8, null, { flip: 1 }], ['pxf_potted', 19.6], ['pxf_waterwheel', 21.8], ['pxf_lathe', 25]] },
-    { 'door-inn': 1.6, 'gh-sign': 4.4, 'lab-mass': 6.2, 'lab-moment': 7.8, 'lab-stress': 9.4, 'mon-npixie': 11.4, 'mon-mimic': 13.0, 'mon-islime': 14.8, 'mon-tessa': 16.6, 'mon-torca': 18.4, 'mon-philia': 20.1, 'craft-bench': 25 },
+  side('arcadia-greenhouse', { w: 33, h: 7, view: 300, ground: 6.4, wall: 'pxl_gh_wall', look: { floor: '#4a4036', ceil: '#2a2620', under: '#2a221a' },
+    props: [['pxf_door', 1.6], ['pxf_potted', 3], ['pxf_planter', 12.4], ['pxf_planter', 17.2, null, { flip: 1 }], ['pxf_planter', 22.4], ['pxf_potted', 25.6], ['pxf_waterwheel', 27.6], ['pxf_lathe', 30.8]] },
+    { 'door-inn': 1.6, 'gh-sign': 4.4, 'lab-mass': 6.2, 'lab-moment': 7.8, 'lab-stress': 9.4,
+      'mon-npixie': 11.4, 'mon-mimic': 13.0, 'mon-islime': 14.8, 'mon-tessa': 16.6, 'mon-torca': 18.3, 'mon-philia': 20.0,
+      'mon-calorie': 21.8, 'mon-entro': 23.5, 'mon-vespa': 25.2, 'craft-bench': 30.8 },
     [], { 'door-inn': { name: '하숙집으로' }, 'craft-bench': { hide: 1 } });
   M._storyStart = { ...M._storyStart, map: 'arcadia-inn', x: 4, y: 6.4, dir: 'right', slot: '저녁' };
   // 위 탑뷰 맵에서 하숙집·제1구역으로 들어오던 길의 좌표도 새 자리로
