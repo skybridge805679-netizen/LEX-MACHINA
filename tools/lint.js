@@ -325,6 +325,21 @@ try {
     const people = it.chars ? it.chars.map(c => ({ cast: c.cast, outfit: c.outfit, extra: c.prompt })) : (it.cast ? [].concat(it.cast).map((cid, i) => ({ cast: cid, outfit: it.outfit, extra: Array.isArray(it.char) ? it.char[i] : it.char })) : []);
     if (it.char && !it.cast) E(at, 'char는 cast 인물의 캐릭터 칸 — cast 없이 쓰지 않는다');
     if (Array.isArray(it.cast) && it.cast.length > 1 && it.char && !Array.isArray(it.char)) E(at, '인물이 여럿이면 char를 인물 순서대로 목록으로');
+    // 캐릭터 위치: 안 적으면 AI's choice, 적으면 좌표 — 좌표는 그림 하나에 켜고 끄므로 섞지 않는다(nai.py char_params 위 설명)
+    const AT = /^([a-e][1-5]|((left|right|center|middle|top|bottom|center-left|center-right|upper|lower)[\s,]*)+)$/i;
+    const okAt = a => AT.test(String(a).trim());
+    if (it.pos !== undefined) {
+      if (!it.cast) E(at, 'pos는 cast 인물의 위치 — chars에서는 칸마다 at');
+      else if (!(it.pos === 'ai' || it.pos === 'spread' || (Array.isArray(it.pos) && it.pos.length === [].concat(it.cast).length && it.pos.every(okAt)))) E(at, `pos는 "ai"·"spread" 또는 인물 수만큼의 at 목록(A1~E5·left·right…) — ${JSON.stringify(it.pos)}`);
+    }
+    if (it.chars) {
+      const placed = it.chars.map(c => c.at !== undefined || c.x !== undefined || c.y !== undefined);
+      if (placed.some(Boolean) && !placed.every(Boolean)) E(at, '위치를 적은 인물과 안 적은 인물이 섞임 — 좌표는 모두 적거나(at) 모두 빼서 AI\'s choice로');
+      it.chars.forEach((c, i) => {
+        if (c.at !== undefined && !okAt(c.at)) E(`${at}#char${i + 1}`, `모르는 위치 at '${c.at}' — A1~E5 또는 left·center·right·top·bottom 조합`);
+        for (const k of ['x', 'y']) if (c[k] !== undefined && ![0.1, 0.3, 0.5, 0.7, 0.9].includes(c[k])) W(`${at}#char${i + 1}`, `${k}=${c[k]}는 격자(0.1·0.3·0.5·0.7·0.9)가 아니라 가까운 칸으로 맞춰짐 — at으로 적기를`);
+      });
+    }
     const own = new Set();
     for (const [ci, p] of people.entries()) {
       const where = `${at}#char${ci + 1}`;

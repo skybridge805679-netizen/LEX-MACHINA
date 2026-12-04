@@ -11,7 +11,15 @@ NAI_TOKEN=pst-... python3 tools/nai_batch.py bg_lecture_room cg_ch01_dolmen   # 
   cast   : 인물 id(하나 또는 목록, tools/nai-log.json) — 그 외형(+outfit)이 인물마다 캐릭터 칸 하나로 들어간다
   outfit : (선택) nai-log.json outfits의 키
   char   : (선택) cast 인물의 캐릭터 칸에 더할 표정·자세·동작(인물이 여럿이면 목록으로 인물 순서대로)
-  chars  : (cast 대신, 위치·인물 네거티브까지 손으로) [{cast?, outfit?, prompt, uc?, x?, y?}] — prompt는 외형 뒤에 붙는다, gender(girl·boy·other)로 첫 태그를 정할 수 있다
+  pos    : (선택, cast와 함께) 인물 위치 — 없거나 "ai"면 AI's choice, "spread"면 가로로 고르게, 목록이면 인물 순서대로 at 값(["B3", "D3"])
+  chars  : (cast 대신, 인물 네거티브까지 손으로) [{cast?, outfit?, prompt, uc?, at?, gender?}] — prompt는 외형 뒤에 붙는다,
+           at = 격자 칸 "A1"~"E5"(열 A~E 왼→오, 행 1~5 위→아래) 또는 left·center·right·top·bottom 조합, gender(girl·boy·other)로 첫 태그
+  위치 고르기(주문을 쓰는 쪽이 그림마다 판단 — nai.py char_params 위 설명):
+   · AI's choice(기본) — 껴안기·업기·겹쳐 앉기처럼 몸이 얽히는 장면, 인물 하나, 배치가 상관없는 그림. NAI가 장면 글대로 놓는 편이 자연스럽다.
+     이때는 프롬프트 칸 장면 글에 관계를 적는다(「she is hugging him from behind」, source#/target# 태그).
+   · 좌표 — 누가 왼쪽·오른쪽인지가 뜻이 있는 대치·나란히 서기·대화 구도, 타이틀처럼 빈자리를 남겨야 하는 그림, 앞뒤(위아래)로 나눌 때.
+     좌표는 그림 하나에 켜고 끄는 것이라 인물 하나에만 적으면 나머지는 가운데로 간다 — 쓰면 모두 적는다(lint가 본다).
+   · 뽑아 보고 인물이 뒤섞이거나 자리가 어색하면 다른 방식으로 바꿔 다시(같은 seed로 비교).
   사람이 없는 그림(배경·UI·맵 장치)은 cast·chars 없이 prompt만.
 """
 
@@ -61,8 +69,8 @@ def join(*parts):
     return ", ".join(p for p in parts if p)
 
 
-# 인물이 여럿인데 위치를 안 적었으면 가로로 고르게 벌린다(5×5 격자 값 0.1~0.9)
-SPREAD = {1: [0.5], 2: [0.3, 0.7], 3: [0.2, 0.5, 0.8], 4: [0.1, 0.3, 0.7, 0.9]}
+# pos: "spread" — 가로로 고르게(격자 열)
+SPREAD = {1: ["C3"], 2: ["B3", "D3"], 3: ["A3", "C3", "E3"], 4: ["A3", "B3", "D3", "E3"], 5: ["A3", "B3", "C3", "D3", "E3"]}
 
 
 def char_list(it):
@@ -82,12 +90,16 @@ def char_list(it):
         extras = [extra] * len(ids)
     else:
         sys.exit(f"{it['id']}: 인물이 여럿이면 char를 인물 순서대로 목록으로 적는다")
+    pos = it.get("pos", "ai")
+    if pos == "spread":
+        pos = SPREAD.get(len(ids)) or sys.exit(f"{it['id']}: spread는 인물 5명까지 — pos를 목록으로")
+    elif pos != "ai" and (not isinstance(pos, list) or len(pos) != len(ids)):
+        sys.exit(f"{it['id']}: pos는 \"ai\"·\"spread\" 또는 인물 수만큼의 at 목록")
     out = []
     for i, cid in enumerate(ids):
         c = {"cast": cid, "prompt": sanitize_prompt(join(looks(cid, it.get("outfit")), extras[i] if i < len(extras) else ""), cid)}
-        if len(ids) > 1:
-            c["x"] = SPREAD.get(len(ids), [0.5] * len(ids))[i] if len(ids) in SPREAD else 0.5
-            c["y"] = 0.5
+        if isinstance(pos, list):
+            c["at"] = pos[i]
         out.append(c)
     return out
 

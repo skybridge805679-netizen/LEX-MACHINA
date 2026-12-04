@@ -2,7 +2,7 @@
 """NovelAI 이미지 생성(에셋용). 클라우드 세션에서는 네트워크 프록시가 Authorization 헤더를 넣고,
 내 PC에서 돌릴 때는 환경 변수 NAI_TOKEN(pst-로 시작하는 Persistent API Token)을 쓴다.
 
-python3 tools/nai.py OUT.png "장면 프롬프트" [--char "인물 프롬프트" …] [--cast 인물id …] [--w 832 --h 1216 --seed N --model MODEL]
+python3 tools/nai.py OUT.png "장면 프롬프트" [--char "인물 프롬프트" …] [--cast 인물id …] [--at B3 …] [--w 832 --h 1216 --seed N --model MODEL]
 
 프롬프트 칸 두 갈래(2026.12.04 주인님 지정 — NAI의 캐릭터 프롬프트 칸을 따로 쓴다):
  · 프롬프트 칸(base_caption) = 수위 + 작화·작풍(tools/nai-style.json style 또는 주문의 style) + 장면(인원수 태그·구도·배경·조명·카메라)
@@ -167,12 +167,51 @@ def lead_gender(prompt, gender=None):
     return ", ".join(([g] if g != "other" else []) + rest)
 
 
+# 캐릭터 위치(NAI 캐릭터 칸의 Position) — 두 방식을 주문마다 고른다:
+#  · AI's choice(use_coords false): 위치를 적지 않으면 이것. NAI가 장면 글을 읽고 알아서 놓는다.
+#    껴안기·업기·겹쳐 앉기처럼 몸이 얽히는 장면, 인물 하나, 배치가 상관없는 그림에 낫다.
+#  · 좌표(use_coords true): 칸마다 at(격자 칸 "A1"~"E5" 또는 낱말 left·center·right·top·bottom, "left top" 등) 또는 x·y.
+#    누가 왼쪽·오른쪽인지가 중요한 대치·나란히 서기, 타이틀처럼 빈자리를 남겨야 하는 구도, 앞뒤(위아래)로 나눌 때.
+#  NAI의 좌표 켜기는 그림 하나에 하나뿐이라, 한 인물이라도 위치를 적으면 모두 좌표로 간다(안 적은 인물은 가운데) — 섞지 않는다.
+GRID = (0.1, 0.3, 0.5, 0.7, 0.9)   # 5×5 격자 칸 가운데(웹 화면의 A~E 열 · 1~5 행)
+_WORD = {"left": ("x", 0.1), "right": ("x", 0.9), "center": (None, 0.5), "middle": (None, 0.5), "top": ("y", 0.1), "bottom": ("y", 0.9),
+         "center-left": ("x", 0.3), "center-right": ("x", 0.7), "upper": ("y", 0.3), "lower": ("y", 0.7)}
+
+
+def snap(v):
+    return min(GRID, key=lambda g: abs(g - float(v)))
+
+
+def parse_at(at):
+    """at → {"x", "y"}. "B3"(열 A~E = 왼→오, 행 1~5 = 위→아래) 또는 낱말 조합("left", "right bottom", "center-left"). 모르면 ValueError."""
+    a = str(at).strip().lower()
+    m = re.fullmatch(r"([a-e])([1-5])", a)
+    if m:
+        return {"x": GRID["abcde".index(m.group(1))], "y": GRID[int(m.group(2)) - 1]}
+    xy = {"x": 0.5, "y": 0.5}
+    for w in a.replace(",", " ").split():
+        if w not in _WORD:
+            raise ValueError(f"모르는 위치 '{at}' — A1~E5 또는 left·center·right·top·bottom·center-left·center-right·upper·lower")
+        axis, v = _WORD[w]
+        if axis: xy[axis] = v
+    return xy
+
+
+def char_pos(c):
+    """캐릭터 칸 하나의 위치 — 적었으면 격자에 맞춘 {"x","y"}, 안 적었으면 None(AI's choice)."""
+    if c.get("at") is not None:
+        return parse_at(c["at"])
+    if "x" in c or "y" in c:
+        return {"x": snap(c.get("x", 0.5)), "y": snap(c.get("y", 0.5))}
+    return None
+
+
 def char_params(chars):
     """인물 목록 → NAI 캐릭터 칸 필드(v4_prompt·v4_negative_prompt의 char_captions + characterPrompts).
     characterPrompts는 웹 화면의 「캐릭터 프롬프트」 칸 그 자체 — 모델과 상관없이 늘 보낸다(그래야 그림 메타데이터를 NAI에 끌어 넣었을 때도 칸이 나뉘어 보인다)."""
     chars = [dict(c, prompt=lead_gender(c.get("prompt", ""), c.get("gender") or cast_gender(c.get("cast")))) for c in (chars or [])]
-    xy = lambda c: {"x": c.get("x", 0.5), "y": c.get("y", 0.5)}
-    coords = any("x" in c or "y" in c for c in chars)
+    coords = any(char_pos(c) for c in chars)   # 하나라도 적었으면 좌표, 아니면 AI's choice
+    xy = lambda c: (char_pos(c) if coords else None) or {"x": 0.5, "y": 0.5}
     return {
         "pos": [{"char_caption": c["prompt"], "centers": [xy(c)]} for c in chars],
         "neg": [{"char_caption": c.get("uc", ""), "centers": [xy(c)]} for c in chars],
@@ -195,8 +234,8 @@ def caption_params(base, neg, chars):
 
 
 def generate(prompt, w, h, seed, model, init=None, strength=0.6, noise=0.1, negative="", chars=None, style=None, rating=None, nsfw=None, item_id=None):
-    """chars: [{"prompt": 인물 프롬프트, "uc": 인물 네거티브, "x": 0.1~0.9, "y": 0.1~0.9}] — NAI 멀티 캐릭터 프롬프트.
-    인물마다 따로 적어서 머리색·옷이 서로 섞이지 않게 하고, x·y(5×5 격자)로 화면 위치를 정한다.
+    """chars: [{"prompt": 인물 프롬프트, "uc": 인물 네거티브, "at": "B3"|"left"… 또는 "x"/"y"}] — NAI 멀티 캐릭터 프롬프트.
+    인물마다 따로 적어서 머리색·옷이 서로 섞이지 않게 한다. 위치를 안 적으면 AI's choice(char_params 위 설명).
     동작은 source#/target#/mutual# 태그(예: source#carrying, target#carrying)로 누가 누구에게 하는지 적는다."""
     prompt = sanitize_prompt(prompt)
     # 캐릭터 칸: 인원수 대신 성별 낱말을 맨 앞에(1girl → girl, char_params의 lead_gender) — 인원수는 프롬프트 칸이 센다
@@ -263,6 +302,7 @@ if __name__ == "__main__":
     ap.add_argument("--init", default=None, help="i2i 바탕 그림"); ap.add_argument("--strength", type=float, default=0.6)
     ap.add_argument("--char", action="append", default=[], help="캐릭터 칸 하나(여러 번 쓰면 인물 여럿)")
     ap.add_argument("--cast", action="append", default=[], help="tools/nai-log.json 인물 id — 외형을 캐릭터 칸에 넣는다(--char와 순서대로 짝)")
+    ap.add_argument("--at", action="append", default=[], help="인물 위치(순서대로, A1~E5·left·right…) — 안 쓰면 AI's choice, 쓰면 인물 모두에")
     a = ap.parse_args()
     seed = a.seed if a.seed is not None else random.randint(1, 2**32 - 1)
     LOG = json.loads((Path(__file__).with_name("nai-log.json")).read_text(encoding="utf-8"))
@@ -273,6 +313,9 @@ if __name__ == "__main__":
         e = LOG.get(cid, {}) if cid else {}
         looks = e.get("looks", "") if isinstance(e, dict) else str(e)
         chars.append({"cast": cid, "prompt": ", ".join(x for x in (looks, a.char[i] if i < len(a.char) else "") if x)})
+        if a.at:
+            if len(a.at) != n: sys.exit("--at은 인물 수만큼(좌표는 섞지 않는다)")
+            chars[-1]["at"] = a.at[i]
     png = generate(a.prompt, a.w, a.h, seed, a.model, init=a.init, strength=a.strength, chars=chars)
     Path(a.out).write_bytes(png)
     print(f"{a.out} seed={seed}")
