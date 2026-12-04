@@ -15,7 +15,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, shattering steel fragments, glowing stress crack lines, silver metallic sparks, flying dragon scale shards, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, cold stare, expressionless, serious",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 8874820,
+   "done": "assets/cut_foe_tessa.webp"
   },
   {
    "id": "cut_foe_torca",
@@ -31,7 +33,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, twisting spiral metal ribbons, torque vortex, violet and bronze sparks, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, wide grin, teeth, crazy eyes, excited",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 748055266,
+   "done": "assets/cut_foe_torca.webp"
   },
   {
    "id": "cut_foe_philia",
@@ -47,7 +51,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, bending steel beams, floating stone fragments and marble dust, pale cyan light arcs, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, gentle smile, half-closed eyes, calm, slightly sad",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 742120864,
+   "done": "assets/cut_foe_philia.webp"
   },
   {
    "id": "cut_foe_calorie",
@@ -63,7 +69,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, roaring orange flames, embers, heat haze, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, fierce, angry, clenched teeth",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 4281846993,
+   "done": "assets/cut_foe_calorie.webp"
   },
   {
    "id": "cut_foe_entro",
@@ -79,7 +87,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, phoenix feathers of golden pink light, swirling ash turning into light, warm smoke wisps, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, narrowed eyes, bored, smug",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 44647710,
+   "done": "assets/cut_foe_entro.webp"
   },
   {
    "id": "cut_foe_vespa",
@@ -95,7 +105,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, split effect, icy frost crystals and blue cold mist on the left side, crimson flames on the right side, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, glaring, frown, serious",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 3764559635,
+   "done": "assets/cut_foe_vespa.webp"
   },
   {
    "id": "cut_foe_mer",
@@ -111,7 +123,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, deep sea water, rising bubbles, bioluminescent jellyfish glow, blue and violet light, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, pout, annoyed, narrowed eyes",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 2236001385,
+   "done": "assets/cut_foe_mer.webp"
   },
   {
    "id": "cut_foe_berna",
@@ -127,7 +141,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, high-pressure water jets, splashing water spray, teal water streams, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, smile, confident, narrowed eyes",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 1545386031,
+   "done": "assets/cut_foe_berna.webp"
   },
   {
    "id": "cut_foe_cavita",
@@ -143,7 +159,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, swirling water vortex, bursting bubbles, magenta and aqua bubbles, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, yandere, wide smile, crazy eyes",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 92404352,
+   "done": "assets/cut_foe_cavita.webp"
   },
   {
    "id": "cut_foe_marten",
@@ -159,7 +177,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, amethyst crystal shards, prismatic light refraction, faceted crystals, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, haughty, smirk",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 35302218,
+   "done": "assets/cut_foe_marten.webp"
   },
   {
    "id": "cut_foe_pasca",
@@ -175,7 +195,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, flowing water streams, pink lotus petals and green leaves, brass piston glints, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, determined, serious, frown",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 1489637330,
+   "done": "assets/cut_foe_pasca.webp"
   },
   {
    "id": "cut_foe_melty",
@@ -191,7 +213,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, molten gold liquid metal flowing along the band edges, golden drips falling outside the band, warm golden glow, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, narrowed eyes, smug smile",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 2380708939,
+   "done": "assets/cut_foe_melty.webp"
   },
   {
    "id": "cut_foe_micra",
@@ -207,7 +231,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, precision laser crosshair targeting lines, spiraling metal shavings, cold white-blue cutting sparks, mint green measurement scale, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, expressionless, sharp eyes, cold",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 244063881,
+   "done": "assets/cut_foe_micra.webp"
   },
   {
    "id": "cut_foe_zaira",
@@ -223,7 +249,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, fierce wind streaks, scattered golden feathers, speed lines, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, laughing, open mouth, fang, excited",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 4105814572,
+   "done": "assets/cut_foe_zaira.webp"
   },
   {
    "id": "cut_foe_rezona",
@@ -239,7 +267,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, concentric sound wave ripples, rose pink and violet waveforms, resonance vibration, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, smile, half-closed eyes, mysterious",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 2515269864,
+   "done": "assets/cut_foe_rezona.webp"
   },
   {
    "id": "cut_foe_shafty",
@@ -255,7 +285,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, crackling yellow lightning bolts, electric sparks, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, stern, frown, serious",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 1829724477,
+   "done": "assets/cut_foe_shafty.webp"
   },
   {
    "id": "cut_foe_geary",
@@ -271,7 +303,9 @@
    "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, yellow lightning arcing through brass clockwork gears, electric sparks, dynamic angle, dramatic lighting, black background, no text",
    "char": "looking at viewer, grin, confident, glowing eyes",
    "note": "율령 결전 시작 — 적 쪽 눈매 컷인(아군 컷인과 같은 속성 이펙트, 띠 기울기는 반대로 오른쪽에서 들어옴)",
-   "model": "nai-diffusion-5-full-medium"
+   "model": "nai-diffusion-5-full-medium",
+   "seed": 2834689258,
+   "done": "assets/cut_foe_geary.webp"
   },
   {
    "id": "tr_crack_rul",
