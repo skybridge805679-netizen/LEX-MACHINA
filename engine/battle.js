@@ -97,7 +97,7 @@ function start(k,opts={}){return new Promise(done=>{
  W.foes.forEach(f=>f.intent=pickIntent(f));
  tacInit(G);
  B=W.foes[0].pb;
- const inf=B.info;document.body.classList.add('vn-mode');BGM.play(W.foes.some(f=>f.info.tier==='boss')||W.duel?'bgm_tension':'bgm_challenge');
+ const inf=B.info;document.body.classList.add('vn-mode');const _de=W.duel?.elem||inf.elem,_duelTrack=W.duel?(BGM.ready?.has('bgm_duel_'+_de)?'bgm_duel_'+_de:'bgm_duel'):null;const _isNight=W.inDg||['저녁','밤'].includes(RPG.state?.()?.day?.slot);BGM.play(_duelTrack||(W.foes.some(f=>f.info.tier==='boss')?'bgm_boss':opts.first?'bgm_battle_first':_isNight?'bgm_battle2':'bgm_battle'));
  // 전투 진입 연출(engine/transfx.js): 필드를 속성 균열로 깨뜨려 흩날리고, 그 밑에서 전투 화면이 드러난다
  const tz=typeof TransFX!=='undefined'?TransFX.shatter(inf.elem,{boss:inf.tier==='boss'})||0:0;
  layout();SFX.play('vb_start');B.state='intro';
@@ -485,7 +485,7 @@ function passTo(){const others=W.allies.filter(x=>!x.ko&&x!==W.actor);
   const to=others[i];W.log.push({t:`${W.actor.name} → ${to.name} 인계!`});W.actor=to;W.passBonus=true;SFX.play('vb_combo');fxCutin(to.id,'BATON TOUCH',`${to.name}, 바통 이어받았어요!`,to.elem||'rul','smile',820);banner('BATON',`${to.name}에게`,700);draw();say(`${to.name}, 받아요! 같은 속성 장벽을 노려요.`,'hit');});}
 // 총공격: 살아 있는 적이 전부 넉다운일 때 — 파티 전원이 덮친다. 보스는 결정타 전이면 HP 1에서 멈춘다
 function allOut(){const tg=W.foes.filter(f=>!f.dead),sum=W.allies.filter(a=>!a.ko).reduce((s,a)=>s+a.atk,0);
- B.state='busy';SFX.play('vb_ko');fxAllOutCutin();banner('ALL-OUT ATTACK','총공격!',1100).then(()=>{if(!W)return;
+ B.state='busy';SFX.play('allout');fxAllOutCutin();banner('ALL-OUT ATTACK','총공격!',1100).then(()=>{if(!W)return;
   for(const f of tg){const d=Math.round(K.pow*2.2*sum/(f.def*f.defMul)*(.95+Math.random()*.1));const solved=!f.pb.phases.some((_,i)=>!f.pb.broken.has(i));
    f.hp=f.info.tier==='boss'&&!solved?Math.max(1,f.hp-d):f.hp-d;f.down=false;floatAt(f,String(d),'crit');fxClass(monSel(f),'hit');impact(f,2.2+Math.min(1.2,d/f.maxHp*2));checkStrip(f);}
   W.sync=Math.min(100,W.sync+15);W.log.push({t:'총공격!',c:'ok'});
@@ -532,7 +532,7 @@ function hit(t,list){
   if(weak)fxArt(f,'fx_weak',{k:2,ms:620,cls:'pop',color:G,delay:150,r1:12});
   checkStrip(f);
   setTimeout(()=>floatAt(f,(list.length>1?`${list.length}연쇄 `:'')+dmg,crit||weak?'crit':'dmg'),120);
-  if(weak)setTimeout(()=>floatAt(f,downNow?'WEAK! DOWN':'WEAK!','weak'),260);
+  if(weak)setTimeout(()=>{SFX.play('weak');floatAt(f,downNow?'WEAK! DOWN':'WEAK!','weak');},260);
   if(charged)setTimeout(()=>floatParty(a,'共鳴 充電'),300);
   if(react)setTimeout(()=>{floatAt(f,react[0],'reso');say(`${react[0]} — ${react[1]}`,'hit');},420);},sp?380:120);
  B.i=last?B.phases.length:left;B.cur=null;B.spec=null;B.wt=null;B.focusIn=null;B.phaseMiss=0;B.state='busy';B.fill={};B.card=null;B.tried=new Set();B.elim=new Set();B.convert=null;closeHand();
@@ -878,7 +878,7 @@ function hitStop(ms=90){const s=$('.bx-stage');if(!s)return;s.classList.add('sto
 
 // ── 승리: 경험치·레벨업·돈 → 파티(진행 상태), 학습 기록은 solved()에서 이미
 function victory(){
- const g=RPG.state(),lvUps=[],lvIds=[],memRes=[];B.state='done';draw();$('.bx').dataset.st='done';
+ const g=RPG.state(),lvUps=[],lvIds=[],memRes=[];B.state='done';BGM.play('bgm_result');draw();$('.bx').dataset.st='done';
  const exp=Math.round(W.exp*(hasRelic('r_journal')?1.1:1)),money=Math.round(W.money*(hasRelic('r_ledger')?1.2:1));
  if(hasRelic('r_coolant'))for(const a of W.allies)if(!a.ko)a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.1));
  const reward=W.arena?null:tacReward();

@@ -29,7 +29,7 @@ window.MAPS = window.MAPS || {};
 
   // ═════════ 제1구역 · 하층 공방가 ═════════
   // 1-1. 외곽 배수로 강변 — 서장에 전이해 눈뜨는 곳. 눈금 투시 발판 · 비틀림 밸브 지름길 · 부력 수중 유물
-  M['arcadia-river'] = { id: 'arcadia-river', side: true, pixel: true, name: '제1구역 외곽 · 배수로 강변', bgm: 'bgm_outing',
+  M['arcadia-river'] = { id: 'arcadia-river', side: true, pixel: true, name: '제1구역 외곽 · 배수로 강변', bgm: 'bgm_field',
     w: 46, h: 8, ground: 7, bg: ['pxl_sluice_far'], floor: 'pxg_sewer_stone', mini: { x: 8, y: 7, region: 'd1' },
     plats: [[11, 5, 3], [24, 5, 4], [27.6, 3.2, 3]],
     secret: { plats: [[15.4, 3.6, 2.4], [18.8, 2.2, 2.6]] },
@@ -108,7 +108,7 @@ window.MAPS = window.MAPS || {};
   if (M['arcadia-greenhouse']) M['arcadia-greenhouse'].mini = { x: 11, y: 9, w: 2, region: 'd1' };
 
   // 1-4. 지붕길 — 이리스 조우 · 활공(힘 4) 틈 · 상승 기류(힘 6) 종탑 꼭대기
-  M['arcadia-roof'] = { id: 'arcadia-roof', side: true, pixel: true, name: '제1구역 · 지붕길', bgm: 'bgm_outing',
+  M['arcadia-roof'] = { id: 'arcadia-roof', side: true, pixel: true, name: '제1구역 · 지붕길', bgm: 'bgm_field',
     w: 52, h: 10, ground: 9.4, ...D1, floor: undefined, look: { floor: '#2a2216', trim: '#8a6a3a' }, mini: { x: 15, y: 5, w: 5, region: 'd1' },
     blocks: [[0, 4, 12, 5.4], [15, 4.6, 8, 4.8], [31, 4, 11, 5.4], [44, 3.6, 8, 5.8]],
     plats: [[46, 0.6, 3]],
@@ -191,7 +191,7 @@ window.MAPS = window.MAPS || {};
 
   // ═════════ 제2구역 · 강철 성채 ═════════
   // 2-1. 성벽 보수 현장(2장 뒤) — 브룬 현장 감독 · 힘의 분해 관찰 · 모멘트 LAB
-  M['arcadia-wall'] = { id: 'arcadia-wall', side: true, pixel: true, name: '제2구역 · 성벽 보수 현장', bgm: 'bgm_outing',
+  M['arcadia-wall'] = { id: 'arcadia-wall', side: true, pixel: true, name: '제2구역 · 성벽 보수 현장', bgm: 'bgm_field',
     w: 46, h: 11, ground: 10, ...D2, mini: { x: 7, y: 4, region: 'd2' },
     props: [['pxf_boulder', 13], ['pxb_crates', 22], ['pxf_crane', 33]],
     plats: [[16, 7.4, 6], [21, 5, 7], [15, 2.6, 9], [26, 1.4, 20]],
@@ -271,7 +271,7 @@ window.MAPS = window.MAPS || {};
   { const t = (oldD2.events || []).find(e => e.id === 'tessa-duel'); if (t) { const o = { ...t, x: 22.4 }; delete o.y; M['arcadia-furnace'].events.splice(3, 0, o); } }
 
   // 2-4. 병영과 지하 연병장(5장) — 레오나 지휘석 · 권양기 수직갱 던전 · c05 토르카 결전 · 비틀림 토크 창고
-  M['arcadia-barracks'] = { id: 'arcadia-barracks', side: true, pixel: true, name: '강철 성채 · 병영과 지하 연병장', bgm: 'bgm_outing',
+  M['arcadia-barracks'] = { id: 'arcadia-barracks', side: true, pixel: true, name: '강철 성채 · 병영과 지하 연병장', bgm: 'bgm_field',
     w: 32, h: 11, ground: 10, view: 300, wall: 'pxl_smithy_wall', look: { floor: '#262a30', ceil: '#181b20', under: '#121418' }, mini: { x: 1, y: 6, w: 3, region: 'd2' },
     props: [['pxf_bed', 6, 5], ['pxf_bed', 9, 5], ['pxf_table', 13, 5], ['pxf_shelf', 4, 10], ['pxf_crane', 26, 10]],
     plats: [[0, 5, 22]],
@@ -350,7 +350,7 @@ window.MAPS = window.MAPS || {};
     ] };
 
   // 2-6. 성벽 북측 망루(6장) — 굽힘·좌굴 LAB/각인 · c06 필리아 결전 · 첨탑 활공대
-  M['arcadia-tower'] = { id: 'arcadia-tower', side: true, pixel: true, name: '제2구역 · 성벽 북측 망루', bgm: 'bgm_outing',
+  M['arcadia-tower'] = { id: 'arcadia-tower', side: true, pixel: true, name: '제2구역 · 성벽 북측 망루', bgm: 'bgm_field',
     w: 20, h: 22, ground: 21, ...D2, mini: { x: 0, y: 1, w: 2, h: 4, region: 'd2' },
     plats: [[1, 17.4, 9], [8, 14.2, 10], [2, 11, 10], [8, 7.8, 11], [1, 4.6, 10], [8, 1.6, 11]],
     ladders: [[2, 17.4, 21], [9, 14.2, 17.4], [11, 11, 14.2], [9, 7.8, 11], [10.4, 4.6, 7.8], [8.6, 1.6, 4.6]],
@@ -553,7 +553,7 @@ window.MAPS = window.MAPS || {};
     ] };
 
   // 3-5. 중앙 증기역(7장 뒤 개방) — 포탈 · 정비사 레이 · 지하 증기회랑 던전(8장 뒤) · 증기탕(9장 뒤) · 하늘항구 케이블카
-  M['arcadia-station'] = { id: 'arcadia-station', side: true, pixel: true, name: '제3구역 · 중앙 증기역', bgm: 'bgm_outing',
+  M['arcadia-station'] = { id: 'arcadia-station', side: true, pixel: true, name: '제3구역 · 중앙 증기역', bgm: 'bgm_field',
     w: 52, h: 9, ground: 8, ...D3, mini: { x: 22.5, y: 2, w: 5, region: 'd3' },
     props: [['pxb_lamp', 4], ['pxb_crates', 9], ['pxb_steam_station', 24], ['pxf_steam_pipe', 38], ['pxf_gondola', 46, 3.4]],
     plats: [[35, 6, 3], [37.6, 4, 3], [39.4, 1, 4]],

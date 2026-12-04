@@ -420,7 +420,7 @@ VN.defScene('sc_arc_seraphina_gate', `
 `);
 
 VN.defScene('sc_arc_iris_roof', `
-@bgm bgm_outing
+@bgm bgm_field
 @bg bg_arcadia_market
 @show iris smile right
 @phone on
@@ -466,7 +466,7 @@ VN.defScene('sc_arc_elena_noble', `
 `);
 
 VN.defScene('sc_arc_rei_station', `
-@bgm bgm_outing
+@bgm bgm_field
 @bg bg_arcadia_steam_station
 @show rei smile right
 @phone on

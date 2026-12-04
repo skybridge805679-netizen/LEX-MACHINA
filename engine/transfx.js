@@ -278,7 +278,7 @@ const TransFX = (() => {
       const d = document.createElement('div'); d.className = 'tfx-pow'; d.style.cssText = `--el:${e.color};--elg:${e.glow};--k:${k}`;
       d.innerHTML = `<div class="tfx-pow-sg"><b class="ring"></b><b class="ring r2"></b><i style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i><img src="${src}" alt=""></div>
         <div class="tfx-pow-tx"><small>LAW POWER · 율령의 힘</small><b>${o.icon ? `<em>${esc(o.icon)}</em>` : ''}${esc(o.name || '')}</b>${o.desc ? `<p>${esc(o.desc)}</p>` : ''}${o.key ? `<kbd>${esc(o.key)}</kbd>` : ''}</div>`;
-      document.body.appendChild(d); if (typeof SFX !== 'undefined') { SFX.play('card'); setTimeout(() => SFX.play('vb_combo'), 420 * k); }
+      document.body.appendChild(d); if (typeof SFX !== 'undefined') { SFX.play('victory'); }
       let done = false; const close = () => { if (done) return; done = true; d.classList.add('out'); setTimeout(() => d.remove(), 450 * k); ok(); };
       const t = setTimeout(close, 3200 * k); d.addEventListener('click', () => { clearTimeout(t); close(); });
     });

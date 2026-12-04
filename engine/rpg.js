@@ -115,7 +115,7 @@ function enterStoryMap(map,x,y,dir,flags){
 function hasSave(){return !!meta.point||SLOTS.some(s=>meta.slots[s]);}
 function continueGame(){const all=[meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time);loadSnap(all[0]);}
 function gameOver(){
- scene='over';stopAll();BGM.play('');document.body.classList.add('vn-mode');
+ scene='over';stopAll();BGM.play('bgm_gameover');document.body.classList.add('vn-mode');
  $('#main').innerHTML=`<section class="rpg-over"><div><small>GAME OVER</small><h2>집중력이 바닥났어요</h2>
   <p>마지막 저장(${esc(meta.point?.label||'처음')})으로 돌아가요.<br>맵의 위치·HP·그 뒤에 쓰러뜨린 몬스터는 되돌아가지만, <b>풀이 기록과 도감은 그대로 남아요.</b></p>
   <div class="rpg-over-btns"><button class="primary" data-r>마지막 저장에서 다시</button><button class="quiet" data-t>타이틀로</button></div></div></section>`;

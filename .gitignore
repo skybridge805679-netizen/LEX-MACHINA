@@ -1,5 +1,11 @@
 .DS_Store
 __pycache__/
 assets/gen/
+assets/bgm_backup/
+assets/bgm_master_320/
+assets/se_master_320/
 tools/fonts/
 tools/smoke/out/
+tools/_dl_tmp/
+tools/_dl_done.txt
+tools/sunodown_failed.txt

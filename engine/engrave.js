@@ -196,7 +196,7 @@ function runeFx(c){const rk=c.type!=='truename'&&typeof Battle!=="undefined"&&Ba
  return `<div class="eg-rune" style="--rc:${col}"><i style="-webkit-mask-image:url(${u});mask-image:url(${u})"></i><img src="${u}" alt=""></div>`;}
 function seal(){if(E.sealing)return;E.sealing=true;const c=card();RPG.giveCard(c.id);const R=records.engraved||(records.engraved={});
  const r=R[c.id]||(R[c.id]={tries:0,whole:false,at:0});r.tries+=Math.max(1,E.tries);r.whole=r.whole||E.whole;r.at=r.at||Date.now();save();
- const w=E.box.querySelector('.eg');w.classList.add('sealing');SFX.play('vb_go');
+ const w=E.box.querySelector('.eg');w.classList.add('sealing');SFX.play('engrave');
  setTimeout(()=>{if(!E)return;SFX.play('thud');SFX.play('vb_break');$('#egFx').innerHTML=runeFx(c)+`<div class="eg-sparks">${[...Array(16)].map(()=>`<i style="--x:${(Math.random()*2-1)*280}px;--y:${-20-Math.random()*120}px;--r:${Math.random()*180}deg"></i>`).join('')}</div>`;},300);
  setTimeout(()=>{if(!E)return;SFX.play('stamp');const st=$('#egStamp');if(st)st.innerHTML='<i class="dw-st new">刻印</i>';},800);
  setTimeout(()=>{if(!E)return;SFX.play('card');$('#egFx .eg-rune')?.classList.add('fold');$('#egFx').insertAdjacentHTML('beforeend',getFx(c));const rk=c.type!=='truename'&&typeof Battle!=="undefined"&&Battle.rankOf?Battle.rankOf(c):'';if(rk==='SSR'||rk==='UR')setTimeout(()=>E&&SFX.play('vb_combo'),520);},1050);

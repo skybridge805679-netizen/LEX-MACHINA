@@ -1,6 +1,6 @@
 VN.chapter('ch09','제9장','얼어붙은 응축기와 구미호의 반반 살결',`
 @chapter 제9장|얼어붙은 응축기와 구미호의 반반 살결
-@bgm bgm_outing
+@bgm bgm_field
 @bg bg_arcadia_opera
 @day 이세계 열흘째 오전 · 제3구역 대극장 「벨벳 기어」 분장실
 @phone on

@@ -709,7 +709,7 @@ function seeCg(src){const k=String(src||'').split('/').pop().replace(/\.(webp|pn
 BGM.onplay=n=>{if(!n||n==='bgm_title')return;const a=records.bgmHeard||(records.bgmHeard=[]);if(!a.includes(n)){a.push(n);save();}};
 const SONG_TITLE={};   // 노래(보컬곡) 이름 — 기계공학판 노래가 들어오면 여기에
 // 음악 감상의 배경 음악 — 기계공학판 이야기·맵이 실제로 트는 곡만(새 BGM이 들어오면 여기에 이름을 더한다)
-const BGM_TITLE={bgm_title:'타이틀',bgm_daily:'하숙집의 낮',bgm_outing:'왕도 바깥길',bgm_noble:'왕도의 성문',bgm_orpheia:'오르페이아 테마',bgm_comedy:'오해 소동',bgm_romance:'설렘',bgm_tension:'긴장',bgm_challenge:'문제 몬스터와의 전투',bgm_muk:'가마터의 결전'};
+const BGM_TITLE={bgm_title:'타이틀',bgm_op:'오프닝',bgm_daily:'하숙집의 낮',bgm_daily_vocal:'하숙집의 낮 (노래)',bgm_town:'왕도 거리',bgm_noble:'귀족가',bgm_shop:'상점',bgm_workshop:'공방',bgm_study:'공부 시간',bgm_exam:'시험',bgm_greenhouse:'온실',bgm_night:'왕도의 밤',bgm_world:'왕도 지도',bgm_field:'성 밖 들길',bgm_region_steel:'강철의 땅',bgm_region_fire:'불의 도시',bgm_region_water:'물길의 땅',bgm_region_wind:'바람의 고원',bgm_region_thunder:'번개의 탑',bgm_region_crystal:'수정의 숲',bgm_region_forge:'단조의 거리',bgm_dungeon:'던전',bgm_dungeon_deep:'던전 깊은 곳',bgm_battle_first:'첫 전투',bgm_battle:'문제 몬스터와의 전투',bgm_battle2:'밤의 전투',bgm_boss:'보스 전투',bgm_approach:'율령의 기척',bgm_duel:'율령 결전',bgm_duel_rul:'율령 결전 · 律',bgm_duel_steel:'율령 결전 · 鋼',bgm_duel_fire:'율령 결전 · 火',bgm_duel_water:'율령 결전 · 水',bgm_duel_wind:'율령 결전 · 風',bgm_duel_thunder:'율령 결전 · 雷',bgm_duel_crystal:'율령 결전 · 晶',bgm_duel_forge:'율령 결전 · 鍛',bgm_sanctuary:'이해의 계약',bgm_result:'전투 결과',bgm_orpheia:'오르페이아 테마',bgm_bond:'동료와 함께',bgm_comedy:'오해 소동',bgm_romance:'설렘',bgm_tension:'긴장',bgm_ominous:'불길한 예감',bgm_sad:'슬픔',bgm_throne:'옥좌',bgm_reactor:'대마력로',bgm_final:'최후의 결전',bgm_gameover:'게임 오버',bgm_ending:'엔딩'};
 function defScenes(){return Object.values(byId).filter(c=>c.scene);}
 function galleryCgs(){
  const groups=[],seen=new Set();

@@ -238,7 +238,7 @@ window.MAPS['arcadia-d1'] = { id: 'arcadia-d1', name: '왕도 제1구역 · 하�
 };
 
 // ── 4. 제1구역 외곽 · 수문 배수로 사냥터 (24×13)
-window.MAPS['arcadia-sluice'] = { id: 'arcadia-sluice', name: '제1구역 외곽 · 수문 배수로', bgm: 'bgm_outing',
+window.MAPS['arcadia-sluice'] = { id: 'arcadia-sluice', name: '제1구역 외곽 · 수문 배수로', bgm: 'bgm_field',
   tiles: [
     '########################',
     '#,,,,,,;;;;,,,,~~,,,,,,#',
@@ -272,7 +272,7 @@ window.MAPS['arcadia-sluice'] = { id: 'arcadia-sluice', name: '제1구역 외곽
 };
 
 // ── 5. 왕도 제2구역 · 강철 광산 성채 (26×15)
-window.MAPS['arcadia-d2'] = { id: 'arcadia-d2', name: '왕도 제2구역 · 강철 광산 성채', bgm: 'bgm_outing',
+window.MAPS['arcadia-d2'] = { id: 'arcadia-d2', name: '왕도 제2구역 · 강철 광산 성채', bgm: 'bgm_field',
   tiles: [
     '##########################',
     '#sssss,,,,######,,,,#####T',
@@ -352,7 +352,7 @@ window.MAPS['arcadia-d2'] = { id: 'arcadia-d2', name: '왕도 제2구역 · 강�
 };
 
 // ── 왕도 아르카디아 월드맵 거점(기존 시험장 거점과 병합)
-window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_outing', nodes: {
+window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_field', nodes: {
   ...(window.WORLD?.nodes || {}),
   'arcadia-d1': { name: '제1구역 · 하층 길드 거리', x: 22, y: 44, map: 'arcadia-d1', at: [12, 14, 'up'], links: ['arcadia-sluice', 'arcadia-d2'],
     note: '하숙집 「부러진 지렛대」·별채 몬무스 온실·왕립 공학 길드 지부가 모인 출발 거점.' },

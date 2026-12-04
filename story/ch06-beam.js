@@ -1,6 +1,6 @@
 VN.chapter('ch06','제6장','꺾이는 망루 기둥과 석상의 체온',`
 @chapter 제6장|꺾이는 망루 기둥과 석상의 체온
-@bgm bgm_outing
+@bgm bgm_field
 @bg bg_arcadia_smithy
 @day 이세계 일곱째 날 오전 · 강철 성채 북측 망루 대장간
 @phone on

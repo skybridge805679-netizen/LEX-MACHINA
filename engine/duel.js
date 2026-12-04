@@ -53,7 +53,7 @@ const lawName=ch=>ch.lawName||(typeof LawArt!=='undefined'&&LawArt.name(ch.id))|
 async function start(id,opts={}){const pl=plan(id);if(!pl){toast('없는 율령: '+id);return 'flee';}
  if(!opts.arena){const left=locked(id);if(left.length){await RPG.msg('',`결계가 문을 막고 있다. 이 일대의 술식 장벽 보스(${left.length}마리)를 모두 쓰러뜨려야 결계가 풀린다.`);return 'locked';}}
  return new Promise(done=>{Field.stop?.();D={id,pl,ch:pl.ch,arena:!!opts.arena,sel:0,done,busy:false};RPG.scene='duel';
-  BGM.play('bgm_tension');document.body.classList.add('vn-mode');render(true);RPG.handler=keys;});}
+  BGM.play('bgm_approach');document.body.classList.add('vn-mode');render(true);RPG.handler=keys;});}
 const R=()=>rec(D.id,D.arena);
 // 고를 수 있는 것: 부위들 + 핵
 function items(){const r=R(),ps=D.pl.parts.map((p,i)=>({i,p,done:partDone(p,r),left:p.qs.filter(q=>!r.hit[q]).length}));
@@ -114,7 +114,7 @@ async function go(){if(!D||D.busy)return;const its=items(),x=its[D.sel];if(x.don
   if(nx){out.next=nx;out.nextInfo=partInfo(p);}else out.broke=true;
   if(D.pl.parts.every(p=>partDone(p,r))&&D.pl.core&&!r.hit[D.pl.core]){out.core=D.pl.core;out.coreInfo=coreInfo();}
   return out;};
- const res=await Battle.start(ks[0],{arena:D.arena,group:ks.slice(1),duelParts:info,duel:{id:D.id,name:lawName(D.ch),art:artState,multi:{onKill}}});
+ const res=await Battle.start(ks[0],{arena:D.arena,group:ks.slice(1),duelParts:info,duel:{id:D.id,elem:D.ch.elem,name:lawName(D.ch),art:artState,multi:{onKill}}});
  if(res==='lose'){const d=D.done;D=null;return d('lose');}   // 전투가 게임 오버(또는 훈련 종료)를 맡는다 — 맞힌 문항은 기록에 남아 있다
  RPG.scene='duel';RPG.handler=keys;D.busy=false;
  render();
@@ -127,7 +127,7 @@ async function go(){if(!D||D.busy)return;const its=items(),x=its[D.sel];if(x.don
 // 컷(선택): 그림 목록에 cg가 있을 때만 — 눌러서 넘긴다
 function cut(src){if(!src)return Promise.resolve();return new Promise(ok=>{const box=RPG.layer(),prev=RPG.handler;box.innerHTML=`<div class="dx-cut"><img src="${esc(src)}" alt=""><span>눌러서 계속 ▶</span></div>`;
  const done=()=>{box.innerHTML='';RPG.handler=prev;ok();};box.querySelector('.dx-cut').onclick=done;RPG.handler=e=>{if(RPG.isOk(e)||RPG.isCancel(e)){e.preventDefault();done();}};});}
-async function calm(){const r=R();r.done=1;if(!D.arena){save();RPG.setFlag('duel_'+D.id,1);}SFX.play('vb_purify');
+async function calm(){const r=R();r.done=1;if(!D.arena){save();RPG.setFlag('duel_'+D.id,1);}SFX.play('vb_purify');BGM.play('bgm_sanctuary');
  render();await contractFx();if(!D)return;await cut(LawArt.cg(D.id,'calm'));if(!D)return;banner('律靈 鎭靜',`${lawName(D.ch)} — 이해의 계약`,1800).then(()=>{if(!D)return;
   const box=RPG.layer();box.innerHTML=`<div class="dx-win"><small>CONTRACT</small><h3>${esc(lawName(D.ch))}</h3><p>억눌려 있던 법칙이 제자리로 돌아갔다. 갑주를 벗은 율령이 처음으로 고개를 들었다.</p>
    <ul><li>이 일대의 개념 ${D.pl.coreConcepts.length}개 · 실전 술식 ${D.pl.parts.reduce((s,p)=>s+p.qs.length,0)+1}문제를 모두 깼어요.</li>${D.ch.body?`<li>오르페이아 몸 설계도 — 「${esc(D.ch.body)}」</li>`:''}</ul><button class="bx-go" data-ok>계속 ▶</button></div>`;

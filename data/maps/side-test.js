@@ -60,7 +60,7 @@ window.MAPS._start = { map: 'side-plaza', x: 4, y: 6, dir: 'right', cards: ['*']
     monsters: [] };
 
   // ── 시험 들판 · 성 밖 들길 — 잡몹 무리·네임드(쫓아옴)·OX 몬스터·보스·율령 결전(c04) 결계
-  M['side-field'] = { id: 'side-field', side: true, pixel: true, name: '시험 들판 · 성 밖 들길', bgm: 'bgm_outing',
+  M['side-field'] = { id: 'side-field', side: true, pixel: true, name: '시험 들판 · 성 밖 들길', bgm: 'bgm_field',
     w: 64, h: 7, ground: 6, bg: ['pxl_canal_far'], bgNight: ['pxl_canal_night'], floor: 'pxg_canal_brick',
     props: [['pxb_lamp', 2.4], ['pxf_boulder', 14.2], ['pxb_crates', 26], ['pxf_boulder', 40.4], ['pxb_lamp', 48], ['pxf_boulder', 55]],
     plats: [[17, 4, 4], [22.4, 2.6, 3], [43, 4, 4]],
@@ -82,7 +82,7 @@ window.MAPS._start = { map: 'side-plaza', x: 4, y: 6, dir: 'right', cards: ['*']
     ] };
 
   // ── 응력 수련장 — 개념 하나(응력)를 판서 → 각인 → 사냥 → 던전 입구(광산 감독)까지
-  M['side-yard'] = { id: 'side-yard', side: true, pixel: true, name: '응력 수련장', bgm: 'bgm_outing',
+  M['side-yard'] = { id: 'side-yard', side: true, pixel: true, name: '응력 수련장', bgm: 'bgm_field',
     w: 40, h: 7, ground: 6, ...D2,
     props: [['pxb_lamp', 2], ['pxf_crane', 20.6], ['pxf_minecart', 30.2], ['pxb_lamp', 34]],
     exits: { right: ['side-plaza', 1.2, 6, 'right'] },

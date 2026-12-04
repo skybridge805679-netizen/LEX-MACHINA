@@ -52,7 +52,7 @@ function show(host,d){
  // EXP 막대: 넘치면 100% → LV UP 도장 → 0에서 끝 값
  later(t+950,()=>d.members.forEach((m,j)=>{const b=box.querySelector(`[data-bar="${j}"]`);if(!b)return;
    if(m.lv>m.lv0){b.style.width='100%';later(700,()=>{b.style.transition='none';b.style.width='0%';void b.offsetWidth;b.style.transition='';b.style.width=pct(m.exp,m.need)+'%';
-     box.querySelector(`[data-lv="${j}"]`).textContent=m.lv;box.querySelector(`[data-up="${j}"]`).classList.add('on');box.querySelector(`[data-bar="${j}"]`).closest('li').classList.add('lvup');SFX.play('vb_combo');});}
+     box.querySelector(`[data-lv="${j}"]`).textContent=m.lv;box.querySelector(`[data-up="${j}"]`).classList.add('on');box.querySelector(`[data-bar="${j}"]`).closest('li').classList.add('lvup');SFX.play('levelup');});}
    else b.style.width=pct(m.exp,m.need)+'%';}));
  // 랭크 막대 → 오르면 인장
  later(t+1500,()=>{const g=box.querySelector('[data-rk]');if(g)g.style.width=rkW+'%';});

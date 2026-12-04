@@ -1,5 +1,5 @@
 'use strict';
-// Sound effects synthesised with the Web Audio API — no files. SFX.play(name) from code or "@sfx name" in scripts.
+// Sound effects: Web Audio 합성음 + 녹음 효과음 8종(assets/se, SE 표). SFX.play(name) from code or "@sfx name" in scripts.
 const SFX=(()=>{
  const KEY='orpheia-sfx-v1';
  let set={volume:.6,muted:false};
@@ -10,7 +10,7 @@ const SFX=(()=>{
   // Safari는 다른 소리(배경음 audio 태그)가 나거나 탭을 오가면 'interrupted'로 멈추고 저절로 돌아오지 않는다. running이 아니면 무조건 깨운다.
   if(ctx)return ctx.state!=='running'?ctx.resume().catch(()=>{}):null;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  ctx=new AC();master=ctx.createGain();master.gain.value=set.muted?0:set.volume;master.connect(ctx.destination);
+  ctx=new AC();master=ctx.createGain();master.gain.value=set.muted?0:set.volume;master.connect(ctx.destination);loadSE();
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  }
  for(const ev of ['pointerdown','pointerup','click','touchend','keydown'])document.addEventListener(ev,init,{capture:true});
@@ -96,10 +96,24 @@ const SFX=(()=>{
   tone(f*(.94+Math.random()*.12),0,.045,{type,vol,attack:.002});
  }
  function setBlip(on){set.blip=on;persist();}
- function play(name){if(set.muted||!ctx||!SOUNDS[name])return;
-  if(ctx.state!=='running'){ctx.resume().then(()=>{if(ctx.state==='running')try{SOUNDS[name]();}catch{}}).catch(()=>{});return;}
-  try{SOUNDS[name]();}catch{}}
+ // 녹음 효과음(assets/se/se_<이름>.mp3): 받아 둔 것이 있으면 그 파일로, 아직이거나 없으면 위의 합성음으로.
+ // max = 그 길이에서 잘라 fade로 줄임(파일 뒤 꼬리·긴 반주가 다음 소리를 덮지 않게), fb = 파일이 없을 때 대신 낼 합성음.
+ const SE={correct:{max:1.6},wrong:{max:1.2},save:{max:3.8},engrave:{max:3.9,fb:'vb_break'},levelup:{max:3.9,fb:'clear'},
+  victory:{max:4.5,fb:'clear'},weak:{max:2.2,fb:'vb_combo'},allout:{max:3.2,fb:'vb_ko'}};
+ const seBuf={},seNow={};let seAsked=false;
+ function loadSE(){if(seAsked||!ctx)return;seAsked=true;
+  for(const n of Object.keys(SE))fetch((typeof asset==='function'?asset:(x=>'assets/'+x))(`se/se_${n}.mp3`)).then(r=>r.ok?r.arrayBuffer():Promise.reject())
+   .then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))).then(buf=>{seBuf[n]=buf;}).catch(()=>{});}
+ function playSE(name){const b=seBuf[name],o=SE[name];if(!b)return false;
+  try{seNow[name]?.stop();}catch{}
+  const src=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime,len=Math.min(b.duration,o.max||b.duration),fade=Math.min(.35,len*.25);
+  src.buffer=b;g.gain.setValueAtTime(o.vol??.85,t);g.gain.setValueAtTime(o.vol??.85,t+len-fade);g.gain.linearRampToValueAtTime(0,t+len);
+  src.connect(g).connect(master);src.start(t);src.stop(t+len+.02);seNow[name]=src;src.onended=()=>{if(seNow[name]===src)delete seNow[name];};return true;}
+ function fire(name){if(playSE(name))return;const f=SOUNDS[name]||SOUNDS[SE[name]?.fb];if(f)try{f();}catch{}}
+ function play(name){if(set.muted||!ctx||!(SOUNDS[name]||SE[name]))return;loadSE();
+  if(ctx.state!=='running'){ctx.resume().then(()=>{if(ctx.state==='running')fire(name);}).catch(()=>{});return;}
+  fire(name);}
  function setVolume(v){set.volume=v;persist();if(master)master.gain.value=set.muted?0:v;}
  function setMuted(m){set.muted=m;persist();if(master)master.gain.value=m?0:set.volume;}
- return {blip,setBlip,play,setVolume,setMuted,settings:()=>({...set}),names:Object.keys(SOUNDS)};
+ return {blip,setBlip,play,setVolume,setMuted,settings:()=>({...set}),names:[...new Set([...Object.keys(SOUNDS),...Object.keys(SE)])]};
 })();
