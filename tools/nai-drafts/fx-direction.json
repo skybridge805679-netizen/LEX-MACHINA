@@ -614,10 +614,14 @@
    "h": 512,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "long horizontal ribbon banner, brass and deep blue fabric with gold trim, empty center for text, symmetrical, game ui, flat front view, item, plain white background, flat even lighting, no text, no letters, no numbers",
+   "prompt": "long horizontal ribbon banner with swallowtail ends, ornate brass filigree trim, gear and rune engravings along the edges, deep blue fabric, empty center for text, symmetrical, game ui, flat front view, item, plain white background, flat even lighting, no text, no letters, no numbers",
    "note": "승리 리본 — 가운데서 양쪽으로 펼침",
    "style": "no humans, game ui asset, magitech fantasy, polished brass and dark navy enamel, glowing rune circuitry, symmetrical composition, crisp clean edges, high detail, {best quality, very aesthetic, highres}",
-   "cut": "white"
+   "cut": "white",
+   "init": "tools/fx/tpl_ribbon.png",
+   "strength": 0.84,
+   "seed": 3144167132,
+   "done": "2026-12-04 후보 C(주인님이 고름, 틀 덜 따르게 strength .84로 다시 뽑은 셋째) — assets/ui-deco/vc_ribbon.webp(흰 바탕 오림·잘라 냄)"
   },
   {
    "id": "vc_crest",
@@ -628,7 +632,9 @@
    "prompt": "ornate round emblem crest, gear and laurel and rune ring, empty round center, brass, symmetrical, game ui, flat front view, item, plain white background, flat even lighting, no text, no letters, no numbers",
    "note": "승리 문장 — 가운데 빈 자리에 글자",
    "style": "no humans, game ui asset, magitech fantasy, polished brass and dark navy enamel, glowing rune circuitry, symmetrical composition, crisp clean edges, high detail, {best quality, very aesthetic, highres}",
-   "cut": "white"
+   "cut": "white",
+   "seed": 3695418267,
+   "done": "2026-12-04 후보 A(주인님이 고름) — assets/ui-deco/vc_crest.webp"
   },
   {
    "id": "vc_rank_seal",
@@ -639,7 +645,9 @@
    "prompt": "blank wax seal stamp, round, empty center, ornate rim, red and gold, game ui, flat front view, item, plain white background, flat even lighting, no text, no letters, no numbers",
    "note": "모험가 랭크 인장 — 글자(F~S)는 Cinzel로 얹음",
    "style": "no humans, game ui asset, magitech fantasy, polished brass and dark navy enamel, glowing rune circuitry, symmetrical composition, crisp clean edges, high detail, {best quality, very aesthetic, highres}",
-   "cut": "white"
+   "cut": "white",
+   "seed": 3155264258,
+   "done": "2026-12-04 후보 0 — assets/ui-deco/vc_rank_seal.webp"
   },
   {
    "id": "fx_levelup_rise",
@@ -649,7 +657,9 @@
    "effort": "medium",
    "prompt": "many thin vertical light streaks rising upward, sparkles, white glow, effect, isolated on pure black background, no text, no letters",
    "note": "레벨업 — 아래서 솟는 빛 줄기",
-   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 967047418,
+   "done": "2026-12-04 후보 1 — assets/ui-fx/fx_levelup_rise.webp(흰색 + 밝기 알파)"
   },
   {
    "id": "pw_sigil_clear",

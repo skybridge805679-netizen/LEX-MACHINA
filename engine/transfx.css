@@ -67,3 +67,37 @@
   mix-blend-mode:screen;opacity:0;animation:tfxSealFlash calc(2.4s * var(--k,1)) ease-out forwards}
 @keyframes tfxSealFlash{0%,70%{opacity:0;transform:scale(.1)}76%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.2)}}
 @keyframes tfxSealBg{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+
+/* ── 승리·레벨업·모험가 랭크(§4 E) ── */
+.tfx-vic{position:fixed;inset:0;z-index:8500;display:grid;place-items:center;pointer-events:none;transition:opacity calc(.4s*var(--k)) ease}
+.tfx-vic.out{opacity:0}
+.tfx-vic-box{position:relative;width:min(820px,64vw);aspect-ratio:1532/334;margin-top:90px;filter:drop-shadow(0 12px 28px #000c)}
+.tfx-vic .rb{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 50% 0 50%);animation:tfxRibbon calc(.42s*var(--k)) cubic-bezier(.3,.9,.3,1) forwards}
+@keyframes tfxRibbon{to{clip-path:inset(0 0 0 0)}}
+.tfx-vic .tt{position:absolute;left:0;right:0;top:50%;translate:0 -46%;text-align:center;font:900 clamp(30px,3.6vw,52px)/1 var(--f-lex);letter-spacing:.24em;padding-left:.24em;color:#fff6dc;
+  text-shadow:0 0 14px #ffd27a,0 2px 0 #6b4a12,0 0 2px #000;opacity:0;animation:tfxVicTxt calc(.4s*var(--k)) calc(.34s*var(--k)) ease-out forwards}
+@keyframes tfxVicTxt{from{opacity:0;letter-spacing:.7em}to{opacity:1}}
+.tfx-vic .cr{position:absolute;left:50%;bottom:62%;width:31%;aspect-ratio:1;translate:-50% 0;opacity:0;animation:tfxCrest calc(.5s*var(--k)) calc(.28s*var(--k)) cubic-bezier(.3,1.5,.5,1) forwards}
+.tfx-vic .cr img{width:100%;height:100%;display:block}
+.tfx-vic .cr i{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(30px,3.6vw,54px)/1 var(--f-lex);font-style:normal;color:#fff;text-shadow:0 0 12px #7fe8ff,0 0 26px #4fd8ff}
+.tfx-vic.noch .cr i{color:#e9fbff;text-shadow:0 0 14px #bff4ff,0 0 30px #c08aff}
+@keyframes tfxCrest{0%{opacity:0;transform:translateY(-70px) scale(1.5)}60%{opacity:1}100%{opacity:1;transform:none}}
+.tfx-vic small{position:absolute;left:0;right:0;top:100%;margin-top:8px;text-align:center;font:400 20px var(--f-title);color:#fff;text-shadow:0 0 10px #000,0 0 14px #4fd8ff88;opacity:0;animation:tfxVicTxt calc(.4s*var(--k)) calc(.5s*var(--k)) ease-out forwards}
+.tfx-rise{position:absolute;z-index:5;pointer-events:none;transform-origin:50% 100%;transform:scaleY(0);animation:tfxRise calc(1.7s*var(--k)) var(--d,0ms) ease-out forwards}
+.tfx-rise>*{position:absolute;inset:0;width:100%;height:100%}
+.tfx-rise i{background:var(--elg);-webkit-mask:url(../assets/ui-fx/fx_levelup_rise.webp) center/100% 100%;mask:url(../assets/ui-fx/fx_levelup_rise.webp) center/100% 100%;opacity:.9}
+.tfx-rise img{mix-blend-mode:screen;opacity:.6}
+@keyframes tfxRise{0%{transform:scaleY(0);opacity:1}35%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1.08) translateY(-14px);opacity:0}}
+.tfx-rank{position:fixed;inset:0;z-index:8600;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle at 50% 50%,#0008,transparent 60%);transition:opacity calc(.4s*var(--k)) ease}
+.tfx-rank.out{opacity:0}
+.tfx-rank-box{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tfx-rank small{font:700 18px var(--f-lex);letter-spacing:.6em;padding-left:.6em;color:#ffd27a;text-shadow:0 0 12px #e08a1a;opacity:0}
+.tfx-rank em{font:400 20px var(--f-title);font-style:normal;color:#fff;text-shadow:0 0 10px #000;opacity:0}
+.tfx-rank .sl{position:relative;width:260px;height:260px;opacity:0;transform:scale(2.6) rotate(-14deg)}
+.tfx-rank .sl img{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 22px #000c)}
+.tfx-rank .sl b{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:4px;font:900 118px/1 var(--f-lex);color:#ffe9b0;text-shadow:0 3px 0 #6b2a0c,0 0 18px #ffb347,0 0 2px #000}
+.tfx-rank.hit .sl{animation:tfxStamp calc(.32s*var(--k)) cubic-bezier(.6,0,.9,.5) forwards}
+.tfx-rank.hit small,.tfx-rank.hit em{animation:tfxVicTxt calc(.4s*var(--k)) calc(.3s*var(--k)) ease-out forwards}
+.tfx-rank.hit .tfx-rank-box{animation:tfxShake calc(.3s*var(--k)) calc(.3s*var(--k))}
+@keyframes tfxStamp{0%{opacity:0;transform:scale(2.6) rotate(-14deg)}70%{opacity:1}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
+@keyframes tfxShake{0%,100%{translate:0 0}25%{translate:-6px 3px}50%{translate:5px -3px}75%{translate:-3px 2px}}

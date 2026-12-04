@@ -11,6 +11,11 @@
 //  TransFX.pillar(host, x, y, {el, h})  핵 드러남: 핵 자리 밑에서 빛기둥(fx_core_pillar)이 속성 색으로 솟는다.
 //  TransFX.seal(host, {el, sfx}) 계약: 마법진 세 겹(fx_seal_outer·inner·sigil)이 서로 반대로 돌며 좁혀 들어와
 //                               가운데 인장에서 한 번 번쩍한다. Promise — 번쩍임까지 끝나면 풀린다.
+//  ── 승리·레벨업·모험가 랭크(§4 E) ──
+//  TransFX.victory(host, {title, sub, ms})  (화면 전체 위 — 결과 창에 가리지 않게) 승리 리본(assets/ui-deco/vc_ribbon)이 가운데서 양쪽으로 펼쳐지고 승리 문장(vc_crest)이
+//                               그 위에 내려앉는다. 글자는 Cinzel. Promise — ms(기본 1400) 뒤 풀린다.
+//  TransFX.levelUp(host, [속성…])  레벨업한 인물마다 빛 줄기(fx_levelup_rise)가 그 속성 색으로 LEVEL UP 배너 뒤에 솟는다(상철은 null = 시안).
+//  TransFX.rankSeal(host, {rank, from})  모험가 랭크가 오르면 빈 인장(vc_rank_seal)이 찍히듯 내려오고 랭크 글자(F~S)가 새겨진다. Promise.
 //  그림이 없으면 조용히 건너뛴다. 전투 연출 속도(records.battleSpeed)를 따른다.
 const TransFX = (() => {
   const FX = 'assets/ui-fx/', DECO = 'assets/ui-deco/';
@@ -18,6 +23,7 @@ const TransFX = (() => {
   const imgs = {};
   const img = src => imgs[src] || (imgs[src] = Object.assign(new Image(), { src }));
   const preload = () => { EL.forEach(e => img(FX + 'tr_crack_' + e + '.webp')); img(FX + 'fx_boss_aura.webp'); img(DECO + 'bn_plate.webp'); };
+  const preloadWin = () => { ['vc_ribbon', 'vc_crest', 'vc_rank_seal'].forEach(n => img(DECO + n + '.webp')); img(FX + 'fx_levelup_rise.webp'); };
   const preloadDuel = () => { for (let i = 0; i < 30; i++) img(FX + 'shards/as_' + i + '.webp'); ['fx_core_pillar', 'fx_seal_outer', 'fx_seal_inner', 'fx_seal_sigil'].forEach(n => img(FX + n + '.webp')); };
   const spd = () => (typeof records !== 'undefined' && records.battleSpeed) || 1;
   const elOf = id => (typeof Elements !== 'undefined' ? Elements.get(id) : null) || { color: '#bff4ff', glow: '#4fd8ff' };
@@ -224,8 +230,41 @@ const TransFX = (() => {
       setTimeout(ok, 1900 * k); setTimeout(() => d.remove(), 2500 * k);
     });
   }
+  // ── 승리(§4 E)
+  function victory(host, o = {}) {
+    return new Promise(ok => {
+      if (!host) return ok();
+      const k = spd(), ms = (o.ms || 1400) * k;
+      const d = document.createElement('div'); d.className = 'tfx-vic' + (o.noch ? ' noch' : ''); d.style.setProperty('--k', k);
+      d.innerHTML = `<div class="tfx-vic-box"><img class="rb" src="${DECO}vc_ribbon.webp" alt=""><b class="tt">${esc(o.title || 'VICTORY')}</b>
+        <div class="cr"><img src="${DECO}vc_crest.webp" alt=""><i>${o.noch ? '✧' : '✦'}</i></div>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</div>`;
+      host.appendChild(d);
+      setTimeout(() => { d.classList.add('out'); ok(); }, ms); setTimeout(() => d.remove(), ms + 400 * k);
+    });
+  }
+  // 레벨업: 오른 인물마다 빛 줄기 하나를 LEVEL UP 배너 뒤로 나란히 세운다(파티 HUD는 화면 맨 위라 거기서 솟으면 잘린다)
+  function levelUp(host, els = [], o = {}) {
+    if (!host || !els.length) return;
+    const k = spd(), n = els.length, H = host.clientHeight, w = Math.min(240, host.clientWidth * .7 / n), h = H * .78;
+    els.forEach((el, i) => {
+      const e = elOf(el), d = document.createElement('div'); d.className = 'tfx-rise';
+      d.style.cssText = `left:calc(50% + ${((i - (n - 1) / 2) * w * .8 - w / 2).toFixed(0)}px);top:${(H * .5 + 70 - h).toFixed(0)}px;width:${w.toFixed(0)}px;height:${h.toFixed(0)}px;--elg:${e.glow};--k:${k};--d:${i * 110}ms`;
+      d.innerHTML = `<i></i><img src="${FX}fx_levelup_rise.webp" alt="">`; host.appendChild(d); setTimeout(() => d.remove(), (1900 + i * 110) * k);
+    });
+  }
+  function rankSeal(host, o = {}) {
+    return new Promise(ok => {
+      host = host || document.body; const k = spd();
+      const d = document.createElement('div'); d.className = 'tfx-rank'; d.style.setProperty('--k', k);
+      d.innerHTML = `<div class="tfx-rank-box"><small>RANK UP</small><div class="sl"><img src="${DECO}vc_rank_seal.webp" alt=""><b>${esc(o.rank || '')}</b></div>
+        <em>모험가 랭크 ${o.from ? esc(o.from) + ' → ' : ''}${esc(o.rank || '')}</em></div>`;
+      host.appendChild(d);
+      setTimeout(() => { if (typeof SFX !== 'undefined') { SFX.play('thud'); SFX.play('stamp'); } d.classList.add('hit'); }, 300 * k);
+      setTimeout(() => { d.classList.add('out'); ok(); }, 2300 * k); setTimeout(() => d.remove(), 2700 * k);
+    });
+  }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preload); else preload();
-  return { shatter, bossPlate, strike, pieces, armor, pillar, seal, preloadDuel };
+  return { shatter, bossPlate, strike, pieces, armor, pillar, seal, preloadDuel, victory, levelUp, rankSeal, preloadWin };
 })();
