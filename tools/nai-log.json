@@ -1,1033 +1,1097 @@
 {
- "orpheia": {
-  "seed": 1010201,
-  "bwh": "93 · 56 · 88",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, large breasts, -3::flat chest, small breasts::, silver white hair, very long hair, blue eyes, braid headband, gentle devoted smile",
-  "outfits": {
-   "default": "large breasts, classic black and white frilled maid dress, white maid headdress, blue ribbon tie, white thighhighs",
-   "hanbok": "large breasts, green ribbon, hair ribbon, gold binyeo hairclip, korean clothes, hanbok, pale jade green jeogori with white dongjeong collar, long emerald goreum ribbon, long deep green chima skirt with gold leaf pattern, emerald norigae tassel at waist, embroidered flower shoes"
+  "orpheia": {
+    "seed": 1010201,
+    "bwh": "93 · 56 · 88",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, large breasts, -3::flat chest, small breasts::, silver white hair, very long hair, blue eyes, braid headband, gentle devoted smile",
+    "outfits": {
+      "default": "large breasts, classic black and white frilled maid dress, white maid headdress, blue ribbon tie, white thighhighs",
+      "hanbok": "large breasts, green ribbon, hair ribbon, gold binyeo hairclip, korean clothes, hanbok, pale jade green jeogori with white dongjeong collar, long emerald goreum ribbon, long deep green chima skirt with gold leaf pattern, emerald norigae tassel at waist, embroidered flower shoes"
+    },
+    "gender": "girl"
+  },
+  "sayeon": {
+    "seed": 5050505,
+    "bwh": "89 · 57 · 90",
+    "breast_tier": "large breasts",
+    "looks": "1girl, large breasts, black hair, very long hair, orange eyes",
+    "outfits": {
+      "default": "large breasts, red ribbon, hair ribbon, hanbok, white jeogori, navy chima, robe woven from long paper scrolls, holding calligraphy brush, holding scroll"
+    }
+  },
+  "muk": {
+    "seed": 6060606,
+    "bwh": "76 · 53 · 79",
+    "breast_tier": "flat chest",
+    "looks": "1girl, petite, flat chest, black hair, long hair, grey eyes, pale skin",
+    "outfits": {
+      "default": "flat chest, hair dissolving into ink, dripping ink, black and white hanbok-style dress, ink stains, floating ink droplets"
+    }
+  },
+  "yunseul": {
+    "seed": 7171717,
+    "bwh": "비공개 (표준)",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, brown hair, wavy hair, medium hair, aqua eyes",
+    "outfits": {
+      "default": "medium breasts, oversized pastel blue hoodie covered with history themed pin badges, black shorts, thighhighs, sneakers, wireless earphones, holding a thick korean history book with sticky notes"
+    }
+  },
+  "nuri": {
+    "seed": 8080808,
+    "bwh": "아동",
+    "breast_tier": "flat chest",
+    "looks": "1girl, child, flat chest, black hair, short hair, messy hair, brown eyes, tan",
+    "outfits": {
+      "default": "flat chest, prehistoric fur tunic covering body, long fur clothes, barefoot, holding a teardrop-shaped chipped stone tool",
+      "neolithic": "flat chest, neolithic simple hemp dress, bone necklace, holding comb-pattern clay pot",
+      "bronze": "flat chest, bronze age worn hemp clothes, rope over shoulder"
+    }
+  },
+  "noeul": {
+    "seed": 7313131,
+    "bwh": "98 · 59 · 95",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, tall female, curvy, huge breasts, tiger girl, orange hair, streaked hair, multicolored hair, very long hair, tiger ears, animal ear fluff, orange eyes, slit pupils, fang, pale skin",
+    "outfits": {
+      "default": "huge breasts, layered white and crimson silk robe with gold embroidered tiger stripe trim, wide flowing sleeves, gold belt hung with green jade curved beads, gold hairclips, jade hair stick, jade earrings, small bronze mirror pendant, white fur stole with a gold clasp, silk shoes",
+      "home": "huge breasts, red silk slip negligee with thin straps and lace hem, bare shoulders, barefoot, fluffy tiger tail"
+    }
+  },
+  "naru": {
+    "seed": 6604417,
+    "bwh": "91 · 58 · 92",
+    "breast_tier": "large breasts",
+    "looks": "1girl, large breasts, purple hair, long hair, single braid, hair over shoulder, yellow eyes, pale skin",
+    "outfits": {
+      "default": "large breasts, small brass bell on hair tie, short indigo jeogori with white wave pattern on the hem, sleeves rolled up, loose white baji trousers rolled up to the knees, barefoot, knotted rope sash, straw sedge hat hanging on her back, holding a long wooden punting pole",
+      "home": "large breasts, small brass bell on hair tie, navy striped button-up pajama shirt and matching long pajama pants with wave pattern trim, sleeves rolled up, barefoot"
+    }
+  },
+  "ullim": {
+    "seed": 7250725,
+    "bwh": "79 · 54 · 81",
+    "breast_tier": "small breasts",
+    "looks": "1girl, loli, petite, skinny, small breasts, green hair, gradient hair, colored tips, very long hair, floating hair, yellow eyes, pale skin",
+    "outfits": {
+      "default": "small breasts, loli, small gold forehead jewel, gold hair ornaments with dangling beads, long translucent pale jade celestial shawl swirling around her arms, sheer pale jade silk top with gold trim, silk chest band, long flowing white and jade layered skirt, gold armlets, gold anklets, barefoot, holding a small ancient angular harp",
+      "home": "small breasts, loli, small gold forehead jewel, pale jade satin camisole, loose wide-leg cream lounge pants, translucent celestial shawl floating around her shoulders, barefoot"
+    }
+  },
+  "dallae": {
+    "seed": 9090909,
+    "bwh": "86 · 57 · 88",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, black hair, hair bun, brown eyes",
+    "outfits": {
+      "default": "medium breasts, wooden hairclip, plain brown hemp robe with wide sleeves, cloth belt, rough fabric, cloth bundle on back",
+      "home": "medium breasts, wooden hairclip, oversized grey t-shirt slipping off one shoulder, black dolphin shorts, bare legs, barefoot"
+    }
+  },
+  "haerang": {
+    "seed": 6060606,
+    "bwh": "84 · 56 · 86",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, brown hair, short hair, side ponytail, green eyes",
+    "outfits": {
+      "default": "medium breasts, dark blue wrap tunic with fur trim, leather belt, trousers, fur boots, small bow on back",
+      "home": "medium breasts, short cropped white t-shirt, fluffy fleece sleep pants with deer print, fuzzy socks"
+    }
+  },
+  "ara": {
+    "seed": 2604040,
+    "bwh": "88 · 59 · 91",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, tall female, toned, medium breasts, black hair, long hair, high ponytail, yellow eyes, tan",
+    "outfits": {
+      "default": "medium breasts, two long pheasant feathers in hair ornament, goguryeo archer short wrap jacket with red polka dot pattern and dark red trim, leather belt, wide trousers tied at the ankles, leather boots, leather quiver on back, holding a recurve bow",
+      "home": "medium breasts, red sports bra and black dolphin shorts, bare midriff, toned abs, barefoot"
+    }
+  },
+  "gaon": {
+    "seed": 2604050,
+    "bwh": "81 · 55 · 83",
+    "breast_tier": "small breasts",
+    "looks": "1girl, petite, small breasts, black hair, hair bun, brown eyes",
+    "outfits": {
+      "default": "small breasts, simple silver hairclip, long hip-length teal silk jacket with a narrow sash belt, long pleated white skirt, small brush tucked behind her ear, holding a bundle of bamboo slips",
+      "home": "small breasts, pen tucked behind her ear, neat pale mint button-up pajama shirt and long pajama pants, slippers"
+    }
+  },
+  "irang": {
+    "seed": 2603301,
+    "bwh": "85 · 57 · 87",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, black hair, topknot, black eyes",
+    "outfits": {
+      "default": "medium breasts, red hairband, chest bound with cloth, silla hwarang white wrap jacket with red trim and a narrow belt, wide white trousers tied at the ankles, red sash, leather boots, wooden practice sword at her waist",
+      "home": "medium breasts, oversized white dress shirt, loose ponytail, bare legs, barefoot"
+    }
+  },
+  "eunsil": {
+    "seed": 2603302,
+    "bwh": "78 · 54 · 80",
+    "breast_tier": "flat chest",
+    "looks": "1girl, petite, skinny, flat chest, black hair, very long hair, straight hair, brown eyes, tareme, pale skin",
+    "outfits": {
+      "default": "flat chest, small gold hair ornament, ancient gaya long cream wrap jacket with dark green trim and a cord belt, long pleated dark green skirt, jade comma bead necklace, holding a twelve-string gayageum zither",
+      "home": "flat chest, soft cream knit cardigan over a white camisole and pajama shorts, hair loosely braided, barefoot"
+    }
+  },
+  "haneui": {
+    "seed": 2606060,
+    "bwh": "87 · 56 · 88",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, black hair, long hair, hair bun, orange eyes",
+    "outfits": {
+      "default": "medium breasts, gold hairclips and gold flower hair ornament, gold drop earrings, unified silla deep purple silk long jacket with wide sleeves and silk sash, long pleated pale lavender silk skirt, sheer silk shawl draped over shoulders, small jade pendant",
+      "home": "medium breasts, gold hairclip, white lace negligee with thin straps, sheer lavender robe off the shoulders, barefoot"
+    }
+  },
+  "sara": {
+    "seed": 2603303,
+    "bwh": "92 · 57 · 93",
+    "breast_tier": "large breasts",
+    "looks": "1girl, tall female, curvy, large breasts, red hair, long hair, wavy hair, orange eyes, tan",
+    "outfits": {
+      "default": "large breasts, small gold earrings, central asian red and gold patterned silk caftan with a sash, loose white trousers, embroidered slippers, necklace of silver coins, small incense pouch",
+      "home": "large breasts, small gold earrings, loose white tunic dress with gold embroidery, barefoot, silver anklet"
+    }
+  },
+  "maru": {
+    "seed": 2607070,
+    "bwh": "86 · 58 · 88",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, black hair, long hair, braided bun, brown eyes",
+    "outfits": {
+      "default": "medium breasts, wooden hairclip, goryeo light beige jeogori jacket with burgundy collar and cuffs, long deep green pleated skirt, small apron tied at waist, ring of iron keys hanging from sash",
+      "home": "medium breasts, beige knit cardigan over a white camisole, short cotton shorts, house slippers, key ring on finger"
+    }
+  },
+  "seori": {
+    "seed": 2607080,
+    "bwh": "81 · 56 · 84",
+    "breast_tier": "small breasts",
+    "looks": "1girl, petite, small breasts, brown hair, medium hair, side braid, orange eyes, blush",
+    "outfits": {
+      "default": "small breasts, fur-trimmed brown hat, padded indigo winter jacket with fur collar, thick wrap trousers, leather boots, wool mittens hanging from a cord",
+      "home": "small breasts, thick fleece bear-ear hooded pajama onesie with hood down, fuzzy socks"
+    }
+  },
+  "yeoul": {
+    "seed": 7070707,
+    "bwh": "84 · 56 · 86",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, brown hair, wavy hair, low twintails, blue eyes, freckles",
+    "outfits": {
+      "default": "medium breasts, blue cloth hair ties, goryeo merchant short jade green jacket with wide sleeves, long white skirt, cloth sash, small abacus hanging from belt, carrying a celadon vase",
+      "home": "medium breasts, blue cloth hair ties, blue silk robe tied loosely at the waist over a white silk camisole, bare legs"
+    }
+  },
+  "soebyeol": {
+    "seed": 2608090,
+    "bwh": "89 · 61 · 91",
+    "breast_tier": "large breasts",
+    "looks": "1girl, tall female, toned, large breasts, black hair, short hair, messy hair, black eyes, tan",
+    "outfits": {
+      "default": "large breasts, cloth headband, soot smudge on cheek, sleeveless rough hemp work tunic over a short jacket tied at waist, leather apron, wide hemp trousers, straw sandals, holding a blacksmith hammer",
+      "home": "large breasts, cloth headband, black tank top and grey jogger shorts, sweatband on wrist, barefoot"
+    }
+  },
+  "danbi": {
+    "seed": 2608100,
+    "bwh": "78 · 53 · 80",
+    "breast_tier": "flat chest",
+    "looks": "1girl, loli, petite, skinny, flat chest, black hair, long hair, messy hair, black eyes, mole under eye",
+    "outfits": {
+      "default": "flat chest, loli, goryeo plain pale pink jeogori with short white collar, faded blue long skirt, cloth shoes",
+      "home": "flat chest, loli, pastel pink frilly nightgown dress with puff sleeves, barefoot"
+    }
+  },
+  "sodam": {
+    "seed": 8080808,
+    "bwh": "77 · 53 · 79",
+    "breast_tier": "flat chest",
+    "looks": "1girl, petite, skinny, flat chest, black hair, single braid, long hair, brown eyes",
+    "outfits": {
+      "default": "flat chest, red daenggi ribbon, joseon palace maid green jeogori jacket, long deep blue chima skirt, white apron, holding a small tray of yakgwa sweets",
+      "home": "flat chest, red daenggi ribbon, pink cotton pajama set with small cherry print, slippers"
+    }
+  },
+  "dodam": {
+    "seed": 1111201,
+    "bwh": "86 · 56 · 87",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, brown hair, single braid, hair over shoulder, yellow eyes",
+    "outfits": {
+      "default": "medium breasts, red daenggi ribbon, small herb sprig tucked behind ear, light pale green jeogori with sleeves rolled up to elbows, deep indigo chima, white work apron, leather pouch of acupuncture needles at waist, holding a bundle of dried herbs",
+      "home": "medium breasts, red ribbon, plain white short-sleeve t-shirt and cotton shorts, stethoscope around neck, slippers"
+    }
+  },
+  "garam": {
+    "seed": 2614141,
+    "bwh": "85 · 57 · 88",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, brown hair, long hair, single braid, grey eyes, tan",
+    "outfits": {
+      "default": "medium breasts, red cloth hair tie, padded dark green jeogori with rolled-up sleeves, grey baji trousers, short fur vest, leather gaiters, straw sandals, gunpowder flask at waist, matchlock musket slung on back",
+      "home": "medium breasts, red cloth hair tie, olive sports bra and black jogger pants, towel around neck, barefoot"
+    }
+  },
+  "maehyang": {
+    "seed": 2323241,
+    "bwh": "94 · 59 · 93",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, tall female, curvy, huge breasts, black hair, hair bun, black eyes, mole under mouth",
+    "outfits": {
+      "default": "huge breasts, red plum blossom hair ornament and gold binyeo hairclip, joseon gisaeng deep plum purple jeogori with gold trim and long dark red otgoreum ribbon, long full navy chima skirt wrapped high under bust, holding a folded poem paper",
+      "home": "huge breasts, long black hair let down with gold hairclip, black lace bra and matching lace panties, sheer black silk robe hanging open",
+      "school": "huge breasts, red plum blossom hair ornament and gold binyeo hairclip, korean high school uniform, navy blazer with school emblem, white shirt, red ribbon tie, pleated navy skirt, black thighhighs, loafers, school bag",
+      "idol": "huge breasts, red plum blossom hair ornament and gold binyeo hairclip, k-pop idol stage costume, deep plum and gold cropped hanbok-style idol jacket with gold trim, short pleated navy idol miniskirt, thighhighs, stage heels, headset microphone, holding an open red folding fan"
+    }
+  },
+  "choryeon": {
+    "seed": 2323242,
+    "bwh": "81 · 55 · 84",
+    "breast_tier": "small breasts",
+    "looks": "1girl, skinny, small breasts, black hair, hair bun, brown eyes, tsurime",
+    "outfits": {
+      "default": "small breasts, pink lotus flower hair ornament, joseon gisaeng pale pink jeogori with white cuffs and long magenta otgoreum ribbon, long full lilac chima skirt wrapped high under bust, jade plectrum on finger",
+      "home": "small breasts, loose updo, pink lace bra and panties set, oversized cream knit cardigan slipping off one shoulder",
+      "school": "small breasts, pink lotus flower hair ornament, korean high school uniform, navy blazer with school emblem, white shirt, red ribbon tie, pleated navy miniskirt, kneehighs, loafers, school bag",
+      "idol": "small breasts, pink lotus flower hair ornament, k-pop idol stage costume, pale pink and white cropped hanbok-style idol jacket with magenta ribbon trim, short pleated lilac idol miniskirt, white lace thighhighs, stage boots, headset microphone, holding a folding fan"
+    }
+  },
+  "hwaseon": {
+    "seed": 2323243,
+    "bwh": "85 · 54 · 86",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, skinny, medium breasts, black hair, hair bun, orange eyes",
+    "outfits": {
+      "default": "medium breasts, many small colorful flower hairclips, joseon gisaeng bright yellow jeogori embroidered with flowers and long orange otgoreum ribbon, long full green chima skirt wrapped high under bust, long dancing sleeves",
+      "home": "medium breasts, messy half updo with small colorful flower hairclips, huge oversized black hoodie only, sleeves past hands, bare legs, barefoot",
+      "school": "medium breasts, small colorful flower hairclips, korean high school uniform, navy blazer open over knit vest, white shirt, red ribbon tie, short pleated navy skirt, loose socks, loafers, school backpack",
+      "idol": "medium breasts, small colorful flower hairclips, k-pop idol stage costume, bright yellow cropped hanbok-style idol jacket with flower embroidery and orange ribbon, short pleated emerald green idol miniskirt, sparkling choker, stage boots, headset microphone, holding an open fan"
+    }
+  },
+  "seola": {
+    "seed": 2323232,
+    "bwh": "76 · 52 · 78",
+    "breast_tier": "flat chest",
+    "looks": "1girl, loli, petite, skinny, flat chest, black hair, hair bun, grey eyes, long eyelashes, pale skin, mole under eye",
+    "outfits": {
+      "default": "flat chest, loli, white plum blossom hair ornament and silver binyeo hairclip, joseon gisaeng short jade green jeogori with crimson cuffs and long crimson otgoreum ribbon, long full deep rose chima skirt wrapped high under bust, holding a folded white fan",
+      "home": "flat chest, loli, long black hair let down with white plum blossom hairclip, simple white cotton nightgown, light shawl, barefoot",
+      "school": "flat chest, loli, white plum blossom hair ornament and silver binyeo hairclip, korean high school uniform, slightly oversized navy blazer with school emblem, white shirt, red ribbon tie, pleated navy skirt, white thighhighs, loafers, school bag",
+      "idol": "flat chest, loli, white plum blossom hair ornament and silver binyeo hairclip, k-pop idol stage costume, jade green cropped hanbok-style idol jacket with crimson cuffs and ribbon, short frilled deep rose idol miniskirt, white thighhighs, stage mary janes, headset microphone, holding a white folding fan"
+    }
+  },
+  "choa": {
+    "seed": 2603304,
+    "bwh": "85 · 57 · 87",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, black hair, hair bun, black eyes, tsurime",
+    "outfits": {
+      "default": "medium breasts, plain wooden hairclip, joseon female detective (damo) dark indigo jeogori with tight sleeves, short black chima tied up over grey trousers, black cloth sash with coiled red rope, iron baton in hand, straw sandals",
+      "home": "medium breasts, hair down, black tank top and grey sweatpants, barefoot"
+    }
+  },
+  "dano": {
+    "seed": 9090909,
+    "bwh": "79 · 54 · 82",
+    "breast_tier": "small breasts",
+    "looks": "1girl, petite, skinny, small breasts, black hair, short hair, messy hair, brown eyes, tan",
+    "outfits": {
+      "default": "small breasts, red ribbon headband, joseon storyteller faded yellow jeogori with rolled sleeves, short indigo chima over white trousers, straw sandals, holding a rolled hangul storybook and a folding fan",
+      "home": "small breasts, red ribbon headband, oversized band t-shirt and denim cutoff shorts, headphones around neck"
+    }
+  },
+  "bada": {
+    "seed": 2603305,
+    "bwh": "88 · 58 · 90",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, toned, medium breasts, black hair, short hair, wavy hair, wet hair, black eyes, tan",
+    "outfits": {
+      "default": "medium breasts, traditional white cotton haenyeo diving clothes (sleeveless top and shorts), cloth headscarf, diving goggles on forehead, orange gourd float (tewak) with net, iron abalone hook",
+      "home": "medium breasts, oversized blue striped t-shirt and denim shorts, barefoot"
+    }
+  },
+  "bori": {
+    "seed": 1313131,
+    "bwh": "93 · 59 · 92",
+    "breast_tier": "large breasts",
+    "looks": "1girl, curvy, large breasts, black hair, single braid, brown eyes, tan",
+    "outfits": {
+      "default": "large breasts, white cotton headband, plain white hemp jeogori and white chima tucked up, white trousers, straw sandals, holding a bamboo spear",
+      "home": "large breasts, loose white t-shirt and red dolphin shorts, apron, barefoot"
+    }
+  },
+  "goyo": {
+    "seed": 2603307,
+    "bwh": "80 · 53 · 82",
+    "breast_tier": "small breasts",
+    "looks": "1girl, ghost, petite, skinny, small breasts, black hair, absurdly long hair, straight hair, black eyes, pale skin",
+    "outfits": {
+      "default": "small breasts, korean virgin ghost (cheonyeo gwishin) plain white mourning hanbok (sobok), white jeogori and long white chima, barefoot, floating slightly above the ground, faint blue glow",
+      "home": "small breasts, oversized white hoodie with hood up, bare legs, barefoot, faint blue glow"
+    }
+  },
+  "ellie": {
+    "seed": 2603306,
+    "bwh": "90 · 57 · 90",
+    "breast_tier": "large breasts",
+    "looks": "1girl, tall female, large breasts, blonde hair, long hair, wavy hair, half updo, blue eyes, freckles, pale skin",
+    "outfits": {
+      "default": "large breasts, navy hair ribbon, 1900s western white high-collar blouse with puffed sleeves, long navy skirt, brown lace-up boots, holding a small korean geography book",
+      "home": "large breasts, hair down, soft pink nightgown with a cardigan"
+    }
+  },
+  "hanbyeol": {
+    "seed": 1414141,
+    "bwh": "84 · 56 · 86",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, black hair, long hair, straight hair, parted bangs, single braid, black eyes",
+    "outfits": {
+      "default": "medium breasts, white hair ribbon, 1900s mission school student white jeogori with short sleeves, long black chima skirt, black leather shoes, holding a newspaper and books",
+      "home": "medium breasts, white hair ribbon, round reading glasses, oversized white dress shirt as pajamas, sleeves rolled, kneehighs"
+    }
+  },
+  "saebyeok": {
+    "seed": 1515151,
+    "bwh": "85 · 56 · 86",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, black hair, short hair, bob cut, black eyes",
+    "outfits": {
+      "default": "medium breasts, 1940s korean liberation army olive drab military jacket with belt and shoulder straps, matching trousers, puttees, field cap with small taegeuk badge, holding a rifle",
+      "home": "medium breasts, champagne silk negligee with thin straps and lace trim, long open cream cardigan, barefoot"
+    }
+  },
+  "saebyeok_mom": {
+    "seed": 1515300,
+    "bwh": "94 · 60 · 94",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, mature female, curvy, huge breasts, black hair, hair bun, black eyes",
+    "outfits": {
+      "default": "huge breasts, 1980s cream silk blouse with top buttons undone, slight cleavage, long pleated navy skirt, beige cardigan over shoulders, holding an old faded olive field cap with a taegeuk badge",
+      "home": "huge breasts, champagne silk negligee with thin straps and lace trim, long open cream cardigan, barefoot"
+    }
+  },
+  "bomnae": {
+    "seed": 2622220,
+    "bwh": "83 · 55 · 85",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, petite, medium breasts, black hair, short hair, bob cut, brown eyes, blush",
+    "outfits": {
+      "default": "medium breasts, white cloth headband, 1970s garment factory light blue work blouse with sleeves rolled up, navy work skirt below the knee, white factory apron with thread scraps, thimble on finger, canvas sneakers",
+      "home": "medium breasts, white cloth headband, handmade cotton pajama set with neat stitches and a small embroidered flower, barefoot"
+    }
+  },
+  "dasom": {
+    "seed": 1616161,
+    "bwh": "85 · 56 · 87",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, black hair, medium hair, straight hair, blunt bangs, black eyes",
+    "outfits": {
+      "default": "medium breasts, 1980s college student white blouse under navy cardigan, high-waisted light blue jeans, white sneakers, canvas shoulder bag, holding books and a white handkerchief",
+      "home": "medium breasts, white sports bra and matching cotton panties, oversized university sweatshirt slipping off one shoulder, bare legs"
+    }
+  },
+  "moa": {
+    "seed": 2603308,
+    "bwh": "88 · 56 · 89",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, gyaru, kogal, medium breasts, brown hair, streaked hair, long hair, tan",
+    "outfits": {
+      "default": "medium breasts, eyeliner, pink lip gloss, plastic hairclips, hoop earrings, 1990s cropped white tee, oversized baggy hip hop jeans, chunky sneakers, pager clipped to belt",
+      "home": "medium breasts, messy hair bun, red devils world cup t-shirt and short shorts, barefoot",
+      "school": "medium breasts, eyeliner, pink lip gloss, plastic hairclips, hoop earrings, korean high school uniform, navy blazer with school emblem, white shirt, red ribbon tie, pleated navy skirt, white socks, loafers, school bag"
+    }
+  },
+  "hyejin": {
+    "seed": 1818011,
+    "bwh": "79 · 55 · 80",
+    "breast_tier": "small breasts",
+    "looks": "1girl, skinny, small breasts, black hair, long hair, straight hair, high ponytail, red ribbon, hair ribbon, orange eyes",
+    "outfits": {
+      "default": "small breasts, unique school uniform fusing korean hanbok and school uniform, white jeogori-style blouse with crossed collar and white dongjeong collar strip, long red goreum ribbon tied at chest, short navy uniform vest with brass buttons, long navy pleated chima-style skirt below knees, black pantyhose, loafers, school bag with brass shaman bells, five-colored cloth strips on wrist, holding a folded fan"
+    }
+  },
+  "myeongwol": {
+    "seed": 1818511,
+    "bwh": "79 · 55 · 80",
+    "breast_tier": "small breasts",
+    "looks": "1girl, skinny, small breasts, black hair, long hair, straight hair, high ponytail, red ribbon, hair ribbon, orange eyes",
+    "outfits": {
+      "default": "small breasts, traditional korean mudang shaman outfit, white jeogori blouse with red cuffs and long red goreum ribbon, sleeveless crimson shaman vest (kwaeja) with subtle gold embroidery, long deep navy chima skirt, five-colored cloth strips tied around wrist, cluster of small brass shaman bells, holding a painted folding fan"
+    }
+  },
+  "tsubaki": {
+    "seed": 2603309,
+    "bwh": "83 · 55 · 85",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, petite, medium breasts, black hair, hime cut, short hair, blunt bangs, brown eyes, pale skin",
+    "outfits": {
+      "default": "medium breasts, red camellia hair flower, korean hanbok worn clumsily over a japanese kosode, patterned kosode collar showing at neck, short light pink jeogori with red goreum ribbon tied clumsily, long deep indigo chima skirt, white tabi socks, straw zori sandals, small handmade vocabulary notebook at waist",
+      "home": "medium breasts, red camellia hairclip, white cotton camisole and short pleated pajama shorts with a long beige knit cardigan slipping off one shoulder, barefoot"
+    }
+  },
+  "chunmei": {
+    "seed": 2603310,
+    "bwh": "88 · 56 · 89",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, medium breasts, black hair, double bun, brown eyes, food on face",
+    "outfits": {
+      "default": "medium breasts, 1920s shanghai red cheongsam (qipao) with mandarin collar and frog buttons, sleeves rolled up, white flour-dusted apron, wooden abacus at waist, black cloth shoes",
+      "home": "medium breasts, hair down from buns, red satin pajama shirt with chinese frog buttons unbuttoned at collar, short black satin pajama shorts, barefoot"
+    }
+  },
+  "celeste": {
+    "seed": 1866101,
+    "bwh": "96 · 58 · 95",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, tall female, curvy, huge breasts, vampire, pink hair, strawberry blonde hair, long hair, wavy hair, drill hair, purple eyes, pale skin, fangs",
+    "outfits": {
+      "default": "huge breasts, french aristocratic gothic black and crimson velvet corset dress, joseon dark silk jangot cloak draped over head and shoulders, black lace choker with silver cross pendant, black lace gloves, holding a black lace parasol and an ancient joseon royal uigwe book",
+      "home": "huge breasts, long wavy pink-blonde hair let down, sheer black lace nightgown slip with crimson ribbon trim, deep cleavage, holding a crystal wine glass of red tomato juice, barefoot, relaxed at home"
+    }
+  },
+  "sangcheol": {
+    "seed": 1010101,
+    "bwh": "비공개",
+    "breast_tier": null,
+    "looks": "1boy, short black hair, toned build",
+    "outfits": {
+      "default": "dark hoodie jacket with brass tool belt and heavy steel wrench, dark work pants"
+    },
+    "gender": "boy"
+  },
+  "ungnyeo": {
+    "seed": 2711101,
+    "bwh": "92 · 59 · 94",
+    "breast_tier": "large breasts",
+    "looks": "1girl, mature female, large breasts, brown hair, long hair, hair bun, side bun, brown eyes",
+    "outfits": {
+      "default": "large breasts, wooden hairpin, hair flower, korean clothes, hanbok, white jeogori with red floral collar and cuffs, red goreum ribbon, long deep brown chima skirt, norigae tassel at waist, embroidered shoes, holding woven basket"
+    }
+  },
+  "npixie": {
+    "seed": 3001001,
+    "bwh": "74 · 51 · 76",
+    "breast_tier": "flat chest",
+    "looks": "loli, petite, skinny, flat chest, -3::mature female, huge breasts, large breasts, medium breasts, curvy, tall female::, 1girl, fairy, monster girl, pastel pink hair, short messy bob hair, glowing magenta eyes, pointed ears, translucent iridescent butterfly wings with glowing cyan number ruler markings",
+    "outfits": {
+      "default": "flat chest, loli, tight purple glowing mana crystal corset squeezing chest and waist, short white petal fairy miniskirt, barefoot, glowing runes"
+    },
+    "gender": "girl"
+  },
+  "meiri": {
+    "seed": 3001002,
+    "bwh": "80 · 53 · 81",
+    "breast_tier": "small breasts",
+    "looks": "petite, skinny, small breasts, -3::mature female, huge breasts, large breasts, medium breasts::, 1girl, fairy, monster girl, aqua hair, short hair, side braid, yellow eyes, pointed ears, four ornate stained-glass clockwork butterfly wings, brass gear hair ornament, tiny antennae",
+    "outfits": {
+      "default": "small breasts, steampunk magitech navy and white frilled vest dress, brass caliper brooch, ruler-patterned ribbon sash, white thighhighs, brass buckled boots, holding a small golden vernier caliper wand"
+    },
+    "gender": "girl"
+  },
+  "leona": {
+    "seed": 3001003,
+    "bwh": "89 · 58 · 90",
+    "breast_tier": "large breasts",
+    "looks": "tall female, toned, abs, large breasts, -3::flat chest, small breasts::, 1girl, blue hair, short hair, swept bangs, sharp blue eyes, dignified expression",
+    "outfits": {
+      "default": "large breasts, royal female knight captain, ornate silver breastplate armor over navy inner bodysuit, royal blue cape with gold trim, shoulder pauldrons, silver gauntlets, sword at waist, armored greaves"
+    },
+    "gender": "girl"
+  },
+  "charlotte": {
+    "seed": 3001004,
+    "bwh": "75 · 51 · 77",
+    "breast_tier": "flat chest",
+    "looks": "loli, petite, skinny, flat chest, -3::mature female, huge breasts, large breasts, medium breasts, curvy, tall female::, 1girl, blonde hair, twintails, drill sidelocks, red eyes, porcelain pale skin, haughty expression",
+    "outfits": {
+      "default": "flat chest, loli, crimson and black gothic lolita noble dress, heavy white lace frills, bonnet hairband with crimson ribbons, puff sleeves, white thighhighs, Mary Jane shoes, holding an ornate lace folding fan"
+    },
+    "gender": "girl"
+  },
+  "celestia": {
+    "seed": 3001005,
+    "bwh": "96 · 59 · 94",
+    "breast_tier": "huge breasts",
+    "looks": "tall female, curvy, huge breasts, -3::flat chest, small breasts::, 1girl, silver hair, very long hair, aqua eyes, gentle saintly face, long eyelashes",
+    "outfits": {
+      "default": "huge breasts, white nun-style cathedral high priestess habit veil with gold embroidery, form-fitting white and gold clerical robe accentuating huge breasts, golden holy cross emblem on chest, long white slit skirt, praying hands"
+    },
+    "gender": "girl"
+  },
+  "lina": {
+    "seed": 3001006,
+    "bwh": "86 · 57 · 88",
+    "breast_tier": "medium breasts",
+    "looks": "medium breasts, -3::huge breasts, flat chest::, 1girl, brown hair, side ponytail, green eyes, glasses, round-frame glasses",
+    "outfits": {
+      "default": "medium breasts, royal engineering guild receptionist uniform, tailored navy vest and brass-buttoned jacket, crisp white collared shirt, emerald neck ribbon, navy pencil skirt, black pantyhose, holding a wooden clipboard"
+    },
+    "gender": "girl"
+  },
+  "elena": {
+    "seed": 3001007,
+    "bwh": "87 · 56 · 88",
+    "breast_tier": "medium breasts",
+    "looks": "medium breasts, -3::huge breasts, flat chest::, 1girl, blonde hair, twin drills, drill hair, long hair, purple eyes, proud tsundere expression",
+    "outfits": {
+      "default": "medium breasts, royal magic academy honor student uniform, white capelet cloak with platinum gold embroidery, frilled white blouse, crimson ribbon tie, pleated dark navy miniskirt, black garter straps, black thighhighs, jeweled magic wand"
+    },
+    "gender": "girl"
+  },
+  "milly": {
+    "seed": 3001008,
+    "bwh": "92 · 58 · 93",
+    "breast_tier": "large breasts",
+    "looks": "mature female, curvy, large breasts, -3::flat chest, small breasts::, 1girl, warm honey-blonde hair, braided bun, soft brown eyes, gentle maternal smile",
+    "outfits": {
+      "default": "large breasts, medieval fantasy innkeeper dress, warm beige linen long-sleeve dress with laced bodice, crisp white frilled apron, wooden room keys on waist ring, brown ankle boots"
+    },
+    "gender": "girl"
+  },
+  "mimic": {
+    "seed": 20261211,
+    "bwh": "76 · 52 · 78",
+    "breast_tier": "flat chest",
+    "looks": "loli, 1girl, solo, monster girl, fairy, petite, flat chest, lavender hair, twin braids, purple eyes, pointed ears, translucent dragonfly wings, mischievous expression",
+    "outfits": {
+      "default": "flat chest, loli, brass key necklace, glowing purple crystal chest wrap, ruffled mini skirt"
+    },
+    "gender": "girl"
+  },
+  "islime": {
+    "seed": 20261212,
+    "bwh": "88 · 57 · 89",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, monster girl, slime girl, medium breasts, translucent silver liquid hair, glowing cyan eyes, liquid metal skin sheen, cute expression",
+    "outfits": {
+      "default": "medium breasts, dark steel bikini armor, iron collar, metallic slime droplets"
+    },
+    "gender": "girl"
+  },
+  "tessa": {
+    "seed": 20261213,
+    "bwh": "95 · 60 · 96",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, solo, monster girl, dragon girl, tall female, tanned skin, toned, abs, huge breasts, wide hips, crimson long hair, slit yellow eyes, curved dragon horns, thick red dragon tail, red scales on shoulders and inner thighs",
+    "outfits": {
+      "default": "huge breasts, full heavy black steel dragon plate armor, armored breastplate covering chest, armored tassets skirt, glowing red pressure gauge core on chestplate, iron gauntlets, steel greaves"
+    },
+    "gender": "girl"
+  },
+  "salamander": {
+    "seed": 20261214,
+    "bwh": "90 · 58 · 91",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, monster girl, salamander girl, lizard tail, large breasts, fiery orange hair, yellow eyes, small flame horns, glowing ember markings on skin, flaming tail tip",
+    "outfits": {
+      "default": "large breasts, obsidian and bronze flame bodice top covering chest, brass steam valve belt, crimson slit skirt"
+    },
+    "gender": "girl"
+  },
+  "undine": {
+    "seed": 20261215,
+    "bwh": "94 · 58 · 95",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, solo, monster girl, water spirit, slime girl, huge breasts, flowing aqua hair, blue eyes, fin ears, translucent water membrane aura",
+    "outfits": {
+      "default": "huge breasts, pearl shell bikini, sheer blue silk pareo, golden water gauge choker"
+    },
+    "gender": "girl"
+  },
+  "arachne": {
+    "seed": 20261216,
+    "bwh": "91 · 57 · 92",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, monster girl, arachne, spider girl, large breasts, long silver purple hair, red eyes, crystal spider legs extending from back, gothic elegance",
+    "outfits": {
+      "default": "large breasts, amethyst crystal corset dress, black lace gloves, spiderweb silver chains"
+    },
+    "gender": "girl"
+  },
+  "automata": {
+    "seed": 20261217,
+    "bwh": "85 · 55 · 86",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, monster girl, mechanical doll, android, ball-jointed doll joints, medium breasts, blonde bob hair, green eyes, brass clockwork wind-up key on back, mechanical halo",
+    "outfits": {
+      "default": "medium breasts, clockwork maid corset, brass gear apron, white thighhighs"
+    },
+    "gender": "girl"
+  },
+  "harpy": {
+    "seed": 20261218,
+    "bwh": "86 · 56 · 88",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, monster girl, harpy, winged arms, feathered wings, bird tail feathers, medium breasts, sky blue messy hair, yellow eyes, energetic expression",
+    "outfits": {
+      "default": "medium breasts, white cropped aviator top under brown leather harness, brass goggles on head, short white pleated miniskirt"
+    },
+    "gender": "girl"
+  },
+  "raiju": {
+    "seed": 20261219,
+    "bwh": "82 · 54 · 84",
+    "breast_tier": "small breasts",
+    "looks": "1girl, solo, monster girl, wolf ears, electric tail, small breasts, spiky yellow and black hair, aqua eyes, lightning sparks around body",
+    "outfits": {
+      "default": "small breasts, black copper-coil bodysuit crop top, brass capacitor belt, detached sleeves"
+    },
+    "gender": "girl"
+  },
+  "ariana": {
+    "seed": 20261221,
+    "bwh": "91 · 57 · 92",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, princess, large breasts, -3::flat chest, small breasts::, long platinum blonde hair, blue eyes, golden tiara, noble dignified aura",
+    "outfits": {
+      "default": "large breasts, modest royal white and blue gilded princess ballgown covering chest, high lace neckline, gold filigree bodice, white opera gloves"
+    },
+    "gender": "girl"
+  },
+  "sylphia": {
+    "seed": 20261222,
+    "bwh": "90 · 56 · 91",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, elf, pointy ears, large breasts, -3::flat chest, small breasts::, very long silver green hair, green eyes, haughty aristocratic beauty",
+    "outfits": {
+      "default": "large breasts, emerald and white high elf robe covering chest, golden laurel ornament, long draped slit skirt"
+    },
+    "gender": "girl"
+  },
+  "victoria": {
+    "seed": 20261223,
+    "bwh": "98 · 60 · 97",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, solo, mature female, milf, huge breasts, -3::flat chest, small breasts::, voluptuous, wide hips, wavy dark wine hair, purple eyes, beauty mark under eye, seductive smile",
+    "outfits": {
+      "default": "huge breasts, black velvet widow evening dress, cleavage, sheer black lace shawl, pearl necklace"
+    },
+    "gender": "girl"
+  },
+  "vivian": {
+    "seed": 20261224,
+    "bwh": "88 · 57 · 89",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, medium breasts, -3::huge breasts, flat chest::, sleek black ponytail, sharp red eyes, monocle, strict inquisitor aura",
+    "outfits": {
+      "default": "medium breasts, black and crimson leather inquisitor coat, white collared shirt under black corset vest, black pleated pencil skirt, black thighhighs, riding crop"
+    },
+    "gender": "girl"
+  },
+  "torca": {
+    "seed": 3020005,
+    "bwh": "86 · 56 · 88",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, monster girl, scorpion girl, medium breasts, -3::huge breasts, flat chest::, black and violet two-tone twintails, sharp purple eyes, glossy black chitinous segmented scorpion tail curving behind shoulder, black chitin gauntlets",
+    "outfits": {
+      "default": "medium breasts, glossy obsidian-and-gold scorpion carapace breastplate, black chitin shoulder guards, high-slit pleated crimson battle wrap skirt, armored thigh-high greaves"
+    },
+    "gender": "girl"
+  },
+  "philia": {
+    "seed": 3020006,
+    "bwh": "96 · 61 · 95",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, solo, monster girl, gargoyle girl, tall female, curvy, huge breasts, -3::flat chest, small breasts::, pale grey marble-like skin, silver long wavy hair, glowing cyan eyes, stone curved horns, large stone bat wings, stone tail",
+    "outfits": {
+      "default": "huge breasts, gothic cathedral stone-textured silver knight breastplate, arch shoulder pauldrons, white and slate draped tabard skirt, heavy greaves"
+    },
+    "gender": "girl"
+  },
+  "calorie": {
+    "seed": 3020007,
+    "bwh": "90 · 58 · 91",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, monster girl, salamander girl, large breasts, -3::flat chest, small breasts::, fiery red-orange spiky long hair, slit yellow eyes, flame horns, glowing orange lava circuit markings on belly and thighs, thick lizard tail with burning flame tip",
+    "outfits": {
+      "default": "large breasts, obsidian and brass boiler-valve corset armor, copper heat-pipe shoulder guards, flame-hemmed loincloth skirt, clawed greaves"
+    },
+    "gender": "girl"
+  },
+  "entro": {
+    "seed": 3020008,
+    "bwh": "81 · 54 · 83",
+    "breast_tier": "small breasts",
+    "looks": "1girl, solo, monster girl, harpy, phoenix girl, small breasts, -3::huge breasts, large breasts::, warm golden-pink gradient hair, orange eyes, fiery feathered winged arms, warm glowing tail plumage, feathered thighs",
+    "outfits": {
+      "default": "small breasts, white and gold vestal vest with brass thermometer brooch, red ribbon sash, sheer flame-patterned skirt"
+    },
+    "gender": "girl"
+  },
+  "vespa": {
+    "seed": 3020009,
+    "bwh": "92 · 57 · 93",
+    "breast_tier": "large breasts",
+    "looks": "1girl, monster girl, fox girl, kitsune, fluffy fox ears, multiple fox tails, large breasts, -3::flat chest, small breasts::, split two-tone white and crimson long hair, heterochromia, blue right eye, red left eye, icy white fox tails on left and fiery red fox tails on right",
+    "outfits": {
+      "default": "large breasts, asymmetrical half-frost blue half-crimson kimono corset dress, brass heat-exchanger obi belt, uneven thighhighs, sandals"
+    },
+    "gender": "girl"
+  },
+  "mer": {
+    "seed": 3020010,
+    "bwh": "97 · 59 · 96",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, solo, monster girl, slime girl, jellyfish girl, huge breasts, -3::flat chest, small breasts::, translucent blue-violet jelly skin, long floating luminescent tentacle hair, sleepy aqua eyes, glowing pink core sphere visible inside translucent lower abdomen",
+    "outfits": {
+      "default": "huge breasts, translucent pearl- trimmed water veil gown, golden pressure-gauge crown, floating jellyfish bell aura"
+    },
+    "gender": "girl"
+  },
+  "berna": {
+    "seed": 3020011,
+    "bwh": "85 · 55 · 87",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, monster girl, sea dragon girl, medium breasts, -3::huge breasts, flat chest::, sleek teal long hair, sharp aqua eyes, fin ears, curved coral horns, iridescent blue-green scales along waist and calves, long aquatic sea-serpent tail",
+    "outfits": {
+      "default": "medium breasts, streamlined silver and cerulean hydro-armor bodysuit, brass nozzle gauntlets, high-cut hip vents"
+    },
+    "gender": "girl"
+  },
+  "cavita": {
+    "seed": 3020012,
+    "bwh": "77 · 51 · 79",
+    "breast_tier": "flat chest",
+    "looks": "loli, petite, flat chest, -3::mature female, huge breasts, large breasts, medium breasts::, 1girl, solo, monster girl, kraken girl, octopus tentacles, pearl white wavy twintails, magenta eyes, spiral nautilus shell on lower back, eight glossy purple octopus tentacles with glowing suction cups",
+    "outfits": {
+      "default": "flat chest, loli, frilled deep-sea gothic princess bolero, pearl crown, bubble-hemmed tutu skirt over tentacles"
+    },
+    "gender": "girl"
+  },
+  "marten": {
+    "seed": 3020013,
+    "bwh": "87 · 56 · 89",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, monster girl, crystal girl, medium breasts, -3::huge breasts, flat chest::, faceted amethyst purple long straight hair, violet eyes, translucent purple crystal clusters growing naturally from shoulders and hip bones, crystal crown",
+    "outfits": {
+      "default": "medium breasts, silver latticework crystal empress gown, geometric prism pauldrons, high slit skirt"
+    },
+    "gender": "girl"
+  },
+  "pasca": {
+    "seed": 3020014,
+    "bwh": "91 · 58 · 92",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, monster girl, alraune, plant girl, large breasts, -3::flat chest, small breasts::, lush green wavy long hair, pink lotus hair flower, emerald eyes, lower body emerging from a giant blooming pink water-lily flower with glossy green vine tentacles",
+    "outfits": {
+      "default": "large breasts, petal-layered floral corset top, brass hydraulic cylinder bracelets, translucent pollen veil"
+    },
+    "gender": "girl"
+  },
+  "melty": {
+    "seed": 3020015,
+    "bwh": "90 · 57 · 92",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, monster girl, lamia, snake girl, no human legs, long coiled black and molten-gold scaled snake lower body, large breasts, -3::flat chest, small breasts::, tanned skin, golden blonde long hair, slit orange eyes, bronze horns",
+    "outfits": {
+      "default": "large breasts, gilded blacksmith foundry halter breastplate, molten gold chain waist belt over snake scales, brass armlets"
+    },
+    "gender": "girl"
+  },
+  "micra": {
+    "seed": 3020016,
+    "bwh": "76 · 50 · 78",
+    "breast_tier": "flat chest",
+    "looks": "loli, petite, flat chest, -3::mature female, huge breasts, large breasts, medium breasts::, 1girl, monster girl, mechanical doll, android, ball-jointed doll, visible porcelain doll joints at shoulders elbows hips and knees, mint green twin-tail bob hair, emerald cross-hair eyes, ribbon hairclips, sleek emerald-and-brass clockwork forearm tonfa blades, translucent green mechanical wing cape",
+    "outfits": {
+      "default": "flat chest, loli, precision clockwork maid bolero uniform, micrometer gauge apron, striped kneehighs, mary janes"
+    },
+    "gender": "girl"
+  },
+  "zaira": {
+    "seed": 3020017,
+    "bwh": "88 · 57 · 90",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, monster girl, griffin girl, medium breasts, -3::huge breasts, flat chest::, golden blonde wild ponytail, sharp orange hawk eyes, large majestic golden eagle wings on back, feathered ears, furry golden lion tail and lion-furred lower calves with talons",
+    "outfits": {
+      "default": "medium breasts, royal sky-knight white and gold armored vest, leather harness straps, pleated wind skirt"
+    },
+    "gender": "girl"
+  },
+  "rezona": {
+    "seed": 3020018,
+    "bwh": "85 · 54 · 87",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, monster girl, succubus, demon girl, medium breasts, -3::huge breasts, flat chest::, rose pink wavy long hair, purple eyes, curved black demon horns, bat wings at waist, black heart-tipped demon tail, tongue piercing",
+    "outfits": {
+      "default": "medium breasts, tuning-fork silver chain black leather corset bikini, sheer dark purple concert veil skirt, thighhigh boots"
+    },
+    "gender": "girl"
+  },
+  "shafty": {
+    "seed": 3020019,
+    "bwh": "93 · 59 · 94",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, monster girl, chimera girl, large breasts, -3::flat chest, small breasts::, wild black and gold mane hair, aqua eyes, lion ears, curved dark ram horns, live hissing snake-headed tail, yellow lightning sparks",
+    "outfits": {
+      "default": "large breasts, heavy brass bearing-ring shoulder armor, black insulated rubber-and-gold chest harness, armored belt skirt"
+    },
+    "gender": "girl"
+  },
+  "geary": {
+    "seed": 3020020,
+    "bwh": "95 · 58 · 96",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, monster girl, arachne, spider girl, mechanical spider lower body, black-and-brass clockwork spider abdomen with articulated metallic spider legs, huge breasts, -3::flat chest, small breasts::, platinum silver updo hair, ornate golden clockwork tiara with small ruby gems, red eyes",
+    "outfits": {
+      "default": "huge breasts, aristocratic black and gold clockwork corset gown merging into mechanical brass spider carapace, sheer black lace sleeves"
+    },
+    "gender": "girl"
+  },
+  "isolde": {
+    "seed": 3030001,
+    "bwh": "96 · 60 · 97",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, solo, mature female, milf, voluptuous, huge breasts, -3::flat chest, small breasts::, golden blonde royal updo hair, piercing blue eyes, ornate queen crown, haughty regal aura",
+    "outfits": {
+      "default": "huge breasts, majestic royal purple and gold velvet queen gown, white fur mantle cape, jeweled necklace, long gloves"
+    },
+    "gender": "girl"
+  },
+  "veronica": {
+    "seed": 3030002,
+    "bwh": "93 · 58 · 94",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, mature female, large breasts, -3::flat chest, small breasts::, dark violet sleek bun hair, sharp yellow eyes, gold-rimmed monocle with chain, arrogant archmage expression",
+    "outfits": {
+      "default": "large breasts, grand archmage black and gold arcane robe, high collar cape, floating grimoire staff, black garter thighhighs"
+    },
+    "gender": "girl"
+  },
+  "seraphina": {
+    "seed": 3030003,
+    "bwh": "85 · 56 · 87",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, tall female, toned, medium breasts, -3::huge breasts, flat chest::, bright blonde high ponytail, green eyes, earnest knightly expression",
+    "outfits": {
+      "default": "medium breasts, silver-trimmed white knight tabard over light steel cuirass, blue sash, white gauntlets, rapier at hip"
+    },
+    "gender": "girl"
+  },
+  "claudia": {
+    "seed": 3030004,
+    "bwh": "91 · 57 · 92",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, mature female, large breasts, -3::flat chest, small breasts::, long wavy wine-red hair, mole near mouth, purple eyes, cool seductive smile",
+    "outfits": {
+      "default": "large breasts, open white doctor lab coat over tight black sleeveless turtleneck sweater, black pencil skirt, black pantyhose, stethoscope around neck"
+    },
+    "gender": "girl"
+  },
+  "nyx": {
+    "seed": 3030005,
+    "bwh": "90 · 56 · 91",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, dark elf, dark skin, pointy ears, large breasts, -3::flat chest, small breasts::, messy silver asymmetric bob hair, glowing yellow eyes, silver tongue piercing, teasing grin",
+    "outfits": {
+      "default": "large breasts, exotic dark silk Arabian-steampunk crop vest, gold coin waist chains, sheer dark harem slit pants, gold bangles"
+    },
+    "gender": "girl"
+  },
+  "sakurako": {
+    "seed": 3030006,
+    "bwh": "84 · 55 · 86",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, medium breasts, -3::huge breasts, flat chest::, glossy black hime cut long hair, camellia hair ornament, brown eyes, modest polite expression",
+    "outfits": {
+      "default": "medium breasts, white and crimson traditional miko shrine maiden kosode and hakama with brass clockwork charm bells, red ribbon"
+    },
+    "gender": "girl"
+  },
+  "rei": {
+    "seed": 3030007,
+    "bwh": "85 · 56 · 87",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, tomboy, medium breasts, -3::huge breasts, flat chest::, short dark blue-black boyish hair, bright brown eyes, bandaid on cheek, energetic expression",
+    "outfits": {
+      "default": "medium breasts, steampunk guild engineer open slate-blue cropped jacket over white sarashi chest wrap, slight cleavage, dark brown mechanic cargo shorts, brass goggles around neck, leather fingerless work gloves, laced boots"
+    },
+    "gender": "girl"
+  },
+  "brun": {
+    "seed": 3030008,
+    "bwh": "90 · 59 · 92",
+    "breast_tier": "large breasts",
+    "looks": "1girl, fantasy dwarf girl, short female, curvy, thick thighs, wide hips, large breasts, -3::flat chest, small breasts::, fiery red low twintails, braided sideburns, bright orange eyes, brass steampunk magnifying goggles on forehead",
+    "outfits": {
+      "default": "large breasts, medieval fantasy master blacksmith leather corset apron over off-shoulder cream linen work shirt, cleavage, dark brown leather shorts, heavy leather tool belt with iron forging hammer, laced leather work boots"
+    },
+    "gender": "girl"
+  },
+  "bella": {
+    "seed": 3030009,
+    "bwh": "94 · 60 · 95",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, solo, tiger girl, animal ears, tiger ears, striped tiger tail, tanned skin, muscular female, toned, huge breasts, -3::flat chest, small breasts::, wild white-blonde hair with black streaks, yellow eyes, confident grin",
+    "outfits": {
+      "default": "huge breasts, heavy brown leather blacksmith apron over chest bandage wrap, forging tongs, soot smudge on cheek, cargo shorts"
+    },
+    "gender": "girl"
+  },
+  "iris": {
+    "seed": 3030010,
+    "bwh": "81 · 54 · 83",
+    "breast_tier": "small breasts",
+    "looks": "1girl, solo, cat girl, cat ears, cat tail, gyaru, lightly tanned skin, small breasts, -3::huge breasts, large breasts::, caramel blonde bob hair with pink inner highlights, aqua eyes, playful wink",
+    "outfits": {
+      "default": "small breasts, cropped brown leather aviator bomber jacket over white tube top, ultra-short pleated miniskirt, pilot headset around neck"
+    },
+    "gender": "girl"
+  },
+  "noa": {
+    "seed": 3030011,
+    "bwh": "76 · 50 · 78",
+    "breast_tier": "flat chest",
+    "looks": "loli, petite, flat chest, -3::mature female, huge breasts, large breasts, medium breasts::, 1girl, solo, half-elf, slightly pointed ears, messy pale lavender long hair, sleepy blue eyes with dark circles, oversized magnifying monocle",
+    "outfits": {
+      "default": "flat chest, loli, oversized white lab coat worn directly over bare legs, striped socks, holding a miniature clockwork doll heart"
+    },
+    "gender": "girl"
+  },
+  "luna": {
+    "seed": 3030012,
+    "bwh": "80 · 53 · 82",
+    "breast_tier": "small breasts",
+    "looks": "1girl, solo, demon girl, tiny curved side horns, small breasts, -3::huge breasts, large breasts::, silver-blue elegant updo hair, cool blue eyes, beauty mark on collarbone",
+    "outfits": {
+      "default": "small breasts, midnight blue velvet opera evening gown, silver musical note brooch, sheer elbow gloves"
+    },
+    "gender": "girl"
+  },
+  "sola": {
+    "seed": 3030013,
+    "bwh": "86 · 55 · 87",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, demon girl, tiny curved side horns, medium breasts, -3::huge breasts, flat chest::, pastel pink wavy twintails, sparkling magenta eyes, mischievous grin",
+    "outfits": {
+      "default": "medium breasts, crimson and gold stage dancer bustier costume, sheer chiffon harem skirt, golden anklets"
+    },
+    "gender": "girl"
+  },
+  "b_sphinx": {
+    "seed": 3040001,
+    "bwh": "92 · 58 · 93",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, monster girl, sphinx girl, lion ears, furry golden lion paws and lion tail, dark skin, large breasts, -3::flat chest, small breasts::, straight black hair with gold Egyptian nemes headdress, yellow eyes",
+    "outfits": {
+      "default": "large breasts, ornate gold pharaoh collar covering chest, white silk waist wrap, golden armbands"
+    },
+    "gender": "girl"
+  },
+  "b_minotaur": {
+    "seed": 3040002,
+    "bwh": "98 · 61 · 97",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, solo, monster girl, cow girl, minotaur girl, curved bull horns, spotted cow ears, brass nose ring, hooves, cow tail, huge breasts, -3::flat chest, small breasts::, warm brown messy hair, brown eyes",
+    "outfits": {
+      "default": "huge breasts, strained black iron chain bikini armor barely holding chest, fur waist belt, heavy iron battle axe"
+    },
+    "gender": "girl"
+  },
+  "b_cerberus": {
+    "seed": 3040003,
+    "bwh": "88 · 57 · 89",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, monster girl, dog girl, cerberus girl, black wolf ears, three fluffy black-and-red tails, sharp fangs, medium breasts, -3::huge breasts, flat chest::, wild dark crimson short hair, red eyes, spiked iron collar with chain",
+    "outfits": {
+      "default": "medium breasts, torn black leather hellhound harness top, flame-singed hotpants, clawed iron gauntlets"
+    },
+    "gender": "girl"
+  },
+  "b_scylla": {
+    "seed": 3040004,
+    "bwh": "91 · 58 · 93",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, monster girl, scylla, octopus lower body, thick blue-purple tentacles instead of legs, fin ears, large breasts, -3::flat chest, small breasts::, wet dark blue wavy long hair, glowing magenta eyes",
+    "outfits": {
+      "default": "large breasts, abyssal shell scale bra, seaweed-like dark sheer wrap, barnacle gold bracelets"
+    },
+    "gender": "girl"
+  },
+  "b_basilisk": {
+    "seed": 3040005,
+    "bwh": "89 · 56 · 90",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, monster girl, lamia, snake lower body, emerald green jewel-scaled long snake tail, large breasts, -3::flat chest, small breasts::, pale skin, silver-green braided hair, golden slit pupils",
+    "outfits": {
+      "default": "large breasts, emerald crystal scale halter top, gold serpent armlets, sheer green veil"
+    },
+    "gender": "girl"
+  },
+  "b_oni": {
+    "seed": 3040006,
+    "bwh": "95 · 61 · 95",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, solo, monster girl, oni, red skin, two thick black oni horns, fangs, muscular female, abs, huge breasts, -3::flat chest, small breasts::, wild white long hair, yellow eyes",
+    "outfits": {
+      "default": "huge breasts, tiger-stripe fur bikini top and fundoshi loincloth, heavy spiked iron kanabo club on shoulder, gold shimenawa rope"
+    },
+    "gender": "girl"
+  },
+  "b_manticore": {
+    "seed": 3040007,
+    "bwh": "87 · 56 · 88",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, solo, monster girl, manticore girl, dark bat wings, lion ears, barbed scorpion tail, tanned skin, medium breasts, -3::huge breasts, flat chest::, wild crimson mane hair, fierce yellow eyes, fangs",
+    "outfits": {
+      "default": "medium breasts, bone-and-bronze tribal leather harness bra, tattered dark fur loincloth, clawed greaves"
+    },
+    "gender": "girl"
+  },
+  "b_centaur": {
+    "seed": 3040008,
+    "bwh": "90 · 58 · 94",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, monster girl, centaur, white horse lower body, four horse legs, long white horse tail, horse ears, large breasts, -3::flat chest, small breasts::, royal blue long ponytail, blue eyes",
+    "outfits": {
+      "default": "large breasts, gleaming brass clockwork cavalry cuirass covering human chest, blue caparison cloth over horse back, mechanical lance"
+    },
+    "gender": "girl"
+  },
+  "m_sylph": {
+    "seed": 3050001,
+    "bwh": "75 · 50 · 76",
+    "breast_tier": "flat chest",
+    "looks": "loli, petite, flat chest, -3::mature female, huge breasts, large breasts, medium breasts::, 1girl, solo, monster girl, fairy, mint green short curly hair, green eyes, pointed ears, four translucent emerald dragonfly wings, wind swirl",
+    "outfits": {
+      "default": "flat chest, loli, leafy green wind-rune bandeau wrap, sheer white petal shorts, barefoot"
+    },
+    "gender": "girl"
+  },
+  "m_larmor": {
+    "seed": 3050002,
+    "bwh": "86 · 55 · 87",
+    "breast_tier": "medium breasts",
+    "looks": "1girl, monster girl, ghost girl, medium breasts, -3::huge breasts, flat chest::, glowing semi-translucent cyan-white ethereal spirit skin, floating pale ice-blue long hair, shy glowing cyan eyes, spectral wisps",
+    "outfits": {
+      "default": "medium breasts, ornate gothic black-and-silver hollow knight pauldrons and open-front dark steel breastplate framing glowing translucent cleavage, armored gauntlets and greaves, floating spectral chains"
+    },
+    "gender": "girl"
+  },
+  "m_imp": {
+    "seed": 3050003,
+    "bwh": "79 · 52 · 81",
+    "breast_tier": "small breasts",
+    "looks": "1girl, solo, monster girl, imp, demon girl, small breasts, -3::huge breasts, large breasts::, pinkish-violet tinted skin, messy dark purple twintails, yellow eyes, small bat wings, spade-tipped tail, fangs, bratty smug grin",
+    "outfits": {
+      "default": "small breasts, tight black leather flame-patterned micro bikini top, brass chain belt, torn fishnet stockings"
+    },
+    "gender": "girl"
+  },
+  "m_alraune": {
+    "seed": 3050004,
+    "bwh": "91 · 57 · 92",
+    "breast_tier": "large breasts",
+    "looks": "1girl, solo, monster girl, alraune, plant girl, large breasts, -3::flat chest, small breasts::, honey-blonde curly hair with hibiscus flowers, green eyes, shiny oiled skin, pink flower petals and soft vines around waist",
+    "outfits": {
+      "default": "large breasts, glossy green leaf halter bra, pink flower-petal skirt, vine bracelets"
+    },
+    "gender": "girl"
   }
- },
- "sayeon": {
-  "seed": 5050505,
-  "bwh": "89 · 57 · 90",
-  "breast_tier": "large breasts",
-  "looks": "1girl, large breasts, black hair, very long hair, orange eyes",
-  "outfits": {
-   "default": "large breasts, red ribbon, hair ribbon, hanbok, white jeogori, navy chima, robe woven from long paper scrolls, holding calligraphy brush, holding scroll"
-  }
- },
- "muk": {
-  "seed": 6060606,
-  "bwh": "76 · 53 · 79",
-  "breast_tier": "flat chest",
-  "looks": "1girl, petite, flat chest, black hair, long hair, grey eyes, pale skin",
-  "outfits": {
-   "default": "flat chest, hair dissolving into ink, dripping ink, black and white hanbok-style dress, ink stains, floating ink droplets"
-  }
- },
- "yunseul": {
-  "seed": 7171717,
-  "bwh": "비공개 (표준)",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, brown hair, wavy hair, medium hair, aqua eyes",
-  "outfits": {
-   "default": "medium breasts, oversized pastel blue hoodie covered with history themed pin badges, black shorts, thighhighs, sneakers, wireless earphones, holding a thick korean history book with sticky notes"
-  }
- },
- "nuri": {
-  "seed": 8080808,
-  "bwh": "아동",
-  "breast_tier": "flat chest",
-  "looks": "1girl, child, flat chest, black hair, short hair, messy hair, brown eyes, tan",
-  "outfits": {
-   "default": "flat chest, prehistoric fur tunic covering body, long fur clothes, barefoot, holding a teardrop-shaped chipped stone tool",
-   "neolithic": "flat chest, neolithic simple hemp dress, bone necklace, holding comb-pattern clay pot",
-   "bronze": "flat chest, bronze age worn hemp clothes, rope over shoulder"
-  }
- },
- "noeul": {
-  "seed": 7313131,
-  "bwh": "98 · 59 · 95",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, tall female, curvy, huge breasts, tiger girl, orange hair, streaked hair, multicolored hair, very long hair, tiger ears, animal ear fluff, orange eyes, slit pupils, fang, pale skin",
-  "outfits": {
-   "default": "huge breasts, layered white and crimson silk robe with gold embroidered tiger stripe trim, wide flowing sleeves, gold belt hung with green jade curved beads, gold hairclips, jade hair stick, jade earrings, small bronze mirror pendant, white fur stole with a gold clasp, silk shoes",
-   "home": "huge breasts, red silk slip negligee with thin straps and lace hem, bare shoulders, barefoot, fluffy tiger tail"
-  }
- },
- "naru": {
-  "seed": 6604417,
-  "bwh": "91 · 58 · 92",
-  "breast_tier": "large breasts",
-  "looks": "1girl, large breasts, purple hair, long hair, single braid, hair over shoulder, yellow eyes, pale skin",
-  "outfits": {
-   "default": "large breasts, small brass bell on hair tie, short indigo jeogori with white wave pattern on the hem, sleeves rolled up, loose white baji trousers rolled up to the knees, barefoot, knotted rope sash, straw sedge hat hanging on her back, holding a long wooden punting pole",
-   "home": "large breasts, small brass bell on hair tie, navy striped button-up pajama shirt and matching long pajama pants with wave pattern trim, sleeves rolled up, barefoot"
-  }
- },
- "ullim": {
-  "seed": 7250725,
-  "bwh": "79 · 54 · 81",
-  "breast_tier": "small breasts",
-  "looks": "1girl, loli, petite, skinny, small breasts, green hair, gradient hair, colored tips, very long hair, floating hair, yellow eyes, pale skin",
-  "outfits": {
-   "default": "small breasts, loli, small gold forehead jewel, gold hair ornaments with dangling beads, long translucent pale jade celestial shawl swirling around her arms, sheer pale jade silk top with gold trim, silk chest band, long flowing white and jade layered skirt, gold armlets, gold anklets, barefoot, holding a small ancient angular harp",
-   "home": "small breasts, loli, small gold forehead jewel, pale jade satin camisole, loose wide-leg cream lounge pants, translucent celestial shawl floating around her shoulders, barefoot"
-  }
- },
- "dallae": {
-  "seed": 9090909,
-  "bwh": "86 · 57 · 88",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, black hair, hair bun, brown eyes",
-  "outfits": {
-   "default": "medium breasts, wooden hairclip, plain brown hemp robe with wide sleeves, cloth belt, rough fabric, cloth bundle on back",
-   "home": "medium breasts, wooden hairclip, oversized grey t-shirt slipping off one shoulder, black dolphin shorts, bare legs, barefoot"
-  }
- },
- "haerang": {
-  "seed": 6060606,
-  "bwh": "84 · 56 · 86",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, brown hair, short hair, side ponytail, green eyes",
-  "outfits": {
-   "default": "medium breasts, dark blue wrap tunic with fur trim, leather belt, trousers, fur boots, small bow on back",
-   "home": "medium breasts, short cropped white t-shirt, fluffy fleece sleep pants with deer print, fuzzy socks"
-  }
- },
- "ara": {
-  "seed": 2604040,
-  "bwh": "88 · 59 · 91",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, tall female, toned, medium breasts, black hair, long hair, high ponytail, yellow eyes, tan",
-  "outfits": {
-   "default": "medium breasts, two long pheasant feathers in hair ornament, goguryeo archer short wrap jacket with red polka dot pattern and dark red trim, leather belt, wide trousers tied at the ankles, leather boots, leather quiver on back, holding a recurve bow",
-   "home": "medium breasts, red sports bra and black dolphin shorts, bare midriff, toned abs, barefoot"
-  }
- },
- "gaon": {
-  "seed": 2604050,
-  "bwh": "81 · 55 · 83",
-  "breast_tier": "small breasts",
-  "looks": "1girl, petite, small breasts, black hair, hair bun, brown eyes",
-  "outfits": {
-   "default": "small breasts, simple silver hairclip, long hip-length teal silk jacket with a narrow sash belt, long pleated white skirt, small brush tucked behind her ear, holding a bundle of bamboo slips",
-   "home": "small breasts, pen tucked behind her ear, neat pale mint button-up pajama shirt and long pajama pants, slippers"
-  }
- },
- "irang": {
-  "seed": 2603301,
-  "bwh": "85 · 57 · 87",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, black hair, topknot, black eyes",
-  "outfits": {
-   "default": "medium breasts, red hairband, chest bound with cloth, silla hwarang white wrap jacket with red trim and a narrow belt, wide white trousers tied at the ankles, red sash, leather boots, wooden practice sword at her waist",
-   "home": "medium breasts, oversized white dress shirt, loose ponytail, bare legs, barefoot"
-  }
- },
- "eunsil": {
-  "seed": 2603302,
-  "bwh": "78 · 54 · 80",
-  "breast_tier": "flat chest",
-  "looks": "1girl, petite, skinny, flat chest, black hair, very long hair, straight hair, brown eyes, tareme, pale skin",
-  "outfits": {
-   "default": "flat chest, small gold hair ornament, ancient gaya long cream wrap jacket with dark green trim and a cord belt, long pleated dark green skirt, jade comma bead necklace, holding a twelve-string gayageum zither",
-   "home": "flat chest, soft cream knit cardigan over a white camisole and pajama shorts, hair loosely braided, barefoot"
-  }
- },
- "haneui": {
-  "seed": 2606060,
-  "bwh": "87 · 56 · 88",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, black hair, long hair, hair bun, orange eyes",
-  "outfits": {
-   "default": "medium breasts, gold hairclips and gold flower hair ornament, gold drop earrings, unified silla deep purple silk long jacket with wide sleeves and silk sash, long pleated pale lavender silk skirt, sheer silk shawl draped over shoulders, small jade pendant",
-   "home": "medium breasts, gold hairclip, white lace negligee with thin straps, sheer lavender robe off the shoulders, barefoot"
-  }
- },
- "sara": {
-  "seed": 2603303,
-  "bwh": "92 · 57 · 93",
-  "breast_tier": "large breasts",
-  "looks": "1girl, tall female, curvy, large breasts, red hair, long hair, wavy hair, orange eyes, tan",
-  "outfits": {
-   "default": "large breasts, small gold earrings, central asian red and gold patterned silk caftan with a sash, loose white trousers, embroidered slippers, necklace of silver coins, small incense pouch",
-   "home": "large breasts, small gold earrings, loose white tunic dress with gold embroidery, barefoot, silver anklet"
-  }
- },
- "maru": {
-  "seed": 2607070,
-  "bwh": "86 · 58 · 88",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, black hair, long hair, braided bun, brown eyes",
-  "outfits": {
-   "default": "medium breasts, wooden hairclip, goryeo light beige jeogori jacket with burgundy collar and cuffs, long deep green pleated skirt, small apron tied at waist, ring of iron keys hanging from sash",
-   "home": "medium breasts, beige knit cardigan over a white camisole, short cotton shorts, house slippers, key ring on finger"
-  }
- },
- "seori": {
-  "seed": 2607080,
-  "bwh": "81 · 56 · 84",
-  "breast_tier": "small breasts",
-  "looks": "1girl, petite, small breasts, brown hair, medium hair, side braid, orange eyes, blush",
-  "outfits": {
-   "default": "small breasts, fur-trimmed brown hat, padded indigo winter jacket with fur collar, thick wrap trousers, leather boots, wool mittens hanging from a cord",
-   "home": "small breasts, thick fleece bear-ear hooded pajama onesie with hood down, fuzzy socks"
-  }
- },
- "yeoul": {
-  "seed": 7070707,
-  "bwh": "84 · 56 · 86",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, brown hair, wavy hair, low twintails, blue eyes, freckles",
-  "outfits": {
-   "default": "medium breasts, blue cloth hair ties, goryeo merchant short jade green jacket with wide sleeves, long white skirt, cloth sash, small abacus hanging from belt, carrying a celadon vase",
-   "home": "medium breasts, blue cloth hair ties, blue silk robe tied loosely at the waist over a white silk camisole, bare legs"
-  }
- },
- "soebyeol": {
-  "seed": 2608090,
-  "bwh": "89 · 61 · 91",
-  "breast_tier": "large breasts",
-  "looks": "1girl, tall female, toned, large breasts, black hair, short hair, messy hair, black eyes, tan",
-  "outfits": {
-   "default": "large breasts, cloth headband, soot smudge on cheek, sleeveless rough hemp work tunic over a short jacket tied at waist, leather apron, wide hemp trousers, straw sandals, holding a blacksmith hammer",
-   "home": "large breasts, cloth headband, black tank top and grey jogger shorts, sweatband on wrist, barefoot"
-  }
- },
- "danbi": {
-  "seed": 2608100,
-  "bwh": "78 · 53 · 80",
-  "breast_tier": "flat chest",
-  "looks": "1girl, loli, petite, skinny, flat chest, black hair, long hair, messy hair, black eyes, mole under eye",
-  "outfits": {
-   "default": "flat chest, loli, goryeo plain pale pink jeogori with short white collar, faded blue long skirt, cloth shoes",
-   "home": "flat chest, loli, pastel pink frilly nightgown dress with puff sleeves, barefoot"
-  }
- },
- "sodam": {
-  "seed": 8080808,
-  "bwh": "77 · 53 · 79",
-  "breast_tier": "flat chest",
-  "looks": "1girl, petite, skinny, flat chest, black hair, single braid, long hair, brown eyes",
-  "outfits": {
-   "default": "flat chest, red daenggi ribbon, joseon palace maid green jeogori jacket, long deep blue chima skirt, white apron, holding a small tray of yakgwa sweets",
-   "home": "flat chest, red daenggi ribbon, pink cotton pajama set with small cherry print, slippers"
-  }
- },
- "dodam": {
-  "seed": 1111201,
-  "bwh": "86 · 56 · 87",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, brown hair, single braid, hair over shoulder, yellow eyes",
-  "outfits": {
-   "default": "medium breasts, red daenggi ribbon, small herb sprig tucked behind ear, light pale green jeogori with sleeves rolled up to elbows, deep indigo chima, white work apron, leather pouch of acupuncture needles at waist, holding a bundle of dried herbs",
-   "home": "medium breasts, red ribbon, plain white short-sleeve t-shirt and cotton shorts, stethoscope around neck, slippers"
-  }
- },
- "garam": {
-  "seed": 2614141,
-  "bwh": "85 · 57 · 88",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, brown hair, long hair, single braid, grey eyes, tan",
-  "outfits": {
-   "default": "medium breasts, red cloth hair tie, padded dark green jeogori with rolled-up sleeves, grey baji trousers, short fur vest, leather gaiters, straw sandals, gunpowder flask at waist, matchlock musket slung on back",
-   "home": "medium breasts, red cloth hair tie, olive sports bra and black jogger pants, towel around neck, barefoot"
-  }
- },
- "maehyang": {
-  "seed": 2323241,
-  "bwh": "94 · 59 · 93",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, tall female, curvy, huge breasts, black hair, hair bun, black eyes, mole under mouth",
-  "outfits": {
-   "default": "huge breasts, red plum blossom hair ornament and gold binyeo hairclip, joseon gisaeng deep plum purple jeogori with gold trim and long dark red otgoreum ribbon, long full navy chima skirt wrapped high under bust, holding a folded poem paper",
-   "home": "huge breasts, long black hair let down with gold hairclip, black lace bra and matching lace panties, sheer black silk robe hanging open",
-   "school": "huge breasts, red plum blossom hair ornament and gold binyeo hairclip, korean high school uniform, navy blazer with school emblem, white shirt, red ribbon tie, pleated navy skirt, black thighhighs, loafers, school bag",
-   "idol": "huge breasts, red plum blossom hair ornament and gold binyeo hairclip, k-pop idol stage costume, deep plum and gold cropped hanbok-style idol jacket with gold trim, short pleated navy idol miniskirt, thighhighs, stage heels, headset microphone, holding an open red folding fan"
-  }
- },
- "choryeon": {
-  "seed": 2323242,
-  "bwh": "81 · 55 · 84",
-  "breast_tier": "small breasts",
-  "looks": "1girl, skinny, small breasts, black hair, hair bun, brown eyes, tsurime",
-  "outfits": {
-   "default": "small breasts, pink lotus flower hair ornament, joseon gisaeng pale pink jeogori with white cuffs and long magenta otgoreum ribbon, long full lilac chima skirt wrapped high under bust, jade plectrum on finger",
-   "home": "small breasts, loose updo, pink lace bra and panties set, oversized cream knit cardigan slipping off one shoulder",
-   "school": "small breasts, pink lotus flower hair ornament, korean high school uniform, navy blazer with school emblem, white shirt, red ribbon tie, pleated navy miniskirt, kneehighs, loafers, school bag",
-   "idol": "small breasts, pink lotus flower hair ornament, k-pop idol stage costume, pale pink and white cropped hanbok-style idol jacket with magenta ribbon trim, short pleated lilac idol miniskirt, white lace thighhighs, stage boots, headset microphone, holding a folding fan"
-  }
- },
- "hwaseon": {
-  "seed": 2323243,
-  "bwh": "85 · 54 · 86",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, skinny, medium breasts, black hair, hair bun, orange eyes",
-  "outfits": {
-   "default": "medium breasts, many small colorful flower hairclips, joseon gisaeng bright yellow jeogori embroidered with flowers and long orange otgoreum ribbon, long full green chima skirt wrapped high under bust, long dancing sleeves",
-   "home": "medium breasts, messy half updo with small colorful flower hairclips, huge oversized black hoodie only, sleeves past hands, bare legs, barefoot",
-   "school": "medium breasts, small colorful flower hairclips, korean high school uniform, navy blazer open over knit vest, white shirt, red ribbon tie, short pleated navy skirt, loose socks, loafers, school backpack",
-   "idol": "medium breasts, small colorful flower hairclips, k-pop idol stage costume, bright yellow cropped hanbok-style idol jacket with flower embroidery and orange ribbon, short pleated emerald green idol miniskirt, sparkling choker, stage boots, headset microphone, holding an open fan"
-  }
- },
- "seola": {
-  "seed": 2323232,
-  "bwh": "76 · 52 · 78",
-  "breast_tier": "flat chest",
-  "looks": "1girl, loli, petite, skinny, flat chest, black hair, hair bun, grey eyes, long eyelashes, pale skin, mole under eye",
-  "outfits": {
-   "default": "flat chest, loli, white plum blossom hair ornament and silver binyeo hairclip, joseon gisaeng short jade green jeogori with crimson cuffs and long crimson otgoreum ribbon, long full deep rose chima skirt wrapped high under bust, holding a folded white fan",
-   "home": "flat chest, loli, long black hair let down with white plum blossom hairclip, simple white cotton nightgown, light shawl, barefoot",
-   "school": "flat chest, loli, white plum blossom hair ornament and silver binyeo hairclip, korean high school uniform, slightly oversized navy blazer with school emblem, white shirt, red ribbon tie, pleated navy skirt, white thighhighs, loafers, school bag",
-   "idol": "flat chest, loli, white plum blossom hair ornament and silver binyeo hairclip, k-pop idol stage costume, jade green cropped hanbok-style idol jacket with crimson cuffs and ribbon, short frilled deep rose idol miniskirt, white thighhighs, stage mary janes, headset microphone, holding a white folding fan"
-  }
- },
- "choa": {
-  "seed": 2603304,
-  "bwh": "85 · 57 · 87",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, black hair, hair bun, black eyes, tsurime",
-  "outfits": {
-   "default": "medium breasts, plain wooden hairclip, joseon female detective (damo) dark indigo jeogori with tight sleeves, short black chima tied up over grey trousers, black cloth sash with coiled red rope, iron baton in hand, straw sandals",
-   "home": "medium breasts, hair down, black tank top and grey sweatpants, barefoot"
-  }
- },
- "dano": {
-  "seed": 9090909,
-  "bwh": "79 · 54 · 82",
-  "breast_tier": "small breasts",
-  "looks": "1girl, petite, skinny, small breasts, black hair, short hair, messy hair, brown eyes, tan",
-  "outfits": {
-   "default": "small breasts, red ribbon headband, joseon storyteller faded yellow jeogori with rolled sleeves, short indigo chima over white trousers, straw sandals, holding a rolled hangul storybook and a folding fan",
-   "home": "small breasts, red ribbon headband, oversized band t-shirt and denim cutoff shorts, headphones around neck"
-  }
- },
- "bada": {
-  "seed": 2603305,
-  "bwh": "88 · 58 · 90",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, toned, medium breasts, black hair, short hair, wavy hair, wet hair, black eyes, tan",
-  "outfits": {
-   "default": "medium breasts, traditional white cotton haenyeo diving clothes (sleeveless top and shorts), cloth headscarf, diving goggles on forehead, orange gourd float (tewak) with net, iron abalone hook",
-   "home": "medium breasts, oversized blue striped t-shirt and denim shorts, barefoot"
-  }
- },
- "bori": {
-  "seed": 1313131,
-  "bwh": "93 · 59 · 92",
-  "breast_tier": "large breasts",
-  "looks": "1girl, curvy, large breasts, black hair, single braid, brown eyes, tan",
-  "outfits": {
-   "default": "large breasts, white cotton headband, plain white hemp jeogori and white chima tucked up, white trousers, straw sandals, holding a bamboo spear",
-   "home": "large breasts, loose white t-shirt and red dolphin shorts, apron, barefoot"
-  }
- },
- "goyo": {
-  "seed": 2603307,
-  "bwh": "80 · 53 · 82",
-  "breast_tier": "small breasts",
-  "looks": "1girl, ghost, petite, skinny, small breasts, black hair, absurdly long hair, straight hair, black eyes, pale skin",
-  "outfits": {
-   "default": "small breasts, korean virgin ghost (cheonyeo gwishin) plain white mourning hanbok (sobok), white jeogori and long white chima, barefoot, floating slightly above the ground, faint blue glow",
-   "home": "small breasts, oversized white hoodie with hood up, bare legs, barefoot, faint blue glow"
-  }
- },
- "ellie": {
-  "seed": 2603306,
-  "bwh": "90 · 57 · 90",
-  "breast_tier": "large breasts",
-  "looks": "1girl, tall female, large breasts, blonde hair, long hair, wavy hair, half updo, blue eyes, freckles, pale skin",
-  "outfits": {
-   "default": "large breasts, navy hair ribbon, 1900s western white high-collar blouse with puffed sleeves, long navy skirt, brown lace-up boots, holding a small korean geography book",
-   "home": "large breasts, hair down, soft pink nightgown with a cardigan"
-  }
- },
- "hanbyeol": {
-  "seed": 1414141,
-  "bwh": "84 · 56 · 86",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, black hair, long hair, straight hair, parted bangs, single braid, black eyes",
-  "outfits": {
-   "default": "medium breasts, white hair ribbon, 1900s mission school student white jeogori with short sleeves, long black chima skirt, black leather shoes, holding a newspaper and books",
-   "home": "medium breasts, white hair ribbon, round reading glasses, oversized white dress shirt as pajamas, sleeves rolled, kneehighs"
-  }
- },
- "saebyeok": {
-  "seed": 1515151,
-  "bwh": "85 · 56 · 86",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, black hair, short hair, bob cut, black eyes",
-  "outfits": {
-   "default": "medium breasts, 1940s korean liberation army olive drab military jacket with belt and shoulder straps, matching trousers, puttees, field cap with small taegeuk badge, holding a rifle",
-   "home": "medium breasts, champagne silk negligee with thin straps and lace trim, long open cream cardigan, barefoot"
-  }
- },
- "saebyeok_mom": {
-  "seed": 1515300,
-  "bwh": "94 · 60 · 94",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, mature female, curvy, huge breasts, black hair, hair bun, black eyes",
-  "outfits": {
-   "default": "huge breasts, 1980s cream silk blouse with top buttons undone, slight cleavage, long pleated navy skirt, beige cardigan over shoulders, holding an old faded olive field cap with a taegeuk badge",
-   "home": "huge breasts, champagne silk negligee with thin straps and lace trim, long open cream cardigan, barefoot"
-  }
- },
- "bomnae": {
-  "seed": 2622220,
-  "bwh": "83 · 55 · 85",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, petite, medium breasts, black hair, short hair, bob cut, brown eyes, blush",
-  "outfits": {
-   "default": "medium breasts, white cloth headband, 1970s garment factory light blue work blouse with sleeves rolled up, navy work skirt below the knee, white factory apron with thread scraps, thimble on finger, canvas sneakers",
-   "home": "medium breasts, white cloth headband, handmade cotton pajama set with neat stitches and a small embroidered flower, barefoot"
-  }
- },
- "dasom": {
-  "seed": 1616161,
-  "bwh": "85 · 56 · 87",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, black hair, medium hair, straight hair, blunt bangs, black eyes",
-  "outfits": {
-   "default": "medium breasts, 1980s college student white blouse under navy cardigan, high-waisted light blue jeans, white sneakers, canvas shoulder bag, holding books and a white handkerchief",
-   "home": "medium breasts, white sports bra and matching cotton panties, oversized university sweatshirt slipping off one shoulder, bare legs"
-  }
- },
- "moa": {
-  "seed": 2603308,
-  "bwh": "88 · 56 · 89",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, gyaru, kogal, medium breasts, brown hair, streaked hair, long hair, tan",
-  "outfits": {
-   "default": "medium breasts, eyeliner, pink lip gloss, plastic hairclips, hoop earrings, 1990s cropped white tee, oversized baggy hip hop jeans, chunky sneakers, pager clipped to belt",
-   "home": "medium breasts, messy hair bun, red devils world cup t-shirt and short shorts, barefoot",
-   "school": "medium breasts, eyeliner, pink lip gloss, plastic hairclips, hoop earrings, korean high school uniform, navy blazer with school emblem, white shirt, red ribbon tie, pleated navy skirt, white socks, loafers, school bag"
-  }
- },
- "hyejin": {
-  "seed": 1818011,
-  "bwh": "79 · 55 · 80",
-  "breast_tier": "small breasts",
-  "looks": "1girl, skinny, small breasts, black hair, long hair, straight hair, high ponytail, red ribbon, hair ribbon, orange eyes",
-  "outfits": {
-   "default": "small breasts, unique school uniform fusing korean hanbok and school uniform, white jeogori-style blouse with crossed collar and white dongjeong collar strip, long red goreum ribbon tied at chest, short navy uniform vest with brass buttons, long navy pleated chima-style skirt below knees, black pantyhose, loafers, school bag with brass shaman bells, five-colored cloth strips on wrist, holding a folded fan"
-  }
- },
- "myeongwol": {
-  "seed": 1818511,
-  "bwh": "79 · 55 · 80",
-  "breast_tier": "small breasts",
-  "looks": "1girl, skinny, small breasts, black hair, long hair, straight hair, high ponytail, red ribbon, hair ribbon, orange eyes",
-  "outfits": {
-   "default": "small breasts, traditional korean mudang shaman outfit, white jeogori blouse with red cuffs and long red goreum ribbon, sleeveless crimson shaman vest (kwaeja) with subtle gold embroidery, long deep navy chima skirt, five-colored cloth strips tied around wrist, cluster of small brass shaman bells, holding a painted folding fan"
-  }
- },
- "tsubaki": {
-  "seed": 2603309,
-  "bwh": "83 · 55 · 85",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, petite, medium breasts, black hair, hime cut, short hair, blunt bangs, brown eyes, pale skin",
-  "outfits": {
-   "default": "medium breasts, red camellia hair flower, korean hanbok worn clumsily over a japanese kosode, patterned kosode collar showing at neck, short light pink jeogori with red goreum ribbon tied clumsily, long deep indigo chima skirt, white tabi socks, straw zori sandals, small handmade vocabulary notebook at waist",
-   "home": "medium breasts, red camellia hairclip, white cotton camisole and short pleated pajama shorts with a long beige knit cardigan slipping off one shoulder, barefoot"
-  }
- },
- "chunmei": {
-  "seed": 2603310,
-  "bwh": "88 · 56 · 89",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, medium breasts, black hair, double bun, brown eyes, food on face",
-  "outfits": {
-   "default": "medium breasts, 1920s shanghai red cheongsam (qipao) with mandarin collar and frog buttons, sleeves rolled up, white flour-dusted apron, wooden abacus at waist, black cloth shoes",
-   "home": "medium breasts, hair down from buns, red satin pajama shirt with chinese frog buttons unbuttoned at collar, short black satin pajama shorts, barefoot"
-  }
- },
- "celeste": {
-  "seed": 1866101,
-  "bwh": "96 · 58 · 95",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, tall female, curvy, huge breasts, vampire, pink hair, strawberry blonde hair, long hair, wavy hair, drill hair, purple eyes, pale skin, fangs",
-  "outfits": {
-   "default": "huge breasts, french aristocratic gothic black and crimson velvet corset dress, joseon dark silk jangot cloak draped over head and shoulders, black lace choker with silver cross pendant, black lace gloves, holding a black lace parasol and an ancient joseon royal uigwe book",
-   "home": "huge breasts, long wavy pink-blonde hair let down, sheer black lace nightgown slip with crimson ribbon trim, deep cleavage, holding a crystal wine glass of red tomato juice, barefoot, relaxed at home"
-  }
- },
- "sangcheol": {
-  "seed": 1010101,
-  "bwh": "비공개",
-  "breast_tier": null,
-  "looks": "1boy, short black hair, toned build",
-  "outfits": {
-   "default": "dark hoodie jacket with brass tool belt and heavy steel wrench, dark work pants"
-  }
- },
- "ungnyeo": {
-  "seed": 2711101,
-  "bwh": "92 · 59 · 94",
-  "breast_tier": "large breasts",
-  "looks": "1girl, mature female, large breasts, brown hair, long hair, hair bun, side bun, brown eyes",
-  "outfits": {
-   "default": "large breasts, wooden hairpin, hair flower, korean clothes, hanbok, white jeogori with red floral collar and cuffs, red goreum ribbon, long deep brown chima skirt, norigae tassel at waist, embroidered shoes, holding woven basket"
-  }
- },
- "npixie": {
-  "seed": 3001001,
-  "bwh": "74 · 51 · 76",
-  "breast_tier": "flat chest",
-  "looks": "loli, petite, skinny, flat chest, -3::mature female, huge breasts, large breasts, medium breasts, curvy, tall female::, 1girl, fairy, monster girl, pastel pink hair, short messy bob hair, glowing magenta eyes, pointed ears, translucent iridescent butterfly wings with glowing cyan number ruler markings",
-  "outfits": {
-   "default": "flat chest, loli, tight purple glowing mana crystal corset squeezing chest and waist, short white petal fairy miniskirt, barefoot, glowing runes"
-  }
- },
- "meiri": {
-  "seed": 3001002,
-  "bwh": "80 · 53 · 81",
-  "breast_tier": "small breasts",
-  "looks": "petite, skinny, small breasts, -3::mature female, huge breasts, large breasts, medium breasts::, 1girl, fairy, monster girl, aqua hair, short hair, side braid, yellow eyes, pointed ears, four ornate stained-glass clockwork butterfly wings, brass gear hair ornament, tiny antennae",
-  "outfits": {
-   "default": "small breasts, steampunk magitech navy and white frilled vest dress, brass caliper brooch, ruler-patterned ribbon sash, white thighhighs, brass buckled boots, holding a small golden vernier caliper wand"
-  }
- },
- "leona": {
-  "seed": 3001003,
-  "bwh": "89 · 58 · 90",
-  "breast_tier": "large breasts",
-  "looks": "tall female, toned, abs, large breasts, -3::flat chest, small breasts::, 1girl, blue hair, short hair, swept bangs, sharp blue eyes, dignified expression",
-  "outfits": {
-   "default": "large breasts, royal female knight captain, ornate silver breastplate armor over navy inner bodysuit, royal blue cape with gold trim, shoulder pauldrons, silver gauntlets, sword at waist, armored greaves"
-  }
- },
- "charlotte": {
-  "seed": 3001004,
-  "bwh": "75 · 51 · 77",
-  "breast_tier": "flat chest",
-  "looks": "loli, petite, skinny, flat chest, -3::mature female, huge breasts, large breasts, medium breasts, curvy, tall female::, 1girl, blonde hair, twintails, drill sidelocks, red eyes, porcelain pale skin, haughty expression",
-  "outfits": {
-   "default": "flat chest, loli, crimson and black gothic lolita noble dress, heavy white lace frills, bonnet hairband with crimson ribbons, puff sleeves, white thighhighs, Mary Jane shoes, holding an ornate lace folding fan"
-  }
- },
- "celestia": {
-  "seed": 3001005,
-  "bwh": "96 · 59 · 94",
-  "breast_tier": "huge breasts",
-  "looks": "tall female, curvy, huge breasts, -3::flat chest, small breasts::, 1girl, silver hair, very long hair, aqua eyes, gentle saintly face, long eyelashes",
-  "outfits": {
-   "default": "huge breasts, white nun-style cathedral high priestess habit veil with gold embroidery, form-fitting white and gold clerical robe accentuating huge breasts, golden holy cross emblem on chest, long white slit skirt, praying hands"
-  }
- },
- "lina": {
-  "seed": 3001006,
-  "bwh": "86 · 57 · 88",
-  "breast_tier": "medium breasts",
-  "looks": "medium breasts, -3::huge breasts, flat chest::, 1girl, brown hair, side ponytail, green eyes, glasses, round-frame glasses",
-  "outfits": {
-   "default": "medium breasts, royal engineering guild receptionist uniform, tailored navy vest and brass-buttoned jacket, crisp white collared shirt, emerald neck ribbon, navy pencil skirt, black pantyhose, holding a wooden clipboard"
-  }
- },
- "elena": {
-  "seed": 3001007,
-  "bwh": "87 · 56 · 88",
-  "breast_tier": "medium breasts",
-  "looks": "medium breasts, -3::huge breasts, flat chest::, 1girl, blonde hair, twin drills, drill hair, long hair, purple eyes, proud tsundere expression",
-  "outfits": {
-   "default": "medium breasts, royal magic academy honor student uniform, white capelet cloak with platinum gold embroidery, frilled white blouse, crimson ribbon tie, pleated dark navy miniskirt, black garter straps, black thighhighs, jeweled magic wand"
-  }
- },
- "milly": {
-  "seed": 3001008,
-  "bwh": "92 · 58 · 93",
-  "breast_tier": "large breasts",
-  "looks": "curvy, large breasts, -3::flat chest, small breasts::, 1girl, blonde hair, braided bun, warm brown eyes, gentle maternal smile",
-  "outfits": {
-   "default": "large breasts, medieval fantasy innkeeper dress, warm beige linen long-sleeve dress with laced bodice, crisp white frilled apron, wooden room keys on waist ring"
-  }
- },
- "mimic": {
-  "seed": 20261211,
-  "bwh": "76 · 52 · 78",
-  "breast_tier": "flat chest",
-  "looks": "loli, 1girl, solo, monster girl, fairy, petite, flat chest, lavender hair, twin braids, purple eyes, pointed ears, translucent dragonfly wings, mischievous expression",
-  "outfits": {
-   "default": "flat chest, loli, brass key necklace, glowing purple crystal chest wrap, ruffled mini skirt"
-  }
- },
- "islime": {
-  "seed": 20261212,
-  "bwh": "88 · 57 · 89",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, monster girl, slime girl, medium breasts, translucent silver liquid hair, glowing cyan eyes, liquid metal skin sheen, cute expression",
-  "outfits": {
-   "default": "medium breasts, dark steel bikini armor, iron collar, metallic slime droplets"
-  }
- },
- "tessa": {
-  "seed": 20261213,
-  "bwh": "95 · 60 · 96",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, solo, monster girl, dragon girl, tall female, tanned skin, toned, abs, huge breasts, wide hips, crimson long hair, slit yellow eyes, curved dragon horns, thick red dragon tail, red scales on shoulders and inner thighs",
-  "outfits": {
-   "default": "huge breasts, full heavy black steel dragon plate armor, armored breastplate covering chest, armored tassets skirt, glowing red pressure gauge core on chestplate, iron gauntlets, steel greaves"
-  }
- },
- "salamander": {
-  "seed": 20261214,
-  "bwh": "90 · 58 · 91",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, monster girl, salamander girl, lizard tail, large breasts, fiery orange hair, yellow eyes, small flame horns, glowing ember markings on skin, flaming tail tip",
-  "outfits": {
-   "default": "large breasts, obsidian and bronze flame bodice top covering chest, brass steam valve belt, crimson slit skirt"
-  }
- },
- "undine": {
-  "seed": 20261215,
-  "bwh": "94 · 58 · 95",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, solo, monster girl, water spirit, slime girl, huge breasts, flowing aqua hair, blue eyes, fin ears, translucent water membrane aura",
-  "outfits": {
-   "default": "huge breasts, pearl shell bikini, sheer blue silk pareo, golden water gauge choker"
-  }
- },
- "arachne": {
-  "seed": 20261216,
-  "bwh": "91 · 57 · 92",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, monster girl, arachne, spider girl, large breasts, long silver purple hair, red eyes, crystal spider legs extending from back, gothic elegance",
-  "outfits": {
-   "default": "large breasts, amethyst crystal corset dress, black lace gloves, spiderweb silver chains"
-  }
- },
- "automata": {
-  "seed": 20261217,
-  "bwh": "85 · 55 · 86",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, monster girl, mechanical doll, android, ball-jointed doll joints, medium breasts, blonde bob hair, green eyes, brass clockwork wind-up key on back, mechanical halo",
-  "outfits": {
-   "default": "medium breasts, clockwork maid corset, brass gear apron, white thighhighs"
-  }
- },
- "harpy": {
-  "seed": 20261218,
-  "bwh": "86 · 56 · 88",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, monster girl, harpy, winged arms, feathered wings, bird tail feathers, medium breasts, sky blue messy hair, yellow eyes, energetic expression",
-  "outfits": {
-   "default": "medium breasts, white cropped aviator top under brown leather harness, brass goggles on head, short white pleated miniskirt"
-  }
- },
- "raiju": {
-  "seed": 20261219,
-  "bwh": "82 · 54 · 84",
-  "breast_tier": "small breasts",
-  "looks": "1girl, solo, monster girl, wolf ears, electric tail, small breasts, spiky yellow and black hair, aqua eyes, lightning sparks around body",
-  "outfits": {
-   "default": "small breasts, black copper-coil bodysuit crop top, brass capacitor belt, detached sleeves"
-  }
- },
- "ariana": {
-  "seed": 20261221,
-  "bwh": "91 · 57 · 92",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, princess, large breasts, -3::flat chest, small breasts::, long platinum blonde hair, blue eyes, golden tiara, noble dignified aura",
-  "outfits": {
-   "default": "large breasts, modest royal white and blue gilded princess ballgown covering chest, high lace neckline, gold filigree bodice, white opera gloves"
-  }
- },
- "sylphia": {
-  "seed": 20261222,
-  "bwh": "90 · 56 · 91",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, elf, pointy ears, large breasts, -3::flat chest, small breasts::, very long silver green hair, green eyes, haughty aristocratic beauty",
-  "outfits": {
-   "default": "large breasts, emerald and white high elf robe covering chest, golden laurel ornament, long draped slit skirt"
-  }
- },
- "victoria": {
-  "seed": 20261223,
-  "bwh": "98 · 60 · 97",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, solo, mature female, milf, huge breasts, -3::flat chest, small breasts::, voluptuous, wide hips, wavy dark wine hair, purple eyes, beauty mark under eye, seductive smile",
-  "outfits": {
-   "default": "huge breasts, black velvet widow evening dress, cleavage, sheer black lace shawl, pearl necklace"
-  }
- },
- "vivian": {
-  "seed": 20261224,
-  "bwh": "88 · 57 · 89",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, medium breasts, -3::huge breasts, flat chest::, sleek black ponytail, sharp red eyes, monocle, strict inquisitor aura",
-  "outfits": {
-   "default": "medium breasts, black and crimson leather inquisitor coat, white collared shirt under black corset vest, black pleated pencil skirt, black thighhighs, riding crop"
-  }
- },
- "torca": {
-  "seed": 3020005,
-  "bwh": "86 · 56 · 88",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, monster girl, scorpion girl, medium breasts, -3::huge breasts, flat chest::, black and violet two-tone twintails, sharp purple eyes, glossy black chitinous segmented scorpion tail curving over shoulder, chitin armor gauntlets",
-  "outfits": {
-   "default": "medium breasts, dark bronze spiral torque corset armor, black chitin shoulder guards, pleated crimson battle skirt, iron thigh guards"
-  }
- },
- "philia": {
-  "seed": 3020006,
-  "bwh": "96 · 61 · 95",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, solo, monster girl, gargoyle girl, tall female, curvy, huge breasts, -3::flat chest, small breasts::, pale grey marble-like skin, silver long wavy hair, glowing cyan eyes, stone curved horns, large stone bat wings, stone tail",
-  "outfits": {
-   "default": "huge breasts, gothic cathedral stone-textured silver knight breastplate, arch shoulder pauldrons, white and slate draped tabard skirt, heavy greaves"
-  }
- },
- "calorie": {
-  "seed": 3020007,
-  "bwh": "90 · 58 · 91",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, monster girl, salamander girl, large breasts, -3::flat chest, small breasts::, fiery red-orange spiky long hair, slit yellow eyes, flame horns, glowing orange lava circuit markings on belly and thighs, thick lizard tail with burning flame tip",
-  "outfits": {
-   "default": "large breasts, obsidian and brass boiler-valve corset armor, copper heat-pipe shoulder guards, flame-hemmed loincloth skirt, clawed greaves"
-  }
- },
- "entro": {
-  "seed": 3020008,
-  "bwh": "81 · 54 · 83",
-  "breast_tier": "small breasts",
-  "looks": "1girl, solo, monster girl, harpy, phoenix girl, small breasts, -3::huge breasts, large breasts::, warm golden-pink gradient hair, orange eyes, fiery feathered winged arms, warm glowing tail plumage, feathered thighs",
-  "outfits": {
-   "default": "small breasts, white and gold vestal vest with brass thermometer brooch, red ribbon sash, sheer flame-patterned skirt"
-  }
- },
- "vespa": {
-  "seed": 3020009,
-  "bwh": "92 · 57 · 93",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, monster girl, fox girl, kitsune, multiple tails, large breasts, -3::flat chest, small breasts::, split two-tone white and crimson long hair, heterochromia, blue eye and red eye, fox ears, three icy white tails on left and three fiery red tails on right",
-  "outfits": {
-   "default": "large breasts, asymmetrical half-frost blue half-crimson kimono corset dress, brass heat-exchanger obi belt, thighhighs"
-  }
- },
- "mer": {
-  "seed": 3020010,
-  "bwh": "97 · 59 · 96",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, solo, monster girl, slime girl, jellyfish girl, huge breasts, -3::flat chest, small breasts::, translucent blue-violet jelly skin, long floating luminescent tentacle hair, sleepy aqua eyes, glowing pink core sphere visible inside translucent lower abdomen",
-  "outfits": {
-   "default": "huge breasts, translucent pearl- trimmed water veil gown, golden pressure-gauge crown, floating jellyfish bell aura"
-  }
- },
- "berna": {
-  "seed": 3020011,
-  "bwh": "85 · 55 · 87",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, monster girl, sea dragon girl, medium breasts, -3::huge breasts, flat chest::, sleek teal long hair, sharp aqua eyes, fin ears, curved coral horns, iridescent blue-green scales along waist and calves, long aquatic sea-serpent tail",
-  "outfits": {
-   "default": "medium breasts, streamlined silver and cerulean hydro-armor bodysuit, brass nozzle gauntlets, high-cut hip vents"
-  }
- },
- "cavita": {
-  "seed": 3020012,
-  "bwh": "77 · 51 · 79",
-  "breast_tier": "flat chest",
-  "looks": "loli, petite, flat chest, -3::mature female, huge breasts, large breasts, medium breasts::, 1girl, solo, monster girl, kraken girl, octopus tentacles, pearl white wavy twintails, magenta eyes, spiral nautilus shell on lower back, eight glossy purple octopus tentacles with glowing suction cups",
-  "outfits": {
-   "default": "flat chest, loli, frilled deep-sea gothic princess bolero, pearl crown, bubble-hemmed tutu skirt over tentacles"
-  }
- },
- "marten": {
-  "seed": 3020013,
-  "bwh": "87 · 56 · 89",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, monster girl, crystal girl, medium breasts, -3::huge breasts, flat chest::, faceted amethyst purple long straight hair, violet eyes, translucent purple crystal clusters growing naturally from shoulders and hip bones, crystal crown",
-  "outfits": {
-   "default": "medium breasts, silver latticework crystal empress gown, geometric prism pauldrons, high slit skirt"
-  }
- },
- "pasca": {
-  "seed": 3020014,
-  "bwh": "91 · 58 · 92",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, monster girl, alraune, plant girl, large breasts, -3::flat chest, small breasts::, lush green wavy long hair, pink lotus hair flower, emerald eyes, lower body emerging from a giant blooming pink water-lily flower with glossy green vine tentacles",
-  "outfits": {
-   "default": "large breasts, petal-layered floral corset top, brass hydraulic cylinder bracelets, translucent pollen veil"
-  }
- },
- "melty": {
-  "seed": 3020015,
-  "bwh": "90 · 57 · 92",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, monster girl, lamia, snake girl, no human legs, long coiled black and molten-gold scaled snake lower body, large breasts, -3::flat chest, small breasts::, tanned skin, golden blonde long hair, slit orange eyes, bronze horns",
-  "outfits": {
-   "default": "large breasts, gilded blacksmith foundry halter breastplate, molten gold chain waist belt over snake scales, brass armlets"
-  }
- },
- "micra": {
-  "seed": 3020016,
-  "bwh": "76 · 50 · 78",
-  "breast_tier": "flat chest",
-  "looks": "loli, petite, flat chest, -3::mature female, huge breasts, large breasts, medium breasts::, 1girl, solo, monster girl, mechanical doll, android, ball-jointed doll, mint green twin-tail bob hair, emerald mechanical cross-hair eyes, mantis blade antennae, foldable alloy forearm blades",
-  "outfits": {
-   "default": "flat chest, loli, precision clockwork maid bolero uniform, micrometer gauge apron, striped metallic kneehighs"
-  }
- },
- "zaira": {
-  "seed": 3020017,
-  "bwh": "88 · 57 · 90",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, monster girl, griffin girl, medium breasts, -3::huge breasts, flat chest::, golden blonde wild ponytail, sharp orange hawk eyes, large majestic golden eagle wings on back, feathered ears, furry golden lion tail and lion-furred lower calves with talons",
-  "outfits": {
-   "default": "medium breasts, royal sky-knight white and gold armored vest, leather harness straps, pleated wind skirt"
-  }
- },
- "rezona": {
-  "seed": 3020018,
-  "bwh": "85 · 54 · 87",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, monster girl, succubus, demon girl, medium breasts, -3::huge breasts, flat chest::, rose pink wavy long hair, purple eyes, curved black demon horns, bat wings at waist, black heart-tipped demon tail, tongue piercing",
-  "outfits": {
-   "default": "medium breasts, tuning-fork silver chain black leather corset bikini, sheer dark purple concert veil skirt, thighhigh boots"
-  }
- },
- "shafty": {
-  "seed": 3020019,
-  "bwh": "93 · 59 · 94",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, monster girl, chimera girl, large breasts, -3::flat chest, small breasts::, wild black and gold mane hair, aqua eyes, lion ears, curved dark ram horns, live hissing snake-headed tail, yellow lightning sparks",
-  "outfits": {
-   "default": "large breasts, heavy brass bearing-ring shoulder armor, black insulated rubber-and-gold chest harness, armored belt skirt"
-  }
- },
- "geary": {
-  "seed": 3020020,
-  "bwh": "95 · 58 · 96",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, solo, monster girl, arachne, spider girl, mechanical spider lower body, giant brass clockwork and black steel spider abdomen with eight articulated metallic spider legs, huge breasts, -3::flat chest, small breasts::, platinum silver updo hair with gear hairpins, red eyes, eight tiny glowing red spider-eye gems on forehead",
-  "outfits": {
-   "default": "huge breasts, aristocratic black and gold clockwork corset gown merging into mechanical brass spider carapace, lace sleeves"
-  }
- },
- "isolde": {
-  "seed": 3030001,
-  "bwh": "96 · 60 · 97",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, solo, mature female, milf, voluptuous, huge breasts, -3::flat chest, small breasts::, golden blonde royal updo hair, piercing blue eyes, ornate queen crown, haughty regal aura",
-  "outfits": {
-   "default": "huge breasts, majestic royal purple and gold velvet queen gown, white fur mantle cape, jeweled necklace, long gloves"
-  }
- },
- "veronica": {
-  "seed": 3030002,
-  "bwh": "93 · 58 · 94",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, mature female, large breasts, -3::flat chest, small breasts::, dark violet sleek bun hair, sharp yellow eyes, gold-rimmed monocle with chain, arrogant archmage expression",
-  "outfits": {
-   "default": "large breasts, grand archmage black and gold arcane robe, high collar cape, floating grimoire staff, black garter thighhighs"
-  }
- },
- "seraphina": {
-  "seed": 3030003,
-  "bwh": "85 · 56 · 87",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, tall female, toned, medium breasts, -3::huge breasts, flat chest::, bright blonde high ponytail, green eyes, earnest knightly expression",
-  "outfits": {
-   "default": "medium breasts, silver-trimmed white knight tabard over light steel cuirass, blue sash, white gauntlets, rapier at hip"
-  }
- },
- "claudia": {
-  "seed": 3030004,
-  "bwh": "91 · 57 · 92",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, mature female, large breasts, -3::flat chest, small breasts::, long wavy wine-red hair, mole near mouth, purple eyes, cool seductive smile",
-  "outfits": {
-   "default": "large breasts, open white doctor lab coat over tight black sleeveless turtleneck sweater, black pencil skirt, black pantyhose, stethoscope around neck"
-  }
- },
- "nyx": {
-  "seed": 3030005,
-  "bwh": "90 · 56 · 91",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, dark elf, dark skin, pointy ears, large breasts, -3::flat chest, small breasts::, messy silver asymmetric bob hair, glowing yellow eyes, silver tongue piercing, teasing grin",
-  "outfits": {
-   "default": "large breasts, exotic dark silk Arabian-steampunk crop vest, gold coin waist chains, sheer dark harem slit pants, gold bangles"
-  }
- },
- "sakurako": {
-  "seed": 3030006,
-  "bwh": "84 · 55 · 86",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, medium breasts, -3::huge breasts, flat chest::, glossy black hime cut long hair, camellia hair ornament, brown eyes, modest polite expression",
-  "outfits": {
-   "default": "medium breasts, white and crimson traditional miko shrine maiden kosode and hakama with brass clockwork charm bells, red ribbon"
-  }
- },
- "rei": {
-  "seed": 3030007,
-  "bwh": "85 · 56 · 87",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, tomboy, medium breasts, -3::huge breasts, flat chest::, short dark blue-blackboyish hair, bright brown eyes, bandaid on cheek, energetic expression",
-  "outfits": {
-   "default": "medium breasts, baggy olive-grey mechanic jumpsuit unzipped at collar showing white chest wrap, brass goggles around neck, heavy work gloves"
-  }
- },
- "brun": {
-  "seed": 3030008,
-  "bwh": "90 · 59 · 92",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, dwarf girl, short female, curvy, thick thighs, wide hips, large breasts, -3::flat chest, small breasts::, fiery red low twintails, orange eyes, brass mining helmet with goggles",
-  "outfits": {
-   "default": "large breasts, denim overalls shorts over tight white tank top, heavy leather tool belt with mason hammer, work boots"
-  }
- },
- "bella": {
-  "seed": 3030009,
-  "bwh": "94 · 60 · 95",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, solo, tiger girl, animal ears, tiger ears, striped tiger tail, tanned skin, muscular female, toned, huge breasts, -3::flat chest, small breasts::, wild white-blonde hair with black streaks, yellow eyes, confident grin",
-  "outfits": {
-   "default": "huge breasts, heavy brown leather blacksmith apron over chest bandage wrap, forging tongs, soot smudge on cheek, cargo shorts"
-  }
- },
- "iris": {
-  "seed": 3030010,
-  "bwh": "81 · 54 · 83",
-  "breast_tier": "small breasts",
-  "looks": "1girl, solo, cat girl, cat ears, cat tail, gyaru, lightly tanned skin, small breasts, -3::huge breasts, large breasts::, caramel blonde bob hair with pink inner highlights, aqua eyes, playful wink",
-  "outfits": {
-   "default": "small breasts, cropped brown leather aviator bomber jacket over white tube top, ultra-short pleated miniskirt, pilot headset around neck"
-  }
- },
- "noa": {
-  "seed": 3030011,
-  "bwh": "76 · 50 · 78",
-  "breast_tier": "flat chest",
-  "looks": "loli, petite, flat chest, -3::mature female, huge breasts, large breasts, medium breasts::, 1girl, solo, half-elf, slightly pointed ears, messy pale lavender long hair, sleepy blue eyes with dark circles, oversized magnifying monocle",
-  "outfits": {
-   "default": "flat chest, loli, oversized white lab coat worn directly over bare legs, striped socks, holding a miniature clockwork doll heart"
-  }
- },
- "luna": {
-  "seed": 3030012,
-  "bwh": "80 · 53 · 82",
-  "breast_tier": "small breasts",
-  "looks": "1girl, solo, demon girl, tiny curved side horns, small breasts, -3::huge breasts, large breasts::, silver-blue elegant updo hair, cool blue eyes, beauty mark on collarbone",
-  "outfits": {
-   "default": "small breasts, midnight blue velvet opera evening gown, silver musical note brooch, sheer elbow gloves"
-  }
- },
- "sola": {
-  "seed": 3030013,
-  "bwh": "86 · 55 · 87",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, demon girl, tiny curved side horns, medium breasts, -3::huge breasts, flat chest::, pastel pink wavy twintails, sparkling magenta eyes, mischievous grin",
-  "outfits": {
-   "default": "medium breasts, crimson and gold stage dancer bustier costume, sheer chiffon harem skirt, golden anklets"
-  }
- },
- "b_sphinx": {
-  "seed": 3040001,
-  "bwh": "92 · 58 · 93",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, monster girl, sphinx girl, lion ears, furry golden lion paws and lion tail, dark skin, large breasts, -3::flat chest, small breasts::, straight black hair with gold Egyptian nemes headdress, yellow eyes",
-  "outfits": {
-   "default": "large breasts, ornate gold pharaoh collar covering chest, white silk waist wrap, golden armbands"
-  }
- },
- "b_minotaur": {
-  "seed": 3040002,
-  "bwh": "98 · 61 · 97",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, solo, monster girl, cow girl, minotaur girl, curved bull horns, spotted cow ears, brass nose ring, hooves, cow tail, huge breasts, -3::flat chest, small breasts::, warm brown messy hair, brown eyes",
-  "outfits": {
-   "default": "huge breasts, strained black iron chain bikini armor barely holding chest, fur waist belt, heavy iron battle axe"
-  }
- },
- "b_cerberus": {
-  "seed": 3040003,
-  "bwh": "88 · 57 · 89",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, monster girl, dog girl, cerberus girl, black wolf ears, three fluffy black-and-red tails, sharp fangs, medium breasts, -3::huge breasts, flat chest::, wild dark crimson short hair, red eyes, spiked iron collar with chain",
-  "outfits": {
-   "default": "medium breasts, torn black leather hellhound harness top, flame-singed hotpants, clawed iron gauntlets"
-  }
- },
- "b_scylla": {
-  "seed": 3040004,
-  "bwh": "91 · 58 · 93",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, monster girl, scylla, octopus lower body, thick blue-purple tentacles instead of legs, fin ears, large breasts, -3::flat chest, small breasts::, wet dark blue wavy long hair, glowing magenta eyes",
-  "outfits": {
-   "default": "large breasts, abyssal shell scale bra, seaweed-like dark sheer wrap, barnacle gold bracelets"
-  }
- },
- "b_basilisk": {
-  "seed": 3040005,
-  "bwh": "89 · 56 · 90",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, monster girl, lamia, snake lower body, emerald green jewel-scaled long snake tail, large breasts, -3::flat chest, small breasts::, pale skin, silver-green braided hair, golden slit pupils",
-  "outfits": {
-   "default": "large breasts, emerald crystal scale halter top, gold serpent armlets, sheer green veil"
-  }
- },
- "b_oni": {
-  "seed": 3040006,
-  "bwh": "95 · 61 · 95",
-  "breast_tier": "huge breasts",
-  "looks": "1girl, solo, monster girl, oni, red skin, two thick black oni horns, fangs, muscular female, abs, huge breasts, -3::flat chest, small breasts::, wild white long hair, yellow eyes",
-  "outfits": {
-   "default": "huge breasts, tiger-stripe fur bikini top and fundoshi loincloth, heavy spiked iron kanabo club on shoulder, gold shimenawa rope"
-  }
- },
- "b_manticore": {
-  "seed": 3040007,
-  "bwh": "87 · 56 · 88",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, monster girl, manticore girl, dark bat wings, lion ears, barbed scorpion tail, tanned skin, medium breasts, -3::huge breasts, flat chest::, wild crimson mane hair, fierce yellow eyes, fangs",
-  "outfits": {
-   "default": "medium breasts, bone-and-bronze tribal leather harness bra, tattered dark fur loincloth, clawed greaves"
-  }
- },
- "b_centaur": {
-  "seed": 3040008,
-  "bwh": "90 · 58 · 94",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, monster girl, centaur, white horse lower body, four horse legs, long white horse tail, horse ears, large breasts, -3::flat chest, small breasts::, royal blue long ponytail, blue eyes",
-  "outfits": {
-   "default": "large breasts, gleaming brass clockwork cavalry cuirass covering human chest, blue caparison cloth over horse back, mechanical lance"
-  }
- },
- "m_sylph": {
-  "seed": 3050001,
-  "bwh": "75 · 50 · 76",
-  "breast_tier": "flat chest",
-  "looks": "loli, petite, flat chest, -3::mature female, huge breasts, large breasts, medium breasts::, 1girl, solo, monster girl, fairy, mint green short curly hair, green eyes, pointed ears, four translucent emerald dragonfly wings, wind swirl",
-  "outfits": {
-   "default": "flat chest, loli, leafy green wind-rune bandeau wrap, sheer white petal shorts, barefoot"
-  }
- },
- "m_larmor": {
-  "seed": 3050002,
-  "bwh": "86 · 55 · 87",
-  "breast_tier": "medium breasts",
-  "looks": "1girl, solo, monster girl, living armor, ghost girl, medium breasts, -3::huge breasts, flat chest::, glowing translucent cyan-white ethereal skin, floating pale blue long hair, shy glowing blue eyes, floating detached black knight armor pieces around body",
-  "outfits": {
-   "default": "medium breasts, floating gothic black steel knight helmet and breastplate hovering over glowing ethereal torso, spectral chains"
-  }
- },
- "m_imp": {
-  "seed": 3050003,
-  "bwh": "79 · 52 · 81",
-  "breast_tier": "small breasts",
-  "looks": "1girl, solo, monster girl, imp, demon girl, small breasts, -3::huge breasts, large breasts::, pinkish-violet tinted skin, messy dark purple twintails, yellow eyes, small bat wings, spade-tipped tail, fangs, bratty smug grin",
-  "outfits": {
-   "default": "small breasts, tight black leather flame-patterned micro bikini top, brass chain belt, torn fishnet stockings"
-  }
- },
- "m_alraune": {
-  "seed": 3050004,
-  "bwh": "91 · 57 · 92",
-  "breast_tier": "large breasts",
-  "looks": "1girl, solo, monster girl, alraune, plant girl, large breasts, -3::flat chest, small breasts::, honey-blonde curly hair with hibiscus flowers, green eyes, shiny oiled skin, pink flower petals and soft vines around waist",
-  "outfits": {
-   "default": "large breasts, glossy green leaf halter bra, pink flower-petal skirt, vine bracelets"
-  }
- }
 }

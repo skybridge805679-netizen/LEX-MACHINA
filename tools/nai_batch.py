@@ -35,8 +35,17 @@ from nai import generate, sanitize_prompt, STYLE, split_tags, dedupe
 
 ROOT = Path(__file__).resolve().parents[1]
 SIZES = {"bg": (1216, 832), "stand": (832, 1216), "square": (1024, 1024), "pixel_char": (384, 512), "pixel_obj": (512, 512)}
-items = json.loads((ROOT / "tools/nai-assets.json").read_text(encoding="utf-8"))["items"]
-args = [a for a in sys.argv[1:] if not a.startswith("--")]
+_manifest = json.loads((ROOT / "tools/nai-assets.json").read_text(encoding="utf-8"))
+items = _manifest["items"]
+_batches = _manifest.get("batches", {})
+args = []
+for _a in sys.argv[1:]:
+    if _a.startswith("--"):
+        continue
+    if _a.startswith("@") and _a[1:] in _batches:
+        args.extend(_batches[_a[1:]])
+    else:
+        args.append(_a)
 pick = set(args)
 missing_only = "--missing" in sys.argv  # Actions: assets/<id>.webp 가 없는 것만(원본 PNG는 저장소에 없으므로)
 LOOKS = json.loads((ROOT / "tools/nai-log.json").read_text(encoding="utf-8"))  # 인물 외형(읽기 전용)
@@ -119,7 +128,8 @@ for it in items:
     if not pick and (png.exists() or (missing_only and (ROOT / f"assets/{it['id']}.webp").exists())):
         skipped += 1; continue
     w, h = (it["w"], it["h"]) if ("w" in it and "h" in it) else SIZES[it.get("size", "bg")]
-    seed = it.get("seed") or default_seed(it.get("cast")) or random.randint(1, 2**32 - 1)
+    single_cast = it.get("cast") or (it["chars"][0].get("cast") if isinstance(it.get("chars"), list) and len(it["chars"]) == 1 else None)
+    seed = it.get("seed") or default_seed(single_cast) or random.randint(1, 2**32 - 1)
     # 프롬프트 칸: 장면만(인물 외형은 캐릭터 칸으로 — 여기서 cast로 sanitize하지 않는다)
     prompt = sanitize_prompt(join("transparent background" if it.get("transparent") else "", it.get("prompt", "")))
     init = it.get("init")
@@ -131,11 +141,15 @@ for it in items:
         if moved:
             prompt = ", ".join(t for t in split_tags(prompt) if t.lower() not in own)
             print(f"  {it['id']}: 프롬프트 칸의 인물 외형 태그 {len(moved)}개는 캐릭터 칸으로만 —", ", ".join(moved[:6]))
+    eff_model = it.get("model", STYLE["model"])
+    if it.get("effort") == "high" and eff_model == "nai-diffusion-5-full-medium":
+        eff_model = "nai-diffusion-5-full"
+    extra_neg = join(STYLE["negative"] if (it.get("effort") == "high" and eff_model.startswith("nai-diffusion-5-full-medium")) else "", it.get("negative", ""))
     try:
         try:
-            png.write_bytes(generate(prompt, w, h, seed, it.get("model", STYLE["model"]),
+            png.write_bytes(generate(prompt, w, h, seed, eff_model,
                                      init=(ROOT / init) if init else None, strength=it.get("strength", 0.6),
-                                     negative=join(STYLE["negative"] if it.get("effort") == "high" else "", it.get("negative", "")), chars=chars, style=it.get("style"),
+                                     negative=extra_neg, chars=chars, style=it.get("style"),
                                      rating=it.get("rating"), nsfw=it.get("nsfw"), item_id=it["id"],
                                      steps_override=it.get("steps")))
         except SystemExit:
