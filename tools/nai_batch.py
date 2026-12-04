@@ -21,6 +21,7 @@ NAI_TOKEN=pst-... python3 tools/nai_batch.py bg_lecture_room cg_ch01_dolmen   # 
      좌표는 그림 하나에 켜고 끄는 것이라 인물 하나에만 적으면 나머지는 가운데로 간다 — 쓰면 모두 적는다(lint가 본다).
    · 뽑아 보고 인물이 뒤섞이거나 자리가 어색하면 다른 방식으로 바꿔 다시(같은 seed로 비교).
   사람이 없는 그림(배경·UI·맵 장치)은 cast·chars 없이 prompt만.
+  steps  : (선택) 생성 스텝 — 없으면 모델 기본(medium은 14). 주인님이 그림마다 더 들이기로 한 것만(예: 눈매 컷인 23)
 """
 
 import json, random, sys, time
@@ -131,7 +132,8 @@ for it in items:
             png.write_bytes(generate(prompt, w, h, seed, it.get("model", STYLE["model"]),
                                      init=(ROOT / init) if init else None, strength=it.get("strength", 0.6),
                                      negative=it.get("negative", ""), chars=chars, style=it.get("style"),
-                                     rating=it.get("rating"), nsfw=it.get("nsfw"), item_id=it["id"]))
+                                     rating=it.get("rating"), nsfw=it.get("nsfw"), item_id=it["id"],
+                                     steps_override=it.get("steps")))
         except SystemExit:
             raise   # 캐릭터 칸을 버리고 한 줄로 합쳐 다시 뽑지 않는다(그게 외형이 섞이던 원인) — 실패로 남긴다
     except SystemExit as e:  # 한 장이 실패해도 나머지는 계속

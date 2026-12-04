@@ -233,7 +233,7 @@ def caption_params(base, neg, chars):
     return out
 
 
-def generate(prompt, w, h, seed, model, init=None, strength=0.6, noise=0.1, negative="", chars=None, style=None, rating=None, nsfw=None, item_id=None):
+def generate(prompt, w, h, seed, model, init=None, strength=0.6, noise=0.1, negative="", chars=None, style=None, rating=None, nsfw=None, item_id=None, steps_override=None):
     """chars: [{"prompt": 인물 프롬프트, "uc": 인물 네거티브, "at": "B3"|"left"… 또는 "x"/"y"}] — NAI 멀티 캐릭터 프롬프트.
     인물마다 따로 적어서 머리색·옷이 서로 섞이지 않게 한다. 위치를 안 적으면 AI's choice(char_params 위 설명).
     동작은 source#/target#/mutual# 태그(예: source#carrying, target#carrying)로 누가 누구에게 하는지 적는다."""
@@ -257,6 +257,8 @@ def generate(prompt, w, h, seed, model, init=None, strength=0.6, noise=0.1, nega
         neg = extra_sf + STYLE["negative"] + (", " + negative if negative else "")
         steps = STYLE["steps"]
         sampler = STYLE["sampler"]
+    if steps_override:   # 주문의 steps(주인님이 그림마다 더 들이기로 한 것 — 예: 컷인 23스텝)가 기본값을 이긴다
+        steps = int(steps_override)
     params = {
         "params_version": 4 if is_v5 else 3, "width": w, "height": h, "scale": STYLE["scale"], "sampler": sampler,
         "steps": steps, "n_samples": 1, "seed": seed, "ucPreset": 2 if is_medium else 3, "qualityToggle": STYLE.get("quality", True),
