@@ -176,6 +176,19 @@ const S = {
     await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('연습-1', { arena: true }).then(r => window._r = r); }); await wait(1800); await shot('start');
     await winBattle(p); if (await p.evaluate(() => window._r) !== 'win') throw new Error('잡몹을 못 이김');
   },
+  // 승리 음악 순서: 전투 곡 끄기('') → 4초쯤 뒤 bgm_result (승리 효과음이 그 사이에 남)
+  async bgmseq(p, shot) {
+    await p.evaluate(() => { const o = BGM.play; window._bl = []; BGM.play = n => { window._bl.push([performance.now(), n]); return o(n); };
+      RPG.training(); window._r = null; Battle.start('연습-1', { arena: true }).then(r => window._r = r); }); await wait(1800);
+    await p.evaluate(() => { const B = Battle._b(); window._won = null; const t = setInterval(() => { if (B.state === 'done' && !window._won) { window._won = performance.now(); clearInterval(t); } }, 20); });
+    for (let n = 0; n < 30 && await p.evaluate(() => Battle._b().state !== 'done'); n++) await winStep(p);
+    await wait(4600); await shot('result');
+    const r = await p.evaluate(() => { const w = window._won, after = window._bl.filter(([t]) => t >= w - 50); return after.map(([t, n]) => [Math.round(t - w), n]); });
+    console.log('   bgmseq', JSON.stringify(r));
+    const off = r.find(x => x[1] === ''), res = r.find(x => x[1] === 'bgm_result');
+    if (!off || !res || res[0] < 3500) throw new Error('승리 음악 순서가 다름: ' + JSON.stringify(r));
+    await winBattle(p);
+  },
   // 잡몹 무리 3마리 — WEAK·넉다운·총공격까지
   async group(p, shot) {
     await p.evaluate(() => { RPG.training(); window._r = null; Battle.start('연습-1', { arena: true, group: ['연습-2', '연습-3'] }).then(r => window._r = r); }); await wait(1800); await shot('start');

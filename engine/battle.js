@@ -878,7 +878,9 @@ function hitStop(ms=90){const s=$('.bx-stage');if(!s)return;s.classList.add('sto
 
 // ── 승리: 경험치·레벨업·돈 → 파티(진행 상태), 학습 기록은 solved()에서 이미
 function victory(){
- const g=RPG.state(),lvUps=[],lvIds=[],memRes=[];B.state='done';BGM.play('bgm_result');draw();$('.bx').dataset.st='done';
+ const g=RPG.state(),lvUps=[],lvIds=[],memRes=[];B.state='done';
+ // 승리: 전투 곡을 줄여 끄고 → 승리 효과음(TransFX.victory의 victory) → 효과음이 끝날 무렵 결과 곡. 그 전에 결과 화면을 넘겨 전투를 떠났으면 틀지 않는다.
+ BGM.play('');{const w0=W;setTimeout(()=>{if(W===w0)BGM.play('bgm_result');},4000);}draw();$('.bx').dataset.st='done';
  const exp=Math.round(W.exp*(hasRelic('r_journal')?1.1:1)),money=Math.round(W.money*(hasRelic('r_ledger')?1.2:1));
  if(hasRelic('r_coolant'))for(const a of W.allies)if(!a.ko)a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.1));
  const reward=W.arena?null:tacReward();
