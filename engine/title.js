@@ -29,7 +29,7 @@ function show(){
  $('#main').innerHTML=`<section class="tt" aria-label="타이틀">
   <div class="tt-bg"><svg class="tt-circle" viewBox="0 0 600 600">${circle()}</svg><div class="tt-formulas">${FORMULAS.map((f,i)=>`<span style="left:${(i*37)%92+4}%;animation-delay:${-i*2.3}s">${esc(f)}</span>`).join('')}</div></div>
   <div class="tt-art"><img src="${asset(ART+'.webp')}" alt=""></div><div class="tt-shade"></div><div class="tt-sparks">${[...Array(18)].map((_,i)=>`<i style="left:${(i*53)%100}%;animation-delay:${-i*.9}s;animation-duration:${6+(i%5)}s"></i>`).join('')}</div>
-  <div class="tt-logo"><img class="tt-emblem" src="assets/ui-deco/ui_logo_emblem.webp" alt="" onerror="this.remove()"><small>ORPHEIA · 律令機械</small><h1 class="lx-word" aria-label="LEX MACHINA 렉스 마키나"><span>LEX</span>MACHINA</h1><div class="lx-sub">ZERO MANA, ALL LAW</div><p><b>렉스 마키나</b> — 마력 0의 지구인, 법칙의 화신과 계약하다</p><i class="tt-circuit"></i></div>
+  <div class="tt-logo"><img class="tt-emblem" src="assets/ui-deco/ui_logo_emblem.webp" alt="" onerror="this.remove()"><small>ORPHEIA · 律令機械</small><h1 class="lx-word" aria-label="LEX MACHINA 렉스 마키나"><span>LEX</span>MACHINA</h1><div class="lx-sub">ZERO MANA, ALL LAW</div><i class="tt-circuit"></i></div>
   <nav class="tt-menu" id="ttMenu" aria-label="메뉴"></nav>
   <footer class="tt-foot"><span>${last?`최근 기록 · ${esc(last.label)} · 랭크 <b>${esc(last.rank)}</b>`:'기록 없음'}</span><span>↑↓ 고르기 · Enter 결정</span><span>문제 몬스터 ${(window.QS||[]).length}마리 · 영창 카드 ${(window.CARDS||[]).length}장</span></footer>
   <div class="tt-sub" id="ttSub" hidden></div></section>`;

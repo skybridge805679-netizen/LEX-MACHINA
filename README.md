@@ -4,7 +4,7 @@
 
 # LEX MACHINA · 렉스 마키나
 
-### ZERO MANA, ALL LAW — 마력 0의 지구인, 법칙의 화신과 계약하다
+### ZERO MANA, ALL LAW
 
 <sub>옛 이름 「공학 오르페이아」</sub>
 
