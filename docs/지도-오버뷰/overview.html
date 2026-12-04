@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Do+Hyeon&family=Orbitron:wght@500;700&display=swap">
+<style>
+html,body{margin:0;background:#070d1c}
+body{font-family:'IBM Plex Sans KR',sans-serif;color:#dfe9ff}
+#wrap{position:relative;width:4560px;height:1500px;overflow:hidden}
+svg{display:block}
+</style></head><body><div id="wrap"><svg id="s" width="4560" height="1500" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<script>
+// 전체 지도 오버뷰 시안 v0.1(2026.12.04) — 시나리오 작업용 큰 뼈대. 주인님 지정: 「시나리오 라이터가 지도를 보고 이야기를 쓰면서 수정도 할 수 있게」
+//  고치는 곳: 바로 아래 설계 데이터(POW 율령의 힘 순서 · REG 구역 · ROOMS 방 · DUNGEONS 갈림길 던전 · LINKS 길과 문).
+//  그림 다시 뽑기: node docs/지도-오버뷰/render.js  → overview.png 갱신 + 방 겹침·길 관통 점검을 출력(「문제 없음」이 목표).
+//  이 시안은 게임 데이터가 아니다 — 실제 맵은 data/maps/*.js(제1~3구역은 arcadia-metro.js가 이 시안을 따라 지었다). 시안을 고친 뒤 맵에 옮기는 건 따로.
+// ───────── 설계 데이터 (초안 — 시나리오 확정안 v1.0 · 큰틀 v1.1 · 대본 ch00~09 기준)
+const C=20, OX=60, OY=96, W=4560, H=1500, GW=195, GH=62;             // 칸 크기 · 지도 원점
+// 율령의 힘 — 얻는 순서 = 번호
+const POW=[null,
+ ['눈금 투시','rul01 메이리','처음부터','rul'],
+ ['응력 집중','c04 테사','I막','steel'],
+ ['비틀림 토크','c05 토르카','I막','steel'],
+ ['활공','c06 필리아','I막','steel'],
+ ['열팽창','c07 칼로리','II막','fire'],
+ ['상승 기류','c08 엔트로','II막','fire'],
+ ['단열 돌파','c09 베스파','II막','fire'],
+ ['부력','c10 메르','III막','water'],
+ ['분류 돌진','c11 베르나','III막','water'],
+ ['수격 파쇄','c12 카비타','III막','water'],
+ ['결정 공명','c13 마르텐','IV막','crystal'],
+ ['유압 승강','c14 파스카','IV막','water'],
+ ['용융 절단','c15 멜티','V막','forge'],
+ ['초정밀 해정','c16 미크라','V막','forge'],
+ ['고공 도약','c17 자이라','VI막','wind'],
+ ['공진 파쇄','c18 레조나','VI막','wind'],
+ ['전류 통전','c19 샤프티','VII막','thunder'],
+ ['대기어 맞물림','c20 기어리','VII막','thunder']];
+const EC={rul:'#5fd8ff',steel:'#a9bdd9',fire:'#ff8a3d',water:'#36c8f0',wind:'#5fe0a0',thunder:'#f5d742',crystal:'#c38cff',forge:'#ffb35c'};
+// 구역 — col: 색 · open: 열리는 막 · max: 그 구역 이야기가 끝날 때까지 얻는 힘 번호(이보다 큰 번호의 문 = 되돌아오는 곳)
+const REG={
+ d1:{name:'제1구역 · 하층 공방가',col:'#e0a84a',open:'0부',max:1},
+ d2:{name:'제2구역 · 강철 성채',col:'#9db3cf',open:'I막',max:4},
+ d3:{name:'제3구역 · 귀족가·증기역',col:'#ec6f7d',open:'0부 대로 / II막',max:7},
+ d4:{name:'제4구역 · 대운하·대성당',col:'#3fc6de',open:'III막',max:10},
+ d5:{name:'제5구역 · 단조 공창·결정동굴',col:'#d9864e',open:'IV–V막',max:14},
+ d6:{name:'제6구역 · 하늘항구·마법학원',col:'#6fdca4',open:'VI막',max:16},
+ d7:{name:'제7구역 · 지하 폐시계탑',col:'#a585ef',open:'VII막',max:18},
+ d8:{name:'제8구역 · 왕성 내전',col:'#efe2b0',open:'VII막',max:18},
+ e1:{name:'동문 밖 · 경계 들판',col:'#a6d86a',open:'III막 (동문)',max:10},
+ e2:{name:'외곽 산업지구',col:'#e5805f',open:'III막',max:10},
+ e3:{name:'대댐 · 저수호',col:'#5a8df0',open:'III막',max:10},
+ e4:{name:'뇌운 고원',col:'#9ad6f2',open:'III막 대풍차 / VI막 항로',max:10},
+ e5:{name:'결정 숲',col:'#e78ad8',open:'IV막',max:12},
+ e6:{name:'폐광 협곡',col:'#c4b083',open:'IV막',max:12},
+ ug:{name:'고대 대간선',col:'#8ea4c4',open:'IV막 동부 / VII막 서부',max:12},
+ e7:{name:'기계마왕성',col:'#e0455e',open:'종장 뒤',max:18},
+ sp:{name:'왕실 승강축',col:'#7fa7c9',open:'종장',max:18},
+ rx:{name:'대마력로',col:'#ff4f7a',open:'종장',max:18},
+};
+// 방: [id, 구역, x, y, w, h, 이름, 표식[]]
+//  표식: save · portal · shop · lab · rune · start · ♥이름 · duel:c04 · pow:2 · body · lock:n:보상 · dg:던전
+const ROOMS=[
+ // d8 왕성
+ ['p_throne','d8',43,1,7,2,'옥좌홀',['lock:18:기계마왕성']],
+ ['p_hall','d8',41,4,10,2,'내전 회랑',['save']],
+ ['p_aria','d8',53,4,4,2,'왕녀의 방',['♥아리아나']],
+ ['p_gate','d8',40,8,7,2,'왕성 정문',['♥이졸데']],
+ ['p_bridge','d8',38,11,8,1,'왕성 대교',[]],
+ // 왕실 승강축 · 대마력로
+ ['spine','sp',51,8,2,48,'왕실 승강축 — 도시 한가운데 늘 보이는 잠긴 축',[]],
+ ['reactor','rx',46,58,12,3,'대마력로 노심 — 종장 결전',['duel:종장']],
+ // d6 하늘항구
+ ['s_dock','d6',66,3,12,2,'비행선 부두',['save','portal','duel:c17','pow:15']],
+ ['s_bell','d6',88,1,5,4,'공진 종탑',['duel:c18','pow:16']],
+ ['s_academy','d6',60,7,8,3,'마법학원',['♥엘레나','rune','lab']],
+ ['s_garden','d6',70,7,8,2,'구름 정원',['lock:17:유물']],
+ ['s_clinic','d6',80,7,6,2,'시계병원',['save','♥이리스']],
+ ['s_vent','d6',93,7,2,16,'상승기류 통풍구',[]],
+ ['s_cable','d3',63,11,2,7,'공중 케이블카',[]],
+ // d3 귀족가
+ ['n_garden','d3',28,13,7,2,'공작저 정원',['♥샤를로트']],
+ ['n_study','d3',36,13,5,2,'공작저 서재',['duel:c08','pow:6','lock:14:금고']],
+ ['n_boiler','d3',42,13,4,3,'보일러실',['duel:c07','pow:5']],
+ ['n_ave','d3',28,17,12,2,'귀족가 대로',['save','lock:15:발코니']],
+ ['n_salon','d3',41,17,6,2,'상회가 살롱',['♥빅토리아','shop']],
+ ['n_opera','d3',41,20,6,2,'오페라 극장',['♥루나&솔라','lock:11:분장실']],
+ ['n_station','d3',54,17,8,2,'중앙 증기역',['save','portal']],
+ ['n_bath','d3',55,21,6,2,'증기탕',['duel:c09','pow:7']],
+ ['n_stair','d3',29,20,2,5,'언덕 계단',[]],
+ // d2 강철 성채
+ ['w_spire','d2',20,9,5,2,'망루 첨탑',['duel:c06','pow:4']],
+ ['w_walltop','d2',8,13,12,1,'성벽 위',[]],
+ ['w_tower','d2',22,12,2,10,'성벽 망루',['lock:1:사다리']],
+ ['w_fort','d2',10,16,10,2,'강철 성채',['save','♥레오나','lock:12:무기고']],
+ ['w_barracks','d2',8,20,7,2,'병영',['♥세라피나']],
+ ['w_yard','d2',16,20,5,2,'지하 연병장',['duel:c05','pow:3']],
+ ['w_furnace','d2',8,24,6,3,'용광로',['duel:c04','pow:2','lock:7:노심']],
+ ['w_smithy','d2',16,24,5,2,'대장간',['♥브룬','shop']],
+ ['w_mine','d2',8,28,5,2,'광산 갱도',['lock:5:빙결갱']],
+ ['w_repair','d2',14,28,7,2,'성벽 보수 현장',['rune']],
+ ['w_rail','d2',12,32,8,2,'지하철도 승강장',['save']],
+ // d1 제1구역
+ ['g_gate','d1',22,27,4,3,'대성문 광장',['♥레오나']],
+ ['r_river','d1',22,32,9,2,'외곽 배수로 강변',['start']],
+ ['r_pipe','d1',32,32,7,1,'배수관',[]],
+ ['d_roof','d1',32,22,8,1,'지붕길',['lock:6:종탑']],
+ ['d_guild','d1',32,24,4,2,'길드 지부',['♥리나','rune']],
+ ['d_inn','d1',37,24,4,2,'하숙집',['save','♥밀리']],
+ ['d_gh','d1',42,24,4,2,'별채 온실',['lab','lock:3:수차실']],
+ ['d_archive','d1',47,24,3,2,'문서고',['lock:14:금서']],
+ ['d_street','d1',28,27,14,2,'하층 길드 거리',['save','portal','shop','rune']],
+ ['d_market','d1',43,27,6,2,'하층 시장',['lock:2:비밀 창고']],
+ ['d_sluice','d1',40,31,10,2,'수문 배수로',['lab']],
+ ['d_pool','d1',44,34,5,2,'범람 저수조',[]],
+ // d4 대운하
+ ['c_office','d4',56,24,5,2,'운하 관리청',['♥실피아']],
+ ['c_pier','d4',55,27,7,2,'운하 선착장',['lock:9:잔교']],
+ ['c_canal','d4',64,27,14,2,'대운하 수로',['save','portal','duel:c10','pow:8']],
+ ['c_cath','d4',80,21,7,7,'순결 대성당',['♥세레스티아','lock:11:성유리','lock:16:오르간']],
+ ['c_confess','d4',88,23,4,2,'고해성사실',[]],
+ ['c_east','d4',80,29,9,2,'동방 거류지',['♥사쿠라코','lock:13:무기상']],
+ ['c_under','d4',64,31,14,3,'수중 통로',[]],
+ ['c_dam','d4',82,33,7,3,'운하 댐 기관실',['duel:c11','pow:9']],
+ ['c_abyss','d4',62,37,8,3,'심해 갱',['duel:c12','pow:10']],
+ // d5 단조 공창
+ ['f_rail','d5',12,37,8,2,'지하철도 종점',['save']],
+ ['f_street','d5',22,37,12,2,'단조 공창가',['portal','shop','♥비비안']],
+ ['f_hyd','d5',38,37,6,3,'유압 기관실',['duel:c14','pow:12']],
+ ['f_lift','d5',45,37,2,10,'유압 승강로',[]],
+ ['f_inq','d5',8,40,6,3,'왕립 감사원',['♥벨라']],
+ ['f_bell','d5',22,41,6,3,'대종 주조장',['duel:c15','pow:13']],
+ ['f_precise','d5',30,41,6,2,'정밀 공창',['duel:c16','pow:14']],
+ ['f_cave','d5',8,44,12,2,'결정 동굴',['duel:c13','pow:11','lock:6:정동']],
+ // d7 폐시계탑
+ ['k_tower','d7',36,46,4,10,'폐시계탑',['duel:c20','pow:18']],
+ ['k_market','d7',24,49,9,2,'암시장',['♥닉스','shop','lock:13:밀수품']],
+ ['k_doll','d7',26,53,8,2,'인형 공방',['body','♥노아']],
+ ['k_gear','d7',42,49,8,2,'톱니 회랑',['save','portal']],
+ ['k_magnet','d7',60,47,6,4,'전자석 승강장',['duel:c19','pow:17']],
+ ['k_station','d7',56,53,5,2,'승강축 지하역',[]],
+ // ═════ 오른쪽 절반 — 동쪽 성벽 너머(가설: 확정안의 「외곽 산업지구」·「기계마왕성」 + 전투 배경 그림의 들판·댐·고원·결정 숲·광산)
+ // e1 동문 밖 · 경계 들판 — 넓게 누운 들판에 대풍차 하나가 하늘까지
+ ['b_gate','e1',91,29,5,2,'동문 관문',['save']],
+ ['b_road','e1',98,29,11,2,'동쪽 교역로',[]],
+ ['b_hill','e1',100,24,9,2,'풍차 언덕',['lock:14:풍향계 상자']],
+ ['b_mill','e1',111,8,3,18,'대풍차',[]],
+ ['b_field','e1',111,29,9,3,'경계 들판',['lab','lock:16:땅속 공명석']],
+ ['b_ford','e1',122,29,7,2,'강의 경계 여울',[]],
+ ['b_camp','e1',98,33,6,2,'대상 야영지',['shop']],
+ // e3 대댐 · 저수호 — 높은 댐 벽 하나, 그 위에 호수, 호수 밑에 가라앉은 마을
+ ['y_crest','e3',120,12,10,2,'댐 마루 · 수문 조작실',['lab','lock:12:비상 수문']],
+ ['y_face','e3',132,12,2,22,'대댐 벽면',[]],
+ ['y_lake','e3',136,13,13,4,'저수호',['save']],
+ ['y_shrine','e3',137,19,6,2,'호수 밑 사당',['bp']],
+ ['y_sunk','e3',145,19,10,3,'수몰 마을',['lock:13:종루']],
+ ['y_intake','e3',151,7,2,10,'취수탑',[]],
+ ['y_plant','e3',124,33,6,3,'수력 발전소',['save','lock:17:발전기']],
+ // e4 뇌운 고원 — 맨 위에 떠 있는 섬들의 사슬
+ ['h_route','e4',98,3,9,1,'고원 항로',[]],
+ ['h_mesa','e4',109,1,9,3,'풍차 고원',['save']],
+ ['h_ruin','e4',120,3,8,2,'하늘 유적',['bp']],
+ ['h_storm','e4',130,1,8,3,'뇌운 봉우리',['lock:17:낙뢰 제단']],
+ ['h_rod','e4',140,0,2,9,'피뢰 첨탑',[]],
+ ['h_grave','e4',144,3,9,2,'비공정 무덤',['shop','lock:14:함장실']],
+ ['h_cliff','e4',156,4,8,1,'고원 벼랑길',[]],
+ // e5 결정 숲 — 거목 하나가 뿌리를 지하 끝까지 내린다
+ ['j_canopy','e5',158,8,10,2,'수정 수관',['bp']],
+ ['j_edge','e5',157,13,9,2,'결정 숲 어귀',['save']],
+ ['j_grove','e5',157,18,10,3,'결정 숲 심부',['lab','lock:16:노래하는 정동']],
+ ['j_tree','e5',162,23,4,8,'공명 거목',['lock:14:나이테 금고']],
+ ['j_root','e5',154,33,12,2,'뿌리 동굴',[]],
+ ['j_vein','e5',162,38,2,17,'결정 광맥 수직갱',[]],
+ // e6 폐광 협곡 — 산 속을 세로로 쪼갠 협곡
+ ['q_tunnel','e6',136,35,10,1,'댐 아래 배수 터널',[]],
+ ['q_canyon','e6',138,38,4,10,'폐광 협곡',[]],
+ ['q_camp','e6',144,40,8,2,'버려진 광부 숙소',['save']],
+ ['q_drill','e6',144,45,9,2,'거대 굴착기 잔해',['bp','lock:7:과열 노심']],
+ ['q_rail','e6',129,45,7,1,'광차 궤도',[]],
+ ['q_deep','e6',138,50,10,2,'협곡 바닥 · 녹슨 호수',['lock:8:가라앉은 광차']],
+ // e2 외곽 산업지구 — 굴뚝 숲과 컨베이어
+ ['i_works','e2',100,38,14,2,'외곽 공장가',['save','portal','shop']],
+ ['i_yard','e2',118,39,10,2,'화물 조차장',[]],
+ ['i_chim','e2',104,42,2,9,'굴뚝 숲',[]],
+ ['i_smelt','e2',108,43,8,3,'제련소',['lock:7:용광로 바닥']],
+ ['i_slag','e2',118,45,9,2,'슬래그 처분장',[]],
+ ['i_sub','e2',108,49,8,2,'지하 배수 처리장',['lock:10:막힌 배관']],
+ // ug 고대 대간선 — 도시 밑에서 성 밖 끝까지 한 줄
+ ['u_west','ug',64,58,36,1,'고대 대간선 서부 — 정전',[]],
+ ['u_hub','ug',102,55,6,4,'대간선 분기역',['save','portal']],
+ ['u_east','ug',110,58,62,1,'고대 대간선 동부',[]],
+ // e7 기계마왕성 — 오른쪽 끝에 늘 보이는 탑
+ ['z_throne','e7',178,2,11,3,'기계마왕 옥좌',['duel:최종']],
+ ['z_garden','e7',171,12,9,2,'강철 공중정원',[]],
+ ['z_gallery','e7',187,18,6,2,'거울 회랑',['bp']],
+ ['z_hall','e7',170,24,10,2,'마왕성 정문 홀',[]],
+ ['z_prison','e7',187,34,6,3,'태엽 감옥',[]],
+ ['z_forge','e7',171,44,9,3,'마왕 공창',[]],
+ ['z_shaft','e7',182,8,3,46,'마왕성 중심축',[]],
+ ['z_base','e7',174,56,10,3,'마왕성 지하 도크',['save']],
+];
+// 갈림길 던전(따로 노는 칸 지도) — [id, 이어진 방, x, y, w, h, 이름]
+const DUNGEONS=[
+ ['dg_mine','w_mine',2,28,4,2,'강철 갱도'],
+ ['dg_sewer','r_pipe',32,34,7,1,'하수도 미궁'],
+ ['dg_steam','n_station',55,14,6,1,'증기관 미로'],
+ ['dg_canal','c_under',71,35,7,1,'지하 수로 미궁'],
+ ['dg_crystal','f_cave',8,47,8,1,'결정 광맥'],
+ ['dg_wreck','s_dock',66,0,8,1,'구름 위 난파선'],
+ ['dg_clock','k_tower',33,57,7,1,'시계탑 심부'],
+ ['dg_canyon','q_camp',154,41,5,1,'협곡 갱도'],
+ ['dg_gear','z_prison',187,40,6,1,'태엽 미궁'],
+];
+// 길: [a, b, 문] — 문: 숫자 = 그 힘 · 'I'~'VII'·'종장' = 이야기 잠금 · '>' = a→b 한쪽 길(b 안쪽에서 엶) · '' = 열림
+const LINKS=[
+ // d1
+ ['r_river','g_gate',''],['g_gate','d_street',''],['r_river','r_pipe',3],['r_pipe','d_sluice',''],
+ ['d_street','d_market',''],['d_market','d_sluice','夜'],['d_sluice','d_pool',8],
+ ['d_street','d_guild',''],['d_street','d_inn',''],['d_inn','d_gh',''],['d_gh','d_archive',''],
+ ['d_guild','d_roof',1],['d_roof','n_stair',''],['n_stair','d_street',''],
+ ['f_hyd','d_sluice','>'],
+ // d1 ↔ d2
+ ['g_gate','w_repair',''],['w_repair','w_mine',''],['w_repair','w_rail','IV'],['w_repair','w_smithy','I'],
+ // d2
+ ['w_smithy','w_yard',''],['w_yard','w_fort',''],['w_fort','w_barracks',''],['w_barracks','w_furnace',''],['w_furnace','w_mine',''],
+ ['w_fort','w_tower',''],['w_tower','w_spire',''],['w_walltop','w_tower',''],['w_tower','n_garden',4],
+ // d3
+ ['n_stair','n_ave',''],['n_ave','n_garden','II'],['n_garden','n_study',''],['n_study','n_boiler',''],
+ ['n_ave','n_salon',''],['n_salon','n_opera',''],['n_salon','n_station',5],['n_station','n_bath','II'],
+ ['n_station','s_cable','VI'],['n_study','p_bridge','VII'],
+ // d4
+ ['d_market','c_pier',''],['c_pier','c_office',''],['c_pier','c_canal','III'],['c_canal','c_under',8],
+ ['c_under','c_abyss',9],['c_canal','c_cath',''],['c_cath','c_confess',''],['c_cath','c_east',''],['c_east','c_dam',''],
+ ['c_under','c_dam',''],['c_cath','s_vent',6],
+ // d5
+ ['w_rail','f_rail',''],['f_rail','f_street',''],['f_rail','f_inq',''],['f_inq','f_cave',''],
+ ['f_street','f_bell',''],['f_street','f_precise',13],['f_street','f_hyd',11],['f_hyd','f_lift',12],
+ // d6
+ ['s_cable','s_academy',''],['s_academy','s_dock',''],['s_academy','s_garden',''],['s_garden','s_clinic',''],
+ ['s_clinic','s_vent',15],['s_dock','s_bell',15],['s_dock','p_aria',15],
+ // d7
+ ['f_lift','k_gear',16],['k_gear','k_tower',''],['k_tower','k_market',''],['k_tower','k_doll',''],
+ ['k_gear','k_magnet',17],['c_abyss','k_magnet',10],['k_magnet','k_station',17],
+ // d8 · 승강축
+ ['p_bridge','p_gate',''],['p_gate','p_hall',12],['p_hall','p_throne',18],['p_hall','p_aria',''],
+ ['p_gate','spine',18],['d_archive','spine',18],['k_station','spine',18],['spine','reactor','종장'],
+ // ═════ 오른쪽 절반
+ ['c_east','b_gate','III'],['b_gate','b_road',''],['b_road','b_hill',''],['b_hill','b_mill',6],['b_road','b_field',''],['b_field','b_ford',''],['b_road','b_camp',''],
+ ['c_dam','b_camp',9],['s_vent','b_mill',4],['s_bell','h_route',''],
+ ['h_route','h_mesa',''],['h_mesa','b_mill',''],['h_mesa','h_ruin',15],['h_ruin','y_crest','>'],['h_ruin','h_storm',''],['h_storm','h_rod',''],['h_rod','h_grave',''],['h_grave','h_cliff',''],['h_grave','y_intake',''],['h_cliff','j_canopy','>'],
+ ['b_mill','y_crest',''],['y_crest','y_face',''],['y_face','y_lake',''],['y_lake','y_shrine',8],['y_lake','y_sunk',8],['y_shrine','y_sunk',''],['y_lake','y_intake',''],
+ ['y_intake','j_edge',11],['j_canopy','j_edge',''],['j_edge','j_grove',''],['j_grove','j_tree',''],['j_tree','j_root',''],['j_root','j_vein',11],['j_vein','u_east',''],['j_tree','z_hall','종장'],
+ ['b_ford','y_plant',''],['y_plant','y_face',''],['y_plant','q_tunnel',12],
+ ['q_tunnel','q_canyon',''],['q_canyon','q_camp',''],['q_canyon','q_drill',''],['q_canyon','q_rail',''],['q_canyon','q_deep',''],['q_deep','u_east',''],['i_slag','q_rail',13],
+ ['b_camp','i_works',''],['i_works','i_yard',''],['i_yard','y_plant',''],['i_works','i_chim',''],['i_chim','i_smelt',''],['i_smelt','i_slag',''],['i_chim','i_sub',''],['i_chim','u_hub',12],
+ ['k_magnet','u_west',17],['reactor','u_west','종장'],['u_west','u_hub',''],['u_hub','u_east',''],['u_east','z_base','종장'],
+ ['z_base','z_shaft',''],['z_shaft','z_forge',''],['z_shaft','z_prison',''],['z_shaft','z_hall',''],['z_shaft','z_gallery',''],['z_shaft','z_garden',''],['z_shaft','z_throne',''],
+];
+// 되돌아오는 곳 메모(오른쪽 패널) — 지도 위 번호만으로 읽히게, 대표만
+const NOTES=[
+ ['0부','눈금 투시(1)','길드 지붕길 · 성벽 망루 숨은 사다리 — 첫날부터 「숨은 길이 있다」'],
+ ['I막','응력 집중(2)','하층 시장의 금 간 벽 → 사기 상인의 비밀 창고'],
+ ['I막','활공(4)','성벽 망루 → 공작저 정원 — 제3구역에 옆문으로 먼저'],
+ ['III막','분류 돌진(9)','처음부터 보이던 선착장 끊어진 잔교'],
+ ['IV막','결정 공명(11)','오페라 분장실 · 대성당 성유리 봉인'],
+ ['V막','초정밀 해정(14)','공작저 금고 · 문서고 금서'],
+ ['VI막','공진 파쇄(16)','대성당 파이프오르간 · 폐시계탑 봉인'],
+ ['VII막','대기어(18)','왕실 승강축 — 문서고 옆에 늘 보이던 잠긴 문'],
+];
+// 성 밖 — 먼 곳에서 얻은 힘이 엉뚱한 곳을 연다
+const FAR=[
+ ['활공(4)','제2구역 망루에서 배운 활공으로, 제6구역 통풍구 꼭대기에서 성벽 너머 대풍차까지 건너뛴다'],
+ ['분류 돌진(9)','대운하 댐 여수로를 거슬러 나가면 성 밖 대상 야영지 — 운하에서 곧장 성 밖'],
+ ['결정 공명(11)','제5구역 지하에서 얻은 공명으로 성 밖 취수탑의 결정벽이 열려 결정 숲으로. 거목 뿌리의 광맥 수직갱은 지하 대간선까지'],
+ ['유압 승강(12)','수력 발전소 비상 수문 밑 → 폐광 협곡 · 굴뚝 숲 화물 승강기 → 대간선 분기역'],
+ ['용융 절단(13)','제5구역 공창의 힘으로 슬래그장 녹슨 격벽을 끊으면 협곡 광차 궤도'],
+ ['고공 도약(15)','하늘항구의 도약으로 풍차 고원 → 하늘 유적. 유적 끝에서 떨어지면 댐 마루(한쪽 길)'],
+ ['전류 통전(17)','제7구역 전자석 승강장 밑 해치 → 정전된 대간선 서부. 도시 밑에서 성 밖 끝까지 이어진 한 줄'],
+ ['옛 힘','단열 돌파(7)·부력(8)처럼 일찍 얻은 힘이 성 밖 제련소 바닥·굴착기 노심·녹슨 호수에서 다시 쓰인다'],
+ ['종장','노심 동쪽 문이 열려 대간선 끝 기계마왕성으로. 결정 숲에서 늘 올려다보던 마왕성 정문도 이때'],
+];
+// 지층 띠
+const BANDS=[[0,11,'상층','왕성 · 하늘 │ 고원'],[11,23,'중층','귀족가 · 성채 │ 댐 · 숲'],[23,36,'하층','거리 · 운하 │ 성 밖 들판'],[36,46,'지하','공창 · 결정 │ 산업지구 · 협곡'],[46,62,'심층','시계탑 · 노심 │ 대간선']];
+
+// ───────── 그리기
+const S=document.getElementById('s'),NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p=S)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
+const tx=(x,y,s,a={},p=S)=>{const e=el('text',{x,y,...a},p);e.textContent=s;return e;};
+const X=c=>OX+c*C, Y=c=>OY+c*C;
+const R={};ROOMS.forEach(r=>R[r[0]]={id:r[0],reg:r[1],x:r[2],y:r[3],w:r[4],h:r[5],name:r[6],tags:r[7]});
+DUNGEONS.forEach(d=>R[d[0]]={id:d[0],reg:R[d[1]].reg,x:d[2],y:d[3],w:d[4],h:d[5],name:d[6],tags:[],dg:1});
+const defs=el('defs');
+defs.innerHTML=`
+<pattern id="grid" width="${C}" height="${C}" patternUnits="userSpaceOnUse"><path d="M ${C} 0 L 0 0 0 ${C}" fill="none" stroke="#5fb8ff" stroke-opacity=".07"/></pattern>
+<pattern id="grid5" width="${C*5}" height="${C*5}" patternUnits="userSpaceOnUse"><path d="M ${C*5} 0 L 0 0 0 ${C*5}" fill="none" stroke="#5fb8ff" stroke-opacity=".12"/></pattern>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#7fa7c9" stroke-opacity=".35" stroke-width="2"/></pattern>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff4f7a" stop-opacity=".55"/><stop offset="1" stop-color="#ff4f7a" stop-opacity="0"/></radialGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="2.2"/></filter>`;
+// 바탕
+el('rect',{x:0,y:0,width:W,height:H,fill:'#070d1c'});
+const MW=GW*C,MH=GH*C;
+el('rect',{x:OX,y:OY,width:MW,height:MH,fill:'url(#grid)'});
+el('rect',{x:OX,y:OY,width:MW,height:MH,fill:'url(#grid5)'});
+// 지층 띠
+BANDS.forEach(([a,b,n,s],i)=>{
+ el('rect',{x:OX,y:Y(a),width:MW,height:(b-a)*C,fill:i%2?'#0d1830':'#0a1428','fill-opacity':.55});
+ el('line',{x1:OX,y1:Y(a),x2:OX+MW,y2:Y(a),stroke:'#5fb8ff','stroke-opacity':.18,'stroke-dasharray':'6 6'});
+ const g=el('g',{transform:`translate(${OX-30},${Y((a+b)/2)}) rotate(-90)`});
+ tx(0,0,n,{'text-anchor':'middle','font-family':'Do Hyeon','font-size':20,fill:'#8fb8e0','fill-opacity':.85},g);
+ tx(0,14,s,{'text-anchor':'middle','font-size':10.5,fill:'#6a8bb0'},g);
+});
+// 동쪽 성벽 — 이 너머가 성 밖
+{const wx=X(97.2);el('line',{x1:wx,y1:Y(6),x2:wx,y2:Y(56),stroke:'#c9a46a','stroke-width':5,'stroke-opacity':.35,'stroke-dasharray':'14 6'});
+ const g=el('g',{transform:`translate(${wx-6},${Y(50)}) rotate(-90)`});tx(0,0,'동쪽 성벽 — 이 너머 성 밖',{'text-anchor':'middle','font-family':'Do Hyeon','font-size':16,fill:'#d8b67a','fill-opacity':.8},g);}
+// 노심 빛
+el('ellipse',{cx:X(52),cy:Y(59.5),rx:260,ry:90,fill:'url(#glow)'});
+// 구역 판(방들을 감싸는 옅은 덩어리)
+const regBox={};ROOMS.forEach(r=>{const b=regBox[r[1]]||(regBox[r[1]]={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9});b.x0=Math.min(b.x0,r[2]);b.y0=Math.min(b.y0,r[3]);b.x1=Math.max(b.x1,r[2]+r[4]);b.y1=Math.max(b.y1,r[3]+r[5]);});
+const gReg=el('g'),gLink=el('g'),gRoom=el('g'),gOver=el('g'),gIcon=el('g'),gGate=el('g'),gLab=el('g');
+ROOMS.forEach(r=>{if(r[1]==='sp'||r[1]==='rx')return;const c=REG[r[1]].col;
+ el('rect',{x:X(r[2])-C*.55,y:Y(r[3])-C*.55,width:(r[4]+1.1)*C,height:(r[5]+1.1)*C,rx:7,fill:c,'fill-opacity':.075},gReg);});
+// 길
+const mid=(a0,a1,b0,b1)=>{const lo=Math.max(a0,b0),hi=Math.min(a1,b1);return lo<hi?(lo+hi)/2:null;};
+function linkGeom(a,b){
+ const mx=mid(a.x,a.x+a.w,b.x,b.x+b.w),my=mid(a.y,a.y+a.h,b.y,b.y+b.h);
+ if(mx!==null){const [u,d]=a.y<b.y?[a,b]:[b,a];return {x1:X(mx),y1:Y(u.y+u.h),x2:X(mx),y2:Y(d.y),v:1};}
+ if(my!==null){const [l,r]=a.x<b.x?[a,b]:[b,a];return {x1:X(l.x+l.w),y1:Y(my),x2:X(r.x),y2:Y(my),v:0};}
+ // ㄱ자
+ const ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2;return {poly:[[X(ax),Y(ay)],[X(bx),Y(ay)],[X(bx),Y(by)]]};
+}
+const roman=s=>typeof s==='string'&&/^(I|II|III|IV|V|VI|VII|종장)$/.test(s);
+function gateBadge(x,y,g,back,p){
+ if(typeof g==='number'){const pw=POW[g],c=EC[pw[3]];
+  if(back){el('circle',{cx:x,cy:y,r:14.5,fill:'none',stroke:'#ffd36b','stroke-width':2,'stroke-dasharray':'3.5 2.5'},p);}
+  el('circle',{cx:x,cy:y,r:10.5,fill:'#0a1428',stroke:c,'stroke-width':2.5},p);
+  tx(x,y+4.3,g,{'text-anchor':'middle','font-family':'Orbitron','font-weight':700,'font-size':g>9?10.5:12,fill:c},p);}
+ else if(roman(g)){el('rect',{x:x-12,y:y-8.5,width:24,height:17,rx:3,fill:'#2a1830',stroke:'#ff7aa8','stroke-width':1.6},p);
+  el('path',{d:`M${x-5} ${y-8.5} v-3.5 a5 5 0 0 1 10 0 v3.5`,fill:'none',stroke:'#ff7aa8','stroke-width':1.6},p);
+  tx(x,y+4,g,{'text-anchor':'middle','font-family':'Orbitron','font-weight':700,'font-size':g.length>2?8:9.5,fill:'#ffb3cf'},p);}
+ else if(g==='夜'){el('circle',{cx:x,cy:y,r:9,fill:'#141a3a',stroke:'#8f9cff','stroke-width':1.5},p);
+  el('path',{d:`M${x+2} ${y-6} a6 6 0 1 0 4 9 a5 5 0 1 1 -4 -9z`,fill:'#c9d0ff'},p);}
+}
+LINKS.forEach(([a,b,g])=>{const A=R[a],B=R[b],G=linkGeom(A,B);
+ const back=typeof g==='number'&&(g>REG[A.reg].max&&g>REG[B.reg].max);
+ const col=typeof g==='number'?EC[POW[g][3]]:roman(g)?'#ff7aa8':'#cfe3ff';
+ const over=[a,b].every(k=>k!=='spine')&&R.spine&&(()=>{const r=R.spine,x0=X(r.x),x1=X(r.x+r.w),y0=Y(r.y),y1=Y(r.y+r.h);return !G.poly&&Math.min(G.x1,G.x2)<x1&&Math.max(G.x1,G.x2)>x0&&Math.min(G.y1,G.y2)<y1&&Math.max(G.y1,G.y2)>y0;})();
+ const LG=over?gOver:gLink;
+ if(G.poly){el('polyline',{points:G.poly.map(p=>p.join(',')).join(' '),fill:'none',stroke:col,'stroke-width':4,'stroke-opacity':.8},gLink);return;}
+ el('line',{x1:G.x1,y1:G.y1,x2:G.x2,y2:G.y2,stroke:'#070d1c','stroke-width':9},LG);
+ el('line',{x1:G.x1,y1:G.y1,x2:G.x2,y2:G.y2,stroke:col,'stroke-width':g===''?5:4,'stroke-opacity':g===''?.75:.95,'stroke-dasharray':g==='>'?'7 4':''},LG);
+ const mx=(G.x1+G.x2)/2,my=(G.y1+G.y2)/2;
+ if(g==='>'){const ang=Math.atan2(G.y2-G.y1,G.x2-G.x1)*180/Math.PI;const toB=G.v?(B.y>A.y):(B.x>A.x);const dir=toB?0:180;
+  const gg=el('g',{transform:`translate(${mx},${my}) rotate(${ang+dir})`},gGate);
+  el('path',{d:'M-7 -7 L6 0 L-7 7 Z',fill:'#ffe08a',stroke:'#070d1c','stroke-width':1.5},gg);return;}
+ // 짧은 길은 띠지(문) 위치를 길 한가운데에
+ gateBadge(mx,my,g,back,gGate);
+});
+// 던전 입구(점선)
+DUNGEONS.forEach(d=>{const G=linkGeom(R[d[0]],R[d[1]]);if(G.poly)return;el('line',{x1:G.x1,y1:G.y1,x2:G.x2,y2:G.y2,stroke:REG[R[d[1]].reg].col,'stroke-width':2.5,'stroke-dasharray':'4 3','stroke-opacity':.9},gLink);});
+// 방
+const fs=r=>r.w>=6?11.5:r.w>=4?10.5:9.5;
+Object.values(R).forEach(r=>{const reg=REG[r.reg],c=reg.col,x=X(r.x),y=Y(r.y),w=r.w*C,h=r.h*C;
+ if(r.dg){el('rect',{x,y,width:w,height:h,rx:3,fill:'#0a1428',stroke:c,'stroke-width':1.5,'stroke-dasharray':'4 3'},gRoom);
+  const t=tx(x+w/2,y+h/2+4,'던전 · '+r.name,{'text-anchor':'middle','font-size':10.5,fill:c,'font-weight':500},gLab);return;}
+ if(r.id==='spine'){el('rect',{x,y,width:w,height:h,fill:'url(#hatch)',stroke:c,'stroke-width':1.8},gRoom);
+  const g=el('g',{transform:`translate(${x+w/2+4},${y+h/2}) rotate(-90)`},gLab);
+  tx(0,0,r.name,{'text-anchor':'middle','font-size':11,fill:'#bcd6f0','font-weight':500},g);return;}
+ el('rect',{x,y,width:w,height:h,rx:3,fill:c,'fill-opacity':r.id==='reactor'?.35:.22,stroke:c,'stroke-width':2},gRoom);
+ el('rect',{x:x+2,y:y+2,width:w-4,height:Math.min(4,h-4),fill:c,'fill-opacity':.35},gRoom);
+ if(r.h>=6&&r.w<=2){const g=el('g',{transform:`translate(${x+w/2+4},${y+h/2}) rotate(-90)`},gLab);tx(0,0,r.name,{'text-anchor':'middle','font-size':10.5,fill:'#f2f6ff','font-weight':700},g);}
+ else{const big=r.h>=2;tx(x+5,y+(big?15:14),r.name,{'font-size':fs(r),fill:'#f4f8ff','font-weight':700,'paint-order':'stroke',stroke:'#070d1c','stroke-width':2.5},gLab);}
+});
+// 표식
+function icon(kind,x,y,p,extra){
+ if(kind==='save'){el('path',{d:`M${x} ${y-6.5} L${x+6.5} ${y} L${x} ${y+6.5} L${x-6.5} ${y}Z`,fill:'#5fe7ff',stroke:'#073040','stroke-width':1.2},p);}
+ else if(kind==='portal'){el('circle',{cx:x,cy:y,r:6,fill:'none',stroke:'#c79bff','stroke-width':2.4},p);el('circle',{cx:x,cy:y,r:2,fill:'#c79bff'},p);}
+ else if(kind==='shop'){el('circle',{cx:x,cy:y,r:6,fill:'#ffcf5a',stroke:'#5a3a00','stroke-width':1},p);tx(x,y+3.6,'G',{'text-anchor':'middle','font-family':'Orbitron','font-size':8.5,'font-weight':700,fill:'#5a3a00'},p);}
+ else if(kind==='lab'){el('path',{d:`M${x-2.5} ${y-7} h5 v4 l4.5 8 a1.5 1.5 0 0 1 -1.3 2 h-11.4 a1.5 1.5 0 0 1 -1.3 -2 l4.5 -8z`,fill:'#7dffcf',stroke:'#063a2a','stroke-width':1},p);}
+ else if(kind==='rune'){el('rect',{x:x-5.5,y:y-6.5,width:11,height:13,rx:1.5,fill:'#9fd8ff',stroke:'#08304a','stroke-width':1},p);el('path',{d:`M${x-2.5} ${y-3.5} L${x+2.5} ${y} L${x-2.5} ${y+3.5}`,fill:'none',stroke:'#08304a','stroke-width':1.5},p);}
+ else if(kind==='start'){el('line',{x1:x-3,y1:y+7,x2:x-3,y2:y-7,stroke:'#fff','stroke-width':1.8},p);el('path',{d:`M${x-3} ${y-7} h9 l-2.5 3.5 l2.5 3.5 h-9z`,fill:'#7dff9a'},p);}
+ else if(kind==='heart'){el('path',{d:`M${x} ${y+5.5} C${x-9} ${y-1} ${x-4} ${y-8} ${x} ${y-3} C${x+4} ${y-8} ${x+9} ${y-1} ${x} ${y+5.5}Z`,fill:'#ff86b4',stroke:'#4a0a24','stroke-width':1},p);}
+ else if(kind==='duel'){el('path',{d:`M${x-8} ${y+5} L${x-8} ${y-4} L${x-4} ${y} L${x} ${y-7} L${x+4} ${y} L${x+8} ${y-4} L${x+8} ${y+5}Z`,fill:'#ff5468',stroke:'#ffd36b','stroke-width':1.3},p);}
+ else if(kind==='star'){const pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?3.4:8;pts.push((x+Math.cos(a)*rr).toFixed(1)+','+(y+Math.sin(a)*rr).toFixed(1));}el('polygon',{points:pts.join(' '),fill:extra,stroke:'#070d1c','stroke-width':1},p);}
+ else if(kind==='body'){el('circle',{cx:x,cy:y-3,r:3.3,fill:'#e9f3ff'},p);el('path',{d:`M${x-6} ${y+7} q6 -11 12 0z`,fill:'#e9f3ff'},p);el('circle',{cx:x,cy:y,r:9,fill:'none',stroke:'#5fd8ff','stroke-width':1.2,'stroke-dasharray':'2 2'},p);}
+ else if(kind==='bp'){el('path',{d:`M${x-6} ${y-7.5} h8 l4 4 v11 h-12z`,fill:'#3d7fe0',stroke:'#cfe6ff','stroke-width':1.2},p);el('path',{d:`M${x-3.5} ${y-1} h7 M${x-3.5} ${y+2.5} h7 M${x-3.5} ${y-4} h3`,stroke:'#cfe6ff','stroke-width':1},p);}
+ else if(kind==='lock'){const [n]=extra,c=EC[POW[n][3]];el('rect',{x:x-9,y:y-7.5,width:18,height:15,rx:2.5,fill:'#0a1428',stroke:c,'stroke-width':1.8},p);tx(x,y+4,n,{'text-anchor':'middle','font-family':'Orbitron','font-size':n>9?8.5:9.5,'font-weight':700,fill:c},p);}
+}
+Object.values(R).forEach(r=>{if(r.dg||r.id==='spine')return;
+ const tags=r.tags;let ix=X(r.x+r.w)-10,iy=Y(r.y+r.h)-10;const step=17;
+ const tall=r.h>=3&&r.w<=6;
+ const put=(k,e)=>{icon(k,ix,iy,gIcon,e);if(tall&&r.w<=4){iy-=step;}else ix-=step;};
+ // 아래 오른쪽부터 왼쪽으로: 힘·결전, 잠금, 세이브…
+ const order=['pow','duel','lock','save','portal','shop','lab','rune','body','bp','start','♥'];
+ const sorted=[...tags].sort((a,b)=>order.findIndex(o=>a.startsWith(o))-order.findIndex(o=>b.startsWith(o)));
+ const hearts=[];
+ for(const t of sorted){
+  if(t.startsWith('pow:')){const n=+t.slice(4);put('star',EC[POW[n][3]]);}
+  else if(t.startsWith('duel:'))put('duel');
+  else if(t.startsWith('lock:')){const [,n]=t.split(':');const back=+n>REG[r.reg].max;
+   if(back)el('rect',{x:ix-12,y:iy-10.5,width:24,height:21,rx:4,fill:'none',stroke:'#ffd36b','stroke-width':1.6,'stroke-dasharray':'3 2'},gIcon);put('lock',[+n]);}
+  else if(t.startsWith('♥'))hearts.push(t.slice(1));
+  else put(t);
+ }
+ if(hearts.length){icon('heart',X(r.x)+9,Y(r.y+r.h)-9,gIcon);tx(X(r.x)+19,Y(r.y+r.h)-5,hearts.join('·'),{'font-size':9.5,fill:'#ffc2da','paint-order':'stroke',stroke:'#070d1c','stroke-width':2.5},gLab);}
+ // 결전 챕터 번호
+ const d=tags.find(t=>t.startsWith('duel:'));
+ if(d){const c=d.slice(5);tx(X(r.x+r.w)-4,Y(r.y)+(r.h>=2?15:13),c,{'text-anchor':'end','font-family':'Orbitron','font-size':10,'font-weight':700,fill:'#ffd36b','paint-order':'stroke',stroke:'#070d1c','stroke-width':3},gLab);}
+});
+// 구역 이름 판
+const PLATE={d8:[30,2.2],d6:[79,13.6],d3:[25.2,10.5],d2:[1.6,9.4],d1:[20.3,35.5],d4:[66,23.2],d5:[1.6,35.6],d7:[2,52.5],e1:[98,19.5],e2:[83,43],e3:[135.6,10.8],e4:[116,8.6],e5:[168.6,16.6],e6:[121,51.5],ug:[112,61.2],e7:[186.4,49]};
+for(const [k,[px,py]] of Object.entries(PLATE)){const r=REG[k],c=r.col;const g=el('g',{},gLab);
+ const t=tx(X(px),Y(py),r.name,{'font-family':'Do Hyeon','font-size':21,fill:c,'paint-order':'stroke',stroke:'#070d1c','stroke-width':4},g);
+ tx(X(px),Y(py)+16,'열림 · '+r.open,{'font-size':11,fill:c,'fill-opacity':.8,'paint-order':'stroke',stroke:'#070d1c','stroke-width':3},g);}
+tx(X(58.6),Y(60.2),'대마력로 노심',{'font-family':'Do Hyeon','font-size':22,fill:'#ff7a9a','paint-order':'stroke',stroke:'#070d1c','stroke-width':4},gLab);
+tx(X(58.6),Y(60.2)+16,'종장 — 승강축 맨 아래',{'font-size':11,fill:'#ff9ab3'},gLab);
+
+// ───────── 머리글
+tx(OX,46,'왕도 아르카디아 — 메트로바니아 전체 지도 오버뷰',{'font-family':'Do Hyeon','font-size':34,fill:'#eaf4ff'});
+tx(OX,74,'설계 초안 v0.3 · 2026.12.04 · v0.1 왕도(왼쪽) + 동쪽 성벽 너머 성 밖(오른쪽, 가설) · 방 한 칸 = 횡스크롤 맵 하나(넓을수록 긴 맵, 세로로 긴 것은 수직 통로) · 제4~8구역과 성 밖은 대본 전이라 가설 · 성 밖 방에는 인물을 두지 않았다',{'font-size':13,fill:'#8fb0d6'});
+
+// ───────── 오른쪽 패널
+const PX=OX+MW+34,PW=W-PX-30;
+const panel=el('g');
+el('rect',{x:PX-14,y:OY,width:PW+14,height:MH,rx:8,fill:'#0b1529',stroke:'#2a4a72','stroke-width':1.2},panel);
+let py=OY+30;
+tx(PX,py,'율령의 힘 — 얻는 순서',{'font-family':'Do Hyeon','font-size':20,fill:'#dfeaff'},panel);py+=12;
+POW.forEach((p,i)=>{if(!p)return;const c=EC[p[3]];py+=23;
+ el('circle',{cx:PX+11,cy:py-5,r:10,fill:'#0a1428',stroke:c,'stroke-width':2.3},panel);
+ tx(PX+11,py-1,i,{'text-anchor':'middle','font-family':'Orbitron','font-weight':700,'font-size':i>9?9.5:11,fill:c},panel);
+ tx(PX+30,py,p[0],{'font-size':13.5,'font-weight':700,fill:'#eef4ff'},panel);
+ tx(PX+140,py,p[1],{'font-size':12,fill:'#9fb6d6'},panel);
+ tx(PX+PW-8,py,p[2],{'text-anchor':'end','font-family':'Orbitron','font-size':10.5,fill:c},panel);
+});
+py+=34;
+tx(PX,py,'되돌아오는 곳 (대표)',{'font-family':'Do Hyeon','font-size':20,fill:'#ffd36b'},panel);
+function wrap(s,n){const out=[];let cur='';for(const ch of s){cur+=ch;if(cur.length>=n&&ch===' '){out.push(cur.trim());cur='';}}if(cur)out.push(cur.trim());return out;}
+NOTES.forEach(([act,pw,txt])=>{py+=21;tx(PX,py,pw,{'font-size':12.5,'font-weight':700,fill:'#ffe7a3'},panel);
+ const lines=wrap(txt,44);lines.forEach((l,i)=>{tx(PX+104,py+i*15,l,{'font-size':11.5,fill:'#c3d3ea'},panel);});py+=(lines.length-1)*15;});
+
+py+=40;
+tx(PX,py,'성 밖 — 먼 곳의 힘이 엉뚱한 곳을 연다',{'font-family':'Do Hyeon','font-size':20,fill:'#ffd36b'},panel);
+FAR.forEach(([pw,txt])=>{py+=21;tx(PX,py,pw,{'font-size':12.5,'font-weight':700,fill:'#ffe7a3'},panel);
+ const lines=wrap(txt,44);lines.forEach((l,i)=>{tx(PX+104,py+i*15,l,{'font-size':11.5,fill:'#c3d3ea'},panel);});py+=(lines.length-1)*15;});
+py+=40;
+tx(PX,py,'막별 큰 흐름',{'font-family':'Do Hyeon','font-size':20,fill:'#9fe6ff'},panel);
+[['0부','제1구역 + 귀족가 대로(제3장 마차) · 성벽 보수 현장(제2장) — 힘은 눈금 투시 하나'],
+ ['I막','제2구역 성채 안쪽이 열림 → 테사·토르카·필리아 · 마지막 활공으로 제3구역 옆문'],
+ ['II막','제3구역 공작저·증기역 — 열팽창으로 얼어붙은 증기관을 뚫고 증기탕까지'],
+ ['III막','선착장 너머 대운하 — 부력·분류 돌진으로 수중 통로·심해 갱'],
+ ['IV–V막','지하철도로 제5구역 — 결정 공명·유압 승강 → 용융 절단·초정밀 해정'],
+ ['VI막','증기역 케이블카로 하늘항구 — 고공 도약·공진 파쇄'],
+ ['VII막','유압 승강로 → 폐시계탑 · 왕성 승강기 → 내전'],
+ ['성 밖','III막 동문으로 들판·산업지구·댐 · 대풍차(6)로 고원 · IV막 결정 숲·협곡 · VII막 대간선'],
+ ['종장','대기어로 승강축의 잠긴 문이 열려 노심으로 → 노심 동쪽 대간선 끝 기계마왕성']].forEach(([a,t])=>{py+=21;
+ tx(PX,py,a,{'font-family':'Orbitron','font-size':11,'font-weight':700,fill:'#9fe6ff'},panel);
+ const ls=wrap(t,46);ls.forEach((l,i)=>tx(PX+64,py+i*15,l,{'font-size':11.5,fill:'#c3d3ea'},panel));py+=(ls.length-1)*15;});
+// ───────── 아래 범례
+const LY=OY+MH+30;let lx=OX;
+const leg=(k,label,ex)=>{icon(k,lx+8,LY,S,ex);tx(lx+22,LY+4,label,{'font-size':12.5,fill:'#c8d8f0'});lx+=label.length*12.5+50;};
+leg('save','세이브');leg('portal','포탈');leg('shop','상점');leg('lab','LAB');leg('rune','각인대');leg('heart','히로인');leg('duel','율령 결전(장)');leg('star','힘을 얻는 곳','#5fd8ff');leg('bp','설계도 조각(가설)');leg('lock','방 안 숨은 칸(번호 = 필요한 힘)',[3]);leg('start','시작');
+lx+=10;gateBadge(lx+10,LY,7,false,S);tx(lx+26,LY+4,'길목의 힘 문',{'font-size':12.5,fill:'#c8d8f0'});lx+=118;
+gateBadge(lx+12,LY,9,true,S);tx(lx+30,LY+4,'금색 점선 = 그 구역 이야기 뒤에 되돌아와 여는 곳',{'font-size':12.5,fill:'#ffe7a3'});lx+=320;
+gateBadge(lx+12,LY,'III',false,S);tx(lx+30,LY+4,'이야기 잠금(막)',{'font-size':12.5,fill:'#c8d8f0'});lx+=130;
+gateBadge(lx+10,LY,'夜',false,S);tx(lx+24,LY+4,'밤에 잠김',{'font-size':12.5,fill:'#c8d8f0'});lx+=96;
+const ag=el('g',{transform:`translate(${lx+8},${LY})`});el('path',{d:'M-7 -7 L6 0 L-7 7 Z',fill:'#ffe08a'},ag);tx(lx+22,LY+4,'한쪽 길(안쪽에서 엶)',{'font-size':12.5,fill:'#c8d8f0'});lx+=170;
+el('rect',{x:lx,y:LY-8,width:30,height:16,rx:3,fill:'#0a1428',stroke:'#9db3cf','stroke-dasharray':'4 3'});tx(lx+38,LY+4,'갈림길 던전(따로 노는 칸 지도)',{'font-size':12.5,fill:'#c8d8f0'});
+tx(OX,LY+30,'읽는 법: 번호가 작은 구역에 큰 번호의 문이 보이면, 거기가 나중에 돌아올 곳이다. 처음 지날 때 「금 간 벽이다…」 같은 힌트로 기억시키고, 힘을 얻는 순간 오르페이아가 그 자리를 짚어 준다.',{'font-size':12.5,fill:'#8fb0d6'});
+</script></body></html>
