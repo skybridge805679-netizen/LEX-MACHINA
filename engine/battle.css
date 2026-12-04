@@ -543,3 +543,6 @@ body:has(> #main .bx), body.vn-mode{overflow:hidden}
 .bx-banner b{text-shadow:0 2px 0 #000,0 0 18px #4fd8ff88}
 .bx-cmd button b{white-space:nowrap;flex:none}
 .bx-banner small{margin-top:10px}
+/* 공명 충전(상철의 무술이 들어가면 — 율령 차례에 술식공명 한 번) */
+.bx-ally small .bx-reso{color:#ffe08a;text-shadow:0 0 6px #ffcf4a,0 0 12px #ff9a3a;animation:bxReso 1.6s ease-in-out infinite}
+@keyframes bxReso{50%{opacity:.55}}

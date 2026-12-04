@@ -11,9 +11,11 @@ fs.mkdirSync(OUT, { recursive: true });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const up = () => new Promise(r => http.get(`http://localhost:${PORT}/`, res => { res.resume(); r(true); }).on('error', () => r(false)));
 // 한 걸음: 지금 겨눈 적의 지금 페이즈를 정답으로(전투가 끝났으면 아무것도 안 함)
-async function winStep(p) { await wait(500); const st = await p.evaluate(() => { const B = Battle._b(); if (!B || B.state !== 'cmd') return null; const ph = B.phases[B.i]; return { type: ph?.type, val: ph?.val }; }); if (!st) return; if (st.type === 'input') { await p.evaluate(() => document.querySelector('[data-cmd=attack]').click()); await wait(150); await p.fill('#bxWork input', String(+st.val.toPrecision(6))); await p.evaluate(() => { const B = Battle._b(), want = B.phases[B.i].unit; const u = [...document.querySelectorAll('#bxWork [data-u]')].find(x => x.dataset.u === want); u?.click(); document.querySelector('#bxWork form').requestSubmit(); }); await wait(1400); }
+async function winStep(p) { await wait(500); const st = await p.evaluate(() => { const B = Battle._b(); if (!B || B.state !== 'cmd') return null; const ph = B.phases[B.i]; return { type: ph?.type, val: ph?.val }; }); if (!st) return; if (st.type === 'input' && !(await p.$('[data-cmd=attack]'))) { await p.evaluate(() => document.querySelector('[data-cmd=guard]').click()); await wait(1400); return; } if (st.type === 'input') { await p.evaluate(() => document.querySelector('[data-cmd=attack]').click()); await wait(150); await p.fill('#bxWork input', String(+st.val.toPrecision(6))); await p.evaluate(() => { const B = Battle._b(), want = B.phases[B.i].unit; const u = [...document.querySelectorAll('#bxWork [data-u]')].find(x => x.dataset.u === want); u?.click(); document.querySelector('#bxWork form').requestSubmit(); }); await wait(1400); }
   else if (st.type === 'name') { await p.evaluate(() => document.querySelector('[data-cmd=call]').click()); await wait(150); await p.evaluate(() => { const B = Battle._b(); document.querySelector(`[data-nm="${B.phases[B.i].a}"]`).click(); }); await wait(1400); }
   else if (st.type === 'ox') { await p.evaluate(() => document.querySelector('[data-cmd=judge]').click()); await wait(150); await p.evaluate(() => { const B = Battle._b(); document.querySelector(`[data-ox="${B.phases[B.i].truth ? 1 : 0}"]`).click(); }); await wait(1400); } }
+// 율령 차례면 가드로 넘겨 상철 차례까지(율령의 「답을 바로」는 공명 충전이 있을 때만 — 2026.12.04)
+async function toSangcheol(p) { for (let i = 0; i < 8; i++) { const w = await p.evaluate(() => { const B = Battle._b(), W = Battle._w(); return B?.state === 'cmd' ? W.actor?.id : null; }); if (w === 'sangcheol') return; if (w) await p.evaluate(() => document.querySelector('[data-cmd=guard]').click()); await wait(1500); } }
 // 전투 한 판: 지금 페이즈에 맞춰 정답으로 끝까지(보스는 무영창, 잡몹은 값, 보기는 정답 찌르기)
 async function winBattle(p) {
   for (let n = 0; n < 30; n++) {
@@ -24,10 +26,14 @@ async function winBattle(p) {
     if (st.state !== 'cmd') continue;
     const go = (c) => p.evaluate(c => document.querySelector(`[data-cmd="${c}"]`).click(), c);
     if (st.cmds.includes('noch') && st.ans && isFinite(st.ans.val)) { await go('noch'); await wait(200); await p.fill('#bxWork input', String(+st.ans.val.toPrecision(6))); await p.evaluate(() => document.querySelector('#bxWork form').requestSubmit()); }
+    // 율령 차례: 공명 충전이 없고 맞는 카드도 없으면 공격 명령이 없다(술식공명은 필살기, 2026.12.04) — 가드로 차례를 넘긴다
+    else if (st.type === 'input' && !st.cmds.includes('attack')) await go('guard');
     else if (st.type === 'input') { await go('attack'); await wait(200); await p.fill('#bxWork input', String(+st.val.toPrecision(6))); await p.evaluate(() => { const B = Battle._b(), want = B.phases[B.i].unit; const u = [...document.querySelectorAll('#bxWork [data-u]')].find(x => x.dataset.u === want) || document.querySelector('#bxWork [data-u]'); u?.click(); document.querySelector('#bxWork form').requestSubmit(); }); }
     else if (st.type === 'choice') { await go('strike'); await wait(200); await p.evaluate(a => document.querySelector(`[data-c="${a}"]`).click(), st.a); }
     else if (st.type === 'name') { await go('call'); await wait(200); await p.evaluate(() => { const B = Battle._b(); document.querySelector(`[data-nm="${B.phases[B.i].a}"]`).click(); }); }
     else if (st.type === 'ox') { await go('judge'); await wait(200); await p.evaluate(() => { const B = Battle._b(); document.querySelector(`[data-ox="${B.phases[B.i].truth ? 1 : 0}"]`).click(); }); }
+    // 율령 차례: 공명 충전이 없으면 술식공명(무영창)이 꺼져 있다 — 가드로 상철 차례까지
+    else if (st.cmds.includes('guard')) await go('guard');
     else throw new Error('풀 수 없는 페이즈 ' + st.type);
     await wait(1500);
   }
@@ -191,6 +197,7 @@ const S = {
   async trapnote(p, shot) {
     const k = await p.evaluate(() => { RPG.training(); window._r = null; const q = QS.find(q => q.r === '연습' && q.unit === 'circular-motion' && q.traps && /rpm/.test(q.q)); const k = '연습-' + q.n; Battle.start(k, { arena: true, random: true }).then(r => window._r = r); return k; });
     for (let i = 0; i < 12 && !(await p.evaluate(() => Battle._b()?.state === 'cmd')); i++) await wait(500);
+    await toSangcheol(p);
     const t = await p.evaluate(() => { const B = Battle._b(), ph = B.phases[0], vals = ph.vvals, [e, why] = B.q.traps[0]; return { v: Function(...Object.keys(vals), 'return (' + e + ')')(...Object.values(vals)), why, unit: ph.unit }; });
     await p.evaluate(() => document.querySelector('[data-cmd=attack]').click()); await wait(200); await p.fill('#bxWork input', String(+t.v.toPrecision(6)));
     await p.evaluate(u => { [...document.querySelectorAll('#bxWork [data-u]')].find(x => x.dataset.u === u)?.click(); document.querySelector('#bxWork form').requestSubmit(); }, t.unit);

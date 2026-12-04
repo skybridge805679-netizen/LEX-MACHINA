@@ -86,7 +86,7 @@ function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st={...Party.stats({...m,lv})}
 function start(k,opts={}){return new Promise(done=>{
  const keys=[k,...(opts.group||[])].filter(x=>QBY[x]);if(!keys.length){console.warn('Battle.start: 없는 문항 키',k);toast('……기척이 사라졌다.');return done('flee');}
  Field.stop?.();RPG.scene='battle';const G=RPG.state();
- W={done,opts,bg:opts.bg||null,inDg:RPG.scene==='dungeon',vn:!!opts.vn,arena:!!opts.arena,duel:opts.duel||null,sync:G.sync||0,log:[],intel:true,chain:0,more:false,nextPow:1,nextCrit:false,guardUp:1,foes:[],allies:[],t:0,actor:null,target:0,round:0,exp:0,money:0,events:[],forged:null};
+ W={done,opts,bg:opts.bg||null,inDg:RPG.scene==='dungeon',vn:!!opts.vn,arena:!!opts.arena,duel:opts.duel||null,sync:G.sync||0,reso:0,log:[],intel:true,chain:0,more:false,nextPow:1,nextCrit:false,guardUp:1,foes:[],allies:[],t:0,actor:null,target:0,round:0,exp:0,money:0,events:[],forged:null};
  W.foes=keys.map(x=>{RPG.dex(x,'seen');return mkFoe(x,opts);});
  const arenaLv=W.arena?Math.max(1,Math.round(W.foes.reduce((s,f)=>s+f.info.lv,0)/W.foes.length)):0;
  W.allies=Party.members(G).map(m=>mkAlly(m,arenaLv));
@@ -118,7 +118,7 @@ function opening(){const t=B.info.tier,a=W.allies[0];
  if(W.duel&&B.phases[0]?.type==='input')return `${DU().core?'핵':DU().part} — 실전 술식. 계산기로 구한 값을 【공격】으로 넣어요. 반격 기술은 「${(DU().traps||[]).slice(0,2).join('」·「')||'—'}」예요.`;
  if(W.duel)return `${DU().core?'핵':DU().part} — 실전 술식. 약점을 【일격】${B.phases[0]?.ans?', 아니면 계산한 값으로 【무술】':''}. 반격 기술은 「${(DU().traps||[]).slice(0,2).join('」·「')||'—'}」예요.`;
  if(B.phases[0]?.type==='free')return tip('free',`${W.duel?`${DU().core?'핵':DU().part} — `:''}실전 계산 문제예요. 【영창】으로 공식 카드를 골라 값을 넣어 조립하고, 계산기로 발동해요. 중간값은 조각으로 남고, 답이 나오면 결정타! 다 아는 식이면 【무술】으로 답만 적어도 돼요.`,'실전 계산 문제예요. 【영창】 또는 【무술】.');
- if(t==='mob')return tip('mob',B.phases[0]?.drill&&drillCards(B.phases[0]).all.length?'잡몹이에요. 푸는 길은 둘 — 식부터 세우려면 【영창】으로 공식 카드를 골라 값을 넣어 조립하고, 답이 바로 보이면 술식 없이 한방에 — 상철은 【무술】, 율령은 상철의 답과 공명하는 【술식공명】(피해 ↑). 계산은 현실의 계산기로!':'잡몹이에요. 계산기로 값을 구해 【공격】 — 숫자와 단위를 같이 맞혀야 들어가요.',`「${B.info.cname}」 — 숫자와 단위를 같이.`);
+ if(t==='mob')return tip('mob',B.phases[0]?.drill&&drillCards(B.phases[0]).all.length?'잡몹이에요. 푸는 길은 둘 — 식부터 세우려면 【영창】으로 공식 카드를 골라 값을 넣어 조립하고, 답이 바로 보이면 술식 없이 한방에 — 상철의 【무술】. 무술이 들어가면 공명 충전이 쌓여, 율령 차례에 필살기 【술식공명】을 한 번 쏠 수 있어요. 계산은 현실의 계산기로!':'잡몹이에요. 계산기로 값을 구해 상철의 【무술】로 — 숫자와 단위를 같이 맞혀야 들어가요. 무술이 들어가면 율령이 필살기 【술식공명】을 쏠 공명 충전이 쌓여요.',`「${B.info.cname}」 — 숫자와 단위를 같이.`);
  return `네임드예요. 약점 ${B.q.ch.length}곳 중 진짜를 【일격】으로 찔러요${B.phases[0]?.ans?' — 술식 없이 계산한 값으로 바로 【무술】을 써도 돼요':''}.`;}
 // 값 조각: 문제에서 스캔한 값(영창 페이즈의 숫자 입력) — 앞 영창이 끝나면 그 결과가 조각으로 더해진다
 function seedChips(){const seen=new Set();for(const p of B.phases)if(p.type==='free')for(const c of p.chips||[])B.chips.push({...c});
@@ -256,7 +256,7 @@ function intelHtml(){const q=B.q,fig=(window.QUESTION_FIGURES||{})[B.k];
 function partyHtml(){
  const port=(id,ex)=>typeof RPG!=='undefined'&&RPG.portraitHtml?RPG.portraitHtml(id,ex,'bx-ally-port'):'';
  return `<header><b>${esc(Elements.job().name)}</b> 파티 <em>MP 0</em></header>${W.allies.map(a=>{const ph=port(a.id,a.ko||a.hp<=a.maxHp*.35?'dmg':'smile');return `<div class="bx-ally${a===W.actor?' on':''}${a.ko?' ko':''}${ph?' has-port':''}" style="${a.elem?Elements.vars(a.elem):''}"><span class="bx-ally-el">${ph||`${a.elem?Elements.get(a.elem).hanja:'無'}`}</span><b>${esc(a.name)}</b><em>${a.elem?Elements.get(a.elem).hanja+' · ':''}Lv ${a.lv}</em>
-   <div class="bx-bar hp"><i style="width:${Math.max(0,a.hp/a.maxHp*100)}%" class="${a.hp/a.maxHp<.3?'low':''}"></i></div><small>${a.hp}/${a.maxHp}${a.guard?` · ${stIco('guard')||'🛡'}`:''}${a.st?.burn>0?` · ${stIco('burn')||'🔥'}${a.st.burn}`:''}${a.st?.weak>0?` · ${stIco('weak')||'≈'}${a.st.weak}`:''}${a.ko?' · 기절':''}</small></div>`;}).join('')}
+   <div class="bx-bar hp"><i style="width:${Math.max(0,a.hp/a.maxHp*100)}%" class="${a.hp/a.maxHp<.3?'low':''}"></i></div><small>${a.hp}/${a.maxHp}${a.guard?` · ${stIco('guard')||'🛡'}`:''}${a.st?.burn>0?` · ${stIco('burn')||'🔥'}${a.st.burn}`:''}${a.st?.weak>0?` · ${stIco('weak')||'≈'}${a.st.weak}`:''}${a.ko?' · 기절':''}${a.id==='sangcheol'&&W.reso?' · <b class="bx-reso" title="공명 충전 — 율령 차례에 술식공명">共鳴</b>':''}</small></div>`;}).join('')}
   <div class="bx-ally sync${W.sync>=100?' full':''} has-port"><span class="bx-ally-el">${port('orpheia',W.sync>=100?'excited':'smile')||'▣'}</span><b>SYNC</b><em>오르페이아</em><div class="bx-bar sync"><i style="width:${W.sync}%"></i></div><small>${W.sync>=100?'BURST!':W.sync+'%'}</small></div>`;}
 function tlHtml(){return `<small>순서</small>${peek(8).map((u,i)=>{const ally=W.allies.includes(u);return `<span class="${ally?'ally':'foe'}${i===0?' now':''}" style="${(ally?u.elem:u.info.elem)?Elements.vars(ally?u.elem:u.info.elem):''}">${ally?esc(u.name.slice(0,2)):esc(u.info.cname.slice(0,3))}</span>`;}).join('')}`;}
 function toggleIntel(){W.intel=!$('#bxIntel').classList.toggle('shut');SFX.play('select');}
@@ -279,20 +279,27 @@ function next(){const el=$('#bxNext');if(!el)return;const ph=B.phases[B.i];
 function logDraw(){const el=$('#bxLog');if(!el)return;el.innerHTML=W.log.slice(-4).map((l,i,a)=>`<p class="${l.c||''}" style="opacity:${.45+.55*(i+1)/a.length}">${esc(l.t)}</p>`).join('');}
 // ── 명령 창: 지금 아군이 겨눈 적의 페이즈에 맞는 풀이 + 파티 행동
 // 술식 없이 답을 바로 꽂는 길(2026.12.03 주인님 지정): 상철 차례 = ✧ 무술(無術), 율령 차례 = ✧ 술식공명 — 상철의 무술(답)과 율령의 속성 술식이 공명해 피해가 커진다(K.reso)
+// 술식공명은 필살기(2026.12.04 주인님 지정 — 「모든 공격이 필살기인 게임이 어디 있나, 매번 직접 풀어야 하니 난이도도 오른다」):
+//  율령의 평소 공격은 ✦ 영창(카드 조립)뿐이고, 상철이 무술을 맞히면 「공명 충전」(W.reso, 최대 1)이 쌓여 율령 차례에 술식공명 한 번을 쏠 수 있다.
+//  쏘면(맞히든 빗나가든 차례가 끝나면) 충전은 사라진다. 맞는 카드가 없는 잡몹이면 충전 없는 율령은 가드·전술 카드로 차례를 쓴다.
 const resoTurn=()=>!!W?.actor&&W.actor.id!=='sangcheol';
+const directOK=()=>!resoTurn()||W.reso>0;
 const directName=()=>resoTurn()?'술식공명':'무술';
-const directDesc=t=>resoTurn()?`상철의 무술 × ${Elements.get(W.actor.elem).hanja} 술식 — ${t}, 공명 피해 ↑`:`無術 — 술식 없이 ${t}`;
+const directDesc=t=>resoTurn()?`상철의 무술 × ${Elements.get(W.actor.elem).hanja} 술식 — ${t}, 공명 충전을 써서 피해 ↑`:`無術 — 술식 없이 ${t}`;
+const RESO_WAIT=['reso','✧ 술식공명','공명 충전 없음 — 상철이 【무술】을 맞히면 쌓여요',1];
 function phaseConcept(){const ph=B?.phases?.[B.i];return (ph?.card&&cardBy(ph.card)?.concept)||B?.info?.concept||null;}
 function commands(){const ph=B.phases[B.i]||{},lock=B.info.locked,st=B.state,a=W.actor;
  const main={free:['cast','✦ 영창','공식 카드에 값을 넣어 조립·발동'],input:ph.drill?['attack','✧ '+directName(),directDesc('답을 값과 단위로 바로 친다')]:['attack','⚔ 공격','값과 단위로 직접 친다'],spell:['cast','✦ 영창','카드를 골라 술식을 조립'],ox:['judge','⚖ 판별','진술의 참·거짓을 가린다'],name:['call','✧ 진명',ph.ask==='pair'?'설명에 맞는 이름을 짝지어 부른다':'참 이름을 불러 봉인한다'],choice:['strike','✸ 일격','약점 하나를 찌른다']}[ph.type]||['attack','⚔ 공격',''];
  const list=[];if(allDown()&&W.foes.filter(f=>!f.dead).length)list.push(['allout','✦ 총공격','전부 쓰러졌다 — 다 함께 덮친다']);
- if(!(ph.type==='input'&&ph.drill&&drillCards(ph).all.length))list.push(main);
+ const dr=ph.type==='input'&&ph.drill,dok=directOK();
+ if(!dr)list.push(main);
  // 연습 문제 잡몹: 조립해서 풀기(✦ 영창 — 공식 카드에 값을 넣어 발동) / 술식 없이 풀기(✧ 무술(無術) — 답을 바로, 2026.12.03 주인님 지정 이름). 실전 기출의 자유 영창·무술과 같은 갈래
- if(ph.type==='input'&&ph.drill&&drillCards(ph).all.length)list.push(['cast','✦ 영창','공식 카드를 골라 값을 넣어 조립·발동'],main);
+ //  율령 차례의 「답을 바로」는 공명 충전이 있을 때만(술식공명)
+ if(dr){if(drillCards(ph).all.length)list.push(['cast','✦ 영창','공식 카드를 골라 값을 넣어 조립·발동']);list.push(dok?main:RESO_WAIT);}
  if(ph.type==='spell'){if(Mastery.mental())list.push(['mind','✎ 암산','장벽 값을 머릿속으로 구해 적는다']);
   if(writable().length)list.push(['write','✍ 자작 영창','외운 식을 직접 적는다']);
-  if(nochOK())list.push(B.stage>=2||W.foes[W.target].down?['noch','✧ '+directName(),W.foes[W.target].down?'넉다운 중 — 빗나가도 반격 없음':'답을 바로 계산해 일격']:['noch','✧ '+directName()+' 도전','위험 ×2 · 성공하면 달인']);}
- if((ph.type==='choice'||ph.type==='free')&&!ph.final&&ph.ans)list.push(['noch','✧ '+directName(),directDesc('답을 바로 계산해 적는다')]);
+  if(nochOK()&&!dok)list.push(RESO_WAIT);else if(nochOK())list.push(B.stage>=2||W.foes[W.target].down?['noch','✧ '+directName(),W.foes[W.target].down?'넉다운 중 — 빗나가도 반격 없음':'답을 바로 계산해 일격']:['noch','✧ '+directName()+' 도전','위험 ×2 · 성공하면 달인']);}
+ if((ph.type==='choice'||ph.type==='free')&&!ph.final&&ph.ans)list.push(directOK()?['noch','✧ '+directName(),directDesc('답을 바로 계산해 적는다')]:RESO_WAIT);
  // 기초 다지기 문(학습-장치-설계 ④): 보스의 같은 장벽에서 두 번 막히면 — 선수 개념 판서 + 연습 한 문제 뒤 그대로 복귀(차례 안 씀)
  if(B.info.tier==='boss'&&B.phaseMiss>=2&&typeof Basics!=='undefined'&&phaseConcept())list.push(['basics','⇄ 기초 다지기','막힌 장벽의 바탕을 다지고 돌아온다(차례 안 씀)']);
  // 애널라이저(engine/hints.js): 그 개념의 애널라이저를 가졌거나 이 전투에서 이미 분석했으면 — 쓰는 때는 플레이어 재량, 차례 안 씀, 쓰면 부서짐
@@ -300,8 +307,9 @@ function commands(){const ph=B.phases[B.i]||{},lock=B.info.locked,st=B.state,a=W
  list.push(['guard','🛡 가드','이번 차례를 지켜 받는 피해 절반']);
  if(a?.id==='sangcheol'||!W.allies.some(x=>x.id==='sangcheol'&&!x.ko)){list.push(['scan','◎ 분석','오르페이아가 적을 분석(차례 안 씀)']);if(W.sync>=100)list.push(['burst','✧ 버스트','오르페이아가 한 수 보여 준다']);list.push(['flee','↩ 후퇴','도망친다']);}
  if(W.more&&W.allies.filter(x=>!x.ko&&x!==a).length)list.push(['pass','⇄ 인계','추가 행동을 다른 파티원에게']);
- return list.map(x=>({k:x[0],t:x[1],d:x[2],off:(lock&&!['scan','flee','guard','basics','memo'].includes(x[0]))||st!=='cmd'}));}
-function cmd(){const el=$('#bxCmd');if(!el)return;const cs=commands();B.sel=Math.min(B.sel,cs.length-1);const a=W.actor;
+ return list.map(x=>({k:x[0],t:x[1],d:x[2],off:!!x[3]||(lock&&!['scan','flee','guard','basics','memo'].includes(x[0]))||st!=='cmd'}));}
+function cmd(){const el=$('#bxCmd');if(!el)return;const cs=commands();B.sel=Math.min(B.sel,cs.length-1);
+ if(cs[B.sel]?.k==='reso'){const j=cs.findIndex(c=>!c.off);if(j>=0)B.sel=j;}const a=W.actor;   // 꺼진 술식공명(충전 없음) 칸에 커서가 앉지 않게
  el.innerHTML=`<header>${B.info.locked?'LOCKED':a?`<span style="${a.elem?Elements.vars(a.elem):''}">${a.elem?Elements.get(a.elem).hanja:'無'}</span> ${esc(a.name)}${W.more?' · 추가 행동':''}`:'…'}</header>${cs.map((c,i)=>`<button data-cmd="${c.k}" style="--i:${i}" class="${i===B.sel&&B.state==='cmd'?'on':''}" ${c.off?'disabled':''}><b>${c.t}</b><small>${c.d}</small></button>`).join('')}${W.foes.filter(f=>!f.dead).length>1?'<p class="bx-cmd-tip">← → 겨눌 적 바꾸기</p>':''}`;
  el.querySelectorAll('[data-cmd]').forEach((b,i)=>{b.onclick=()=>{B.sel=i;act(b.dataset.cmd);};b.onmouseenter=()=>{if(B.state==='cmd'&&!b.disabled){B.sel=i;el.querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on',j===i));}};});}
 // ── 작업대: 지금 하는 일(입력·술식진·진위·약점 목록)
@@ -490,7 +498,9 @@ function hit(t,list){
   const rd=records.reactions||(records.reactions={});rd[react[0]]=(rd[react[0]]||0)+1;save();}
  const crit=first||W.nextCrit;if(W.nextCrit)W.nextCrit=false;
  if(react&&W.reactMul){rmul*=W.reactMul;W.reactMul=0;}if(react&&hasRelic('r_catalyst'))rmul*=1.25;
- const direct=B.noch||(kind==='attack'&&!!B.phases[list[0]]?.drill),reso=direct&&a.id!=='sangcheol';if(reso)rmul*=K.reso;
+ const direct=B.noch||(kind==='attack'&&!!B.phases[list[0]]?.drill),reso=direct&&a.id!=='sangcheol';if(reso){rmul*=K.reso;W.reso=0;}
+ // 상철의 무술이 들어가면 공명 충전(율령이 함께 있을 때) — 다음 율령 차례에 술식공명
+ const charged=direct&&a.id==='sangcheol'&&!W.reso&&W.allies.some(x=>x.id!=='sangcheol'&&!x.ko)&&W.foes.some(x=>!x.dead&&(x!==f||!last||f.hp-1>0));if(charged){W.reso=1;W.log.push({t:'공명 충전 — 율령이 술식공명을 쏠 수 있다',c:'ok'});}
  const use=B.spec?.card?.id?cardUse(B.spec.card.id):1;   // 같은 공식을 많이 쓸수록 숙달(최대 +30%)
  const pow=list.length*(B.noch?1.2:1),dmg=Math.max(1,Math.round(K.pow*pow*(a.atk*(a.buff?.mul||1)/(f.def*f.defMul*(f.guard?1.5:1)))*(weak?K.weak:1)*(crit?K.crit*(hasRelic('r_vernier')?1.15:1):1)*(1+(K.chain+(hasRelic('r_flywheel')?.05:0))*W.chain)*rmul*(W.nextPow||1)*use*(a.fx?.elem&&a.fx.elem===ce?1.15:1)*(.95+Math.random()*.1)));
  W.nextPow=1;f.hp=isBoss&&!last?Math.max(1,f.hp-dmg):f.hp-dmg;
@@ -515,6 +525,7 @@ function hit(t,list){
   checkStrip(f);
   setTimeout(()=>floatAt(f,(list.length>1?`${list.length}연쇄 `:'')+dmg,crit||weak?'crit':'dmg'),120);
   if(weak)setTimeout(()=>floatAt(f,downNow?'WEAK! DOWN':'WEAK!','weak'),260);
+  if(charged)setTimeout(()=>floatParty(a,'共鳴 充電'),300);
   if(react)setTimeout(()=>{floatAt(f,react[0],'reso');say(`${react[0]} — ${react[1]}`,'hit');},420);},sp?380:120);
  B.i=last?B.phases.length:left;B.cur=null;B.spec=null;B.wt=null;B.focusIn=null;B.phaseMiss=0;B.state='busy';B.fill={};B.card=null;B.tried=new Set();B.elim=new Set();B.convert=null;closeHand();
  if(last)solved(f,B);
@@ -550,6 +561,7 @@ function hurt(scale,name,t,minor){
  banner('함정 기술',name,1000).then(()=>{if(!W)return;
   if(checkLose())return;
   if(minor&&!a.ko){B.state=['circle','charge','attack','judge','strike','mind','noch','write'].includes(prev)?prev:'cmd';draw();return say(t,'hurt');}
+  if(resoTurn()&&(prev==='noch'||(prev==='attack'&&B.phases[B.i]?.drill)))W.reso=0;   // 빗나간 술식공명도 충전을 쓴다
   B.state='cmd';say(t,'hurt');endAction(prev==='noch'?'noch':'cast');});
  draw();
 }
@@ -642,7 +654,7 @@ function submitSym(expr){if(!expr){toast('식을 적어 주세요');return;}
   if(sp.write&&sp.chain.length>=2&&!Forge.has(sp.write.r)&&!W.arena){const fc=Forge.forge({...sp.write.r,base:undefined},sp.write.expr,B.info.concept,'battle');msg+=` — 자작 영창 「${fc.name}」이(가) 마도서에 새겨졌어요!`;W.forged=fc.name;}
   return hit(msg,sp.chain);}
  if(B.state==='mind'){const fs=answerWall(),P=spellLeft().find(i=>i!==fs&&symCheck(expr,C=>C.val[i]).ok);
-  if(P==null){if(symCheck(expr,C=>C.fin).ok)return say('그건 약점(답) 식 자체예요 — 【무술】(율령은 【술식공명】)로 쳐요.');return hurt(1.2,'오산','그 식은 남은 장벽 어느 것과도 맞지 않아요.');}
+  if(P==null){if(symCheck(expr,C=>C.fin).ok)return say('그건 약점(답) 식 자체예요 — 【무술】(율령은 공명 충전이 있을 때 【술식공명】)로 쳐요.');return hurt(1.2,'오산','그 식은 남은 장벽 어느 것과도 맞지 않아요.');}
   return hit(`암산 돌파! ${B.phases[P].say} → ${expr}`,mindSet(P));}
  if(B.state==='noch'){const r=symCheck(expr,C=>C.fin);if(r.ok){B.noch=true;return hit(`${directName()}! 약점 = ${expr}`,B.phases.map((p,i)=>i).filter(i=>!B.broken.has(i)));}
   return hurt(B.stage>=2?1.5:2.5,'무술 역류',r.why+' 막히면 장벽을 하나씩 깨는 기본 경로로 돌아가도 돼요.');}
@@ -674,7 +686,7 @@ function nochOK(){const A=B.phases[B.phases.length-1].ans;return B.info.tier==='
 // 암산: 값 하나로 장벽 P + 그것만 받치던 앞 장벽(다른 남은 장벽이 쓰지 않는 것)
 function mind(v){
  const fs=answerWall(),P=spellLeft().find(i=>i!==fs&&close(v,B.phases[i].val,.005));
- if(P==null){const A=B.phases[B.phases.length-1].ans;if(A&&close(v,A.val,.01)){return say('그건 약점 값(답) 자체예요 — 【무술】(율령은 【술식공명】)로 쳐요.');}
+ if(P==null){const A=B.phases[B.phases.length-1].ans;if(A&&close(v,A.val,.01)){return say('그건 약점 값(답) 자체예요 — 【무술】(율령은 공명 충전이 있을 때 【술식공명】)로 쳐요.');}
   return hurt(1.2,'오산',`${fmt(v)}는 남은 장벽 어느 값과도 맞지 않아요. 단위는 그 장벽의 단위로 적어요.`);}
  B.chips.push({v:B.phases[P].val,u:B.phases[P].unit||'',from:'mind'});
  return hit(`암산 돌파! ${B.phases[P].say} → ${fmt(B.phases[P].val)} ${B.phases[P].unit||''}`,mindSet(P));
@@ -900,8 +912,8 @@ function keys(e){
  if(e.key==='q'||e.key==='Q'){e.preventDefault();toggleIntel();return;}
  if(B.state==='done'&&RPG.isOk(e)){e.preventDefault();$('#bxWork [data-back]')?.click();return;}
  if(B.state==='cmd'){const cs=commands();
-  if(e.key==='ArrowDown'||e.key==='s'){e.preventDefault();B.sel=(B.sel+1)%cs.length;cmd();}
-  else if(e.key==='ArrowUp'||e.key==='w'){e.preventDefault();B.sel=(B.sel+cs.length-1)%cs.length;cmd();}
+  if(e.key==='ArrowDown'||e.key==='s'){e.preventDefault();do B.sel=(B.sel+1)%cs.length;while(cs[B.sel].k==='reso'&&cs.some(c=>c.k!=='reso'));cmd();}
+  else if(e.key==='ArrowUp'||e.key==='w'){e.preventDefault();do B.sel=(B.sel+cs.length-1)%cs.length;while(cs[B.sel].k==='reso'&&cs.some(c=>c.k!=='reso'));cmd();}
   else if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='a'||e.key==='d'){e.preventDefault();const live=W.foes.map((f,i)=>i).filter(i=>!W.foes[i].dead);if(live.length>1){const j=live.indexOf(W.target),n=live[(j+(e.key==='ArrowRight'||e.key==='d'?1:live.length-1))%live.length];retarget(n);}}
   else if(RPG.isOk(e)){e.preventDefault();if(!e.repeat&&!cs[B.sel].off)act(cs[B.sel].k);}
   RPG.held.clear();return;}
