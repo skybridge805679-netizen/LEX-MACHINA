@@ -1,5 +1,5 @@
 {
- "note": "연출 에셋 설계 초안(docs/연출-에셋-설계.md) — 주인님 승인 뒤 tools/nai-assets.json으로 옮긴다(그 파일에 넣고 푸시하면 Actions가 바로 뽑으므로 그 전엔 여기에만). 형식은 tools/nai_batch.py 머리말",
+ "note": "연출 에셋 설계 초안(docs/연출-에셋-설계.md). UI 효과처럼 주문서 밖에서 이 세션이 직접 후보 둘씩 뽑아 고른다 — 고른 것은 seed와 done(게임 파일)을 적는다. tools/nai-assets.json에는 넣지 않는다(Actions가 assets/ 바로 아래에 다시 뽑음). 형식은 tools/nai_batch.py 머리말",
  "items": [
   {
    "id": "cut_foe_tessa",
@@ -262,8 +262,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "full screen pattern, thin glowing white lines only, precise measurement scale lines and rune grid lines dividing the space, ruler tick marks, lines spread across the whole image and divide it into large regions, flat, abstract, black background, no humans, no text",
-   "note": "전투 진입 — 화면을 이 선대로 조각내 흩날림(선 사이 검은 칸 = 조각, tools/fx_split.py)"
+   "prompt": "full screen pattern, thin glowing white lines only, precise measurement scale lines and rune grid lines dividing the space, ruler tick marks, lines spread across the whole image and divide it into large regions, flat, abstract, isolated on pure black background, no text, no letters",
+   "note": "전투 진입 — 화면을 덮는 균열 빛(속성 색으로 물들여 'lighter'로 얹음). 조각 나누기는 engine/transfx.js가 속성 무늬로 직접(그림의 선이 칸을 닫지 않아서)",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 192387362,
+   "done": "assets/ui-fx/tr_crack_rul.webp"
   },
   {
    "id": "tr_crack_steel",
@@ -271,8 +274,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "full screen pattern, thin glowing white lines only, riveted metal plate seams, straight welded joint lines, bolts, lines spread across the whole image and divide it into large regions, flat, abstract, black background, no humans, no text",
-   "note": "전투 진입 — 화면을 이 선대로 조각내 흩날림(선 사이 검은 칸 = 조각, tools/fx_split.py)"
+   "prompt": "full screen pattern, thin glowing white lines only, riveted metal plate seams, straight welded joint lines, bolts, lines spread across the whole image and divide it into large regions, flat, abstract, isolated on pure black background, no text, no letters",
+   "note": "전투 진입 — 화면을 덮는 균열 빛(속성 색으로 물들여 'lighter'로 얹음). 조각 나누기는 engine/transfx.js가 속성 무늬로 직접(그림의 선이 칸을 닫지 않아서)",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 24120670,
+   "done": "assets/ui-fx/tr_crack_steel.webp"
   },
   {
    "id": "tr_crack_fire",
@@ -280,8 +286,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "full screen pattern, thin glowing white lines only, heat cracks bursting open, glowing fissures, embers, lines spread across the whole image and divide it into large regions, flat, abstract, black background, no humans, no text",
-   "note": "전투 진입 — 화면을 이 선대로 조각내 흩날림(선 사이 검은 칸 = 조각, tools/fx_split.py)"
+   "prompt": "full screen pattern, thin glowing white lines only, heat cracks bursting open, glowing fissures, embers, lines spread across the whole image and divide it into large regions, flat, abstract, isolated on pure black background, no text, no letters",
+   "note": "전투 진입 — 화면을 덮는 균열 빛(속성 색으로 물들여 'lighter'로 얹음). 조각 나누기는 engine/transfx.js가 속성 무늬로 직접(그림의 선이 칸을 닫지 않아서)",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 876398621,
+   "done": "assets/ui-fx/tr_crack_fire.webp"
   },
   {
    "id": "tr_crack_water",
@@ -289,8 +298,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "full screen pattern, thin glowing white lines only, concentric water ripple rings, flowing wave lines, lines spread across the whole image and divide it into large regions, flat, abstract, black background, no humans, no text",
-   "note": "전투 진입 — 화면을 이 선대로 조각내 흩날림(선 사이 검은 칸 = 조각, tools/fx_split.py)"
+   "prompt": "full screen pattern, thin glowing white lines only, concentric water ripple rings, flowing wave lines, lines spread across the whole image and divide it into large regions, flat, abstract, isolated on pure black background, no text, no letters",
+   "note": "전투 진입 — 화면을 덮는 균열 빛(속성 색으로 물들여 'lighter'로 얹음). 조각 나누기는 engine/transfx.js가 속성 무늬로 직접(그림의 선이 칸을 닫지 않아서)",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 1430582658,
+   "done": "assets/ui-fx/tr_crack_water.webp"
   },
   {
    "id": "tr_crack_wind",
@@ -298,8 +310,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "full screen pattern, thin glowing white lines only, swirling wind streams, spiral air currents, curved streak lines, lines spread across the whole image and divide it into large regions, flat, abstract, black background, no humans, no text",
-   "note": "전투 진입 — 화면을 이 선대로 조각내 흩날림(선 사이 검은 칸 = 조각, tools/fx_split.py)"
+   "prompt": "full screen pattern, thin glowing white lines only, swirling wind streams, spiral air currents, curved streak lines, lines spread across the whole image and divide it into large regions, flat, abstract, isolated on pure black background, no text, no letters",
+   "note": "전투 진입 — 화면을 덮는 균열 빛(속성 색으로 물들여 'lighter'로 얹음). 조각 나누기는 engine/transfx.js가 속성 무늬로 직접(그림의 선이 칸을 닫지 않아서)",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 830859874,
+   "done": "assets/ui-fx/tr_crack_wind.webp"
   },
   {
    "id": "tr_crack_thunder",
@@ -307,8 +322,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "full screen pattern, thin glowing white lines only, branching lightning cracks, forked electric arcs, lines spread across the whole image and divide it into large regions, flat, abstract, black background, no humans, no text",
-   "note": "전투 진입 — 화면을 이 선대로 조각내 흩날림(선 사이 검은 칸 = 조각, tools/fx_split.py)"
+   "prompt": "full screen pattern, thin glowing white lines only, branching lightning cracks, forked electric arcs, lines spread across the whole image and divide it into large regions, flat, abstract, isolated on pure black background, no text, no letters",
+   "note": "전투 진입 — 화면을 덮는 균열 빛(속성 색으로 물들여 'lighter'로 얹음). 조각 나누기는 engine/transfx.js가 속성 무늬로 직접(그림의 선이 칸을 닫지 않아서)",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 1444411187,
+   "done": "assets/ui-fx/tr_crack_thunder.webp"
   },
   {
    "id": "tr_crack_crystal",
@@ -316,8 +334,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "full screen pattern, thin glowing white lines only, faceted crystal fracture, polygonal shard outlines, prism edges, lines spread across the whole image and divide it into large regions, flat, abstract, black background, no humans, no text",
-   "note": "전투 진입 — 화면을 이 선대로 조각내 흩날림(선 사이 검은 칸 = 조각, tools/fx_split.py)"
+   "prompt": "full screen pattern, thin glowing white lines only, faceted crystal fracture, polygonal shard outlines, prism edges, lines spread across the whole image and divide it into large regions, flat, abstract, isolated on pure black background, no text, no letters",
+   "note": "전투 진입 — 화면을 덮는 균열 빛(속성 색으로 물들여 'lighter'로 얹음). 조각 나누기는 engine/transfx.js가 속성 무늬로 직접(그림의 선이 칸을 닫지 않아서)",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 3991863059,
+   "done": "assets/ui-fx/tr_crack_crystal.webp"
   },
   {
    "id": "tr_crack_forge",
@@ -325,8 +346,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "full screen pattern, thin glowing white lines only, hammer impact crater, radial cracks, sparks, lines spread across the whole image and divide it into large regions, flat, abstract, black background, no humans, no text",
-   "note": "전투 진입 — 화면을 이 선대로 조각내 흩날림(선 사이 검은 칸 = 조각, tools/fx_split.py)"
+   "prompt": "full screen pattern, thin glowing white lines only, hammer impact crater, radial cracks, sparks, lines spread across the whole image and divide it into large regions, flat, abstract, isolated on pure black background, no text, no letters",
+   "note": "전투 진입 — 화면을 덮는 균열 빛(속성 색으로 물들여 'lighter'로 얹음). 조각 나누기는 engine/transfx.js가 속성 무늬로 직접(그림의 선이 칸을 닫지 않아서)",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 3228790826,
+   "done": "assets/ui-fx/tr_crack_forge.webp"
   },
   {
    "id": "fx_el_rul_trail",
@@ -334,8 +358,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "single diagonal energy trail from bottom left to top right, glowing cyan rune tick marks trailing, motion blur, glowing white core, effect, black background, no humans, no text",
-   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐"
+   "prompt": "single diagonal energy trail from bottom left to top right, glowing cyan rune tick marks trailing, motion blur, glowing white core, effect, isolated on pure black background, no text, no letters",
+   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 2297546757,
+   "done": "assets/ui-fx/fx_el_rul_trail.webp"
   },
   {
    "id": "fx_el_steel_trail",
@@ -343,8 +370,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "single diagonal energy trail from bottom left to top right, metallic silver slash trail with sparks, motion blur, glowing white core, effect, black background, no humans, no text",
-   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐"
+   "prompt": "single diagonal energy trail from bottom left to top right, metallic silver slash trail with sparks, motion blur, glowing white core, effect, isolated on pure black background, no text, no letters",
+   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 3163148928,
+   "done": "assets/ui-fx/fx_el_steel_trail.webp"
   },
   {
    "id": "fx_el_fire_trail",
@@ -352,8 +382,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "single diagonal energy trail from bottom left to top right, flame trail, fire streak, motion blur, glowing white core, effect, black background, no humans, no text",
-   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐"
+   "prompt": "single diagonal energy trail from bottom left to top right, flame trail, fire streak, motion blur, glowing white core, effect, isolated on pure black background, no text, no letters",
+   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 3764710161,
+   "done": "assets/ui-fx/fx_el_fire_trail.webp"
   },
   {
    "id": "fx_el_water_trail",
@@ -361,8 +394,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "single diagonal energy trail from bottom left to top right, water splash trail, droplets, motion blur, glowing white core, effect, black background, no humans, no text",
-   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐"
+   "prompt": "single diagonal energy trail from bottom left to top right, water splash trail, droplets, motion blur, glowing white core, effect, isolated on pure black background, no text, no letters",
+   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 2303911350,
+   "done": "assets/ui-fx/fx_el_water_trail.webp"
   },
   {
    "id": "fx_el_wind_trail",
@@ -370,8 +406,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "single diagonal energy trail from bottom left to top right, wind blade trail, air slash, motion blur, glowing white core, effect, black background, no humans, no text",
-   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐"
+   "prompt": "single diagonal energy trail from bottom left to top right, wind blade trail, air slash, motion blur, glowing white core, effect, isolated on pure black background, no text, no letters",
+   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 2808706940,
+   "done": "assets/ui-fx/fx_el_wind_trail.webp"
   },
   {
    "id": "fx_el_thunder_trail",
@@ -379,8 +418,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "single diagonal energy trail from bottom left to top right, lightning bolt trail, motion blur, glowing white core, effect, black background, no humans, no text",
-   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐"
+   "prompt": "single diagonal energy trail from bottom left to top right, lightning bolt trail, motion blur, glowing white core, effect, isolated on pure black background, no text, no letters",
+   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 2712777772,
+   "done": "assets/ui-fx/fx_el_thunder_trail.webp"
   },
   {
    "id": "fx_el_crystal_trail",
@@ -388,8 +430,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "single diagonal energy trail from bottom left to top right, crystal shard trail, glitter, motion blur, glowing white core, effect, black background, no humans, no text",
-   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐"
+   "prompt": "single diagonal energy trail from bottom left to top right, crystal shard trail, glitter, motion blur, glowing white core, effect, isolated on pure black background, no text, no letters",
+   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 3515774532,
+   "done": "assets/ui-fx/fx_el_crystal_trail.webp"
   },
   {
    "id": "fx_el_forge_trail",
@@ -397,8 +442,11 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "single diagonal energy trail from bottom left to top right, molten metal trail, hammer sparks, motion blur, glowing white core, effect, black background, no humans, no text",
-   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐"
+   "prompt": "single diagonal energy trail from bottom left to top right, molten metal trail, hammer sparks, motion blur, glowing white core, effect, isolated on pure black background, no text, no letters",
+   "note": "속성 타격 궤적 — 코드가 왼쪽 아래부터 긋듯이 드러내고, 이어서 기존 fx_el 터짐",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 2846112390,
+   "done": "assets/ui-fx/fx_el_forge_trail.webp"
   },
   {
    "id": "bn_plate",
@@ -406,10 +454,12 @@
    "h": 512,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "ornate horizontal name plate banner, brass frame with engraved runes and gears at both ends, empty dark center, symmetrical, game ui, flat front view, item, black background, no humans, no text",
-   "note": "보스 등장 이름 띠 — tools/fx/tpl_plate.png 틀 i2i, 가운데 비움(이름은 글자로)",
-   "init": "tools/fx/tpl_plate.png",
-   "strength": 0.7
+   "prompt": "ornate horizontal name plate banner, brass frame with engraved runes and gears at both ends, empty dark center, symmetrical, game ui, flat front view, item, plain white background, flat even lighting, no text, no letters, no numbers",
+   "note": "보스 등장 이름 띠, 가운데 비움(이름은 글자로)",
+   "style": "no humans, game ui asset, magitech fantasy, polished brass and dark navy enamel, glowing rune circuitry, symmetrical composition, crisp clean edges, high detail, {best quality, very aesthetic, highres}",
+   "cut": "white",
+   "seed": 1572287421,
+   "done": "assets/ui-deco/bn_plate.webp"
   },
   {
    "id": "fx_boss_aura",
@@ -417,8 +467,11 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "rising aura flames from the bottom edge, wisps of energy, white glow, effect, black background, no humans, no text",
-   "note": "보스 등장 — 발밑에서 솟는 기운, 속성 색으로 물들임"
+   "prompt": "rising aura flames from the bottom edge, wisps of energy, white glow, effect, isolated on pure black background, no text, no letters",
+   "note": "보스 등장 — 발밑에서 솟는 기운, 속성 색으로 물들임",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}",
+   "seed": 575487762,
+   "done": "assets/ui-fx/fx_boss_aura.webp"
   },
   {
    "id": "fx_armor_shards",
@@ -426,8 +479,9 @@
    "h": 768,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "many separate broken metal armor shards scattered apart, about fifteen pieces, each piece isolated with empty space between them, white glowing edges, effect, black background, no humans, no text",
-   "note": "결전 부위 파괴 — 조각을 낱개로 잘라(fx_split.py) 하나하나 날림"
+   "prompt": "many separate broken metal armor shards scattered apart, about fifteen pieces, each piece isolated with empty space between them, white glowing edges, effect, isolated on pure black background, no text, no letters",
+   "note": "결전 부위 파괴 — 조각을 낱개로 잘라(fx_split.py) 하나하나 날림",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "fx_core_pillar",
@@ -435,8 +489,9 @@
    "h": 1344,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "vertical pillar of light rising from the bottom, bright white core, sparkles, effect, black background, no humans, no text",
-   "note": "결전 핵 드러남 — 빛기둥"
+   "prompt": "vertical pillar of light rising from the bottom, bright white core, sparkles, effect, isolated on pure black background, no text, no letters",
+   "note": "결전 핵 드러남 — 빛기둥",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "fx_seal_outer",
@@ -444,8 +499,9 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "magic circle outer ring only, thin white lines, runes and measurement ticks along the ring, empty center, front view, symmetrical, black background, no humans, no text",
-   "note": "계약 마법진 바깥 겹 — 셋을 반대 방향으로 돌림"
+   "prompt": "magic circle outer ring only, thin white lines, runes and measurement ticks along the ring, empty center, front view, symmetrical, isolated on pure black background, no text, no letters",
+   "note": "계약 마법진 바깥 겹 — 셋을 반대 방향으로 돌림",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "fx_seal_inner",
@@ -453,8 +509,9 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "magic circle inner ring only, geometric hexagram and gear teeth, thin white lines, empty center and empty outside, front view, symmetrical, black background, no humans, no text",
-   "note": "계약 마법진 안쪽 겹"
+   "prompt": "magic circle inner ring only, geometric hexagram and gear teeth, thin white lines, empty center and empty outside, front view, symmetrical, isolated on pure black background, no text, no letters",
+   "note": "계약 마법진 안쪽 겹",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "fx_seal_sigil",
@@ -462,8 +519,9 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "single central sigil emblem, small, thin white lines, engineering compass and rune, empty surroundings, front view, symmetrical, black background, no humans, no text",
-   "note": "계약 마법진 가운데 인장"
+   "prompt": "single central sigil emblem, small, thin white lines, engineering compass and rune, empty surroundings, front view, symmetrical, isolated on pure black background, no text, no letters",
+   "note": "계약 마법진 가운데 인장",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "fx_rune_draw",
@@ -471,8 +529,9 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "engraving rune circle, single continuous thin white line drawing, runic letters around, front view, symmetrical, black background, no humans, no text",
-   "note": "각인 — 원을 그어 나가듯 드러냄"
+   "prompt": "engraving rune circle, single continuous thin white line drawing, runic letters around, front view, symmetrical, isolated on pure black background, no text, no letters",
+   "note": "각인 — 원을 그어 나가듯 드러냄",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "fx_halo",
@@ -480,8 +539,9 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "radiant light rays bursting outward from the center, halo, glow, effect, black background, no humans, no text",
-   "note": "카드 획득 후광 — 랭크마다 색·빛살 수·회전 속도로 다르게"
+   "prompt": "radiant light rays bursting outward from the center, halo, glow, effect, isolated on pure black background, no text, no letters",
+   "note": "카드 획득 후광 — 랭크마다 색·빛살 수·회전 속도로 다르게",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "vc_ribbon",
@@ -489,10 +549,10 @@
    "h": 512,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "long horizontal ribbon banner, brass and deep blue fabric with gold trim, empty center for text, symmetrical, game ui, flat front view, item, black background, no humans, no text",
+   "prompt": "long horizontal ribbon banner, brass and deep blue fabric with gold trim, empty center for text, symmetrical, game ui, flat front view, item, plain white background, flat even lighting, no text, no letters, no numbers",
    "note": "승리 리본 — 가운데서 양쪽으로 펼침",
-   "init": "tools/fx/tpl_ribbon.png",
-   "strength": 0.7
+   "style": "no humans, game ui asset, magitech fantasy, polished brass and dark navy enamel, glowing rune circuitry, symmetrical composition, crisp clean edges, high detail, {best quality, very aesthetic, highres}",
+   "cut": "white"
   },
   {
    "id": "vc_crest",
@@ -500,8 +560,10 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "ornate round emblem crest, gear and laurel and rune ring, empty round center, brass, symmetrical, game ui, flat front view, item, black background, no humans, no text",
-   "note": "승리 문장 — 가운데 빈 자리에 글자"
+   "prompt": "ornate round emblem crest, gear and laurel and rune ring, empty round center, brass, symmetrical, game ui, flat front view, item, plain white background, flat even lighting, no text, no letters, no numbers",
+   "note": "승리 문장 — 가운데 빈 자리에 글자",
+   "style": "no humans, game ui asset, magitech fantasy, polished brass and dark navy enamel, glowing rune circuitry, symmetrical composition, crisp clean edges, high detail, {best quality, very aesthetic, highres}",
+   "cut": "white"
   },
   {
    "id": "vc_rank_seal",
@@ -509,8 +571,10 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "blank wax seal stamp, round, empty center, ornate rim, red and gold, game ui, flat front view, item, black background, no humans, no text",
-   "note": "모험가 랭크 인장 — 글자(F~S)는 Cinzel로 얹음"
+   "prompt": "blank wax seal stamp, round, empty center, ornate rim, red and gold, game ui, flat front view, item, plain white background, flat even lighting, no text, no letters, no numbers",
+   "note": "모험가 랭크 인장 — 글자(F~S)는 Cinzel로 얹음",
+   "style": "no humans, game ui asset, magitech fantasy, polished brass and dark navy enamel, glowing rune circuitry, symmetrical composition, crisp clean edges, high detail, {best quality, very aesthetic, highres}",
+   "cut": "white"
   },
   {
    "id": "fx_levelup_rise",
@@ -518,8 +582,9 @@
    "h": 1344,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "many thin vertical light streaks rising upward, sparkles, white glow, effect, black background, no humans, no text",
-   "note": "레벨업 — 아래서 솟는 빛 줄기"
+   "prompt": "many thin vertical light streaks rising upward, sparkles, white glow, effect, isolated on pure black background, no text, no letters",
+   "note": "레벨업 — 아래서 솟는 빛 줄기",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "pw_sigil_clear",
@@ -527,8 +592,9 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "single emblem, shattering barrier sigil, hammer and broken chain, thin white glowing lines, front view, symmetrical, black background, no humans, no text",
-   "note": "율령의 힘 획득 — 힘 종류 문장, 속성 색으로"
+   "prompt": "single emblem, shattering barrier sigil, hammer and broken chain, thin white glowing lines, front view, symmetrical, isolated on pure black background, no text, no letters",
+   "note": "율령의 힘 획득 — 힘 종류 문장, 속성 색으로",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "pw_sigil_move",
@@ -536,8 +602,9 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "single emblem, wing and arrow sigil, motion lines, thin white glowing lines, front view, symmetrical, black background, no humans, no text",
-   "note": "율령의 힘 획득 — 힘 종류 문장, 속성 색으로"
+   "prompt": "single emblem, wing and arrow sigil, motion lines, thin white glowing lines, front view, symmetrical, isolated on pure black background, no text, no letters",
+   "note": "율령의 힘 획득 — 힘 종류 문장, 속성 색으로",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "pw_sigil_sense",
@@ -545,8 +612,9 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "single emblem, eye and compass sigil, radar rings, thin white glowing lines, front view, symmetrical, black background, no humans, no text",
-   "note": "율령의 힘 획득 — 힘 종류 문장, 속성 색으로"
+   "prompt": "single emblem, eye and compass sigil, radar rings, thin white glowing lines, front view, symmetrical, isolated on pure black background, no text, no letters",
+   "note": "율령의 힘 획득 — 힘 종류 문장, 속성 색으로",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "fx_gate_crack",
@@ -554,8 +622,9 @@
    "h": 1344,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "vertical cracks of light splitting a tall door shape, glowing fissures, effect, black background, no humans, no text",
-   "note": "방해물이 무너질 때 겹치는 빛 균열"
+   "prompt": "vertical cracks of light splitting a tall door shape, glowing fissures, effect, isolated on pure black background, no text, no letters",
+   "note": "방해물이 무너질 때 겹치는 빛 균열",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "fx_portal_swirl",
@@ -563,8 +632,9 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "swirling vortex portal, spiral light, white glow, front view, effect, black background, no humans, no text",
-   "note": "포탈 이동 — 돌리며 커짐"
+   "prompt": "swirling vortex portal, spiral light, white glow, front view, effect, isolated on pure black background, no text, no letters",
+   "note": "포탈 이동 — 돌리며 커짐",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   },
   {
    "id": "fx_save_ring",
@@ -572,8 +642,9 @@
    "h": 1024,
    "rating": "sfw",
    "effort": "medium",
-   "prompt": "thin circular light ring with small data glyphs, holographic, white glow, front view, black background, no humans, no text",
-   "note": "저장 — 폰 화면 위에서 도는 고리"
+   "prompt": "thin circular light ring with small data glyphs, holographic, white glow, front view, isolated on pure black background, no text, no letters",
+   "note": "저장 — 폰 화면 위에서 도는 고리",
+   "style": "no humans, visual effect asset, magic vfx, glowing light, pure black background, high contrast, crisp, {best quality, very aesthetic, highres}"
   }
  ]
 }

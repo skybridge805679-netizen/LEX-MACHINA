@@ -1,0 +1,197 @@
+// 연출 층 — 전투 진입·보스 등장 (docs/연출-에셋-설계.md §4 A, 2026.12.04)
+//  TransFX.shatter(el, {boss})  필드 화면(#rpgCv)을 찍어 속성 균열 빛(assets/ui-fx/tr_crack_<속성>)을 번쩍인 뒤,
+//                               속성마다 다른 무늬(방사·격자·물결·바람결)로 조각내 흩날린다. 조각이 날아가는 동안
+//                               밑에서 전투 화면이 드러난다(Battle.start가 부른 뒤 바로 전투 화면을 짓는다).
+//                               필드가 안 보이면(VN 문제 등) 균열 빛만 번쩍인다.
+//  TransFX.bossPlate(host, {name, sub, el})  보스 이름판(assets/ui-deco/bn_plate): 가운데서 양쪽으로 열리며 이름이 새겨지고,
+//                               발밑 기운(fx_boss_aura)이 속성 색으로 솟는다. Promise — 다 보이고 나면 풀린다.
+//  그림이 없으면 조용히 건너뛴다. 전투 연출 속도(records.battleSpeed)를 따른다.
+const TransFX = (() => {
+  const FX = 'assets/ui-fx/', DECO = 'assets/ui-deco/';
+  const EL = ['rul', 'steel', 'fire', 'water', 'wind', 'thunder', 'crystal', 'forge'];
+  const imgs = {};
+  const img = src => imgs[src] || (imgs[src] = Object.assign(new Image(), { src }));
+  const preload = () => { EL.forEach(e => img(FX + 'tr_crack_' + e + '.webp')); img(FX + 'fx_boss_aura.webp'); img(DECO + 'bn_plate.webp'); };
+  const spd = () => (typeof records !== 'undefined' && records.battleSpeed) || 1;
+  const elOf = id => (typeof Elements !== 'undefined' ? Elements.get(id) : null) || { color: '#bff4ff', glow: '#4fd8ff' };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  // ── 조각 무늬: 꼭짓점 격자(I+1 × J+1)를 속성마다 다르게 휘게 만들고 네모 칸 = 조각
+  function lattice(el, W, H, cx, cy) {
+    const pts = [];
+    const polar = (I, J, ox, oy, rMax, jit, r0 = 0) => {
+      const a0 = rnd(0, Math.PI * 2), angs = [];
+      for (let j = 0; j < J; j++) angs.push(a0 + (j + rnd(-jit, jit)) * Math.PI * 2 / J);
+      angs.push(angs[0] + Math.PI * 2);
+      for (let i = 0; i <= I; i++) {
+        const row = [];
+        for (let j = 0; j <= J; j++) {
+          const t = i / I, r = i ? r0 + (rMax - r0) * Math.pow(t, 1.25) * (1 + rnd(-jit, jit) * .5) : r0;
+          row.push([ox + Math.cos(angs[j]) * r, oy + Math.sin(angs[j]) * r]);
+        }
+        pts.push(row);
+      }
+      return pts;
+    };
+    const grid = (I, J, jit, wave = 0, waveK = 0) => {
+      for (let i = 0; i <= I; i++) {
+        const row = [];
+        for (let j = 0; j <= J; j++) {
+          const edgeY = i === 0 || i === I, edgeX = j === 0 || j === J;
+          let x = j / J * W + (edgeX ? 0 : rnd(-jit, jit) * W / J), y = i / I * H + (edgeY ? 0 : rnd(-jit, jit) * H / I);
+          if (wave && !edgeY) y += Math.sin(x / W * Math.PI * waveK + i) * wave;
+          row.push([x, y]);
+        }
+        pts.push(row);
+      }
+      return pts;
+    };
+    const R = Math.hypot(W, H) * .75;
+    switch (el) {
+      case 'rul': return grid(5, 8, .04);                         // 눈금 — 반듯한 격자
+      case 'steel': return grid(4, 6, .12);                       // 금속판 이음매
+      case 'water': return polar(7, 6, W / 2, H * 1.35, R * 1.6, .25, H * .25);   // 화면 아래 중심의 물결 동심원
+      case 'wind': return grid(6, 5, .18, H * .05, 3);            // 바람결 — 휘어진 띠
+      case 'crystal': return polar(4, 11, cx, cy, R, .45);        // 결정 — 들쭉날쭉한 방사
+      case 'thunder': return polar(4, 9, cx, cy, R, .35);
+      case 'forge': return polar(3, 14, cx, cy, R, .2);           // 망치 — 촘촘한 방사
+      default: return polar(4, 12, cx, cy, R, .3);                // 불 — 방사 균열
+    }
+  }
+  function pieces(el, W, H, cx, cy) {
+    const L = lattice(el, W, H, cx, cy), out = [];
+    for (let i = 0; i < L.length - 1; i++) for (let j = 0; j < L[i].length - 1; j++) {
+      const poly = [L[i][j], L[i][j + 1], L[i + 1][j + 1], L[i + 1][j]];
+      const mx = poly.reduce((s, p) => s + p[0], 0) / 4, my = poly.reduce((s, p) => s + p[1], 0) / 4;
+      if (mx < -W * .3 || mx > W * 1.3 || my < -H * .3 || my > H * 1.3) continue;   // 화면 밖 조각은 버림
+      const dx = mx - cx, dy = my - cy, d = Math.hypot(dx, dy) || 1;
+      const sp = rnd(.5, 1.1) * (el === 'water' || el === 'wind' ? .7 : 1);
+      out.push({ poly, mx, my, vx: dx / d * sp * rnd(.6, 1.2) + (el === 'wind' ? .9 : 0), vy: dy / d * sp * rnd(.6, 1.2) - rnd(.1, .4),
+        va: rnd(-1, 1) * .004, delay: Math.min(140, d / Math.hypot(W, H) * 220) });
+    }
+    return out;
+  }
+
+  // 검은 바탕 빛 그림을 속성 색으로 물들인 사본(빛은 'lighter'로 얹는다)
+  function tinted(im, color) {
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+
+  function shatter(el, o = {}) {
+    if (o.off || document.querySelector('.tfx-shatter')) return;
+    const src = document.getElementById('rpgCv');
+    const shown = src && src.offsetParent !== null && src.width > 0;
+    const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    const cv = document.createElement('canvas'); cv.className = 'tfx-shatter'; cv.width = W * dpr; cv.height = H * dpr;
+    document.body.appendChild(cv);
+    const x = cv.getContext('2d'); x.scale(dpr, dpr);
+    let snap = null;
+    if (shown) { snap = document.createElement('canvas'); snap.width = W * dpr; snap.height = H * dpr; const r = src.getBoundingClientRect(); snap.getContext('2d').drawImage(src, r.left * dpr, r.top * dpr, r.width * dpr, r.height * dpr); }
+    const e = elOf(el), crack = img(FX + 'tr_crack_' + (EL.includes(el) ? el : 'rul') + '.webp');
+    const glow = crack.complete && crack.naturalWidth ? tinted(crack, e.glow) : null;
+    const cx = W * rnd(.42, .58), cy = H * rnd(.4, .56), ps = snap ? pieces(el, W, H, cx, cy) : [];
+    const k = spd(), T1 = 230 * k, T2 = T1 + 900 * k, t0 = performance.now();
+    const cover = (fx, a) => {   // 화면 크기에 맞춰 균열 빛을 깐다(가운데를 충격점에)
+      const s = Math.max(W / fx.width, H / fx.height) * (1.25 - .15 * Math.min(1, a));
+      x.drawImage(fx, cx - fx.width * s / 2, cy - fx.height * s / 2, fx.width * s, fx.height * s);
+    };
+    const frame = now => {
+      const t = now - t0;
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+      if (t < T1) {                           // 1) 멈춘 화면 위로 균열 빛이 번진다
+        const a = t / T1;
+        if (snap) x.drawImage(snap, 0, 0, W, H); else { x.fillStyle = `rgba(4,8,16,${.6 * a})`; x.fillRect(0, 0, W, H); }
+        if (glow) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = Math.min(1, a * 1.6); cover(glow, a); x.globalAlpha = Math.min(.55, a); cover(crack, a); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+        x.fillStyle = `rgba(255,255,255,${Math.max(0, a - .75) * 2.4})`; x.fillRect(0, 0, W, H);
+      } else {                                // 2) 조각이 흩날리고 밑에서 전투 화면이 드러난다
+        const u = t - T1, a = Math.min(1, u / (T2 - T1));
+        if (u < 90 * k) { x.fillStyle = `rgba(255,255,255,${.6 * (1 - u / (90 * k))})`; x.fillRect(0, 0, W, H); }
+        for (const p of ps) {
+          const v = Math.max(0, u - p.delay * k) / k;
+          const ox = p.vx * v * 1.1, oy = p.vy * v * 1.1 + .0011 * v * v, rot = p.va * v, fade = Math.max(0, 1 - Math.max(0, v - 420) / 420);
+          if (fade <= 0) continue;
+          x.save(); x.globalAlpha = fade;
+          x.translate(p.mx + ox, p.my + oy); x.rotate(rot); x.scale(1 - .25 * a, 1 - .25 * a); x.translate(-p.mx, -p.my);
+          x.beginPath(); p.poly.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath();
+          x.save(); x.clip(); x.drawImage(snap, 0, 0, W, H); x.restore();
+          x.strokeStyle = e.glow; x.lineWidth = 2; x.shadowColor = e.glow; x.shadowBlur = 10; x.globalAlpha = fade * (1 - a * .6); x.stroke();
+          x.restore();
+        }
+        if (glow) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = Math.max(0, 1 - u / (320 * k)); cover(glow, 1); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+        if (!snap) { x.fillStyle = `rgba(4,8,16,${.6 * (1 - a)})`; x.fillRect(0, 0, W, H); }
+      }
+      if (t < T2) requestAnimationFrame(frame); else cv.remove();
+    };
+    requestAnimationFrame(frame);
+    return T1;   // 전투 화면의 첫 배너를 이만큼 늦추면 깨짐과 겹치지 않는다
+  }
+
+  function bossPlate(host, o = {}) {
+    return new Promise(done => {
+      const plate = img(DECO + 'bn_plate.webp');
+      if (!host || !(plate.complete && plate.naturalWidth)) return done(false);
+      const e = elOf(o.el), k = spd();
+      const d = document.createElement('div'); d.className = 'tfx-boss';
+      d.style.cssText = `--el:${e.color};--elg:${e.glow};--k:${k}`;
+      d.innerHTML = `<div class="tfx-aura"><i></i><img src="${FX}fx_boss_aura.webp" alt=""></div>
+        <div class="tfx-plate"><img src="${DECO}bn_plate.webp" alt=""><div class="tfx-name"><small>${esc(o.sub || 'BOSS BATTLE')}</small><b>${esc(o.name || '')}</b></div></div>`;
+      // 기운은 보스 발밑에서(전투 화면의 몬스터 그림 자리), 이름판은 화면 아래쪽 3분의 1에
+      const mon = document.querySelector('.bx-foe .bx-mon'), r = mon && mon.getBoundingClientRect();
+      if (r && r.width) { const a = d.querySelector('.tfx-aura'); a.style.left = (r.left + r.width / 2) + 'px'; a.style.bottom = (innerHeight - r.bottom + r.height * .04) + 'px'; a.style.width = Math.max(r.width * 1.5, r.height * 1.1) + 'px'; }
+      host.appendChild(d);
+      setTimeout(() => d.classList.add('out'), 1900 * k);
+      setTimeout(() => { d.remove(); done(true); }, 2350 * k);
+    });
+  }
+  // ── 속성 타격 궤적(§4 B): 몬스터를 꿰뚫는 한 줄기를 왼쪽 아래부터 긋듯 드러내고, 속성 입자를 흩뿌린다.
+  //  host = 전투 효과 층(#bxFx), (x, y) = 몬스터 가운데, size = 몬스터 폭. 이어서 battle.js가 기존 터짐(fx_el_<속성>)을 얹는다.
+  const PART = {   // 속성마다 입자: 모양·수·빠르기·중력
+    rul: { k: 'tick', n: 16, v: 4, g: 0 }, steel: { k: 'shard', n: 14, v: 7, g: .18 }, fire: { k: 'ember', n: 26, v: 5, g: -.06 },
+    water: { k: 'drop', n: 22, v: 6, g: .25 }, wind: { k: 'streak', n: 18, v: 9, g: 0 }, thunder: { k: 'arc', n: 7, v: 0, g: 0 },
+    crystal: { k: 'shard', n: 18, v: 6, g: .12 }, forge: { k: 'spark', n: 30, v: 9, g: .22 } };
+  function strike(host, x, y, el, o = {}) {
+    if (!host || typeof UIArt === 'undefined') return;
+    const e = elOf(el), k = spd(), size = Math.max(260, (o.size || 300) * 2.4), id = 'fx_el_' + (EL.includes(el) ? el : 'rul') + '_trail';
+    UIArt.tinted(id).then(src => {
+      if (!src || !host.isConnected) return;
+      const im = document.createElement('img'); im.className = 'tfx-trail'; im.src = src; im.alt = '';
+      im.style.cssText = `left:${x}px;top:${y}px;width:${size}px;--rot:${rnd(-14, 10).toFixed(1)}deg;--ms:${Math.round(520 * k)}ms`;
+      host.appendChild(im); setTimeout(() => im.remove(), 560 * k);
+    });
+    // 입자
+    const P = PART[el] || PART.rul, cv = document.createElement('canvas'), W = size * 1.2, H = size * 1.2, dpr = Math.min(2, devicePixelRatio || 1);
+    cv.className = 'tfx-parts'; cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = `left:${x - W / 2}px;top:${y - H / 2}px;width:${W}px;height:${H}px`;
+    host.appendChild(cv);
+    const c = cv.getContext('2d'); c.scale(dpr, dpr);
+    const ps = Array.from({ length: Math.round(P.n * (o.weak ? 1.5 : 1)) }, () => { const a = rnd(0, Math.PI * 2), v = P.v * rnd(.4, 1.2);
+      return { x: W / 2 + rnd(-8, 8), y: H / 2 + rnd(-8, 8), vx: Math.cos(a) * v, vy: Math.sin(a) * v - (P.k === 'ember' ? 1.5 : 0), a, s: rnd(2, 6), life: rnd(.6, 1) }; });
+    const t0 = performance.now(), dur = 620 * k, delay = 90 * k;
+    const draw = now => {
+      const t = now - t0 - delay; c.clearRect(0, 0, W, H);
+      if (t > 0) {
+        const u = t / dur; c.globalCompositeOperation = 'lighter';
+        for (const p of ps) {
+          const f = Math.max(0, 1 - u / p.life); if (!f) continue;
+          const st = t / (16 * k); const px = p.x + p.vx * st, py = p.y + p.vy * st + P.g * st * st * .5;
+          c.globalAlpha = f; c.strokeStyle = c.fillStyle = f > .7 ? '#ffffff' : e.glow; c.shadowColor = e.glow; c.shadowBlur = 8; c.lineWidth = 2;
+          c.beginPath();
+          if (P.k === 'tick') { c.moveTo(px - 5 * Math.cos(p.a + 1.57), py - 5 * Math.sin(p.a + 1.57)); c.lineTo(px + 5 * Math.cos(p.a + 1.57), py + 5 * Math.sin(p.a + 1.57)); c.stroke(); }
+          else if (P.k === 'shard') { c.moveTo(px, py - p.s); c.lineTo(px + p.s * .6, py); c.lineTo(px, py + p.s); c.lineTo(px - p.s * .6, py); c.closePath(); c.fill(); }
+          else if (P.k === 'drop') { c.arc(px, py, p.s * .55, 0, 6.3); c.fill(); }
+          else if (P.k === 'streak') { c.moveTo(px, py); c.lineTo(px - p.vx * 4, py - p.vy * 4); c.stroke(); }
+          else if (P.k === 'arc') { let ax = W / 2, ay = H / 2; c.moveTo(ax, ay); for (let i = 1; i <= 5; i++) { ax += Math.cos(p.a) * W * .07 * (1 + u) + rnd(-10, 10); ay += Math.sin(p.a) * H * .07 * (1 + u) + rnd(-10, 10); c.lineTo(ax, ay); } c.stroke(); }
+          else if (P.k === 'spark') { c.moveTo(px, py); c.lineTo(px - p.vx * 1.6, py - p.vy * 1.6); c.stroke(); }
+          else { c.arc(px, py, p.s * .45 * f + .5, 0, 6.3); c.fill(); }   // ember
+        }
+      }
+      if (t < dur) requestAnimationFrame(draw); else cv.remove();
+    };
+    requestAnimationFrame(draw);
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preload); else preload();
+  return { shatter, bossPlate, strike, pieces };
+})();

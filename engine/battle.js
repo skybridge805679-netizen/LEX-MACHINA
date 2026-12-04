@@ -98,9 +98,13 @@ function start(k,opts={}){return new Promise(done=>{
  tacInit(G);
  B=W.foes[0].pb;
  const inf=B.info;document.body.classList.add('vn-mode');BGM.play(W.foes.some(f=>f.info.tier==='boss')||W.duel?'bgm_tension':'bgm_challenge');
+ // 전투 진입 연출(engine/transfx.js): 필드를 속성 균열로 깨뜨려 흩날리고, 그 밑에서 전투 화면이 드러난다
+ const tz=typeof TransFX!=='undefined'?TransFX.shatter(inf.elem,{boss:inf.tier==='boss'})||0:0;
  layout();SFX.play('vb_start');B.state='intro';
  const title=W.duel?`${W.duel.name} — ${DU().part} · Lv ${inf.lv}`:W.foes.length>1?`${W.foes.map(f=>f.info.cname).join(' · ')}`:`${inf.cname} ${TIER[inf.tier]} · Lv ${inf.lv}`;
- banner(W.duel?(DU().core?'律靈 · 核':'律靈 · 部位'):inf.tier==='boss'?'BOSS BATTLE':W.foes.length>1?`ENCOUNTER ×${W.foes.length}`:inf.tier==='named'?'NAMED':'ENCOUNTER',title,1300).then(()=>{if(W)nextTurn(opening());});
+ const ban=()=>banner(W.duel?(DU().core?'律靈 · 核':'律靈 · 部位'):inf.tier==='boss'?'BOSS BATTLE':W.foes.length>1?`ENCOUNTER ×${W.foes.length}`:inf.tier==='named'?'NAMED':'ENCOUNTER',title,1300);
+ const bossIntro=!W.duel&&inf.tier==='boss'&&typeof TransFX!=='undefined';   // 보스는 이름판이 열리며 등장
+ window.setTimeout(()=>{if(!W)return;(bossIntro?TransFX.bossPlate(document.body,{name:inf.mname||inf.cname,sub:`BOSS BATTLE · LV ${inf.lv}`,el:inf.elem}).then(ok=>ok||ban()):ban()).then(()=>{if(W)nextTurn(opening());});},tz);
  RPG.handler=keys;
 });}
 // 설명은 같은 종류마다 처음 TIP_N번만 길게 — 그 뒤엔 짧은 한 줄(기록 records.tips, 2026.12.03)
@@ -519,7 +523,8 @@ function hit(t,list){
  setTimeout(()=>{if(!W)return;fxClass(monSel(f),'hit');impact(f,.5+Math.min(2.6,dmg/f.maxHp*3)+(weak?.4:0)+(crit?.2:0)+(list.length>1?.3:0)+(last?.3:0));floatAt(f,`${Elements.get(ce||f.info.elem).hanja} ${arte}`,'arte');
   const xe=ce||f.info.elem,G=Elements.get(xe).glow;SFX.play('el_'+xe);
   if(f.hp<0&&-f.hp>=f.maxHp*.3){SFX.play('overkill');setTimeout(()=>floatAt(f,'OVERKILL','weak'),380);}
-  if(ce)fxArt(f,'fx_el_'+ce,{k:1.6,ms:700,op:.95,r1:6});else fxArt(f,'fx_impact',{k:1.3,ms:520,cls:'pop',color:G});
+  if(ce&&typeof TransFX!=='undefined'){const q=foeXY(f);if(q)TransFX.strike(q.fx,q.x,q.y,ce,{size:q.w,weak});}   // 속성 궤적 + 입자(engine/transfx.js), 이어서 터짐
+  if(ce)fxArt(f,'fx_el_'+ce,{k:1.6,ms:700,op:.95,r1:6,delay:110});else fxArt(f,'fx_impact',{k:1.3,ms:520,cls:'pop',color:G});
   if(sp)fxArt(f,'fx_barrier_break',{k:1.4,ms:620,color:G,delay:90,op:.85});
   if(weak)fxArt(f,'fx_weak',{k:2,ms:620,cls:'pop',color:G,delay:150,r1:12});
   checkStrip(f);
