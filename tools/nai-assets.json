@@ -3470,7 +3470,7 @@
       "id": "cut_ally_cavita",
       "w": 1024,
       "h": 512,
-      "seed": 3200012,
+      "seed": 3200412,
       "model": "nai-diffusion-5-full-medium",
       "cast": "cavita",
       "rating": "sfw",
@@ -3479,8 +3479,8 @@
       "init": "tools/cutin/tpl_cavita.png",
       "strength": 0.82,
       "cutin": true,
-      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face in a diagonal band across black background, glowing energy streaks along the edges of the band, swirling water vortex, bursting bubbles, magenta and aqua bubbles, dynamic angle, dramatic lighting, black background, no text",
-      "char": "looking at viewer, smug, haughty eyes"
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, swirling water vortex, bursting bubbles, magenta and aqua bubbles, dynamic angle, dramatic lighting, black background, no text",
+      "char": "looking at viewer, confident, sharp eyes"
     },
     {
       "id": "cut_ally_marten",
