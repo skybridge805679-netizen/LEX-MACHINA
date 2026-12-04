@@ -68,29 +68,29 @@ const S = {
   // 횡스크롤 필드(engine/side.js): 걷기 → 공구로 치기(선제) → 전투 이기기 → 필드로 돌아와 무리가 사라짐 → 오른쪽 출구로 다음 맵
   async side(p, shot) {
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(900);
-    await p.evaluate(() => Field.go('side-plaza', 2, 9, 'right')); await wait(900);
+    await p.evaluate(() => Field.go('side-plaza', 2, 6, 'right')); await wait(900);
     if (!await p.evaluate(() => Side.on)) throw new Error('횡스크롤 필드로 안 넘어감');
     await p.evaluate(() => RPG.held.add('right')); await wait(700); await p.evaluate(() => RPG.held.delete('right'));
     if (await p.evaluate(() => Side._p().x) < 4) throw new Error('오른쪽으로 안 걸어짐'); await shot('walk');
     // 사다리: ↑로 매달려 오르고, 손을 떼면 그 자리에 매달려 있고, 끝까지 오르면 위 발판에 선다
-    await p.evaluate(() => { Field.go('side-plaza', 28.5, 9, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(600);
+    await p.evaluate(() => { Field.go('side-plaza', 40, 6, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(600);
     await p.evaluate(() => RPG.held.add('up')); await wait(400); await p.evaluate(() => RPG.held.delete('up')); await wait(150);
     const c1 = await p.evaluate(() => ({ climb: !!Side._p().climb, y: Side._p().y })); await wait(400);
     const c2 = await p.evaluate(() => ({ climb: !!Side._p().climb, y: Side._p().y }));
-    if (!c1.climb || c1.y > 8.5 || !c2.climb || Math.abs(c2.y - c1.y) > .05) throw new Error('사다리에 매달리기·멈추기가 안 됨 ' + JSON.stringify([c1, c2])); await shot('ladder');
+    if (!c1.climb || c1.y > 5.5 || !c2.climb || Math.abs(c2.y - c1.y) > .05) throw new Error('사다리에 매달리기·멈추기가 안 됨 ' + JSON.stringify([c1, c2])); await shot('ladder');
     await p.evaluate(() => RPG.held.add('up')); await wait(1500); await p.evaluate(() => RPG.held.delete('up')); await wait(200);
     const c3 = await p.evaluate(() => ({ climb: !!Side._p().climb, y: Side._p().y, ground: Side._p().ground }));
-    if (c3.climb || c3.y > 4.9 || !c3.ground) throw new Error('사다리 끝에서 발판에 안 섬 ' + JSON.stringify(c3));
-    await p.evaluate(() => Field.go('side-plaza', 4, 9, 'right')); await wait(500);
-    await p.evaluate(() => { const m = Side._m().find(x => x.id === 'm1'); const P = Side._p(); P.x = m.x - 1; P.y = 9; P.face = 1; Side._m().forEach(x => x.stun = performance.now() + 60000); });
+    if (c3.climb || c3.y > 3.7 || !c3.ground) throw new Error('사다리 끝에서 발판에 안 섬 ' + JSON.stringify(c3));
+    await p.evaluate(() => Field.go('side-field', 4, 6, 'right')); await wait(500);
+    await p.evaluate(() => { const m = Side._m().find(x => x.id === 'm1'); const P = Side._p(); P.x = m.x - 1; P.y = 6; P.face = 1; Side._m().forEach(x => x.stun = performance.now() + 60000); });
     await p.evaluate(() => RPG.handler({ key: 'z', repeat: false, preventDefault() {} })); await wait(1200);
     await wait(600);
     if (await p.evaluate(() => RPG.scene) !== 'battle') { await shot('stuck'); throw new Error('공구로 쳐도 전투가 안 열림 ' + JSON.stringify(await p.evaluate(() => ({ s: RPG.scene, vn: VN._s() && [VN._s().ch, VN._s().pc, document.querySelector('#vnText')?.textContent] })))); }
     await winBattle(p); await wait(900);
     const st = await p.evaluate(() => ({ on: Side.on, map: RPG.state().map, ids: Side._m().map(m => m.id) }));
-    if (!st.on || st.map !== 'side-plaza') throw new Error('전투 뒤 횡스크롤 필드로 안 돌아옴 ' + JSON.stringify(st));
+    if (!st.on || st.map !== 'side-field') throw new Error('전투 뒤 횡스크롤 필드로 안 돌아옴 ' + JSON.stringify(st));
     if (st.ids.includes('m1')) throw new Error('이긴 몬스터가 그대로 있음'); await shot('after');
-    await p.evaluate(() => { Side._m().forEach(x => x.stun = performance.now() + 60000); const P = Side._p(); P.x = 43.5; P.y = 9; });
+    await p.evaluate(() => { Side._m().forEach(x => x.stun = performance.now() + 60000); const P = Side._p(); P.x = 63.5; P.y = 6; });
     await p.evaluate(() => RPG.held.add('right')); await wait(500); await p.evaluate(() => RPG.held.delete('right')); await wait(900);
     if (await p.evaluate(() => RPG.state().map) !== 'side-canal') throw new Error('오른쪽 출구로 안 넘어감 ' + JSON.stringify(await p.evaluate(() => ({ s: RPG.scene, map: RPG.state().map, on: Side.on, busy: Side._busy(), P: Side._p(), h: [...RPG.held], layer: document.querySelector('#rpgLayer')?.innerHTML.slice(0,200) })))); await shot('canal');
   },
@@ -101,7 +101,7 @@ const S = {
     const calm = () => p.evaluate(() => Side._m().forEach(x => x.stun = performance.now() + 600000));
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(900);
     if (!await p.evaluate(() => RPG.test('power:gauge'))) throw new Error('처음 동료(메이리)의 힘 「눈금 투시」가 없음');
-    await p.evaluate(() => { Field.go('side-canal', 26.9, 9, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(900);
+    await p.evaluate(() => { Field.go('side-canal', 26.9, 7, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(900);
     await p.evaluate(() => { const P = Side._p(); P.x = 27.2; P.face = 1; }); await wait(100);
     await z(); await wait(500); await shot('hint');
     if (!await p.evaluate(() => /금이 간/.test(document.querySelector('#rpgLayer')?.textContent || ''))) throw new Error('힘 없이 금 간 벽을 살펴도 힌트가 안 나옴');
@@ -113,16 +113,16 @@ const S = {
     await p.evaluate(() => { RPG.held.add('right'); }); await wait(500); await p.evaluate(() => RPG.held.delete('right'));
     if (await p.evaluate(() => Side._p().x) < 28.7) throw new Error('부순 벽 너머로 못 지나감');
     // 깊은 물
-    await p.evaluate(() => { const P = Side._p(); P.x = 17; P.y = 9; }); await wait(300);
-    await p.evaluate(() => { const P = Side._p(); P.x = 20.5; P.y = 9; }); await wait(400);
+    await p.evaluate(() => { const P = Side._p(); P.x = 17; P.y = 7; }); await wait(300);
+    await p.evaluate(() => { const P = Side._p(); P.x = 20.5; P.y = 7; }); await wait(400);
     if (await p.evaluate(() => Side._p().x) > 19.4) throw new Error('부력 없이 깊은 물에 들어가짐'); await ok(); await wait(300);
-    await p.evaluate(() => { RPG.setFlag('pow_buoy', 1); const P = Side._p(); P.x = 20.5; P.y = 8.5; }); await wait(400);
+    await p.evaluate(() => { RPG.setFlag('pow_buoy', 1); const P = Side._p(); P.x = 20.5; P.y = 6.5; }); await wait(400);
     if (!await p.evaluate(() => Side._p().swim)) throw new Error('부력으로 헤엄이 안 됨'); await shot('swim');
     // 포탈: 수로 포탈 공명 → 골목 포탈 공명 → 수로로 건너가기
-    await p.evaluate(() => { const P = Side._p(); P.x = 32.2; P.y = 9; P.swim = false; P.nograv = false; }); await wait(300); await calm();
+    await p.evaluate(() => { const P = Side._p(); P.x = 32.2; P.y = 7; P.swim = false; P.nograv = false; }); await wait(300); await calm();
     await z(); await wait(500); await ok(); await wait(400); await ok(); await wait(400);
     if (!await p.evaluate(() => RPG.state().portals?.['side-canal:portal'])) throw new Error('포탈 공명이 안 남음');
-    await p.evaluate(() => { Field.go('side-plaza', 39.4, 9, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(900);
+    await p.evaluate(() => { Field.go('side-plaza', 45.6, 6, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(900);
     await z(); await wait(500); await ok(); await wait(500); await shot('portal');
     if (!await p.evaluate(() => /어느 포탈/.test(document.querySelector('#rpgLayer')?.textContent || ''))) throw new Error('포탈 고르기가 안 나옴');
     await ok(); await wait(1000);
@@ -159,9 +159,9 @@ const S = {
   },
   async minimap(p, shot) {
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(900);
-    await p.evaluate(() => { Field.go('side-plaza', 2, 9, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(600);
+    await p.evaluate(() => { Field.go('side-plaza', 2, 6, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(600);
     await p.evaluate(() => { Side._p().x = 30; }); await wait(300);
-    await p.evaluate(() => { Field.go('side-canal', 3, 9, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(600);
+    await p.evaluate(() => { Field.go('side-canal', 3, 7, 'right'); Side._m().forEach(x => x.stun = performance.now() + 600000); }); await wait(600);
     const g = await p.evaluate(() => ({ seen: RPG.state().seen, ex: RPG.state().explore }));
     if (!g.seen?.['side-plaza'] || !g.seen?.['side-canal'] || !(g.ex['side-plaza'] || []).includes(2)) throw new Error('밟은 방·칸 기록이 안 남음 ' + JSON.stringify(g));
     await p.evaluate(() => RPG.handler({ key: 'm', repeat: false, preventDefault() {} })); await wait(500);
@@ -361,7 +361,7 @@ const S = {
     if (/\b(new|continue|load|rpg|drill)\b/.test(ar) || !ar.includes('back')) throw new Error('기록실 메뉴 ' + ar);
     await p.evaluate(() => document.querySelector('.vn-title-menu [data-t=back]').click()); await wait(800);
     await p.evaluate(() => document.querySelector('#ttMenu [data-k=test]').click()); await wait(1200);
-    if (!(await p.evaluate(() => RPG.scene === 'field' && RPG.state().map === 'test-town'))) throw new Error('엔진 시험장');
+    if (!(await p.evaluate(() => RPG.scene === 'field' && RPG.state().map === 'side-plaza'))) throw new Error('엔진 시험장');
   },
   // 계단(side.js stairs, 2026.12.03): 하숙집 1층 → ↑로 계단을 비스듬히 올라 다락에 서고, 다락에서 왼쪽으로 걸으면 계단을 타고 1층으로
   async stairs(p, shot) {
@@ -528,11 +528,11 @@ const S = {
   // 학습 장치(4단계): 응력 — 각인 전엔 종족 없음 → 판서 → 각인(타일 + 통째로 적기) → 종족 출몰 → 사냥 → 입구 조건
   async engrave(p, shot) {
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(700);
-    await p.evaluate(() => Field.go('test-yard', 14, 6, 'right')); await wait(900);
+    await p.evaluate(() => Field.go('side-yard', 14, 6, 'right')); await wait(900);
     if ((await p.evaluate(() => Encounter.candidates({ concepts: ['stress'] }).length))) throw new Error('각인 전인데 응력 종족이 나옴');
     if (await p.evaluate(() => RPG.test('engraved:stress hunt:stress>=3'))) throw new Error('입구 조건이 처음부터 참');
     await shot('before');
-    if (!(await talk(p, 'test-yard', 'gate')).includes('못 들여보내')) throw new Error('입구 인물이 각인 전 대사를 안 함');
+    if (!(await talk(p, 'side-yard', 'gate')).includes('못 들여보내')) throw new Error('입구 인물이 각인 전 대사를 안 함');
     await p.evaluate(() => { Board.open('stress'); }); await wait(500); await shot('board');
     await p.evaluate(() => document.querySelector('.bo-full [data-x]').click()); await wait(300);
     await p.evaluate(() => { window._e = null; Engrave.open('stress').then(r => window._e = r); }); await wait(600); await shot('name');
@@ -559,7 +559,7 @@ const S = {
     await p.evaluate(() => RPG.hunted('stress', 1));
     if (!(await p.evaluate(() => RPG.test('engraved:stress hunt:stress>=3')))) throw new Error('조건을 다 채웠는데 입구 조건이 거짓');
     await p.evaluate(() => Field.enter()); await wait(500);
-    const said = await talk(p, 'test-yard', 'gate');
+    const said = await talk(p, 'side-yard', 'gate');
     if (!said.includes('열쇠') || !(await p.evaluate(() => RPG.test('quest:mine-open')))) throw new Error('입구 인물이 길을 안 비켜 줌: ' + said);
   },
   // LAB 6종: 예측 → 실험(손잡이를 목표값으로) → 정리, 두 번째는 계산 도전(★)
@@ -586,7 +586,7 @@ const S = {
     if (await p.evaluate(() => Lab._l()?.step) !== 'sum' || !(await p.evaluate(() => Lab._l()?.calc))) throw new Error('계산 도전이 인정되지 않음');
     await shot('calc-sum'); await p.evaluate(() => document.querySelector('[data-end]').click()); await wait(300);
     if (!(await p.evaluate(() => records.lab.stress.calc))) throw new Error('★ 기록이 안 남음');
-    await p.evaluate(() => Field.go('test-house', 5, 7, 'up')); await wait(800); await shot('field');
+    await p.evaluate(() => Field.go('side-house', 3, 8, 'right')); await wait(800); await shot('field');
   },
   // LAB 전부(목표 60): 예측 → 손잡이를 정답 값으로 → 달성 → 정리. 새 장치 몇 개는 실험 화면을 찍는다
   async labs(p, shot) {
@@ -609,7 +609,7 @@ const S = {
     await p.evaluate(() => { window._or = null; Observe.open('friction').then(r => window._or = r); }); await wait(700); await shot('scan'); await wait(1400);
     for (let i = 0; i < 8 && (await p.evaluate(() => !!Observe._o())); i++) { if (i === 1) await shot('rec'); await p.evaluate(() => document.querySelector('[data-next],[data-end]')?.click()); await wait(350); }
     if (await p.evaluate(() => window._or) !== 'done' || !(await p.evaluate(() => RPG.test('seen:friction')))) throw new Error('현상 기록이 안 남음');
-    await p.evaluate(() => Field.go('test-house', 5, 7, 'up')); await wait(800); await shot('field');
+    await p.evaluate(() => Field.go('side-house', 3, 8, 'right')); await wait(800); await shot('field');
   },
   // 기초 다지기 문: 보스 장벽에서 두 번 막힘 → 명령 → 막힌 곳 고르기 → 판서 → 연습 한 문제 → 전투 그대로 복귀
   async basics(p, shot) {

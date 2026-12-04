@@ -1,7 +1,7 @@
 'use strict';
 // 본편 마법공학 왕도 아르카디아(제1구역 하층 거리·하숙집·별채 몬무스 온실·수문 배수로 ~ 제2구역 강철 광산 성채)
-//  - MAPS._start(test-town)는 엔진 시험장·연기 시험 호환을 위해 그대로 두고, 새 모험(RPG.newStory)은 MAPS._storyStart에서 출발한다.
-//  - WORLD.nodes는 test.js 거점들과 병합하여 어느 순서로 로드되어도 양쪽 거점이 모두 유지된다.
+//  - 엔진 시험장 시작(MAPS._start)은 data/maps/side-test.js(횡스크롤 시험 맵), 새 모험(RPG.newStory)은 MAPS._storyStart에서 출발한다.
+//  - WORLD.nodes는 앞서 읽힌 거점과 병합한다(시험장 월드맵 거점은 2026.12.04 탑뷰 시험 맵과 함께 없앴다).
 window.MAPS = window.MAPS || {};
 window.MAPS._storyStart = { map: 'arcadia-inn', x: 7, y: 7, dir: 'up', node: 'arcadia-d1', money: 100 };
 
