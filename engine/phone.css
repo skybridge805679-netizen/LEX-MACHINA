@@ -3,6 +3,14 @@
 .ph{position:relative;height:92%;aspect-ratio:9/19;padding:12px;border-radius:46px;background:linear-gradient(145deg,#2a3140,#0b0e15 40%,#1b2130);box-shadow:0 0 0 2px #3a4456,0 0 0 4px #07090e,0 30px 60px #000c,inset 0 0 0 1px #ffffff14}
 .ph.land{height:auto;width:min(94%,1280px);aspect-ratio:auto;height:90%;border-radius:40px}
 .ph-cam{position:absolute;left:50%;top:20px;width:92px;height:24px;margin-left:-46px;border-radius:14px;background:#04060a;box-shadow:inset 0 0 0 1px #ffffff10}
+/* Safari는 grid 안 % 높이 + aspect-ratio를 내용 폭으로 풀어 버린다 — 톡의 긴 말풍선이 폰 폭을 키우고 높이가 19/9배로 커져 화면 밖으로 나갔다.
+   폰 크기를 감싼 화면(.ph-wrap = size 컨테이너) 기준으로 직접 정한다. 내용이 폰 크기를 정하지 않는다. */
+@supports (height:1cqh){
+ .ph-wrap{container-type:size}
+ .ph{height:min(92cqh,calc(94cqw*19/9));width:min(calc(92cqh*9/19),94cqw);aspect-ratio:auto}
+ .ph.land{width:min(94cqw,1280px);height:90cqh}
+}
+.ph,.ph-scr,.ph-body{min-width:0}
 .ph.land .ph-cam{left:20px;top:50%;width:24px;height:92px;margin:-46px 0 0}
 .ph-scr{position:relative;height:100%;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;background:#06101f;background-image:radial-gradient(ellipse at 30% 0%,#163a66 0,transparent 60%),radial-gradient(ellipse at 100% 100%,#2a1850 0,transparent 55%),linear-gradient(#4fd8ff0c 1px,transparent 1px),linear-gradient(90deg,#4fd8ff0c 1px,transparent 1px);background-size:auto,auto,26px 26px,26px 26px}
 .ph.land .ph-scr{border-radius:28px}

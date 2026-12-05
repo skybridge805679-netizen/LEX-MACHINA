@@ -144,9 +144,14 @@ const S = {
     await p.waitForSelector('.tk-replies button', { timeout: 8000 }); await shot('chat');
     await p.click('.tk-replies button'); await p.waitForFunction(() => RPG.state().talk.got['test-talk-1']?.done, null, { timeout: 8000 }); await wait(300);
     await shot('chat-done');
+    // 폰이 화면 안에 들어오는지(Safari에서 긴 말풍선이 폰을 키워 아래가 잘렸다) — 아주 긴 말풍선을 넣어도 크기가 그대로여야
+    const fit = () => p.evaluate(() => { const r = document.querySelector('.ph').getBoundingClientRect(), w = document.querySelector('.ph-wrap').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), top: r.top - w.top, bot: w.bottom - r.bottom }; });
+    const f0 = await fit(); await p.evaluate(() => { const c = document.querySelector('.tk-chat'); c.insertAdjacentHTML('beforeend', '<div class="tk-row"><div><p>' + '아주 긴 말풍선 '.repeat(80) + '</p></div></div>'); }); await wait(100);
+    const f1 = await fit(); if (f0.top < 0 || f0.bot < 0 || f1.w !== f0.w || f1.h !== f0.h || f0.w > f0.h) throw new Error('폰이 화면을 벗어남 ' + JSON.stringify([f0, f1]));
     await p.keyboard.press('Escape'); await wait(200); await p.keyboard.press('Escape'); await wait(400);
     await p.click('[data-app=book]'); await wait(700);
     if (!(await p.$('.ph.land .pm-body h2'))) throw new Error('가로 앱(마도서)이 안 그려짐');
+    { const f2 = await fit(); if (f2.top < 0 || f2.bot < 0 || f2.w < f2.h) throw new Error('가로 폰이 화면을 벗어남 ' + JSON.stringify(f2)); }
     await shot('book');
     await p.click('[data-back]'); await wait(500); await p.click('[data-app=save]'); await wait(400);
     await p.click('[data-save="1"]'); await wait(300);
