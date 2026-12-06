@@ -13,7 +13,9 @@
 .rpg-layer{position:absolute;inset:0;pointer-events:none;z-index:5}
 .rpg-layer>*{pointer-events:auto}
 /* 메시지 창·선택지(초상화 자동 연동) */
-.rpg-msg{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(900px,90vw);background:var(--frame),var(--rivets),var(--fiber),linear-gradient(180deg,#0d1d38f5,#081429f8);color:var(--ink);border:1px solid var(--paper-edge);box-shadow:var(--win-shadow);padding:20px 30px 20px;border-radius:2px;cursor:pointer;animation:enter .2s ease-out}
+.rpg-msg{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(900px,90vw);background:var(--frame),var(--rivets),var(--fiber),linear-gradient(180deg,#0d1d38f5,#081429f8);color:var(--ink);border:1px solid var(--paper-edge);box-shadow:var(--win-shadow);padding:20px 30px 20px;border-radius:2px;cursor:pointer;animation:rpgMsgIn .2s ease-out}
+/* 가운데 맞춤(translateX(-50%))을 등장 중에도 지킨다 — 공용 enter는 transform을 통째로 바꿔, 등장하는 동안 창이 오른쪽에 떴다가 끝나면 가운데로 튀었다(Safari에서 특히 눈에 띔) */
+@keyframes rpgMsgIn{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translateX(-50%)}}
 .rpg-msg.has-port{padding-left:156px;min-height:118px}
 .rpg-port{position:absolute;left:18px;bottom:0;width:120px;height:146px;overflow:hidden;border:1px solid #4fd8ff66;border-bottom:0;border-radius:6px 6px 0 0;background:radial-gradient(circle at 50% 35%,#1d4278cc,#071124f2);box-shadow:0 -6px 22px #000a,inset 0 0 18px #4fd8ff22;pointer-events:none}
 .rpg-port img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--py,7%);transform:scale(1.65);transform-origin:50% var(--py,7%);filter:drop-shadow(0 4px 10px #000c)}
