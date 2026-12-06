@@ -286,6 +286,28 @@
       "ao_finish_shafty",
       "ao_shard_geary",
       "ao_finish_geary"
+    ],
+    "allout_finish_v2": [
+      "ao_finish_sangcheol",
+      "ao_finish_orpheia",
+      "ao_finish_meiri",
+      "ao_finish_tessa",
+      "ao_finish_torca",
+      "ao_finish_philia",
+      "ao_finish_calorie",
+      "ao_finish_entro",
+      "ao_finish_vespa",
+      "ao_finish_mer",
+      "ao_finish_berna",
+      "ao_finish_cavita",
+      "ao_finish_marten",
+      "ao_finish_pasca",
+      "ao_finish_melty",
+      "ao_finish_micra",
+      "ao_finish_zaira",
+      "ao_finish_rezona",
+      "ao_finish_shafty",
+      "ao_finish_geary"
     ]
   },
   "items": [
@@ -11244,18 +11266,18 @@
     {
       "id": "ao_finish_sangcheol",
       "size": "bg",
-      "seed": 4701002,
+      "seed": 4801002,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1boy, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat electric cyan-blue and pitch-black graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1boy, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in electric cyan-blue and pitch-black, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, spinning brass gears and torn blueprint grid fragments, crackling electric sparks, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "sangcheol",
           "outfit": "default",
           "at": "D3",
-          "prompt": "standing on right resting heavy steel wrench over shoulder while pulling work glove tight with composed victorious smirk, coat hem flaring",
+          "prompt": "swinging a heavy steel wrench toward viewer in a wide arc with foreshortened arm, other hand tugging work glove tight, coat flaring wildly in the wind, sharp confident smirk glaring straight at viewer",
           "uc": "girl, female, breasts, long hair, extra arms, bad hands, text, letters"
         }
       ]
@@ -11281,18 +11303,18 @@
     {
       "id": "ao_finish_orpheia",
       "size": "bg",
-      "seed": 4701004,
+      "seed": 4801004,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat vivid sapphire-blue and cyan-white graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in vivid sapphire-blue and cyan-white, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, glowing holographic circuit lines and floating blueprint pages, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "orpheia",
           "outfit": "default",
           "at": "D3",
-          "prompt": "posing gracefully on right snapping shut a glowing blueprint tome in one hand while raising index finger to lips with a dazzling wink",
+          "prompt": "leaning toward viewer pointing index finger straight at viewer with foreshortened hand, other hand holding a glowing blueprint tome open with pages scattering, dazzling wink, hair whipping in the wind",
           "uc": "nsfw, nude, flat chest, small breasts, modern smartphone, extra arms, bad hands, text, letters"
         }
       ]
@@ -11318,18 +11340,18 @@
     {
       "id": "ao_finish_meiri",
       "size": "bg",
-      "seed": 4701006,
+      "seed": 4801006,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat bright emerald-mint and golden-yellow graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in bright emerald-mint and golden-yellow, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, ruler scale ticks and measuring marks, tiny spinning gears and sparkles, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, right third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "meiri",
           "outfit": "default",
           "at": "B3",
-          "prompt": "floating dynamically on left flashing a cheerful v gesture with one hand and pointing golden vernier wand with a bright victorious grin",
+          "prompt": "diving toward viewer thrusting golden vernier wand forward foreshortened, wings spread wide, cheeky grin with tip of tongue out",
           "uc": "nsfw, nude, huge breasts, large breasts, mature female, extra wings, extra arms, bad hands, text, letters"
         }
       ]
@@ -11355,18 +11377,18 @@
     {
       "id": "ao_finish_tessa",
       "size": "bg",
-      "seed": 4701008,
+      "seed": 4801008,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat blazing scarlet-crimson and obsidian-black graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in blazing scarlet-crimson and obsidian-black, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, jagged stress fracture cracks and flying molten sparks, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "tessa",
           "outfit": "default",
           "at": "D3",
-          "prompt": "standing powerfully on right with arms crossed proudly, fierce triumphant grin looking down at viewer",
+          "prompt": "lunging forward thrusting armored clawed fist toward viewer foreshortened, dragon tail sweeping behind, fierce fanged grin, glowing eyes",
           "uc": "nsfw, nude, flat chest, small breasts, loli, pale skin, extra arms, bad hands, text, letters"
         }
       ]
@@ -11392,18 +11414,18 @@
     {
       "id": "ao_finish_torca",
       "size": "bg",
-      "seed": 4701010,
+      "seed": 4801010,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat vivid royal-violet and hot-magenta graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in vivid royal-violet and hot-magenta, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, spiral torque swirl streaks and shattered metal shaft pieces, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, right third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "torca",
           "outfit": "default",
           "at": "B3",
-          "prompt": "leaning hip out on left blowing a teasing kiss toward viewer with a confident femme-fatale smile",
+          "prompt": "twisting her body in a tight spiral with scorpion tail curling overhead, blowing a kiss toward viewer, femme fatale smile",
           "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
         }
       ]
@@ -11429,18 +11451,18 @@
     {
       "id": "ao_finish_philia",
       "size": "bg",
-      "seed": 4701012,
+      "seed": 4801012,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat cool slate-silver and glowing cyan graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in cool slate-silver and glowing cyan, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, crumbling stone pillar fragments and glowing blueprint beam lines, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "philia",
           "outfit": "default",
           "at": "D3",
-          "prompt": "standing tall on right in a crisp knightly salute with one fist over heart, serene dignified expression",
+          "prompt": "raising one fist high with stone wings spread wide behind, cape whipping, dignified determined glare down at viewer",
           "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
         }
       ]
@@ -11466,18 +11488,18 @@
     {
       "id": "ao_finish_calorie",
       "size": "bg",
-      "seed": 4701014,
+      "seed": 4801014,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat fiery tangerine-orange and jet-black graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in fiery tangerine-orange and jet-black, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, roaring flames, heat shimmer and flying embers, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, right third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "calorie",
           "outfit": "default",
           "at": "B3",
-          "prompt": "leaning forward on left slamming one fist into open palm with a blazing confident laugh",
+          "prompt": "punching fist engulfed in flames toward viewer foreshortened, flame tail lashing, laughing boldly with mouth open",
           "uc": "nsfw, nude, flat chest, small breasts, furry face, snout, extra arms, bad hands, text, letters"
         }
       ]
@@ -11503,18 +11525,18 @@
     {
       "id": "ao_finish_entro",
       "size": "bg",
-      "seed": 4701016,
+      "seed": 4801016,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat warm amber-gold and vermilion-red graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in warm amber-gold and vermilion-red, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, scattering burning feathers and a swirling ember spiral, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "entro",
           "outfit": "default",
           "at": "D3",
-          "prompt": "turning gracefully on right in an elegant dance-like victory pose with a warm radiant smile",
+          "prompt": "spinning in midair with feathered wings flared wide, one wing sweeping toward viewer, radiant joyful smile",
           "uc": "nsfw, nude, huge breasts, large breasts, bird beak, extra arms, bad hands, text, letters"
         }
       ]
@@ -11540,18 +11562,18 @@
     {
       "id": "ao_finish_vespa",
       "size": "bg",
-      "seed": 4701018,
+      "seed": 4801018,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat split ice-cyan and crimson-magenta graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in split ice-cyan and crimson-magenta, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, split hot and cold foxfire flames, ice crystals mixed with embers, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, right third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "vespa",
           "outfit": "default",
           "at": "B3",
-          "prompt": "glancing back over shoulder on left in a poised enchanting turn with a bewitching triumphant smile",
+          "prompt": "whirling around with nine fluffy tails fanning out, glancing back over shoulder with a sly bewitching smile, foxfire floating on her palm",
           "uc": "nsfw, nude, flat chest, small breasts, furry face, animal snout, extra arms, bad hands, text, letters"
         }
       ]
@@ -11577,18 +11599,18 @@
     {
       "id": "ao_finish_mer",
       "size": "bg",
-      "seed": 4701020,
+      "seed": 4801020,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat deep ocean-aqua and violet-blue graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in deep ocean-aqua and violet-blue, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, crashing wave splash, water droplets and bubbles, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "mer",
           "outfit": "default",
           "at": "D3",
-          "prompt": "floating serenely on right with hands clasped lightly together and a soft enchanting queenly smile",
+          "prompt": "rising from a crashing wave with arms spread wide, hair flowing upward, enchanting queenly smile",
           "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
         }
       ]
@@ -11614,18 +11636,18 @@
     {
       "id": "ao_finish_berna",
       "size": "bg",
-      "seed": 4701022,
+      "seed": 4801022,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat vivid turquoise-teal and deep navy graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in vivid turquoise-teal and deep navy, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, swirling water vortex and current streams, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "berna",
           "outfit": "default",
           "at": "D3",
-          "prompt": "standing imperiously on right sweeping hair back with one hand and extending the other in a commanding empress pose",
+          "prompt": "sweeping one hand toward viewer in a commanding gesture with foreshortened fingers, hair whipping, imperious smirk",
           "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
         }
       ]
@@ -11651,18 +11673,18 @@
     {
       "id": "ao_finish_cavita",
       "size": "bg",
-      "seed": 4701024,
+      "seed": 4801024,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat electric purple and neon-magenta graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in electric purple and neon-magenta, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, popping bubbles and burst shockwave rings, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, right third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "cavita",
           "outfit": "default",
           "at": "B3",
-          "prompt": "loli, flat chest, posing proudly on left with arms folded and chin raised in a cheeky triumphant princess grin",
+          "prompt": "loli, flat chest, jumping toward viewer pointing finger triumphantly, cheeky princess grin",
           "uc": "nsfw, nude, huge breasts, large breasts, medium breasts, mature female, extra arms, bad hands, text, letters"
         }
       ]
@@ -11688,18 +11710,18 @@
     {
       "id": "ao_finish_marten",
       "size": "bg",
-      "seed": 4701026,
+      "seed": 4801026,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat brilliant amethyst-purple and pale lavender graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in brilliant amethyst-purple and pale lavender, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, shattering crystal shards and prismatic glints, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "marten",
           "outfit": "default",
           "at": "D3",
-          "prompt": "standing poised on right extending one hand forward palm-up like presenting a flawless gem, cool noble expression",
+          "prompt": "thrusting one hand toward viewer presenting a glowing faceted crystal foreshortened, cool noble smile",
           "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
         }
       ]
@@ -11725,18 +11747,18 @@
     {
       "id": "ao_finish_pasca",
       "size": "bg",
-      "seed": 4701028,
+      "seed": 4801028,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat lush rose-pink and emerald-green graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in lush rose-pink and emerald-green, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, a storm of rose petals and curling vines, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, right third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "pasca",
           "outfit": "default",
           "at": "B3",
-          "prompt": "posing gracefully on left with one fingertip against her cheek and a sweet victorious smile",
+          "prompt": "spinning gracefully with one fingertip on her cheek, sweet victorious smile, petals swirling around her",
           "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
         }
       ]
@@ -11762,18 +11784,18 @@
     {
       "id": "ao_finish_melty",
       "size": "bg",
-      "seed": 4701030,
+      "seed": 4801030,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat molten gold and dark crimson-bronze graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in molten gold and dark crimson-bronze, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, molten metal splashes and glowing slag droplets, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "melty",
           "outfit": "default",
           "at": "D3",
-          "prompt": "posing boldly on right with hands on own hips and a fiery triumphant queenly laugh",
+          "prompt": "rising tall with hands on own hips throwing her head back in a fiery queenly laugh",
           "uc": "nsfw, nude, flat chest, small breasts, human legs, extra arms, bad hands, text, letters"
         }
       ]
@@ -11799,18 +11821,18 @@
     {
       "id": "ao_finish_micra",
       "size": "bg",
-      "seed": 4701032,
+      "seed": 4801032,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat vivid chartreuse-gold and dark slate graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in vivid chartreuse-gold and dark slate, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, micrometer scale ticks and precision crosshair lines, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "micra",
           "outfit": "default",
           "at": "D3",
-          "prompt": "loli, flat chest, standing on right holding forearm blades horizontally in a crisp precision combat salute, calm composed gaze",
+          "prompt": "loli, flat chest, slashing both forearm blades in an x toward viewer with motion blur on the blades, calm composed gaze",
           "uc": "nsfw, nude, huge breasts, large breasts, medium breasts, mature female, extra arms, bad hands, text, letters"
         }
       ]
@@ -11836,18 +11858,18 @@
     {
       "id": "ao_finish_zaira",
       "size": "bg",
-      "seed": 4701034,
+      "seed": 4801034,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat sky-blue and blazing golden-amber graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in sky-blue and blazing golden-amber, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, wind gust streaks and flying feathers, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, right third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "zaira",
           "outfit": "default",
           "at": "B3",
-          "prompt": "poised dynamically on left in a dashing midair knightly stance with one fist raised in victory",
+          "prompt": "diving down from the sky with wings spread wide and one fist raised in victory, dashing grin",
           "uc": "nsfw, nude, huge breasts, flat chest, bird head, animal snout, extra arms, bad hands, text, letters"
         }
       ]
@@ -11873,18 +11895,18 @@
     {
       "id": "ao_finish_rezona",
       "size": "bg",
-      "seed": 4701036,
+      "seed": 4801036,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat neon hot-pink and pitch-black graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in neon hot-pink and pitch-black, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, resonating sound wave rings and neon equalizer bars, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "rezona",
           "outfit": "default",
           "at": "D3",
-          "prompt": "leaning forward on right placing index finger to lips with a dazzling mischievous wink and hip-cocked pose",
+          "prompt": "leaning toward viewer with index finger to lips and a mischievous wink, hip cocked",
           "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
         }
       ]
@@ -11910,18 +11932,18 @@
     {
       "id": "ao_finish_shafty",
       "size": "bg",
-      "seed": 4701038,
+      "seed": 4801038,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat electric yellow-gold and deep indigo graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in electric yellow-gold and deep indigo, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, crackling lightning bolts and spinning steel shaft rods, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, right third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "shafty",
           "outfit": "default",
           "at": "B3",
-          "prompt": "standing fiercely on left cracking knuckles with a bold wild victorious grin",
+          "prompt": "throwing an uppercut toward viewer foreshortened, wild bold grin, hair bristling",
           "uc": "nsfw, nude, flat chest, small breasts, furry face, extra arms, bad hands, text, letters"
         }
       ]
@@ -11947,18 +11969,18 @@
     {
       "id": "ao_finish_geary",
       "size": "bg",
-      "seed": 4701040,
+      "seed": 4801040,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat deep ruby-red and antique brass-gold graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in deep ruby-red and antique brass-gold, giant splattered ink brush strokes and paint splashes, radial speed lines bursting from behind the character, halftone dots and screentone gradients, risograph print texture with slight color misregistration, black silhouettes of defeated monsters blown away flying into the distance, scattered sparks and debris, giant clockwork gears bursting outward and brass pipes, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, strong rim light, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, limited three-color palette, high contrast, intense dramatic impact, no text, no watermark",
       "chars": [
         {
           "cast": "geary",
           "outfit": "default",
           "at": "D3",
-          "prompt": "posing regally on right lifting chin with one hand gracefully raised like conducting a grand clockwork symphony",
+          "prompt": "conducting dramatically with one arm raised high, regal smile, coat tails flying",
           "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
         }
       ]
