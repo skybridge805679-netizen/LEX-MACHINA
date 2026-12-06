@@ -464,12 +464,15 @@
 .bx-ao-tag b{font:400 40px var(--f-title);color:var(--gold);text-shadow:0 0 22px #f0c76a,0 2px 8px #000}
 
 /* 적 몬무스 의상 반파(t1) · 전라 해방(t2) 파열 컷인 */
-.bx-strip-cut{position:absolute;right:-2%;top:36%;width:min(600px,832px);height:168px;display:flex;flex-direction:row-reverse;align-items:center;gap:18px;padding:0 34px 0 28px;background:linear-gradient(265deg,#1f0822f5 12%,#3b1138eb 56%,transparent 100%);border-top:2px solid #ff7ac6;border-bottom:2px solid var(--gold);transform:skewX(-14deg);box-shadow:0 18px 44px #000e,0 0 38px #ff5ab866;overflow:hidden;pointer-events:none;z-index:7;animation:bxstrip 1.05s cubic-bezier(.16,1,.3,1) forwards}
-.bx-strip-cut.t2{height:186px;background:linear-gradient(265deg,#2b072af7 14%,#591246f0 60%,transparent 100%);border-top-color:#ffb3e0;box-shadow:0 18px 50px #000e,0 0 48px #ff7ac6aa;animation-duration:1.35s}
+.bx-strip-cut{position:absolute;right:-2%;top:35%;width:min(760px,860px);height:178px;display:flex;flex-direction:row-reverse;align-items:center;gap:20px;padding:0 34px 0 28px;background:linear-gradient(265deg,#1f0822f7 16%,#3b1138ee 62%,transparent 100%);border-top:2px solid #ff7ac6;border-bottom:2px solid var(--gold);transform:skewX(-14deg);box-shadow:0 18px 44px #000e,0 0 38px #ff5ab866;overflow:hidden;pointer-events:none;z-index:7;animation:bxstrip 1.15s cubic-bezier(.16,1,.3,1) forwards}
+.bx-strip-cut.t2{height:196px;background:linear-gradient(265deg,#2b072af8 18%,#591246f2 66%,transparent 100%);border-top-color:#ffb3e0;box-shadow:0 18px 50px #000e,0 0 48px #ff7ac6aa;animation-duration:1.45s}
 @keyframes bxstrip{0%{opacity:0;transform:translateX(110%) skewX(-14deg);filter:brightness(2.5)}15%{opacity:1;transform:translateX(0) skewX(-14deg);filter:none}82%{opacity:1;transform:translateX(-12px) skewX(-14deg)}100%{opacity:0;transform:translateX(-80px) skewX(-14deg)}}
-.bx-strip-art{position:relative;flex:0 0 176px;height:184px;overflow:hidden;transform:skewX(14deg)}
-.bx-strip-art img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;transform:scale(1.55);transform-origin:50% 18%;filter:drop-shadow(0 0 18px #ff8ad0aa)}
-.bx-strip-txt{transform:skewX(14deg);text-align:right;display:grid;gap:3px}
+.bx-strip-art{position:relative;flex:0 0 184px;height:184px;overflow:hidden;transform:skewX(14deg);border-left:2px solid #ff9ad888;border-right:2px solid #ffffff33;box-shadow:0 0 24px #000b}
+.bx-strip-cut.wide .bx-strip-art{flex:0 0 356px;height:178px}
+.bx-strip-cut.wide.t2 .bx-strip-art{flex:0 0 392px;height:196px}
+.bx-strip-art img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;filter:drop-shadow(0 0 16px #ff8ad099)}
+.bx-strip-art img.is-st{object-position:50% 16%;transform:scale(1.55);transform-origin:50% 18%}
+.bx-strip-txt{transform:skewX(14deg);text-align:right;display:grid;gap:4px;max-width:340px}
 .bx-strip-txt small{font:700 12px var(--f-tech);letter-spacing:.28em;color:#ff9ad8;text-shadow:0 0 12px #ff5ab8}
 .bx-strip-cut.t2 .bx-strip-txt small{color:var(--gold);text-shadow:0 0 14px #f0c76a}
 .bx-strip-txt b{font:400 28px/1.1 var(--f-title);color:#fff;text-shadow:0 0 16px #ff7ac6,0 2px 6px #000}

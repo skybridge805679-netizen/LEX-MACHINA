@@ -78,11 +78,11 @@ function render(first){const ch=D.ch,el=Elements.get(ch.elem),r=R(),its=items(),
  $('[data-go]').onclick=go;$('[data-flee]').onclick=flee;
  if(first)banner('律靈 決戰',lawName(ch),1400);
 }
-function line(its){const r=R(),c=its[its.length-1];
+function line(its){const r=R(),c=its[its.length-1],b=brokenN(),t=tear(b,D.pl.parts.length),q=t>0&&typeof LawArt!=='undefined'&&LawArt.line?LawArt.line(D.id,t):null;
  if(r.done)return '과충전 코어의 열기가 고요히 가라앉았어요. 이제 이 율령도 주인님의 든든한 계약자예요!';
- if(!c.locked)return '구속 갑주가 전부 부서져 나갔어요! 드러난 가슴의 코어에 이 일대 법칙을 하나로 엮은 결정 술식을 꽂아 주세요!';
- const b=brokenN();if(!b)return `과충전 구속 갑주 ${D.pl.parts.length}부위와 중심 코어예요. 어느 부위부터 깨뜨릴지는 주인님이 골라 주세요!`;
- return `${b}부위 파열 완료! 깨뜨린 갑주는 물러나도 복구되지 않으니, 막히면 현장에서 식을 다듬고 돌아오셔도 괜찮아요.`;}
+ if(!c.locked)return q?`${lawName(D.ch)}: 「${q}」 — 드러난 코어에 결정 술식을 꽂아 주세요!`:'구속 갑주가 전부 부서져 나갔어요! 드러난 가슴의 코어에 이 일대 법칙을 하나로 엮은 결정 술식을 꽂아 주세요!';
+ if(!b)return `과충전 구속 갑주 ${D.pl.parts.length}부위와 중심 코어예요. 어느 부위부터 깨뜨릴지는 주인님이 골라 주세요!`;
+ return q?`${lawName(D.ch)}: 「${q}」 (${b}/${D.pl.parts.length} 부위 파괴)`:`${b}부위 파열 완료! 깨뜨린 갑주는 물러나도 복구되지 않으니, 막히면 현장에서 식을 다듬고 돌아오셔도 괜찮아요.`;}
 function tag(x,i){const pos=x.core?'core':x.p.slot,[hx,hy]=LawArt.hot(D.id,pos),side=hx<50||(hx===50&&['waist','shoulder'].includes(pos))?'l':'r';
  return `<i class="dx-lead ${side}${i===D.sel?' on':''}" style="--hx:${hx}%;--hy:${hy}%"></i><button style="--hx:${hx}%;--hy:${hy}%" class="dx-tag ${side} s-${pos}${x.done?' done':''}${x.locked?' locked':''}${i===D.sel?' on':''}" data-it="${i}">${x.core?'<b>核</b>':`<b>${esc(x.p.name)}</b><small>${esc(x.p.concepts.map(cname).join(' · '))}</small><span>${x.p.qs.map(q=>`<i class="${R().hit[q]?'on':''}"></i>`).join('')}</span>`}</button>`;}
 function row(x,i){const on=i===D.sel;

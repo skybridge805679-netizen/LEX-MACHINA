@@ -22,6 +22,12 @@ function ratio(id){const m=man(id);return m?.size?`${m.size[0]}/${m.size[1]}`:'3
 function frameSrc(id,f,tear){const m=man(id);for(let t=tear;t>=0;t--){const fr=m.frames?.[t];if(!fr)continue;const k=fr[f]?f:(FALLBACK[f]||[]).find(x=>fr[x])||Object.keys(fr)[0];if(k)return src(id,fr[k]);}return null;}
 function faceSrc(id,f,tear){const m=man(id);if(!m?.face)return null;const k=pickFace(m,f);return k?src(id,fill(m.face,{f:k,t:tear})):null;}
 
+function reticleSvg(id,live,broken,core){
+ const mark=s=>{const [x,y]=hot(id,s),st=broken.has(s)?'broken':live.has(s)?'live':'';if(!st)return '';
+  return `<g class="la-pl la-ret ${st}" data-slot="${s}" transform="translate(${(x*3).toFixed(1)},${(y*5.2).toFixed(1)})"><path d="M0 -18 L18 0 L0 18 L-18 0Z"/><path class="crack" d="M-14 -14 L14 14 M14 -14 L-14 14"/></g>`;};
+ const [cx,cy]=hot(id,'core');
+ return `<svg class="la-svg la-ov" viewBox="0 0 300 520" aria-hidden="true">${SLOTS.map(mark).join('')}<g class="la-core ${core}" transform="translate(${(cx*3-150).toFixed(1)},${(cy*5.2-188).toFixed(1)})"><path d="M150 166 L166 188 L150 210 L134 188Z"/><circle cx="150" cy="188" r="26"/></g></svg>`;
+}
 function html(id,o={}){const tear=o.tear|0,live=new Set(o.live||[]),broken=new Set(o.broken||[]),core=o.core||'locked',face=o.face||faceOf(id,tear,o.calm),m=man(id);
  const attrs=`class="la${o.cls?' '+o.cls:''}" data-id="${esc(id)}" data-tear="${tear}" data-face="${face}" data-base="${face}" style="aspect-ratio:${ratio(id)}"`;
  if(has(id)){const L=[];
@@ -30,6 +36,7 @@ function html(id,o={}){const tear=o.tear|0,live=new Set(o.live||[]),broken=new S
   if(m.armor)for(const s of live)L.push(`<img class="la-armor" data-slot="${s}" src="${esc(src(id,fill(m.armor,{s})))}" alt="">`);
   if(m.core)L.push(`<img class="la-core" src="${esc(src(id,fill(m.core,{c:core})))}" alt="">`);
   const fsrc=faceSrc(id,face,tear);if(fsrc)L.push(`<img class="la-face" src="${esc(fsrc)}" alt="">`);
+  if(!m.armor&&!o.calm)L.push(reticleSvg(id,live,broken,core));
   return `<div ${attrs}>${L.join('')}</div>`;}
  return `<div ${attrs}>${silhouette(live,broken,core)}</div>`;}
 
@@ -58,5 +65,6 @@ function silhouette(live,broken,core){
   <g class="la-core ${core}"><path d="M150 166 L166 188 L150 210 L134 188Z"/><circle cx="150" cy="188" r="26"/></g></svg>`;}
 function cg(id,kind,t){const p=man(id)?.cg?.[kind];return p?src(id,fill(p,{t})):null;}
 function name(id){return man(id)?.name||null;}
-return {html,face,hot,has,cg,name,faceOf,ratio,SLOTS,FACES};
+function line(id,t){const ls=man(id)?.lines;return ls?ls[Math.max(0,Math.min(ls.length-1,(t||1)-1))]:null;}
+return {html,face,hot,has,cg,name,line,faceOf,ratio,SLOTS,FACES};
 })();

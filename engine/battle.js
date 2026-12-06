@@ -81,17 +81,23 @@ function mkFoe(k,opts){const pb=problem(k,opts,!!opts.random&&!!QBY[k]?.vary);if
 function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st={...Party.stats({...m,lv})},d=Party.def(m.id),bf=typeof Bonds!=='undefined'&&!arenaLv?Bonds.fx(m.id):null;if(bf){st.atk*=bf.atk;st.def*=bf.def;}   // 커뮤 랭크 코옵 보정(engine/life.js)
  return {id:m.id,m,name:d.name,elem:d.elem||null,lv,...st,maxHp:st.hp,hp:arenaLv?st.hp:Math.min(st.hp,m.hp||st.hp),ct:0,guard:false,ko:false,fx:Party.fx(m),first:true};}
 
+const hasAlly=id=>!!W?.allies?.some(x=>x.id===id&&!x.ko);
+const hasBody=cid=>!W?.arena&&!!(RPG.state()?.flags?.['duel_'+cid]||records.duel?.[cid]?.done);
+const hasFusion=(a,b)=>!!W?.fusions?.some(f=>f.pair.includes(a)&&f.pair.includes(b));
 // ── 시작 → Promise('win'|'lose'|'flee')
 //  opts: vn(VN 대본의 @quiz에서 — 져도 게임 오버 없이 'lose'를 돌려준다) · arena(훈련장) · duel(율령 결전 부위) · group:[다른 문항 키…](잡몹 무리) · first(필드에서 먼저 닿음)
 function start(k,opts={}){return new Promise(done=>{
  const qks=[k,...(opts.group||[])].filter(x=>QBY[x]);if(!qks.length){console.warn('Battle.start: 없는 문항 키',k);toast('……기척이 사라졌다.');return done('flee');}
  Field.stop?.();RPG.scene='battle';const G=RPG.state();
- W={done,opts,rank0:RPG.rank().name,pts0:RPG.rank().pts,bg:opts.bg||null,inDg:RPG.scene==='dungeon',vn:!!opts.vn,arena:!!opts.arena,duel:opts.duel||null,sync:G.sync||0,reso:0,log:[],intel:true,chain:0,more:false,nextPow:1,nextCrit:false,guardUp:1,foes:[],allies:[],t:0,actor:null,target:0,round:0,exp:0,money:0,events:[],forged:null};
+ W={done,opts,rank0:RPG.rank().name,pts0:RPG.rank().pts,bg:opts.bg||null,inDg:RPG.scene==='dungeon',vn:!!opts.vn,arena:!!opts.arena,duel:opts.duel||null,sync:G.sync||0,reso:0,log:[],intel:true,chain:0,more:false,nextPow:1,nextCrit:false,guardUp:1,foes:[],allies:[],fusions:[],t:0,actor:null,target:0,round:0,exp:0,money:0,events:[],forged:null};
  W.foes=qks.map(x=>{RPG.dex(x,'seen');return mkFoe(x,opts);});
  const arenaLv=W.arena?Math.max(1,Math.round(W.foes.reduce((s,f)=>s+f.info.lv,0)/W.foes.length)):0;
  W.allies=Party.members(G).map(m=>mkAlly(m,arenaLv));
  if(!W.allies.length)W.allies=[mkAlly(Party.fresh('sangcheol'),arenaLv||1)];
+ W.fusions=!W.arena&&typeof Bonds!=='undefined'&&Bonds.fusions?Bonds.fusions(W.allies.map(a=>a.id)):[];
  for(const u of [...W.allies,...W.foes])u.ct=K.turn/u.spd*(.4+Math.random()*.6);
+ if(hasAlly('c11'))W.allies.forEach(a=>{a.ct*=.85;});          // 베르나 [베르누이 가속]: 아군 초동 단축
+ if(hasAlly('c20'))W.foes.forEach(f=>{f.ct+=K.turn/f.spd*.25;}); // 기어리 [감속비 지배]: 적 전체 초동 지연
  if(!W.arena&&typeof Bonds!=='undefined')W.sync=Math.min(100,W.sync+W.allies.reduce((s,a)=>s+Bonds.fx(a.id).sync,0));
  if(opts.first)W.foes.forEach(f=>f.ct+=K.turn/f.spd);       // 필드에서 먼저 닿으면 적이 늦게 시작
  W.foes.forEach(f=>f.intent=pickIntent(f));
@@ -147,7 +153,8 @@ function duelAdvance(){const M=W.duel?.multi;if(!M)return;let changed=false;cons
  W.foes.forEach((f,i)=>{if(!f.dead||!f.duel||f.duelDone)return;f.duelDone=true;const r=M.onKill(f.k)||{};changed=true;
   if(r.next){const n=mkFoe(r.next,{...W.opts,duelParts:{[r.next]:r.nextInfo}});n.ct=now+K.turn/n.spd*.8;n.intent=pickIntent(n);W.foes[i]=n;RPG.dex(r.next,'seen');
    banner('재무장',`${f.duel.part} — 다음 술식`,900);W.log.push({t:`${f.duel.part}: 술식이 한 겹 더 남았다`,c:'bad'});}
-  else if(r.broke){banner('BREAK',`${f.duel.part} 파괴!`,1100);if(typeof TransFX!=='undefined'){const q=foeXY(f);if(q)TransFX.armor(q.fx,q.x,q.y,{el:f.info.elem,size:Math.max(220,q.w*2.2)});}SFX.play('vb_break');LawArt.face($('#bxMon'),'hurt',1600);W.log.push({t:`${f.duel.part} 파괴!`,c:'ok'});}
+  else if(r.broke){banner('BREAK',`${f.duel.part} 파괴!`,1100);if(typeof TransFX!=='undefined'){const q=foeXY(f);if(q)TransFX.armor(q.fx,q.x,q.y,{el:f.info.elem,size:Math.max(220,q.w*2.2)});}SFX.play('vb_break');LawArt.face($('#bxMon'),'hurt',1600);W.log.push({t:`${f.duel.part} 파괴!`,c:'ok'});
+   const nt=r.core?3:Math.max(1,duelArt()?.tear||1);if(nt>(W._duelTear||0)){W._duelTear=nt;fxLawStrip(W.duel.id,nt,f.duel.part);}}
   if(r.core&&!W.foes.some(x=>x.duel?.core)){const c=mkFoe(r.core,{...W.opts,duelParts:{[r.core]:r.coreInfo}});c.ct=now+K.turn/c.spd;c.intent=pickIntent(c);W.foes.push(c);RPG.dex(r.core,'seen');
    setTimeout(()=>{if(!W)return;banner('律靈 · 核','핵이 드러났다 — 마지막 실전 술식',1300);if(typeof TransFX!=='undefined'){const q=foeXY(c);if(q)TransFX.pillar(q.fx,q.x,q.y+q.w*.4,{el:c.info.elem,h:Math.max(420,q.fx.clientHeight*.9)});}},r.broke?1150:0);}});
  if(!changed)return;if(!W.foes[W.target]||W.foes[W.target].dead){const i=W.foes.findIndex(x=>!x.dead);if(i>=0){W.target=i;B=W.foes[i].pb;}}foesDraw();}
@@ -194,9 +201,11 @@ function enemyTurn(f){B.state='busy';W.actor=null;draw();
  if(it.k==='charge'){f.charged=it.then||{k:'atk',name:'강타',icon:'💥',mult:2};W.log.push({t:`${f.info.cname}: ${it.name} — 다음 차례에 ${f.charged.name}!`,c:'bad'});floatAt(f,'CHARGE','block');SFX.play('hum');say(`${f.info.cname}가 ${it.name}… 다음 차례에 「${f.charged.name}」이 와요 — 가드하거나 먼저 넉다운시켜요!`,'hurt');return setTimeout(later,800);}
  if(it.k==='heal'){const h=Math.round(f.maxHp*(it.pct||.12));f.hp=Math.min(f.maxHp,f.hp+h);W.log.push({t:`${f.info.cname}: ${it.name} +${h}`});floatAt(f,'+'+h,'block');return setTimeout(later,700);}
  if(it.k==='buff'){f.buffs=(f.buffs||0)+1;f.atk*=1.15;W.log.push({t:`${f.info.cname}: ${it.name} — 공격력 ↑`,c:'bad'});floatAt(f,'ATK ▲','block');return setTimeout(later,700);}
- if(it.k==='burn'||it.k==='weak'){for(const a of who){if(it.k==='burn'?a.fx?.resistBurn:(a.fx?.resistWeak||hasRelic('r_anode'))){floatParty(a,'무효');continue;}const st=a.st||(a.st={});st[it.k]=Math.max(st[it.k]||0,it.turns||2);floatParty(a,it.k==='burn'?'🔥 화상':'≈ 방어 ↓');}
+ if(it.k==='burn'||it.k==='weak'){for(const a of who){if(it.k==='burn'?a.fx?.resistBurn:(a.fx?.resistWeak||hasRelic('r_anode'))){floatParty(a,'무효');continue;}
+  if(!W.skinCleansed&&hasBody('c13')){W.skinCleansed=1;floatParty(a,'✚ 탄성피부 정화');W.log.push({t:`오르페이아 [탄성 피부] — ${a.name} 상태 이상 자동 정화!`,c:'ok'});continue;}
+  const st=a.st||(a.st={});st[it.k]=Math.max(st[it.k]||0,it.turns||2);floatParty(a,it.k==='burn'?'🔥 화상':'≈ 방어 ↓');}
   W.log.push({t:`${f.info.cname}: ${it.name} → ${who.map(a=>a.name).join('·')} ${it.k==='burn'?'화상':'방어 ↓'}`,c:'bad'});SFX.play('wrong');return setTimeout(later,800);}
- if(it.k==='slow'){const hit=[];for(const a of who){if(a.fx?.resistSlow||hasRelic('r_damper')){floatParty(a,'무효');continue;}a.ct+=K.turn/a.spd*.5;floatParty(a,'⏳ 늦춤');hit.push(a.name);}W.log.push({t:`${f.info.cname}: ${it.name} → ${hit.length?hit.join('·')+' 차례가 밀렸다':'모두 버텼다'}`,c:hit.length?'bad':''});SFX.play('thud');return setTimeout(later,800);}
+ if(it.k==='slow'){const hit=[];for(const a of who){if(a.fx?.resistSlow||hasRelic('r_damper')||a.id==='c19'||(hasAlly('c19')&&Math.random()<.5)){floatParty(a,'무효');continue;}a.ct+=K.turn/a.spd*.5;floatParty(a,'⏳ 늦춤');hit.push(a.name);}W.log.push({t:`${f.info.cname}: ${it.name} → ${hit.length?hit.join('·')+' 차례가 밀렸다':'모두 버텼다'}`,c:hit.length?'bad':''});SFX.play('thud');return setTimeout(later,800);}
  // 공격(연타 hits · 전체 aoe): 살아 있는 아군(상철은 덜 노린다)
  fxClass(monSel(f),'lunge');SFX.play('el_wind');setTimeout(()=>hurtFx((it.mult||1)*(it.aoe?1.3:1)>1.2?1.4:.8),200);
  const parts=[];for(let h=0;h<(it.hits||1);h++)for(const a of (it.hits?[one()]:who)){if(a.ko)continue;const dmg=allyHit(a,f.atk*(it.mult||1)*((it.mult||1)>=1.6&&hasRelic('r_gusset')?.8:1));parts.push(`${a.name} −${dmg}`);const gd=a.guard;setTimeout(()=>{floatParty(a,'-'+dmg);fxClass('.bx','hurt');SFX.play(gd?'el_steel':dmg>=a.maxHp*.25?'hit3':'hit2');},220+h*180);}
@@ -204,7 +213,8 @@ function enemyTurn(f){B.state='busy';W.actor=null;draw();
  if(checkLose())return;setTimeout(later,700+((it.hits||1)-1)*180);}
 function hurtFx(k=1){const st=$('.bx-stage');if(st){st.style.setProperty('--shk',(3+k*7)+'px');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');}const fx=$('#bxFx');if(fx){const fl=document.createElement('div');fl.className='bx-flashhurt';fx.appendChild(fl);setTimeout(()=>fl.remove(),380);}}
 // 아군이 맞는다: 공격력 × 배율 − 방어. 가드면 절반
-function allyHit(a,power){let d=Math.max(1,Math.round(power*K.ehit-a.def*(a.st?.weak>0?.7:1)*K.edef*(W.guardUp||1)));if(a.guard)d=Math.ceil(d/2);if(hasRelic('r_safety')&&a.hp<a.maxHp/2)d=Math.ceil(d*.75);a.hp=Math.max(0,a.hp-d);if(a.hp<=0){a.ko=true;W.log.push({t:`${a.name} 기절!`,c:'bad'});}draw();return d;}
+function allyHit(a,power){let d=Math.max(1,Math.round(power*K.ehit-a.def*(a.st?.weak>0?.7:1)*K.edef*(W.guardUp||1)));if(hasAlly('c04'))d=Math.max(1,Math.round(d*.88));if(a.guard)d=Math.ceil(d/2);if(hasRelic('r_safety')&&a.hp<a.maxHp/2)d=Math.ceil(d*.75);a.hp=Math.max(0,a.hp-d);
+ if(a.hp<=0){if(a.id!=='sangcheol'&&!W.muscleRevived&&hasBody('c14')){W.muscleRevived=1;a.ko=false;a.hp=Math.max(1,Math.round(a.maxHp*.5));setTimeout(()=>floatParty(a,'⚡ 유압 재기동!'),160);W.log.push({t:`오르페이아 [유압 근육] — ${a.name} HP 50% 긴급 재기동!`,c:'ok'});}else{a.ko=true;W.log.push({t:`${a.name} 기절!`,c:'bad'});}}draw();return d;}
 function checkLose(){const sc=W.allies.find(a=>a.id==='sangcheol')||W.allies[0];if(!sc.ko)return false;
  B.state='busy';setTimeout(()=>{if(!W)return;for(const f of W.foes)if(f.solvedOnce===false&&f.pb.mistakes)logAnswer(f.k,false,true);
   if(!W.arena)W.foes.forEach(f=>Mastery.lose(f.info.concept));if(W.arena)return arenaOut();syncField();const d=W.done,vn=W.vn;last={r:'lose',first:0,total:W.foes.length};W=B=null;RPG.handler=null;d('lose');if(!vn)RPG.gameOver();},900);return true;}
@@ -249,8 +259,8 @@ function foesDraw(){const el=$('#bxFoes');if(!el)return;
   ${fplate(f)}
   <div class="bx-mon${W.duel?' law':''}" ${i===W.target?'id="bxMon"':''}>${foeArt(f,i)}${i===W.target?'<div class="bx-weak" id="bxWeak"></div>':''}</div></div>`).join('');
  el.querySelectorAll('[data-f]').forEach(d=>d.onclick=()=>{const i=+d.dataset.f;if(i!==W.target&&!W.foes[i].dead&&B.state==='cmd')retarget(i);});}
-// 약점 속성은 도감에 남는다 — 분석했거나 한 번 WEAK를 낸 종족만 이름표에 보인다
-function knownElem(f){return !!(records.dex?.[f.k]?.weak)||f.weakN>0||f.scanned||W.arena;}
+// 약점 속성은 도감에 남는다 — 분석했거나 한 번 WEAK를 낸 종족만 이름표에 보인다(제2설계도 [강철 골격] 완성 시 도감 등록 적 상시 표시)
+function knownElem(f){return !!(records.dex?.[f.k]?.weak)||(hasBody('c04')&&!!records.dex?.[f.k])||f.weakN>0||f.scanned||W.arena;}
 function retarget(i){closeHand();W.target=i;B=W.foes[i].pb;B.state='cmd';B.sel=0;SFX.play('select');foesDraw();draw();say(`${W.foes[i].info.cname}을(를) 겨눠요.`);}
 function plateHtml(){const f=W.foes[W.target],inf=B.info,st=Mastery.stage(inf.concept);
  return `<div class="bx-plate-top"><span class="bx-badge ${inf.tier}${W.duel?' duel':''}">${W.duel?'율령 · '+esc(DU().part):TIER[inf.tier]}</span><b>${esc(inf.mname?`${inf.mname} · ${inf.cname}`:inf.cname)}</b><em>Lv ${inf.lv}</em><span class="bx-stage-badge s${st}" title="이 종족에 대한 주인님의 숙련도">${Mastery.NAMES[st]}</span></div>
@@ -314,6 +324,7 @@ function commands(){const ph=B.phases[B.i]||{},lock=B.info.locked,st=B.state,a=W
  // 애널라이저(engine/hints.js): 그 개념의 애널라이저를 가졌거나 이 전투에서 이미 분석했으면 — 쓰는 때는 플레이어 재량, 차례 안 씀, 쓰면 부서짐
  if(uAna&&typeof Hints!=='undefined'&&!W.arena&&(W.memo?.[B.k]||Hints.count(B.info.concept)>0))list.push(['memo',W.memo?.[B.k]?'⌬ 분석 결과':'⌬ 애널라이저',W.memo?.[B.k]?(Hints.isOpen()?'떠 있는 홀로그램을 접는다':'분석 홀로그램을 다시 띄운다'):`술식 구조를 분석한다 · 일회용(가진 것 ${Hints.count(B.info.concept)}개)`]);
  list.push(['guard','🛡 가드','이번 차례를 지켜 받는 피해 절반']);
+ if(a&&a.id!=='sangcheol'&&!W.arena&&(RPG.state()?.party?.bench||[]).some(id=>(RPG.state()?.party?.members?.[id]?.hp||1)>0))list.push(['swap','⇄ 교대',hasBody('c17')?'대기 동료와 즉시 교대(차례 안 씀)':'대기 동료와 전열 교대']);
  if(a?.id==='sangcheol'||!W.allies.some(x=>x.id==='sangcheol'&&!x.ko)){list.push(['scan','◎ 분석','오르페이아가 적을 분석(차례 안 씀)']);if(uMusul&&W.sync>=100)list.push(['burst','✧ 버스트','오르페이아가 한 수 보여 준다']);list.push(['flee','↩ 후퇴','도망친다']);}
  if(uDown&&W.more&&W.allies.filter(x=>!x.ko&&x!==a).length)list.push(['pass','⇄ 인계','추가 행동을 다른 파티원에게']);
  return list.map(x=>({k:x[0],t:x[1],d:x[2],off:!!x[3]||(lock&&!['scan','flee','guard','basics','memo'].includes(x[0]))||st!=='cmd'}));}
@@ -464,7 +475,8 @@ function act(k){
  if(k==='flee'){for(const f of W.foes)if(f.pb.mistakes&&!f.solvedOnce)logAnswer(f.k,false,false);return finish('flee');}
  if(k==='scan')return scan();
  if(k==='burst')return burst();
- if(k==='guard'){a.guard=true;if(a.fx.guardHeal){const h=Math.round(a.maxHp*a.fx.guardHeal);a.hp=Math.min(a.maxHp,a.hp+h);floatParty(a,'+'+h);}W.log.push({t:`${a.name}: 가드`});floatParty(a,'GUARD');return endAction('guard');}
+ if(k==='guard'){a.guard=true;if(a.id==='c06'){W.guardUp=Math.max(W.guardUp||1,1.15);W.log.push({t:'필리아 [오일러 기둥 버팀] — 전열 방어 상승!',c:'ok'});}if(a.fx.guardHeal){const h=Math.round(a.maxHp*a.fx.guardHeal);a.hp=Math.min(a.maxHp,a.hp+h);floatParty(a,'+'+h);}W.log.push({t:`${a.name}: 가드`});floatParty(a,'GUARD');return endAction('guard');}
+ if(k==='swap')return swapAlly();
  if(k==='pass')return passTo();
  if(k==='memo'){const g=RPG.state(),c=B.info.concept,fresh=!W.memo?.[B.k];if(fresh){if(!(g.hints?.[c]>0))return;g.hints[c]--;(W.memo||(W.memo={}))[B.k]=1;const R=records.hintUsed||(records.hintUsed={});R[B.k]=(R[B.k]||0)+1;save();}
   const cards=[...new Set(B.phases.filter(p=>p.card).map(p=>p.card))].map(id=>cardBy(id)).filter(Boolean);B.state='busy';draw();
@@ -481,6 +493,15 @@ function act(k){
  if(k==='call'){B.state='call';return draw();}
  if(k==='strike'){B.state='strike';return draw();}
 }
+// 대기 동료 교대 — 제8설계도 [자이로 걸음](duel_c17) 완성 시 차례를 소모하지 않는다
+function swapAlly(){const g=RPG.state(),P=g?.party,bench=(P?.bench||[]).filter(id=>(P.members[id]?.hp||1)>0);if(!bench.length)return;
+ RPG.choice(bench.map(id=>{const d=Party.def(id),m=P.members[id];return `${d.elem?Elements.get(d.elem).hanja:'無'} ${d.name} (Lv ${m.lv})`;}),'파티 교대','누구와 교대할까요?').then(i=>{if(i<0||!W)return draw();
+  const id=bench[i],cur=W.actor,idx=W.allies.indexOf(cur);if(idx<0)return draw();
+  P.members[cur.id].hp=cur.ko?1:cur.hp;const fi=P.front.indexOf(cur.id),bi=P.bench.indexOf(id);if(fi>=0&&bi>=0){P.front[fi]=id;P.bench[bi]=cur.id;}
+  const neo=mkAlly(P.members[id],0);neo.ct=cur.ct;W.allies[idx]=neo;W.actor=neo;W.fusions=typeof Bonds!=='undefined'&&Bonds.fusions?Bonds.fusions(W.allies.map(x=>x.id)):[];
+  SFX.play('vb_combo');fxCutin(neo.id,'SWAP · 전열 교대',`${neo.name}, 교대 투입!`,neo.elem||'rul','smile',820);
+  if(hasBody('c17')){W.log.push({t:`[자이로 걸음] ${cur.name} ⇄ ${neo.name} 무소모 교대!`,c:'ok'});draw();say(`${neo.name} 투입! 자이로 균형기로 차례 소모 없이 바로 행동해요!`,'hit');}
+  else{W.log.push({t:`${cur.name} ⇄ ${neo.name} 교대`});endAction('swap');}});}
 // 연계 인계: 추가 행동을 다른 파티원에게(넘겨받은 쪽 다음 공격 SYNC +10)
 function passTo(){const others=W.allies.filter(x=>!x.ko&&x!==W.actor);
  RPG.choice(others.map(x=>`${x.elem?Elements.get(x.elem).hanja:'無'} ${x.name}`),'연계 인계','누구에게 넘길까요?').then(i=>{if(i<0||!W)return draw();
@@ -498,27 +519,45 @@ function hit(t,list){
  const kind={charge:'cast',circle:'cast',mind:'mind',noch:'noch',strike:'strike',judge:'judge',attack:'attack',write:'write'}[B.state]||'cast';
  list=list||[B.state==='charge'?B.cur:B.i];const first=B.phaseMiss===0,f=B.foe,a=W.actor,isBoss=f.info.tier==='boss';
  const bel=list.map(i=>phaseElem(f,B.phases[i])),ce=a.elem,weak=unl('knockdown')&&!!ce&&first&&bel.includes(ce);
- const arte=Elements.arte(B.spec?.card?.concept||B.info.concept);
+ const cid=B.spec?.card?.concept||B.info.concept,arte=Elements.arte(cid);
  for(const x of list)B.broken.add(x);B.turns++;
  const left=B.phases.findIndex((_,x)=>!B.broken.has(x)),last=left<0;
- // 공학 반응(앞 속성 → 뒤 속성)
- let react=null,rmul=1;if(ce){const prev=f.lastElem;if(prev&&prev!==ce)react=prev==='rul'?RUL_REACT:REACT[prev+'>'+ce]||null;f.lastElem=ce;}
- if(react){W.lastReact=true;const [,,eff,v]=react;if(eff==='dmg')rmul=v;else if(eff==='def')f.defMul*=v;else if(eff==='speed')W.speedUp=v;else if(eff==='crit')W.nextCrit=true;else if(eff==='guardup')W.guardUp=v;else if(eff==='pow')W.nextPow=v;
-  const rd=records.reactions||(records.reactions={});rd[react[0]]=(rd[react[0]]||0)+1;save();}
+ // 공학 반응(앞 속성 → 뒤 속성) + 법칙 융합(c04×c07 열응력 · c07×c10 열충격 · c13×c15 담금질단조) + 베스파(c09) 열교환 역전
+ const prevEl=f.lastElem;let react=null,rmul=1;if(ce){if(prevEl&&prevEl!==ce)react=prevEl==='rul'?RUL_REACT:REACT[prevEl+'>'+ce]||null;f.lastElem=ce;}
+ if(react){W.lastReact=true;const [rname,,eff,v]=react;
+  if(eff==='dmg')rmul=(rname==='열응력'&&hasFusion('c04','c07'))?2.0:v;
+  else if(eff==='def')f.defMul*=(rname==='열충격'&&hasFusion('c07','c10'))?.55:v;
+  else if(eff==='speed')W.speedUp=v;else if(eff==='crit')W.nextCrit=true;else if(eff==='guardup')W.guardUp=v;else if(eff==='pow')W.nextPow=v;
+  if((rname==='담금질'||rname==='가공 경화')&&hasFusion('c13','c15')){W.guardUp=Math.max(W.guardUp||1,1.2);a.buff={mul:1.15,turns:2};}
+  if((ce==='fire'||ce==='water'||prevEl==='fire'||prevEl==='water')&&hasAlly('c09'))rmul*=1.25;
+  const rd=records.reactions||(records.reactions={});rd[rname]=(rd[rname]||0)+1;save();}
  const crit=first||W.nextCrit;if(W.nextCrit)W.nextCrit=false;
  if(react&&W.reactMul){rmul*=W.reactMul;W.reactMul=0;}if(react&&hasRelic('r_catalyst'))rmul*=1.25;
  const direct=B.noch||(kind==='attack'&&!!B.phases[list[0]]?.drill),reso=unl('musul')&&direct&&a.id!=='sangcheol';if(reso){rmul*=K.reso;W.reso=0;}
+ // 율령 고유 패시브 · 설계도 · 법칙 융합 보정
+ if(a.id==='rul01'&&ce==='rul'){rmul*=1.08;if(!a._rulFocus){a._rulFocus=1;W.focus=(W.focus||0)+1;}}
+ if(a.id==='c07'&&(react||prevEl==='fire'))rmul*=1.2;
+ if(a.id==='c12')rmul*=1.12;
+ if(a.id==='c15'||(hasAlly('c15')&&(ce==='forge'||ce==='fire')))rmul*=a.id==='c15'?1.15:1.08;
+ if(a.id==='c16'&&first)rmul*=1.18;
+ if(W.opts?.first&&!W._zairaUsed&&hasAlly('c17')){W._zairaUsed=1;rmul*=1.25;}
+ if((direct||reso)&&hasFusion('rul01','c16'))rmul*=1.15;
+ if(kind==='write'&&hasBody('c15'))rmul*=1.1;
  // 상철의 무술이 들어가면 공명 충전(율령이 함께 있을 때) — 다음 율령 차례에 술식공명
  const charged=unl('musul')&&direct&&a.id==='sangcheol'&&!W.reso&&W.allies.some(x=>x.id!=='sangcheol'&&!x.ko)&&W.foes.some(x=>!x.dead&&(x!==f||!last||f.hp-1>0));if(charged){W.reso=1;W.log.push({t:'공명 충전 — 율령이 술식공명을 쏠 수 있다',c:'ok'});}
  const use=B.spec?.card?.id?cardUse(B.spec.card.id):1;   // 같은 공식을 많이 쓸수록 숙달(최대 +30%)
- const pow=list.length*(B.noch?1.2:1),dmg=Math.max(1,Math.round(K.pow*pow*(a.atk*(a.buff?.mul||1)/(f.def*f.defMul*(f.guard?1.5:1)))*(weak?K.weak:1)*(crit?K.crit*(hasRelic('r_vernier')?1.15:1):1)*(1+(K.chain+(hasRelic('r_flywheel')?.05:0))*W.chain)*rmul*(W.nextPow||1)*use*(a.fx?.elem&&a.fx.elem===ce?1.15:1)*(.95+Math.random()*.1)));
+ const critMul=crit?K.crit*(hasRelic('r_vernier')?1.15:1)*(hasAlly('c13')?1.1:1)*(first&&hasFusion('c05','c19')&&/^(torsion|shaft|gear|belt-chain|power|friction-drive)$/.test(cid)?1.2:1):1;
+ const foeGuard=f.guard&&a.id!=='c12'?1.5:1;
+ const pow=list.length*(B.noch?1.2:1),dmg=Math.max(1,Math.round(K.pow*pow*(a.atk*(a.buff?.mul||1)/(f.def*f.defMul*foeGuard))*(weak?K.weak:1)*critMul*(1+(K.chain+(hasRelic('r_flywheel')?.05:0))*W.chain)*rmul*(W.nextPow||1)*use*(a.fx?.elem&&a.fx.elem===ce?1.15:1)*(.95+Math.random()*.1)));
  W.nextPow=1;f.hp=isBoss&&!last?Math.max(1,f.hp-dmg):f.hp-dmg;
+ if(weak&&a.id==='c05')f.defMul*=.9;   // 토르카 [전단 비틀림]: 약점 적중 시 방어 삭감
+ if(ce==='wind'&&W.chain>=1&&hasFusion('c17','c18'))f.ct+=K.turn/f.spd*.3;   // 자이라×레조나 [음속 공진 폭풍]
  // WEAK → 넉다운(잡몹·네임드) / 흔들림 게이지(보스)
  let downNow=false;
  if(weak){f.weakN++;const dx=records.dex?.[f.k];if(dx&&!dx.weak){dx.weak=1;save();}
-  if(isBoss){f.gauge-=react?.[2]==='gauge'?react[3]:1;if(f.gauge<=0){f.gauge=0;f.down=true;downNow=true;}}else{f.down=true;downNow=true;}}
- else if(unl('knockdown')&&react?.[2]==='gauge'&&isBoss){f.gauge=Math.max(0,f.gauge-1);if(!f.gauge){f.down=true;downNow=true;}}
- if(unl('musul')){if(first)W.sync=Math.min(100,W.sync+(weak?20:12)*list.length);if(W.passBonus){W.sync=Math.min(100,W.sync+10);W.passBonus=false;}}
+  if(isBoss){const gCut=(react?.[2]==='gauge'?react[3]:1)+(a.id==='c18'?1:0)+(reso&&ce==='water'&&hasFusion('c11','c14')?1:0);f.gauge-=gCut;if(f.gauge<=0){f.gauge=0;f.down=true;downNow=true;}}else{f.down=true;downNow=true;}}
+ else if(unl('knockdown')&&isBoss&&(react?.[2]==='gauge'||(reso&&ce==='water'&&hasFusion('c11','c14')))){f.gauge=Math.max(0,f.gauge-1);if(!f.gauge){f.down=true;downNow=true;}}
+ if(unl('musul')){if(first)W.sync=Math.min(100,W.sync+Math.round((weak?20:12)*list.length*(weak&&hasBody('c07')?1.25:1)));if(W.passBonus){W.sync=Math.min(100,W.sync+10);W.passBonus=false;}}
  W.log.push({t:`${a.name}: ${t}`,c:'ok'});SFX.play(weak&&W.chain>=2?'vb_purify':list.length>1||weak?'vb_combo':'vb_break');
  const sp=B.phases[list[0]].type==='spell';fxBeam(sp);
  if(reso)fxCutin(a.id,'RESONANCE · 술식공명',`상철의 무술 × ${Elements.get(ce).hanja} ${arte}!`,ce||f.info.elem,'serious',960,true);
@@ -735,16 +774,28 @@ function burst(){const ph=B.phases[B.i];W.sync=0;SFX.play('vb_purify');fxCutin('
 
 // ── 연출(자막 초상화 + 비차단 전투 컷인 · 몬무스 탈의 파열 컷인)
 const STRIP_LINES={
- npixie:['앗… 눈금 코르셋 잠금쇠가 풀렸어…!','히으읏…♥ 막혔던 마력이 전부 빠져나가서 알몸이…!'],
- mimic:['잠깐, 황동 상자 경첩까지 열리면 안 돼…!','으아앙♥ 속살까지 다 드러나 버렸잖아…!'],
- islime:['크윽, 강철 점액 외피에 균열이…!','하으읏…♥ 응력이 풀려서 몸이 물처럼 녹아내려…!'],
- tessa:['건방진 무술사… 용린 흉갑에 금을 내다니!','크으읏…♥ 갑주가 전부 부서져서… 보지 마, 이 변태 조율사…!'],
- salamander:['앗 뜨거…! 화염 비늘 장식이 녹아내려!','하아앙♥ 열기가 한꺼번에 빠져서 다리에 힘이 안 들어가…!'],
- undine:['출렁여서 수막 드레스가 흩어지잖아…!','흐으읏♥ 수압이 다 풀려서 실오라기 하나 안 남았어…!'],
- arachne:['크리스탈 거미줄 코르셋이 끊어졌어…!','히익…♥ 결정 갑피가 다 깨져서 맨살이…!'],
- automata:['기어 벨트가 풀렸습니다… 출력 저하…!','아으읏…♥ 외장 장갑 강제 퍼지… 부끄럽습니다…!'],
- harpy:['깃털 케이프가 바람에 날아가 버렸잖아!','하으응♥ 날개 힘까지 풀려서 못 가리겠어…!'],
- raiju:['찌릿…?! 뇌전 리본이 끊어졌어!','히으읏♥ 방전이 멈추질 않아서 온몸이 저릿저릿해…!'],
+ npixie:     ['앗… 눈금 코르셋 잠금쇠가 풀렸어…!','히으읏…♥ 막혔던 마력이 전부 빠져나가서 알몸이…!'],
+ mimic:      ['잠깐, 황동 상자 경첩까지 열리면 안 돼…!','으아앙♥ 열쇠구멍까지 훤히 다 드러나 버렸잖아…!'],
+ m_sylph:    ['꺄악, 바람 리본이 빙글빙글 풀려 버렸어…!','하으응♥ 어지럼증이 가시니까 알몸으로 추락해 버려…!'],
+ islime:     ['크윽, 강철 점액 외피에 균열이…!','하으읏…♥ 응력이 풀려서 몸이 따뜻하게 녹아내려…!'],
+ m_larmor:   ['어, 어라…?! 흑철 흉갑 이음새가 떨어져 나가요…!','히야앗…♥ 빈 갑옷 속 반투명 알몸이 들켜 버렸어요…!'],
+ salamander: ['앗 뜨거…! 화염 비늘 장식이 녹아내려!','하아앙♥ 열기가 한꺼번에 빠져서 다리에 힘이 안 들어가…!'],
+ m_imp:      ['칫, 건방지게 소악마 코르셋을 찢어…?!','흐아앙♥ 자, 잘못했으니까 꼬리 뿌리 거긴 보지 마아…!'],
+ undine:     ['출렁여서 수막 드레스가 흩어지잖아…!','흐으읏♥ 수압이 다 풀려서 실오라기 하나 안 남았어…!'],
+ m_alraune:  ['어머… 압력이 빠져서 꽃잎 치마가 벌어지네…!','하으읏♥ 윤활 꽃꿀이 흘러넘쳐서 속살이 다 보여…!'],
+ arachne:    ['크리스탈 거미줄 코르셋이 끊어졌어…!','히익…♥ 결정 갑피가 다 깨져서 맨살이…!'],
+ automata:   ['기어 벨트가 풀렸습니다… 출력 저하…!','아으읏…♥ 외장 장갑 강제 퍼지… 감도 센서가 노출됩니다…!'],
+ harpy:      ['깃털 케이프가 바람에 날아가 버렸잖아!','하으응♥ 날개 힘까지 풀려서 가슴을 못 가리겠어…!'],
+ raiju:      ['찌릿…?! 뇌전 리본이 끊어졌어!','히으읏♥ 방전이 멈추질 않아서 온몸이 저릿저릿해…!'],
+ b_sphinx:   ['호오… 내 황금 네메스 흉식을 깨뜨리다니…!','크흐읏…♥ 수수께끼까지 풀려 발톱도 못 세우겠구나…!'],
+ b_minotaur: ['음메에?! 젖가슴을 누르던 사슬 브라가 터졌잖아…!','하으우웅♥ 참았던 모유까지 뿜어져 나와서 못 멈추겠어…!'],
+ b_cerberus: ['크르르…! 감히 내 화염 목줄에 금을 내?!','깨갱…♥ 열기가 다 빠져서 배 뒤집고 꼬리가 절로 흔들려…!'],
+ b_scylla:   ['후후, 수문 갑각을 깨뜨려 봤자 촉수는 아직…!','히으으응♥ 수압이 풀려서 촉수들이 멋대로 꼼지락거려…!'],
+ b_basilisk: ['쉬잇…! 보석 비늘 숄을 깨뜨리다니 겁도 없구나!','하아앗…♥ 차가운 배 비늘까지 다 벗겨져서… 따뜻한 품이 필요해…!'],
+ b_oni:      ['오호라, 내 호피 흉갑을 정면에서 박살 냈겠다?!','크하앗…♥ 힘줄이 다 풀려서… 오늘 밤 신부로 져주마…!'],
+ b_manticore:['크윽, 난기류 가죽 하네스가 찢어졌잖아…!','하으읏…♥ 독침 꼬리까지 저려서 공중에 못 떠 있겠어…!'],
+ b_centaur:  ['무례한…! 기병의 황동 마갑 끈을 끊다니!','히이잉…♥ 네 다리가 후들거려서… 등이랑 가슴이 다 드러나…!'],
+ tessa:      ['건방진 무술사… 용린 흉갑에 금을 내다니!','크으읏…♥ 갑주가 전부 부서져서… 보지 마, 이 변태 조율사…!'],
 };
 function say(t,kind){const s=$('#bxSay');if(!s)return;const ph=typeof RPG!=='undefined'&&RPG.portraitHtml?RPG.portraitHtml('orpheia',kind==='hurt'?'worry':kind==='hit'?'excited':'explain','bx-say-port'):'';s.innerHTML=`${ph}<p class="${kind||''}">${esc(t)}</p>`;}
 // eye: 눈매 컷인(engine/cutin.js, cut_ally_<얼굴>) — 그림이 없으면 아래 초상 컷인으로
@@ -772,12 +823,21 @@ function fxStripCutin(f,nt){
  const fx=$('#bxFx');if(!fx||typeof MonsterArt==='undefined'||!MonsterArt.speciesOf)return;
  fx.querySelectorAll('.bx-strip-cut').forEach(x=>x.remove());
  const sp=MonsterArt.speciesOf(f.k,{elem:f.info.elem,concept:f.info.concept,tier:f.info.tier});if(!sp)return;
- const want=sp.stages[nt]||sp.stages[0],fb=[sp.stages[Math.min(1,nt)],sp.stages[0],'st_npixie_tamed'].filter(x=>x&&x!==want).join('|');
+ const cut=sp.cuts?.[nt>=2?1:0],want=cut||sp.stages[nt]||sp.stages[0];
+ const fb=[sp.stages[nt],sp.stages[Math.min(1,nt)],sp.stages[0],'cut_strip_npixie_t1','st_npixie_tamed'].filter(x=>x&&x!==want).join('|');
  const src=typeof asset==='function'?asset(want+'.webp'):`assets/${want}.webp`;
  const lines=STRIP_LINES[sp.id]||['앗… 마력 장벽이 갈라졌어…!','히으읏…♥ 과부하가 풀려서 전부 드러나 버렸어…!'];
- const div=document.createElement('div');div.className=`bx-strip-cut t${nt}`;div.style.cssText=Elements.vars(f.info.elem);
- div.innerHTML=`<div class="bx-strip-art"><img src="${esc(src)}" data-fb="${esc(fb)}" onerror="MonsterArt.fb(this)" alt=""></div><div class="bx-strip-txt"><small>${nt>=2?'FULL BREAK · 전라 조율!':'ARMOR CRACK · 의상 반파!'}</small><b>${esc(sp.name)}</b><em>「${esc(lines[nt>=2?1:0])}」</em></div>`;
- fx.appendChild(div);setTimeout(()=>div.remove(),nt>=2?1350:1050);
+ const div=document.createElement('div');div.className=`bx-strip-cut t${nt}${cut?' wide':''}`;div.style.cssText=Elements.vars(f.info.elem);
+ div.innerHTML=`<div class="bx-strip-art"><img class="${cut?'is-cut':'is-st'}" src="${esc(src)}" data-fb="${esc(fb)}" onerror="MonsterArt.fb(this)" alt=""></div><div class="bx-strip-txt"><small>${nt>=2?'FULL BREAK · 전라 조율!':'ARMOR CRACK · 의상 반파!'}</small><b>${esc(sp.name)}</b><em>「${esc(lines[nt>=2?1:0])}」</em></div>`;
+ fx.appendChild(div);setTimeout(()=>div.remove(),nt>=2?1450:1150);
+}
+function fxLawStrip(id,nt,partName){
+ const fx=$('#bxFx'),m=(window.NAMED_ART||{})[id];if(!fx||!m)return;
+ fx.querySelectorAll('.bx-strip-cut').forEach(x=>x.remove());
+ const stg=nt>=3?'nude':'dmg',src=`assets/st_${m.faceId}_${stg}.webp`,q=(typeof LawArt!=='undefined'&&LawArt.line?.(id,nt))||'갑주가 부서져 버렸어…!';
+ const div=document.createElement('div');div.className=`bx-strip-cut t${nt>=3?2:1}`;div.style.cssText=Elements.vars(W.duel?.elem||'steel');
+ div.innerHTML=`<div class="bx-strip-art"><img class="is-st" src="${esc(src)}" alt=""></div><div class="bx-strip-txt"><small>${nt>=3?'ALL ARMOR SHATTERED · 전라 개방!':`PART BREAK · ${esc(partName)} 파열!`}</small><b>${esc(m.name)}</b><em>「${esc(q)}」</em></div>`;
+ fx.appendChild(div);say(`${m.name}: 「${q}」`,'hit');setTimeout(()=>div.remove(),nt>=3?1550:1250);
 }
 // 화면 그림(engine/uiart.js) — 없으면 글자·도형 그대로
 const elIco=e=>typeof UIArt!=='undefined'?UIArt.el(e):Elements.get(e).hanja;
@@ -823,21 +883,22 @@ function tacInit(G){if(!tacOn()){W.draw=[];W.disc=[];W.hand=null;W.exh=[];W.focu
  if(hasRelic('r_seed'))W.nextCrit=true;
  W.sync=Math.min(100,W.sync+W.allies.reduce((s,a)=>s+(a.fx.sync||0),0));}
 function drawN(n){for(let i=0;i<n;i++){if(!W.draw.length){if(!W.disc.length)return;W.draw=shuffle(W.disc);W.disc=[];}if(W.hand.length>=8)return;W.hand.push(W.draw.pop());}}
-function tacTurn(u){if(u.buff&&--u.buff.turns<0)delete u.buff;if(!tacOn()){u.first=false;W.lastReact=false;return;}
+function tacTurn(u){u._rulFocus=0;if(u.buff&&--u.buff.turns<0)delete u.buff;if(!tacOn()){u.first=false;W.lastReact=false;return;}
  const keep=W.hand.filter(id=>(TD()[id]?.kw||[]).includes('retain'));W.disc.push(...W.hand.filter(id=>!keep.includes(id)));W.hand=keep;
- drawN(5-keep.length+(hasRelic('r_blueprint')?1:0));W.focus=3+(W.firstTurn&&hasRelic('r_feather')?1:0)+(u.first?(u.fx.focus||0):0);W.firstTurn=false;u.first=false;W.lastReact=false;}
+ drawN(5-keep.length+(hasRelic('r_blueprint')?1:0)+(W.firstTurn&&hasBody('c10')?1:0));
+ W.focus=3+(W.firstTurn&&hasRelic('r_feather')?1:0)+(u.first?(u.fx.focus||0):0)+(u.id==='c08'&&Math.random()<.4?1:0);W.firstTurn=false;u.first=false;W.lastReact=false;}
 // 한 장 쓰기: i = 손패 번호
 function tacPlay(i){if(!W||B.state!=='cmd')return;const id=W.hand[i],c=TD()[id],a=W.actor;if(!c||!a)return;
  const kw=c.kw||[],cost=kw.includes('react')&&W.lastReact?0:c.cost;if(cost>W.focus){SFX.play('thud');return say(`집중이 모자라요(필요 ${cost}).`,'hurt');}
  W.focus-=cost;W.hand.splice(i,1);(kw.includes('exhaust')?W.exh:W.disc).push(id);if(kw.includes('exhaust')&&hasRelic('r_anvil'))drawN(1);
- const k=(c.elem&&a.elem===c.elem?1.5:1)*(kw.includes('chain')&&W.more?2:1),fx=c.fx||{},f=W.foes[W.target];
+ const k=(c.elem&&a.elem===c.elem?1.5:1)*(kw.includes('chain')&&W.more?2:1),pk=hasAlly('c14')?1.2:1,fx=c.fx||{},f=W.foes[W.target];
  const allies=W.allies.filter(x=>!x.ko),low=[...allies].sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0];
  const tgA=c.to==='party'?allies:c.to==='ally'?[low]:[a],tgF=c.to==='foes'?W.foes.filter(x=>!x.dead):[f];
  if(fx.guard)tgA.forEach(x=>x.guard=true);
  if(fx.cleanse)tgA.forEach(x=>{if(x.st&&(x.st.burn>0||x.st.weak>0)){x.st.burn=0;x.st.weak=0;floatParty(x,'✚ 해제');}});
- if(fx.heal)tgA.forEach(x=>{const h=Math.round(x.maxHp*fx.heal*k);x.hp=Math.min(x.maxHp,x.hp+h);floatParty(x,'+'+h);});
- if(fx.atk)a.buff={mul:1+(fx.atk-1)*k,turns:fx.turns||1};
- if(fx.pow)W.nextPow=Math.max(W.nextPow||1,1+(fx.pow-1)*k);
+ if(fx.heal)tgA.forEach(x=>{const h=Math.round(x.maxHp*fx.heal*k*pk);x.hp=Math.min(x.maxHp,x.hp+h);floatParty(x,'+'+h);});
+ if(fx.atk)a.buff={mul:1+(fx.atk-1)*k*pk,turns:fx.turns||1};
+ if(fx.pow)W.nextPow=Math.max(W.nextPow||1,1+(fx.pow-1)*k*pk);
  if(fx.crit)W.nextCrit=true;if(fx.react)W.reactMul=1+(fx.react-1)*k;
  if(fx.sync)W.sync=Math.min(100,W.sync+Math.round(fx.sync*k));
  if(fx.haste)tgA.forEach(x=>x.hasteNext=Math.min(.9,(x.hasteNext||0)+fx.haste*k));
@@ -887,6 +948,7 @@ function victory(){
  BGM.play('');{const w0=W;setTimeout(()=>{if(W===w0)BGM.play('bgm_result');},4000);}draw();$('.bx').dataset.st='done';
  const exp=Math.round(W.exp*(hasRelic('r_journal')?1.1:1)),money=Math.round(W.money*(hasRelic('r_ledger')?1.2:1));
  if(hasRelic('r_coolant'))for(const a of W.allies)if(!a.ko)a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.1));
+ if(hasAlly('c10'))for(const a of W.allies)if(!a.ko)a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.08));   // 메르 [아르키메데스 포용]
  const reward=W.arena||!tacOn()?null:tacReward();
  if(!W.arena){const S=g.stats||(g.stats={});const up=(k,n=1)=>S[k]=(S[k]||0)+n;if(W.foes.every(f=>f.first))up('calc');if(W.allies.every(a=>a.hp===a.maxHp))up('prec');if(W.foes.some(f=>f.info.tier==='boss')||W.duel)up('nerve');}
  // 애널라이저 재화: 잡몹(보스·결전 제외)마다 그 개념 조각 1개, 첫 시도면 1개 더
