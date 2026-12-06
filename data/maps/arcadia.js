@@ -203,7 +203,6 @@ window.MAPS['arcadia-d1'] = { id: 'arcadia-d1', name: '왕도 제1구역 · 하�
         ['단위 접두어 (k·M·G·m·μ) 판서 읽기', [['note', 'unit-prefix']]],
         ['단위 환산 판서 읽기', [['note', 'unit-convert']]],
         ['원의 넓이 (πd²/4) 판서 읽기', [['note', 'circle']]],
-        ['힘의 분해 각인하기', [['engrave', 'force-resolve']]],
         ['닫는다', []]], '오르페이아|explain', '각인하기 전에 칠판 판서를 한 번 읽어 두시면 훨씬 쉬워요!']] },
     { id: 'ob-circle', kind: 'observe', x: 19, y: 8, concept: 'circle' },
     { id: 'ob-friction', kind: 'observe', x: 21, y: 8, concept: 'friction' },
@@ -417,10 +416,21 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_field', 
   //  맵 쪽 사건판(의뢰 q-arc·맵 장면·온실 몬무스·테사)은 장 대본과 같은 사건을 다룬다. 그 장을 끝내기(chDone_장) 전에는 나오지 않고,
   //  장에서 이미 본 사건의 맵 장면은 건너뛴다(_chapterAfter가 그 장면이 남기던 표시를 대신 남긴다). 대사·장면 자체는 고치지 않는다.
   const cond = (mid, eid, c) => { const e = (M[mid]?.events || []).find(x => x.id === eid); if (e) e.cond = c; };
-  cond('arcadia-greenhouse', 'mon-npixie', 'chDone_ch01');                 // 1장 수문 배관실에서 조율해 온실로 데려온다
+  cond('arcadia-greenhouse', 'lab-mass', 'chMid_ch02|chDone_ch02');         // 2장에서 배우는 질량·모멘트 LAB
+  cond('arcadia-greenhouse', 'lab-moment', 'chMid_ch02|chDone_ch02');
+  cond('arcadia-greenhouse', 'lab-stress', 'chMid_ch04|chDone_ch04');       // 4장에서 배우는 응력 LAB
+  cond('arcadia-greenhouse', 'craft-bench', 'chMid_ch02|chDone_ch02');
+  cond('arcadia-greenhouse', 'mon-npixie', 'chDone_ch01');                  // 1장 수문 배관실에서 조율해 온실로 데려온다
   cond('arcadia-greenhouse', 'mon-mimic', 'chDone_ch01');
-  cond('arcadia-greenhouse', 'mon-islime', 'chDone_ch04 hunt:stress>=1');  // 4장 강철 광산 뒤, 사냥터에서 한 마리 진정시키면
-  cond('arcadia-d1', 'charlotte', 'chDone_ch03');                          // 3장 폭주 마차에서 처음 구한다
+  cond('arcadia-greenhouse', 'mon-islime', 'chDone_ch04 hunt:stress>=1');   // 4장 강철 광산 뒤, 사냥터에서 한 마리 진정시키면
+  cond('arcadia-d1', 'rune-prefix', 'chMid_ch01|chDone_ch01');              // 1장 수업·각인 안내 뒤 개방
+  cond('arcadia-d1', 'rune-convert', 'chMid_ch01|chDone_ch01');
+  cond('arcadia-d1', 'rune-circle', 'chMid_ch01|chDone_ch01');
+  cond('arcadia-d1', 'board-d1', 'chMid_ch01|chDone_ch01');
+  cond('arcadia-d1', 'ob-circle', 'chMid_ch01|chDone_ch01');
+  cond('arcadia-d1', 'ob-friction', 'chMid_ch02|chDone_ch02');
+  cond('arcadia-d1', 'charlotte', 'chDone_ch03');                           // 3장 폭주 마차에서 처음 구한다
+  if (M['arcadia-d1']?.exitLock) M['arcadia-d1'].exitLock.right = ['slot:낮 chMid_ch01|slot:낮 chDone_ch01', '수문 배수로는 길드의 도량형·배관 점검이 진행되는 낮 시간에만 들어갈 수 있다.'];
   if (W['arcadia-d2']) Object.assign(W['arcadia-d2'], { cond: 'chMid_ch04|chDone_ch04', lockNote: '근위기사단의 지령서가 있어야 강철 광산 성채로 들어갈 수 있다.' });
   // 장을 마치고 맵으로 돌아올 때: 그 장이 이미 보여 준 맵 장면의 표시 · 합류 안전망을 맵 쪽에도 남긴다
   M._chapterAfter = {

@@ -6,7 +6,7 @@
 const Powers=(()=>{
 const D=()=>window.POWERS||{};
 const G=()=>RPG.state();
-function has(id){const g=G(),p=D()[id];if(!g||!p)return false;return !!g.flags?.['pow_'+id]||!!(p.from&&g.party?.members?.[p.from]);}
+function has(id){const g=G(),p=D()[id];if(!g||!p)return false;if(g.flags?.['pow_'+id])return true;if(typeof RPG!=='undefined'&&RPG.unlocked&&!RPG.unlocked('powers'))return false;return !!(p.from&&g.party?.members?.[p.from]);}
 function list(){return Object.entries(D()).filter(([id])=>has(id)).map(([id,p])=>({id,...p}));}
 function from(memberId){return Object.entries(D()).filter(([,p])=>p.from===memberId).map(([id,p])=>({id,...p}));}
 // 방해물

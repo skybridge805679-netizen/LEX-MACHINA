@@ -40,19 +40,20 @@ window.MAPS = window.MAPS || {};
       { id: 'save', kind: 'save', x: 4.2 },
       { id: 'crash-spot', kind: 'sign', x: 6.8, name: '그을린 풀밭 자국', run: [
         ['msg', '오르페이아|smile', '서장에서 주인님과 제가 처음 이 세계로 떨어졌던 강변 풀밭이에요! 그때는 배터리도 아슬아슬했는데 감회가 새롭네요.']] },
-      { id: 'ob-convert', kind: 'observe', x: 13.6, concept: 'unit-convert' },
+      { id: 'ob-convert', kind: 'observe', x: 13.6, concept: 'unit-convert', cond: 'chMid_ch01|chDone_ch01' },
       { id: 'river-worker', kind: 'npc', x: 25.4, y: 5, name: '하수도 점검원', color: '#6b8ba4', run: [
         ['msg', '하수도 점검원', '휴, 안쪽 깊은 웅덩이 바닥에 옛 측량사 양반이 빠뜨린 황동 유물이 반짝이는데, 물살이 무거워 맨몸으론 도저히 잠수를 못 하겠구먼!']] },
       chest('c-gauge', 20.1, 2.2, [['tactic', 't_r_round'], ['money', 40]]),
       chest('c-ledge', 28.9, 3.2, [['tactic', 't_r_sigfig'], ['money', 35]]),
       chest('c-pool', 35.2, null, [['relic', 'r_ruler'], ['money', 100]]),   // 부력(힘 8) 해금 뒤 잠수 회수
-      door('pipe', 44.2, '배수관 지름길', ['arcadia-sluice', 29.6, 7, 'left']),
+      door('pipe', 44.2, '배수관 지름길', ['arcadia-sluice', 29.6, 7, 'left'], {
+        cond: 'power:torque', lock: '어른 키만 한 주철 수문 핸들이 붉게 녹슬어 잠겨 있다.' }),
     ],
     monsters: [
-      { id: 'r1', pool: { parts: ['0-1'], n: [1, 2] }, x: 9, move: 'patrol', r: 2.5 },
-      { id: 'r4', pool: { parts: ['0-2'], n: [1, 2] }, x: 17.5, move: 'patrol', r: 2 },
-      { id: 'r2', pool: { parts: ['0-1'], n: [1, 2] }, x: 22, y: 3.6, move: 'fly', r: 3 },
-      { id: 'r3', pool: { concepts: ['unit-prefix'], n: [1, 3] }, x: 30, move: 'patrol', r: 1.6 },
+      { id: 'r1', pool: { parts: ['0-1'], n: [1, 2] }, x: 9, move: 'patrol', r: 2.5, cond: 'chMid_ch01|chDone_ch01' },
+      { id: 'r4', pool: { parts: ['0-2'], n: [1, 2] }, x: 17.5, move: 'patrol', r: 2, cond: 'chMid_ch01|chDone_ch01' },
+      { id: 'r2', pool: { parts: ['0-1'], n: [1, 2] }, x: 22, y: 3.6, move: 'fly', r: 3, cond: 'chMid_ch01|chDone_ch01' },
+      { id: 'r3', pool: { concepts: ['unit-prefix'], n: [1, 3] }, x: 30, move: 'patrol', r: 1.6, cond: 'chMid_ch01|chDone_ch01' },
     ] };
 
   // 1-2. 대성문 광장 — 세라피나 부단장 초소 · 압력 관찰 · 성벽 공사장 통로
@@ -79,7 +80,7 @@ window.MAPS = window.MAPS || {};
              ['대성문 바닥 균열 조사 의뢰 확인', [['offer', 'q-sub-seraphina']]],
              ['제2구역 성벽 방위 상황을 묻는다', [['msg', '세라피나|smile', '성벽 보수 현장은 브룬 석공장님께서 맡고 계시고, 그 너머 강철 성채는 레오나 단장님께서 직접 지휘 중이십니다!']]],
              ['인사하고 지나간다', []]], '세라피나|smile', '대성문 이상 무! 무엇을 도와드릴까요, 상철 귀하?']]]] },
-      { id: 'ob-pressure', kind: 'observe', x: 35.2, concept: 'pressure' },
+      { id: 'ob-pressure', kind: 'observe', x: 35.2, concept: 'pressure', cond: 'chMid_ch02|chDone_ch02' },
     ],
     monsters: [] };
 
@@ -90,8 +91,7 @@ window.MAPS = window.MAPS || {};
     if (d1.exitLock) delete d1.exitLock.left;
     d1.mini = { x: 16, y: 7, region: 'd1' };
     d1.plats = [...(d1.plats || []), [8.4, 2.6, 2.4], [50.6, 3.4, 5.4]];
-    d1.ladders = [...(d1.ladders || []), [50.4, 3.4, 6]];
-    d1.secret = { ...(d1.secret || {}), ladders: [...(d1.secret?.ladders || []), [9.6, 2.6, 6]] };
+    d1.ladders = [...(d1.ladders || []), [9.6, 2.6, 6], [50.4, 3.4, 6]];
     d1.gates = [...(d1.gates || []), { id: 'market-crack', x: 52.5, y: 1, h: 2.4, need: 'shatter',
       note: '노점 2층 창고 회벽에 미세한 균열이 번져 있다. 응력을 한 점에 집중해 치면 단숨에 무너질 것 같다.' }];
     d1.events.push(

@@ -179,6 +179,7 @@ VN.defScene('h_mon_npixie', `
 몇 차례나 작은 몸을 활처럼 튕기며 뜨거운 정액을 뱃속 가득 받아 낸 넘버 픽시는, 달콤한 꽃향기가 감도는 숨을 색색 내쉬며 상철의 가슴팍에 볼을 부벼 왔다.
 [넘버 픽시|tamed] 헤헤…… 속이 말끔하게 비워지고 주인님 냄새로 꽉 찼어요…… 내일도 제일 먼저 나부터 안아 주셔야 해요……♥
 @hide all
+@set hDone_npixie 1
 @return
 `);
 
@@ -199,6 +200,7 @@ VN.defScene('h_mon_mimic', `
 하얀 허벅지를 바르르 떨며 절정에 달한 미믹 페어리는 상철이 가장 깊은 곳에 쏟아부은 뜨거운 열기를 한 방울도 흘리지 않으려는 듯 두 다리로 허리를 꽉 감아 안았다.
 [미믹 페어리|tamed] 하으으…… 배 속 가득 묵직하게 잠겼어…… 이제 이 보물상자는 주인님 열쇠 아니면 평생 안 열릴 거예요……♥
 @hide all
+@set hDone_mimic 1
 @return
 `);
 
@@ -218,6 +220,7 @@ VN.defScene('h_mon_islime', `
 거센 사정과 함께 새하얀 백탁액이 반투명한 슬라임의 배 속으로 퍼져 들어가 자줏빛 코어를 하얗게 물들이자, 아이언 슬라임걸은 전신을 파르르 떨며 황홀한 한숨을 내쉬었다.
 [아이언 슬라임걸|tamed] 후으으…… 코어 안쪽까지 주인님 걸로 따끈따끈하게 코팅됐어요…… 오늘 밤은 이대로 주인님 배 위에서 덮개처럼 자도 되죠……?♥
 @hide all
+@set hDone_islime 1
 @return
 `);
 
@@ -240,6 +243,7 @@ VN.defScene('h_mon_tessa', `
 @show tessa nude center
 [테사|nude] 하아, 후우…… 뱃속이 묵직한 걸로 꽉 차니까 이제야 살 것 같군…… 아직 밤 길잖아, 내 꼬리 힘 빠질 때까지 두 번은 더 빼 줘야 재워 줄 줄 알아라……♥
 @hide all
+@set hDone_tessa 1
 @return
 `);
 
@@ -261,6 +265,7 @@ VN.defScene('h_mon_torca', `
 @show torca nude center
 [토르카|nude] 후후…… 네 몸엔 독도 마력도 안 통하더니, 정작 내 몸은 네 냄새 없이는 하루도 못 버티게 됐구나……♥
 @hide all
+@set hDone_torca 1
 @return
 `);
 
@@ -281,6 +286,7 @@ VN.defScene('h_mon_philia', `
 @show philia nude center
 [필리아|nude] 하아…… 이토록 부드럽고 부끄러운 암컷의 몸이 되다니…… 오늘 밤은 내 날개 품 안에서 나가지 마라, 나의 주인이여……♥
 @hide all
+@set hDone_philia 1
 @return
 `);
 
@@ -306,6 +312,7 @@ VN.defScene('h_heroine_milly', `
 @show milly apron center
 [밀리|apron] 후훗…… 이렇게 밤마다 상철 씨한테 사랑받으면, 저 이제 하숙비 받는 대신 평생 상철 씨 색시 노릇 해야겠는걸요……♥
 @hide all
+@set hDone_milly 1
 @return
 `);
 
@@ -328,6 +335,7 @@ VN.defScene('h_heroine_lina', `
 @show lina shy center
 [리나|shy] 하아, 후으으…… 내일 아침 창구에서 다른 모험가들 상대할 때 다리가 후들거리면 다 상철 님 책임이에요……♥
 @hide all
+@set hDone_lina 1
 @return
 `);
 
@@ -352,6 +360,7 @@ VN.defScene('h_heroine_leona', `
 @show leona sub center
 [레오나|sub] 하아, 하아…… 비겁한 놈…… 내 마검도 내 자존심도 전부 네 손바닥 위에 꺾여 버렸군…… 내일 아침 부하들 앞에선 시치미 떼겠지만, 밤마다 이 무기고 열쇠는 네 몫인 줄 알아라……♥
 @hide all
+@set hDone_leona 1
 @return
 `);
 
@@ -377,6 +386,7 @@ VN.defScene('h_heroine_charlotte', `
 @show charlotte shy center
 [샤를로트|shy] 훌쩍…… 오, 오늘 일은 절대 비밀이에요! 대신 다음번에도 제가 호출장을 보내면…… 누구보다 먼저 제 서재로 달려와야 하는 거니까요……!♥
 @hide all
+@set hDone_charlotte 1
 @return
 `);
 
@@ -398,6 +408,7 @@ VN.defScene('h_heroine_brun', `
 @show brun shy center
 [브룬|shy] 헤헤…… 평생 무쇠만 벼리는 줄 알았더니 오늘 밤에 내가 제대로 담금질당했구먼. 내 전용 망치 자루, 앞으로도 종종 빌려주게나……♥
 @hide all
+@set hDone_brun 1
 @return
 `);
 
@@ -588,6 +599,7 @@ VN.defScene('h_mon_calorie', `
 @show calorie nude center
 [칼로리|nude] 에헤헤…… 속이 뻥 뚫렸어! 내일도 내 화로 압력 차오르면 제일 먼저 네 품으로 달려갈 거야, 내 전용 조율사♥
 @hide all
+@set hDone_calorie 1
 @return
 `);
 
@@ -608,6 +620,7 @@ VN.defScene('h_mon_entro', `
 @show entro nude center
 [엔트로|nude] 후우…… 불사조는 재에서 다시 태어난다지만, 저는 오늘 밤 주인님의 여자로 새로 태어난 기분이에요……♥
 @hide all
+@set hDone_entro 1
 @return
 `);
 
@@ -628,6 +641,7 @@ VN.defScene('h_mon_vespa', `
 @show vespa nude center
 [베스파|nude] 후훗…… 이렇게 맛있는 정기를 밤마다 독차지할 수 있다면, 평생 서방님 발치에서 꼬리 흔드는 애완 여우로 살아도 좋겠는걸……♥
 @hide all
+@set hDone_vespa 1
 @return
 `);
 
@@ -651,6 +665,7 @@ VN.defScene('h_heroine_seraphina', `
 @show seraphina shy center
 [세라피나|shy] 하아, 후우…… 근위기사 부단장이 야간 근무 뒤에 이런 비밀 특훈을 받다니…… 앞으로도 제 개인 정비는 귀하께만 맡기겠습니다……♥
 @hide all
+@set hDone_seraphina 1
 @return
 `);
 
@@ -673,6 +688,7 @@ VN.defScene('h_heroine_victoria', `
 @show victoria fetish center
 [빅토리아|fetish] 후훗…… 상회 금고 열쇠보다 제 몸 열쇠를 먼저 따 버리셨네요. 앞으로 제3구역의 밤은 전부 도련님 거예요……♥
 @hide all
+@set hDone_victoria 1
 @return
 `);
 
@@ -695,6 +711,7 @@ VN.defScene('h_heroine_elena', `
 @show elena shy center
 [엘레나|shy] 흥…… 개인 교습비 대신 지불한 거니까, 앞으로도 내 질문엔 일 순위로 답장해야 하는 거예요…… 알았죠?!♥
 @hide all
+@set hDone_elena 1
 @return
 `);
 
@@ -720,6 +737,7 @@ VN.defScene('h_heroine_twins', `
 [솔라|shy] 하아, 우으…… 언니랑 나 둘 다 다리가 풀려서 내일 리허설 서지도 못하겠어……♥
 [루나|shy] 후훗…… 우리 자매의 화음은 이제 상철 님의 지휘봉 없이는 완성되지 않을 것 같네요……♥
 @hide all
+@set hDone_twins 1
 @return
 `);
 
@@ -741,5 +759,6 @@ VN.defScene('h_heroine_rei', `
 @show rei shy center
 [레이|shy] 에헤헤…… 다른 선배들한테는 앞으로도 비밀이지만, 형님이랑 단둘이 창고에 남을 때만은…… 오늘처럼 여자애로 예뻐해 주셔야 해요……♥
 @hide all
+@set hDone_rei 1
 @return
 `);

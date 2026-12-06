@@ -260,12 +260,13 @@ function intelHtml(){const q=B.q,fig=(window.QUESTION_FIGURES||{})[B.k];
  const vals=B.variant?B.chips.filter(c=>c.from==='scan').map(c=>`<li><b>${esc(c.name||'')}</b> ${esc(fmt(c.v))} ${esc(c.u||'')}</li>`).join(''):'';
  return `<button class="bx-intel-tab" data-intel title="Q">적 정보 <kbd>Q</kbd></button>
   <div class="bx-intel-body"><div class="bx-q${q.qh?' qz-qh':''}">${B.vtext?esc(B.vtext):q.qh||esc(q.q)}</div>${B.variant&&vals&&!B.vtext?`<div class="bx-variant"><b>재영창 — 이번 값</b><ul>${vals}</ul><small>문제의 숫자 대신 이 값으로 풀어요.</small></div>`:''}${fig?.src?`<button class="bx-fig" data-zoom><img src="${esc(fig.src)}" alt="${esc(fig.alt||'')}"><span>그림 크게 ⤢</span></button>`:''}</div>`;}
+const unl=k=>typeof RPG==='undefined'||!RPG.unlocked||RPG.unlocked(k);
 function partyHtml(){
  const port=(id,ex)=>typeof RPG!=='undefined'&&RPG.portraitHtml?RPG.portraitHtml(id,ex,'bx-ally-port'):'';
  return `<header><b>${esc(Elements.job().name)}</b> 파티 <em>MP 0</em></header>${W.allies.map(a=>{const ph=port(a.id,a.ko||a.hp<=a.maxHp*.35?'dmg':'smile');return `<div class="bx-ally${a===W.actor?' on':''}${a.ko?' ko':''}${ph?' has-port':''}" style="${a.elem?Elements.vars(a.elem):''}"><span class="bx-ally-el">${ph||`${a.elem?Elements.get(a.elem).hanja:'無'}`}</span><b>${esc(a.name)}</b><em>${a.elem?Elements.get(a.elem).hanja+' · ':''}Lv ${a.lv}</em>
-   <div class="bx-bar hp"><i style="width:${Math.max(0,a.hp/a.maxHp*100)}%" class="${a.hp/a.maxHp<.3?'low':''}"></i></div><small>${a.hp}/${a.maxHp}${a.guard?` · ${stIco('guard')||'🛡'}`:''}${a.st?.burn>0?` · ${stIco('burn')||'🔥'}${a.st.burn}`:''}${a.st?.weak>0?` · ${stIco('weak')||'≈'}${a.st.weak}`:''}${a.ko?' · 기절':''}${a.id==='sangcheol'&&W.reso?' · <b class="bx-reso" title="공명 충전 — 율령 차례에 술식공명">共鳴</b>':''}</small></div>`;}).join('')}
-  <div class="bx-ally sync${W.sync>=100?' full':''} has-port"><span class="bx-ally-el">${port('orpheia',W.sync>=100?'excited':'smile')||'▣'}</span><b>SYNC</b><em>오르페이아</em><div class="bx-bar sync"><i style="width:${W.sync}%"></i></div><small>${W.sync>=100?'BURST!':W.sync+'%'}</small></div>`;}
-function tlHtml(){return `<small>순서</small>${peek(8).map((u,i)=>{const ally=W.allies.includes(u);return `<span class="${ally?'ally':'foe'}${i===0?' now':''}" style="${(ally?u.elem:u.info.elem)?Elements.vars(ally?u.elem:u.info.elem):''}">${ally?esc(u.name.slice(0,2)):esc(u.info.cname.slice(0,3))}</span>`;}).join('')}`;}
+   <div class="bx-bar hp"><i style="width:${Math.max(0,a.hp/a.maxHp*100)}%" class="${a.hp/a.maxHp<.3?'low':''}"></i></div><small>${a.hp}/${a.maxHp}${a.guard?` · ${stIco('guard')||'🛡'}`:''}${a.st?.burn>0?` · ${stIco('burn')||'🔥'}${a.st.burn}`:''}${a.st?.weak>0?` · ${stIco('weak')||'≈'}${a.st.weak}`:''}${a.ko?' · 기절':''}${unl('musul')&&a.id==='sangcheol'&&W.reso?' · <b class="bx-reso" title="공명 충전 — 율령 차례에 술식공명">共鳴</b>':''}</small></div>`;}).join('')}
+  ${unl('musul')?`<div class="bx-ally sync${W.sync>=100?' full':''} has-port"><span class="bx-ally-el">${port('orpheia',W.sync>=100?'excited':'smile')||'▣'}</span><b>SYNC</b><em>오르페이아</em><div class="bx-bar sync"><i style="width:${W.sync}%"></i></div><small>${W.sync>=100?'BURST!':W.sync+'%'}</small></div>`:''}`;}
+function tlHtml(){return `<small>순서</small>${peek(8).map((u,i)=>{const ally=W.allies.includes(u);return `<span class="${ally?'ally':'foe'}${i===0?' now':''}" style="${(ally?u.elem:u.elem===null?'':u.info.elem)?Elements.vars(ally?u.elem:u.info.elem):''}">${ally?esc(u.name.slice(0,2)):esc(u.info.cname.slice(0,3))}</span>`;}).join('')}`;}
 function toggleIntel(){W.intel=!$('#bxIntel').classList.toggle('shut');SFX.play('select');}
 function zoom(fig){const z=document.createElement('div');z.className='qz-zoom';z.innerHTML=`<img src="${esc(fig.src)}" alt=""><span>닫기 ✕</span>`;z.onclick=()=>z.remove();document.body.appendChild(z);}
 // 장벽의 속성: 술식 장벽 = 그 카드 개념의 속성, 그 밖 = 몬스터 속성
@@ -290,31 +291,31 @@ function logDraw(){const el=$('#bxLog');if(!el)return;el.innerHTML=W.log.slice(-
 //  율령의 평소 공격은 ✦ 영창(카드 조립)뿐이고, 상철이 무술을 맞히면 「공명 충전」(W.reso, 최대 1)이 쌓여 율령 차례에 술식공명 한 번을 쏠 수 있다.
 //  쏘면(맞히든 빗나가든 차례가 끝나면) 충전은 사라진다. 맞는 카드가 없는 잡몹이면 충전 없는 율령은 가드·전술 카드로 차례를 쓴다.
 const resoTurn=()=>!!W?.actor&&W.actor.id!=='sangcheol';
-const directOK=()=>!resoTurn()||W.reso>0;
-const directName=()=>resoTurn()?'술식공명':'무술';
-const directDesc=t=>resoTurn()?`상철의 무술 × ${Elements.get(W.actor.elem).hanja} 술식 — ${t}, 공명 충전을 써서 피해 ↑`:`無術 — 술식 없이 ${t}`;
+const directOK=()=>!resoTurn()||(unl('musul')&&W.reso>0);
+const directName=()=>!unl('musul')?'공격':resoTurn()?'술식공명':'무술';
+const directDesc=t=>!unl('musul')?t:resoTurn()?`상철의 무술 × ${Elements.get(W.actor.elem).hanja} 술식 — ${t}, 공명 충전을 써서 피해 ↑`:`無術 — 술식 없이 ${t}`;
 const RESO_WAIT=['reso','✧ 술식공명','공명 충전 없음 — 상철이 【무술】을 맞히면 쌓여요',1];
 function phaseConcept(){const ph=B?.phases?.[B.i];return (ph?.card&&cardBy(ph.card)?.concept)||B?.info?.concept||null;}
 function commands(){const ph=B.phases[B.i]||{},lock=B.info.locked,st=B.state,a=W.actor;
- const main={free:['cast','✦ 영창','공식 카드에 값을 넣어 조립·발동'],input:ph.drill?['attack','✧ '+directName(),directDesc('답을 값과 단위로 바로 친다')]:['attack','⚔ 공격','값과 단위로 직접 친다'],spell:['cast','✦ 영창','카드를 골라 술식을 조립'],ox:['judge','⚖ 판별','진술의 참·거짓을 가린다'],name:['call','✧ 진명',ph.ask==='pair'?'설명에 맞는 이름을 짝지어 부른다':'참 이름을 불러 봉인한다'],choice:['strike','✸ 일격','약점 하나를 찌른다']}[ph.type]||['attack','⚔ 공격',''];
- const list=[];if(allDown()&&W.foes.filter(f=>!f.dead).length)list.push(['allout','✦ 총공격','전부 쓰러졌다 — 다 함께 덮친다']);
+ const uChant=unl('chant'),uMusul=unl('musul'),uDown=unl('knockdown'),uAna=unl('analyzer'),benchOn=unl('bench');
+ const main={free:['cast','✦ 영창','공식 카드에 값을 넣어 조립·발동'],input:ph.drill&&uMusul?['attack','✧ '+directName(),directDesc('답을 값과 단위로 바로 친다')]:['attack','⚔ 공격','값과 단위로 직접 친다'],spell:['cast','✦ 영창','카드를 골라 술식을 조립'],ox:['judge','⚖ 판별','진술의 참·거짓을 가린다'],name:['call','✧ 진명',ph.ask==='pair'?'설명에 맞는 이름을 짝지어 부른다':'참 이름을 불러 봉인한다'],choice:['strike','✸ 일격','약점 하나를 찌른다']}[ph.type]||['attack','⚔ 공격',''];
+ const list=[];if(uDown&&allDown()&&W.foes.filter(f=>!f.dead).length)list.push(['allout','✦ 총공격','전부 쓰러졌다 — 다 함께 덮친다']);
  const dr=ph.type==='input'&&ph.drill,dok=directOK();
- if(!dr)list.push(main);
+ if(!dr&&(uChant||main[0]!=='cast'))list.push(main);
  // 연습 문제 잡몹: 조립해서 풀기(✦ 영창 — 공식 카드에 값을 넣어 발동) / 술식 없이 풀기(✧ 무술(無術) — 답을 바로, 2026.12.03 주인님 지정 이름). 실전 기출의 자유 영창·무술과 같은 갈래
  //  율령 차례의 「답을 바로」는 공명 충전이 있을 때만(술식공명)
- if(dr){if(drillCards(ph).all.length)list.push(['cast','✦ 영창','공식 카드를 골라 값을 넣어 조립·발동']);list.push(dok?main:RESO_WAIT);}
- const benchOn=typeof RPG==='undefined'||!RPG.unlocked||RPG.unlocked('bench');
+ if(dr){if(uChant&&drillCards(ph).all.length)list.push(['cast','✦ 영창','공식 카드를 골라 값을 넣어 조립·발동']);if(dok)list.push(main);else if(uMusul)list.push(RESO_WAIT);}
  if(ph.type==='spell'){if(benchOn&&Mastery.mental())list.push(['mind','✎ 암산','장벽 값을 머릿속으로 구해 적는다']);
   if(benchOn&&writable().length)list.push(['write','✍ 자작 영창','외운 식을 직접 적는다']);
-  if(nochOK()&&!dok)list.push(RESO_WAIT);else if(nochOK())list.push(B.stage>=2||W.foes[W.target].down?['noch','✧ '+directName(),W.foes[W.target].down?'넉다운 중 — 빗나가도 반격 없음':'답을 바로 계산해 일격']:['noch','✧ '+directName()+' 도전','위험 ×2 · 성공하면 달인']);}
- if((ph.type==='choice'||ph.type==='free')&&!ph.final&&ph.ans)list.push(directOK()?['noch','✧ '+directName(),directDesc('답을 바로 계산해 적는다')]:RESO_WAIT);
+  if(uMusul&&nochOK()&&!dok)list.push(RESO_WAIT);else if(uMusul&&nochOK())list.push(B.stage>=2||W.foes[W.target].down?['noch','✧ '+directName(),W.foes[W.target].down?'넉다운 중 — 빗나가도 반격 없음':'답을 바로 계산해 일격']:['noch','✧ '+directName()+' 도전','위험 ×2 · 성공하면 달인']);}
+ if(uMusul&&(ph.type==='choice'||ph.type==='free')&&!ph.final&&ph.ans)list.push(directOK()?['noch','✧ '+directName(),directDesc('답을 바로 계산해 적는다')]:RESO_WAIT);
  // 기초 다지기 문(학습-장치-설계 ④): 보스의 같은 장벽에서 두 번 막히면 — 선수 개념 판서 + 연습 한 문제 뒤 그대로 복귀(차례 안 씀)
  if(B.info.tier==='boss'&&B.phaseMiss>=2&&typeof Basics!=='undefined'&&phaseConcept())list.push(['basics','⇄ 기초 다지기','막힌 장벽의 바탕을 다지고 돌아온다(차례 안 씀)']);
  // 애널라이저(engine/hints.js): 그 개념의 애널라이저를 가졌거나 이 전투에서 이미 분석했으면 — 쓰는 때는 플레이어 재량, 차례 안 씀, 쓰면 부서짐
- if(typeof Hints!=='undefined'&&!W.arena&&(W.memo?.[B.k]||Hints.count(B.info.concept)>0))list.push(['memo',W.memo?.[B.k]?'⌬ 분석 결과':'⌬ 애널라이저',W.memo?.[B.k]?(Hints.isOpen()?'떠 있는 홀로그램을 접는다':'분석 홀로그램을 다시 띄운다'):`술식 구조를 분석한다 · 일회용(가진 것 ${Hints.count(B.info.concept)}개)`]);
+ if(uAna&&typeof Hints!=='undefined'&&!W.arena&&(W.memo?.[B.k]||Hints.count(B.info.concept)>0))list.push(['memo',W.memo?.[B.k]?'⌬ 분석 결과':'⌬ 애널라이저',W.memo?.[B.k]?(Hints.isOpen()?'떠 있는 홀로그램을 접는다':'분석 홀로그램을 다시 띄운다'):`술식 구조를 분석한다 · 일회용(가진 것 ${Hints.count(B.info.concept)}개)`]);
  list.push(['guard','🛡 가드','이번 차례를 지켜 받는 피해 절반']);
- if(a?.id==='sangcheol'||!W.allies.some(x=>x.id==='sangcheol'&&!x.ko)){list.push(['scan','◎ 분석','오르페이아가 적을 분석(차례 안 씀)']);if(W.sync>=100)list.push(['burst','✧ 버스트','오르페이아가 한 수 보여 준다']);list.push(['flee','↩ 후퇴','도망친다']);}
- if(W.more&&W.allies.filter(x=>!x.ko&&x!==a).length)list.push(['pass','⇄ 인계','추가 행동을 다른 파티원에게']);
+ if(a?.id==='sangcheol'||!W.allies.some(x=>x.id==='sangcheol'&&!x.ko)){list.push(['scan','◎ 분석','오르페이아가 적을 분석(차례 안 씀)']);if(uMusul&&W.sync>=100)list.push(['burst','✧ 버스트','오르페이아가 한 수 보여 준다']);list.push(['flee','↩ 후퇴','도망친다']);}
+ if(uDown&&W.more&&W.allies.filter(x=>!x.ko&&x!==a).length)list.push(['pass','⇄ 인계','추가 행동을 다른 파티원에게']);
  return list.map(x=>({k:x[0],t:x[1],d:x[2],off:!!x[3]||(lock&&!['scan','flee','guard','basics','memo'].includes(x[0]))||st!=='cmd'}));}
 function cmd(){const el=$('#bxCmd');if(!el)return;const cs=commands();B.sel=Math.min(B.sel,cs.length-1);
  if(cs[B.sel]?.k==='reso'){const j=cs.findIndex(c=>!c.off);if(j>=0)B.sel=j;}const a=W.actor;   // 꺼진 술식공명(충전 없음) 칸에 커서가 앉지 않게
@@ -496,7 +497,7 @@ function allOut(){const tg=W.foes.filter(f=>!f.dead),sum=W.allies.filter(a=>!a.k
 function hit(t,list){
  const kind={charge:'cast',circle:'cast',mind:'mind',noch:'noch',strike:'strike',judge:'judge',attack:'attack',write:'write'}[B.state]||'cast';
  list=list||[B.state==='charge'?B.cur:B.i];const first=B.phaseMiss===0,f=B.foe,a=W.actor,isBoss=f.info.tier==='boss';
- const bel=list.map(i=>phaseElem(f,B.phases[i])),ce=a.elem,weak=!!ce&&first&&bel.includes(ce);
+ const bel=list.map(i=>phaseElem(f,B.phases[i])),ce=a.elem,weak=unl('knockdown')&&!!ce&&first&&bel.includes(ce);
  const arte=Elements.arte(B.spec?.card?.concept||B.info.concept);
  for(const x of list)B.broken.add(x);B.turns++;
  const left=B.phases.findIndex((_,x)=>!B.broken.has(x)),last=left<0;
@@ -506,9 +507,9 @@ function hit(t,list){
   const rd=records.reactions||(records.reactions={});rd[react[0]]=(rd[react[0]]||0)+1;save();}
  const crit=first||W.nextCrit;if(W.nextCrit)W.nextCrit=false;
  if(react&&W.reactMul){rmul*=W.reactMul;W.reactMul=0;}if(react&&hasRelic('r_catalyst'))rmul*=1.25;
- const direct=B.noch||(kind==='attack'&&!!B.phases[list[0]]?.drill),reso=direct&&a.id!=='sangcheol';if(reso){rmul*=K.reso;W.reso=0;}
+ const direct=B.noch||(kind==='attack'&&!!B.phases[list[0]]?.drill),reso=unl('musul')&&direct&&a.id!=='sangcheol';if(reso){rmul*=K.reso;W.reso=0;}
  // 상철의 무술이 들어가면 공명 충전(율령이 함께 있을 때) — 다음 율령 차례에 술식공명
- const charged=direct&&a.id==='sangcheol'&&!W.reso&&W.allies.some(x=>x.id!=='sangcheol'&&!x.ko)&&W.foes.some(x=>!x.dead&&(x!==f||!last||f.hp-1>0));if(charged){W.reso=1;W.log.push({t:'공명 충전 — 율령이 술식공명을 쏠 수 있다',c:'ok'});}
+ const charged=unl('musul')&&direct&&a.id==='sangcheol'&&!W.reso&&W.allies.some(x=>x.id!=='sangcheol'&&!x.ko)&&W.foes.some(x=>!x.dead&&(x!==f||!last||f.hp-1>0));if(charged){W.reso=1;W.log.push({t:'공명 충전 — 율령이 술식공명을 쏠 수 있다',c:'ok'});}
  const use=B.spec?.card?.id?cardUse(B.spec.card.id):1;   // 같은 공식을 많이 쓸수록 숙달(최대 +30%)
  const pow=list.length*(B.noch?1.2:1),dmg=Math.max(1,Math.round(K.pow*pow*(a.atk*(a.buff?.mul||1)/(f.def*f.defMul*(f.guard?1.5:1)))*(weak?K.weak:1)*(crit?K.crit*(hasRelic('r_vernier')?1.15:1):1)*(1+(K.chain+(hasRelic('r_flywheel')?.05:0))*W.chain)*rmul*(W.nextPow||1)*use*(a.fx?.elem&&a.fx.elem===ce?1.15:1)*(.95+Math.random()*.1)));
  W.nextPow=1;f.hp=isBoss&&!last?Math.max(1,f.hp-dmg):f.hp-dmg;
@@ -516,8 +517,8 @@ function hit(t,list){
  let downNow=false;
  if(weak){f.weakN++;const dx=records.dex?.[f.k];if(dx&&!dx.weak){dx.weak=1;save();}
   if(isBoss){f.gauge-=react?.[2]==='gauge'?react[3]:1;if(f.gauge<=0){f.gauge=0;f.down=true;downNow=true;}}else{f.down=true;downNow=true;}}
- else if(react?.[2]==='gauge'&&isBoss){f.gauge=Math.max(0,f.gauge-1);if(!f.gauge){f.down=true;downNow=true;}}
- if(first)W.sync=Math.min(100,W.sync+(weak?20:12)*list.length);if(W.passBonus){W.sync=Math.min(100,W.sync+10);W.passBonus=false;}
+ else if(unl('knockdown')&&react?.[2]==='gauge'&&isBoss){f.gauge=Math.max(0,f.gauge-1);if(!f.gauge){f.down=true;downNow=true;}}
+ if(unl('musul')){if(first)W.sync=Math.min(100,W.sync+(weak?20:12)*list.length);if(W.passBonus){W.sync=Math.min(100,W.sync+10);W.passBonus=false;}}
  W.log.push({t:`${a.name}: ${t}`,c:'ok'});SFX.play(weak&&W.chain>=2?'vb_purify':list.length>1||weak?'vb_combo':'vb_break');
  const sp=B.phases[list[0]].type==='spell';fxBeam(sp);
  if(reso)fxCutin(a.id,'RESONANCE · 술식공명',`상철의 무술 × ${Elements.get(ce).hanja} ${arte}!`,ce||f.info.elem,'serious',960,true);
@@ -889,7 +890,7 @@ function victory(){
  const reward=W.arena||!tacOn()?null:tacReward();
  if(!W.arena){const S=g.stats||(g.stats={});const up=(k,n=1)=>S[k]=(S[k]||0)+n;if(W.foes.every(f=>f.first))up('calc');if(W.allies.every(a=>a.hp===a.maxHp))up('prec');if(W.foes.some(f=>f.info.tier==='boss')||W.duel)up('nerve');}
  // 애널라이저 재화: 잡몹(보스·결전 제외)마다 그 개념 조각 1개, 첫 시도면 1개 더
- const drops={};if(!W.arena&&!W.duel&&typeof Hints!=='undefined')for(const f of W.foes)if(f.info.tier!=='boss'&&f.info.tier!=='named'&&f.info.concept){const n=f.first?2:1;Hints.give(f.info.concept,n,g);drops[f.info.concept]=(drops[f.info.concept]||0)+n;}
+ const drops={};if(!W.arena&&!W.duel&&unl('analyzer')&&typeof Hints!=='undefined')for(const f of W.foes)if(f.info.tier!=='boss'&&f.info.tier!=='named'&&f.info.concept){const n=f.first?2:1;Hints.give(f.info.concept,n,g);drops[f.info.concept]=(drops[f.info.concept]||0)+n;}
  if(!W.arena){g.money=(g.money||0)+money;
   for(const id of Object.keys(g.party.members)){const m=g.party.members[id],inBattle=W.allies.find(a=>a.id===id);
    if(inBattle)m.hp=inBattle.ko?1:inBattle.hp;const lv0=m.lv,exp0=m.exp,gx=inBattle&&!inBattle.ko?exp:Math.round(exp/2),up=Party.gain(m,gx);if(up){lvUps.push(`${Party.def(id).name} Lv ${m.lv}`);if(inBattle)lvIds.push(id);}
@@ -906,7 +907,7 @@ function victory(){
   drops:Object.entries(drops).map(([c,n])=>[Hints.matName(c),n]),
   members:memRes.map(m=>({...m,name:Party.def(m.id).name,face:faceOf(m.id),elem:Party.def(m.id).elem})),
   rank:{name:r.name,rank0:W.rank0,pts0:W.pts0,pts:r.pts,floor:r.floor,next:r.next,nextName:r.nextName,gain,first,up:rankUp},
-  stage:one?{n:stg,name:Mastery.NAMES[stg]}:null,traps:W.foes.reduce((s,f)=>s+f.pb.mistakes,0),events:ev,forged:W.forged,reward,steps:st});
+  stage:one&&unl('bench')?{n:stg,name:Mastery.NAMES[stg]}:null,traps:W.foes.reduce((s,f)=>s+f.pb.mistakes,0),events:ev,forged:W.forged,reward,steps:st});
  if(W.duel?.multi)say('율령의 핵이 갈라졌어요…! 이제 말을 들어 줄 거예요.','hit');
  else if(W.duel)say(DU().core?'핵이 갈라졌어요…!':DU().left>1?'한 겹 깼어요! 이 부위엔 아직 술식이 남아 있어요.':`${DU().part}에 금이 갔어요 — 부위 파괴까지 한 걸음!`,'hit');
  else say(first?'완벽해요, 주인님! 한 번도 안 틀리고 이겼어요♪':'이겼어요! 맞은 함정 기술은 다음엔 피할 수 있어요.','hit');

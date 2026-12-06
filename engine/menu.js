@@ -77,7 +77,7 @@ function body(){
 }
 // ── 파티: 전열(상철 + 율령 3)·대기, 장비
 // 율령의 힘(필드 능력 — 엔진-설계 §12): 얻은 힘은 이름·설명·조작, 아직인 힘은 「???」 칸만(무엇이 있는지 미리 알리지 않게)
-function powersHtml(){const P=window.POWERS||{};if(typeof Powers==='undefined'||!Object.keys(P).length)return '';const own=Powers.list(),n=Object.keys(P).length;
+function powersHtml(){const P=window.POWERS||{};if(typeof Powers==='undefined'||!Object.keys(P).length||(typeof RPG!=='undefined'&&RPG.unlocked&&!RPG.unlocked('powers')))return '';const own=Powers.list(),n=Object.keys(P).length;
  return `<h3 class="pm-h3">율령의 힘 <small>율령과 계약하면 필드에서 길을 여는 힘이 생겨요 · ${own.length}/${n}</small></h3><div class="pm-powers">${Object.entries(P).map(([id,p])=>Powers.has(id)?`<div class="pm-pow on"><i>${esc(p.icon||'✦')}</i><b>${esc(p.name)}</b><span>${esc(Party.def(p.from).name||'')}</span><p>${esc(p.desc)}${p.key?` <kbd>${esc(p.key)}</kbd>`:''}</p></div>`:`<div class="pm-pow"><i>?</i><b>???</b></div>`).join('')}</div>`;}
 function partyHtml(){const g=RPG.state(),P=g.party,E=window.EQUIP||{},ids=[...P.front,...P.bench];pmem=pmem&&P.members[pmem]?pmem:ids[0];
  const m=P.members[pmem],d=Party.def(pmem),st=Party.stats(m),inv=Object.entries(g.items||{}).filter(([,n])=>n>0);

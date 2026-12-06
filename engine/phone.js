@@ -29,19 +29,24 @@ function open(start){return new Promise(ok=>{const prev=RPG.handler;box=RPG.laye
   return box.querySelector('.ph-body');}
  function stat(){const g=RPG.state(),el=box.querySelector('.ph-stat');if(!el)return;
   el.innerHTML=`<b>${esc(g.day?`${g.day.n}일째 ${g.day.slot}`:'')}</b><span class="ph-sig"><i></i><i></i><i></i><i></i></span><span class="ph-bat"><i></i></span>`;}
- const appbar=(t,sub)=>`<div class="ph-appbar"><button data-back aria-label="뒤로">‹</button><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+ const appbar=(t,sub,extra='')=>`<div class="ph-appbar"><button data-back aria-label="뒤로">‹</button><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}${extra}</div>`;
  const wireBack=el=>el.querySelector('[data-back]')?.addEventListener('click',()=>back());
- const back=()=>{if(view==='talk'&&room){ctl?.stop();ctl=null;room=null;draw();return;}go('home');};
+ const back=()=>{if(Talk.viewerOpen?.()){Talk.closeViewer();return;}if(view==='album'){view='talk';draw();return;}if(view==='talk'&&room){ctl?.stop();ctl=null;room=null;draw();return;}go('home');};
  function draw(){
-  const isLand=view!=='home'&&!APPS[view]?.[3];const el=frame(isLand);stat();
+  const isLand=view!=='home'&&view!=='album'&&!APPS[view]?.[3];const el=frame(isLand);stat();
   if(view==='home'){const g=RPG.state(),r=RPG.rank(),un=Talk.unread(),G0=gridOf();
    const btn=(id,i)=>`<button class="ph-app${i===sel?' cur':''}" data-app="${id}"><i style="--ac:${APPS[id][2]}">${APPS[id][1]}</i><span>${esc(APPS[id][0])}</span>${id==='talk'&&un?`<em>${un}</em>`:''}</button>`;
    el.innerHTML=`<div class="ph-home"><div class="ph-clock"><b>${esc(g.day?.slot||'')}</b><small>${esc(`${g.day?.n||1}일째 · ${(window.MAPS||{})[g.map]?.name||(window.WORLD||{}).name||''}`)}</small></div>
     <div class="ph-widget"><div><small>모험가 랭크</small><b>${esc(r.name)}</b></div><div><small>은화</small><b>${g.money||0}</b></div><div><small>${esc(PauseMenu.playTime(g.playTime))}</small></div></div>
     <div class="ph-apps">${G0.map((id,i)=>btn(id,i)).join('')}</div><div class="ph-dock">${DOCK.map((id,i)=>btn(id,G0.length+i)).join('')}</div></div>`;
    el.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>openApp(b.dataset.app));return;}
+  if(view==='album'){
+   el.innerHTML=appbar('은밀 사진첩')+`<div class="ph-pane">${Talk.albumHtml()}</div>`;wireBack(el);Talk.wireAlbum(el,draw);return;}
   if(view==='talk'){
-   if(!room){el.innerHTML=appbar('톡')+`<div class="ph-pane">${Talk.listHtml(roomSel)}</div>`;wireBack(el);
+   if(!room){const pc=Talk.photoCount?.()||{got:0,open:0,total:0};
+    const abtn=pc.total?`<button type="button" class="ph-pill${pc.got>pc.open?' new':''}" data-album>📸 사진첩 ${pc.got}/${pc.total}</button>`:'';
+    el.innerHTML=appbar('톡','',abtn)+`<div class="ph-pane">${Talk.listHtml(roomSel)}</div>`;wireBack(el);
+    el.querySelector('[data-album]')?.addEventListener('click',()=>{SFX.play('select');view='album';draw();});
     el.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{room=b.dataset.room;draw();});return;}
    el.innerHTML=appbar(Talk.roomName(room),Talk.roomVia(room))+`<div class="ph-pane tk-host"></div>`;wireBack(el);
    ctl=Talk.open(room,el.querySelector('.tk-host'),()=>{});return;}
@@ -66,9 +71,10 @@ function open(start){return new Promise(ok=>{const prev=RPG.handler;box=RPG.laye
  function move(dr,dc){const ORD=orderOf(),[r,c]=pos(sel);if(dc){const n=sel+dc;if(n>=0&&n<ORD.length&&pos(n)[0]===r)sel=n;return;}
   const tr=r+dr,cand=ORD.map((_,i)=>i).filter(i=>pos(i)[0]===tr);if(!cand.length)return;sel=cand.reduce((a,b)=>Math.abs(pos(b)[1]-c)<Math.abs(pos(a)[1]-c)?b:a);}
  const handler=e=>{
+  if(Talk.viewerOpen?.()&&(RPG.isCancel(e)||RPG.isOk(e))){e.preventDefault();Talk.closeViewer();return;}
   if(view==='talk'&&room&&ctl?.key(e)){e.preventDefault();return;}
   if(RPG.isCancel(e)){e.preventDefault();if(e.repeat)return;if(view==='home')close();else back();return;}
-  if(view==='home'){const ORD=orderOf();if(sel>=ORD.length)sel=0;const k={ArrowUp:[-1,0],w:[-1,0],ArrowDown:[1,0],s:[1,0],ArrowLeft:[0,-1],a:[0,-1],ArrowRight:[0,1],d:[0,1]}[e.key];
+  if(view==='home'){const ORD=orderOf();if(sel>=ORD.length)sel=0;const k={ArrowUp:[-1,0],w:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],a:[0,-1],ArrowRight:[0,1],d:[0,1],s:[1,0]}[e.key];
    if(k){e.preventDefault();move(...k);draw();}else if(RPG.isOk(e)&&!e.repeat){e.preventDefault();openApp(ORD[sel]);}RPG.held.clear();return;}
   if(view==='talk'&&!room){const n=Talk.rooms().length;if(!n)return;if(e.key==='ArrowDown'||e.key==='s'){e.preventDefault();roomSel=(roomSel+1)%n;draw();}else if(e.key==='ArrowUp'||e.key==='w'){e.preventDefault();roomSel=(roomSel+n-1)%n;draw();}else if(RPG.isOk(e)&&!e.repeat){e.preventDefault();room=Talk.rooms()[roomSel]?.k;draw();}RPG.held.clear();return;}
   RPG.held.clear();};

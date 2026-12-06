@@ -103,9 +103,14 @@ function newStory(){G=fresh(true);stopAll();scene='vn';VN.start();}
 // 이야기 진행에 따른 게임 장치 개방(§6 — 이야기 모드 밖 시험장·훈련장에서는 모두 열림)
 function unlocked(kind){
  if(!G||!G.storyMode||G.training)return true;
- const f=G.flags||{};
+ const f=G.flags||{},c1=!!(f.unlCombat||f.chMid_ch01||f.chDone_ch01||f.chDone_ch02||f.chDone_ch03||f.chDone_ch04);
+ if(kind==='chant')return !!(f.unlChant||c1);
+ if(kind==='analyzer')return !!(f.unlAnalyzer||c1);
+ if(kind==='knockdown')return !!(f.unlKnockdown||c1);
+ if(kind==='musul'||kind==='combat')return !!(f.unlMusul||c1);
  if(kind==='tactics')return !!(f.unlTactics||f.chMid_ch02||f.chDone_ch02||f.chDone_ch03||f.chDone_ch04);
  if(kind==='bench')return !!(f.unlMastery||f.chMid_ch03||f.chDone_ch03||f.chDone_ch04);
+ if(kind==='powers')return !!(f.unlPowers||f.chDone_ch03||f.chMid_ch04||f.chDone_ch04);
  return true;
 }
 function enterStoryMap(map,x,y,dir,flags,slot){

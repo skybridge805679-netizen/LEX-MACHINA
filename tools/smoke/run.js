@@ -161,6 +161,24 @@ const S = {
     if (await p.$('.ph')) throw new Error('폰이 안 닫힘');
     const f = await p.evaluate(() => RPG.flag('testTalkYes')); if (!f) throw new Error('톡 답장의 do가 실행되지 않음');
     if (await p.evaluate(() => Talk.unread())) throw new Error('읽었는데 읽지 않음이 남음');
+    // 은밀 셀카(photo) 도착 알림 → 블러 잠금 말풍선 → 잠금 해제 & 뷰어 → 은밀 사진첩 수집함
+    await p.evaluate(() => Talk.deliver('tk-selfie-milly')); await wait(400);
+    if (!(await p.$('.tk-note.photo'))) throw new Error('셀카 도착 강조 알림이 안 뜸');
+    await shot('selfie-note');
+    await p.evaluate(() => { RPG.menu('talk'); }); await wait(500);
+    await p.waitForSelector('.tk-photo.lock', { timeout: 8000 }); await shot('selfie-lock');
+    await p.click('.tk-photo.lock'); await wait(400);
+    if (!(await p.$('.tk-viewer')) || !(await p.$('.tk-photo.open'))) throw new Error('셀카 잠금 해제·전체 뷰어가 안 열림');
+    await shot('selfie-view');
+    await p.keyboard.press('Escape'); await wait(300);
+    if (await p.$('.tk-viewer')) throw new Error('셀카 뷰어가 안 닫힘');
+    await p.waitForSelector('.tk-replies button', { timeout: 8000 });
+    await p.click('.tk-replies button'); await p.waitForFunction(() => RPG.state().talk.got['tk-selfie-milly']?.done, null, { timeout: 8000 });
+    await p.click('[data-back]'); await wait(300);
+    await p.click('[data-album]'); await wait(400);
+    if (!(await p.$('.tk-album .tk-alb[data-pview="cg_selfie_milly_apron"]'))) throw new Error('은밀 사진첩에 수신한 셀카가 안 뜸');
+    await shot('selfie-album');
+    await p.keyboard.press('Escape'); await wait(250); await p.keyboard.press('Escape'); await wait(250); await p.keyboard.press('Escape'); await wait(400);
   },
   async minimap(p, shot) {
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); }); await wait(900);
@@ -413,12 +431,14 @@ const S = {
     const vis = m => p.evaluate(m => MAPS[m].events.filter(e => RPG.test(e.cond)).map(e => e.id), m);
     const a = await p.evaluate(() => [RPG.state().day.slot, document.querySelector('.rpg-goal')?.textContent || '', RPG.flag('arcLinaMet'), RPG.test(QUESTS['q-arc-01'].cond)]);
     if (a[0] !== '저녁' || !/시장/.test(a[1]) || !a[2] || a[3]) throw new Error('서장 뒤 ' + JSON.stringify(a));
-    if ((await vis('arcadia-d1')).includes('charlotte') || (await vis('arcadia-greenhouse')).includes('mon-npixie')) throw new Error('장 전에 맵 사건이 나옴');
+    if ((await vis('arcadia-d1')).includes('charlotte') || (await vis('arcadia-d1')).includes('rune-prefix') || (await vis('arcadia-greenhouse')).includes('mon-npixie') || (await vis('arcadia-greenhouse')).includes('lab-mass')) throw new Error('장 전에 맵 사건·각인대·LAB이 나옴');
+    const pre = await p.evaluate(() => [MAPS['arcadia-river'].monsters.filter(m => RPG.test(m.cond)).length, Powers.has('gauge'), ['chant', 'analyzer', 'knockdown', 'musul', 'tactics', 'bench', 'powers'].some(k => RPG.unlocked(k))]);
+    if (pre[0] !== 0 || pre[1] || pre[2]) throw new Error('서장 직후 미개방 잡몹·눈금 투시·장치 잠금 실패 ' + JSON.stringify(pre));
     await shot('night1');
     await p.evaluate(() => RPG.enterStoryMap('arcadia-inn', 4, 6.4, 'right', { ...RPG.state().flags, chDone_ch01: 1, chDone_ch02: 1, chDone_ch03: 1, chDone_ch04: 1 }));
     for (let i = 0; i < 20; i++) { await wait(300); await p.evaluate(() => document.querySelector('.rpg-msg')?.click()); }
-    const b = await p.evaluate(() => [RPG.state().day.slot, !!RPG.state().party.members.c04, RPG.flag('arcCharlotteSaved'), RPG.test(WORLD.nodes['arcadia-d2'].cond), !!document.querySelector('.rpg-goal')]);
-    if (b[0] !== '낮' || !b[1] || !b[2] || !b[3] || b[4]) throw new Error('4장 뒤 ' + JSON.stringify(b));
+    const b = await p.evaluate(() => [RPG.state().day.slot, !!RPG.state().party.members.c04, RPG.flag('arcCharlotteSaved'), RPG.test(WORLD.nodes['arcadia-d2'].cond), !!document.querySelector('.rpg-goal'), MAPS['arcadia-river'].monsters.filter(m => RPG.test(m.cond)).length, Powers.has('gauge'), ['chant', 'analyzer', 'knockdown', 'musul', 'tactics', 'bench', 'powers'].every(k => RPG.unlocked(k))]);
+    if (b[0] !== '낮' || !b[1] || !b[2] || !b[3] || b[4] || b[5] !== 4 || !b[6] || !b[7]) throw new Error('4장 뒤 ' + JSON.stringify(b));
     if (!(await vis('arcadia-d1')).includes('charlotte') || !(await vis('arcadia-greenhouse')).includes('mon-tessa')) throw new Error('장 뒤에 맵 사건이 안 열림');
   },
   // 대본 통째로(기록실 다시 보기 흐름): 서장부터 9장 끝 카드까지, VN 안에서 전투 없이 모든 판서·선택지·연출이 끝까지 흐르는지
@@ -711,7 +731,7 @@ const S = {
   const b = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN, args: ['--no-sandbox', '--disable-dev-shm-usage'] } : undefined);
   for (const name of names) {
     const p = await b.newPage({ viewport: { width: 1600, height: 900 } }), errs = [];
-    p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.status() >= 400 && !/favicon|\/assets\/px_/.test(r.url())) errs.push(r.status() + ' ' + r.url()); });   // px_: 조작화면 도트 — 아직 없으면 field.js가 기본 모양으로 그린다(발주 중)
+    p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.status() >= 400 && !/favicon|\/assets\/(px_|cg_selfie_)/.test(r.url())) errs.push(r.status() + ' ' + r.url()); });   // px_·cg_selfie_: 발주 중이면 기본 도형·초상화 폴백으로 그린다
     await p.goto(`http://localhost:${PORT}/?dev`); await wait(1200);
     const shot = tag => p.screenshot({ path: path.join(OUT, `${name}-${tag}.png`) });
     try { await S[name](p, shot); if (errs.length) throw new Error('페이지 오류: ' + errs.join(' | ')); console.log('✔', name); }

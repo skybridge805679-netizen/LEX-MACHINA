@@ -550,6 +550,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
         for (const l of L) { if (!Array.isArray(l)) { E(w, '줄은 [누가, 글] 모양'); continue; } const [who, x] = l;
           if (who === 'reply') { if (!Array.isArray(x) || !x.length) E(w, '답장 칸에 갈래가 없다'); else x.forEach((o, i) => { if (typeof o[0] !== 'string' || !o[0]) E(w, `답장 ${i + 1} 글 없음`); if (o[1] && o[1].length) walkL(o[1], w + ` 답장${i + 1}`); }); }
           else if (who === 'do') cmds(x, w + ' do');
+          else if (who === 'photo') { const [, pWho, img, cap] = l; if (!mem.includes(pWho)) E(w, `방에 없는 사람이 사진을 보낸다 ${pWho}`); if (typeof img !== 'string' || (!ASSETS.has(img) && !NAI_PENDING.has(img))) E(w, `없는 사진 그림 ${img}`); if (cap != null && typeof cap !== 'string') E(w, '사진 설명은 문자열'); }
           else { if (who !== 'me' && who !== 'sys' && !mem.includes(who)) E(w, `방에 없는 사람이 말한다 ${who}`); if (typeof x !== 'string' || !x) E(w, `${who}의 글이 없다`); } } };
       walkL(t.lines, at); } }
   try { load('data/dungeons.js'); const KINDS = new Set(['battle', 'elite', 'rest', 'event', 'shop', 'treasure']);
@@ -595,6 +596,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
       if (mp.side ? (e.x < 0 || e.x > w || (e.y != null && (e.y < 0 || e.y > mp.h))) : (e.y < 0 || e.y >= mp.tiles.length || e.x < 0 || e.x >= w)) E(ea, '맵 밖');
       cmds(e.run, ea); cmds(mp.onEnter, at + ' onEnter'); }
     for (const m of mp.monsters || []) { const ma = `${at} 몬스터 ${m.id}`; if (seen.has(m.id)) E(ma, 'id 겹침'); seen.add(m.id);
+      condCheck(m.cond, ma);
       if (m.pool) { const cs = new Set(m.pool.concepts || []), ps = new Set(m.pool.parts || []);
         for (const c of cs) if (!(W_.CONCEPTS || []).some(x => x.id === c)) E(ma, `풀에 없는 개념 ${c}`);
         const n = (W_.QS || []).filter(q => q.r === '연습' && q.step === 4 && q.calc && (cs.has(q.unit) || ps.has(q.part))).length; if (!n) E(ma, '종족 풀에 문제 틀(4단 연습 문제)이 하나도 없다'); }

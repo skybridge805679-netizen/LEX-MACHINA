@@ -111,6 +111,49 @@
 .tk-note b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk-note>div{min-width:0}
 @keyframes tk-note{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}
+.tk-note.photo{border:1px solid #ff70b8aa;box-shadow:0 10px 30px #000b,0 0 22px #ff4f9e55,inset 0 0 0 1px #ff9ad040;background:linear-gradient(135deg,#241028f0,#0e1a2cf0)}
+.tk-note.photo small{color:#ff86c8}
+.ph-appbar .ph-pill{margin-left:auto;width:auto;height:28px;padding:0 11px;border-radius:14px;border:1px solid #ff86c866;background:#34152a;color:#ffd8ee;font:600 12px/26px var(--f-ui);cursor:pointer;align-self:center;white-space:nowrap}
+.ph-appbar .ph-pill:hover{background:#4d1e3e;border-color:#ffa4d8}
+.ph-appbar .ph-pill.new{box-shadow:0 0 12px #ff5aa888;border-color:#ff7ac0}
+.tk-ptag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:8px;background:#ff4f9e33;border:1px solid #ff7ac066;color:#ffa6d8;font:600 11px var(--f-ui);vertical-align:1px}
+/* 은밀 셀카 말풍선 · 사진첩 · 전체 보기 */
+.tk-photo{display:flex;flex-direction:column;width:min(224px,62vw);padding:5px;border-radius:6px 16px 16px 16px;border:1px solid #ff7ac066;background:linear-gradient(160deg,#2a1226,#141d2e);color:#ffeaf6;text-align:left;cursor:pointer;box-shadow:0 8px 20px #0008}
+.tk-photo-frame{position:relative;display:block;width:100%;aspect-ratio:832/1216;border-radius:11px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#4a2040,#120d1c)}
+.tk-photo-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .32s ease,transform .32s ease}
+.tk-photo-frame img.fb{object-position:50% 8%;transform:scale(1.35);opacity:.85}
+.tk-photo.lock .tk-photo-frame img{filter:blur(18px) saturate(1.25) brightness(.8);transform:scale(1.12)}
+.tk-photo-veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:radial-gradient(circle,#2a0d2288,#0d0814cc);color:#fff;text-shadow:0 2px 8px #000;transition:opacity .28s}
+.tk-photo-veil i{font-style:normal;font-size:28px;filter:drop-shadow(0 0 10px #ff5aa8)}
+.tk-photo-veil b{font:600 13px var(--f-ui);color:#ffd6ec}
+.tk-photo-veil em{font:500 11px var(--f-ui);color:#ff9ad0;padding:2px 9px;border-radius:10px;background:#ff4f9e30;border:1px solid #ff86c866}
+.tk-photo.open .tk-photo-veil{opacity:0;pointer-events:none}
+.tk-photo-zoom{position:absolute;right:7px;bottom:7px;padding:2px 8px;border-radius:9px;background:#080c16cc;color:#ffeaf6;font:600 11px var(--f-ui);opacity:0;transition:opacity .2s}
+.tk-photo.open:hover .tk-photo-zoom{opacity:1}
+.tk-photo-cap{display:block;padding:6px 5px 2px;font-size:12px;line-height:1.35;color:#f5cfe5}
+.tk-album{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:8px}
+.tk-alb{display:flex;flex-direction:column;padding:5px;border-radius:14px;border:1px solid #ffffff1c;background:#ffffff0c;color:#e8f4ff;text-align:left;cursor:pointer;overflow:hidden}
+.tk-alb:hover:not(.lock){border-color:#ff86c8;box-shadow:0 0 14px #ff5aa844}
+.tk-alb.lock{aspect-ratio:3/4;align-items:center;justify-content:center;gap:4px;cursor:default;background:#0a1222aa;border-style:dashed;color:#7f97b2}
+.tk-alb.lock i{font-style:normal;font-size:24px;opacity:.65}
+.tk-alb-th{position:relative;width:100%;aspect-ratio:832/1216;border-radius:10px;overflow:hidden;background:#1a1022}
+.tk-alb-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tk-alb-th img.fb{object-position:50% 8%;transform:scale(1.35);opacity:.85}
+.tk-alb.unread .tk-alb-th img{filter:blur(14px) brightness(.82);transform:scale(1.1)}
+.tk-alb-th em{position:absolute;inset:auto 6px 6px;padding:3px 6px;border-radius:8px;background:#ff3b8acc;color:#fff;font:700 10px var(--f-ui);font-style:normal;text-align:center}
+.tk-alb-txt{padding:6px 4px 2px}
+.tk-alb-txt b{display:block;font-size:13px;color:#fff}
+.tk-alb-txt small{display:block;font-size:11px;color:#b8c8dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-viewer{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#04060ee6;backdrop-filter:blur(10px);animation:tk-in .2s ease-out}
+.tk-viewer-card{display:flex;flex-direction:column;height:min(92vh,860px);aspect-ratio:832/1280;max-width:92vw;border-radius:22px;overflow:hidden;background:#0d1322;border:1px solid #ff86c866;box-shadow:0 24px 60px #000e,0 0 36px #ff4f9e33}
+.tk-viewer-art{position:relative;flex:1;min-height:0;background:radial-gradient(circle at 50% 35%,#3a1834,#090d18)}
+.tk-viewer-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tk-viewer-art img.tk-viewer-fb{object-fit:cover;object-position:50% 8%;opacity:.9}
+.tk-viewer-meta{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#12182ae8;border-top:1px solid #ffffff18;color:#e8f4ff}
+.tk-viewer-meta>div{flex:1;min-width:0}
+.tk-viewer-meta b{display:block;font-size:14px;color:#ffd8ee}
+.tk-viewer-meta small{display:block;font-size:12px;color:#b4c6dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-viewer-meta button{width:32px;height:32px;border-radius:50%;border:1px solid #ffffff28;background:#ffffff14;color:#fff;cursor:pointer;font-size:15px}
 .tk-badge{position:absolute;right:18px;bottom:52px;z-index:6;width:44px;height:58px;border-radius:12px;border:2px solid #9fb6cf;background:#0b1424e0;cursor:pointer;opacity:.75;transition:opacity .15s}
 .tk-badge:hover,.tk-badge.has{opacity:1}
 .tk-badge i{position:absolute;left:6px;right:6px;top:6px;bottom:10px;border-radius:5px;background:linear-gradient(160deg,#1d4a7a,#0a1a33)}
