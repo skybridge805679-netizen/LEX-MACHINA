@@ -13,8 +13,11 @@ const E = (w, m) => errs.push(`${w}  ${m}`), W = (w, m) => warns.push(`${w}  ${m
 
 // ── 1. JS 문법
 const jsFiles = ['vn.js', 'core.js', 'quiz.js', 'spell.js', 'bgm.js', 'sfx.js', 'minigame.js',
+  ...fs.readdirSync(rel('engine')).filter(f => f.endsWith('.js')).map(f => 'engine/' + f),
   ...fs.readdirSync(rel('story')).filter(f => f.endsWith('.js')).map(f => 'story/' + f),
-  ...fs.readdirSync(rel('data')).filter(f => f.endsWith('.js')).map(f => 'data/' + f)];
+  ...fs.readdirSync(rel('data')).filter(f => f.endsWith('.js')).map(f => 'data/' + f),
+  ...fs.readdirSync(rel('data/maps')).filter(f => f.endsWith('.js')).map(f => 'data/maps/' + f),
+  ...fs.readdirSync(rel('data/core-notes')).filter(f => f.endsWith('.js')).map(f => 'data/core-notes/' + f)];
 for (const f of jsFiles) { try { cp.execFileSync(process.execPath, ['--check', rel(f)], { stdio: 'pipe' }); } catch (e) { E(f, '문법 오류: ' + String(e.stderr).split('\n').slice(0, 4).join(' / ')); } }
 
 // ── 2. 실행기 표(CAST·ALIAS …)를 vn.js에서 꺼낸다(대괄호·중괄호 짝 맞추기)
