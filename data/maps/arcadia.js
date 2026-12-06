@@ -265,8 +265,8 @@ window.MAPS['arcadia-sluice'] = { id: 'arcadia-sluice', name: '제1구역 외곽
     { id: 'sp1', pool: { concepts: ['unit-prefix'], n: [1, 2] }, x: 8, y: 2, move: 'wander', r: 2 },
     { id: 'sp2', pool: { concepts: ['unit-prefix'], n: [1, 3] }, x: 7, y: 9, move: 'wander', r: 2 },
     { id: 'sp3', pool: { concepts: ['unit-convert'], n: [1, 2] }, x: 11, y: 4, move: 'wander', r: 2 },
-    { id: 'sp4', pool: { concepts: ['circle', 'mass-weight'], n: [1, 2] }, x: 19, y: 3, move: 'wander', r: 2 },
-    { id: 'sn1', q: 'P9-37', x: 18, y: 8, move: 'chase', r: 3 },
+    { id: 'sp4', pool: { parts: ['0-3'], n: [1, 2] }, x: 19, y: 3, move: 'wander', r: 2 },
+    { id: 'sn1', pool: { parts: ['0-2'], n: [1, 2] }, x: 18, y: 8, move: 'chase', r: 3 },
     { id: 'sboss', q: '연습-492', x: 20, y: 10, move: 'still' },
   ],
 };
@@ -340,7 +340,8 @@ window.MAPS['arcadia-d2'] = { id: 'arcadia-d2', name: '왕도 제2구역 · 강�
            ['그만둔다', []]], '테사|dmg', '어쩔 셈이야, 계약자?']],
         [['msg', '테사|armor', '감히 마력 0의 맨손으로 내 강철 성채까지 기어오르다니! 내 용린 갑주가 몇 메가파스칼까지 버티는지 몸으로 부딪쳐 봐라!'],
          ['duel', 'c04',
-           [['set', 'arcTessaJoined', 1], ['vn', 'sc_c04_tessa_tamed'], ['join', 'c04'], ['relic', 'r_gusset']],
+           [['set', 'arcTessaJoined', 1], ['join', 'c04'], ['relic', 'r_gusset'],
+            ['if', 'chMid_ch04', [['chresume', 'ch04', 'after_map']], [['vn', 'sc_c04_tessa_tamed']]]],
            [['msg', '오르페이아|explain', '결계가 남아 있다면 옆의 「성채 봉인 수련석」과 「강철 광산 갱도」, 마당의 응력 보스를 먼저 제압해 보세요!']]]]]] },
   ],
   monsters: [
@@ -420,12 +421,12 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_field', 
   cond('arcadia-greenhouse', 'mon-mimic', 'chDone_ch01');
   cond('arcadia-greenhouse', 'mon-islime', 'chDone_ch04 hunt:stress>=1');  // 4장 강철 광산 뒤, 사냥터에서 한 마리 진정시키면
   cond('arcadia-d1', 'charlotte', 'chDone_ch03');                          // 3장 폭주 마차에서 처음 구한다
-  if (W['arcadia-d2']) Object.assign(W['arcadia-d2'], { cond: 'chDone_ch04', lockNote: '근위기사단의 지령서가 있어야 강철 광산 성채로 들어갈 수 있다.' });
-  // 장을 마치고 맵으로 돌아올 때: 그 장이 이미 보여 준 맵 장면의 표시 · 합류 같은 결과를 맵 쪽에도 남긴다
+  if (W['arcadia-d2']) Object.assign(W['arcadia-d2'], { cond: 'chMid_ch04|chDone_ch04', lockNote: '근위기사단의 지령서가 있어야 강철 광산 성채로 들어갈 수 있다.' });
+  // 장을 마치고 맵으로 돌아올 때: 그 장이 이미 보여 준 맵 장면의 표시 · 합류 안전망을 맵 쪽에도 남긴다
   M._chapterAfter = {
     ch00: [['set', 'arcLinaMet', 1]],                                     // 서장 길드 로비 = sc_arc_lina_guild
     ch03: [['set', 'arcCharlotteSaved', 1]],                              // 3장 마차 구출 = sc_arc_charlotte_rescue
-    ch04: [['set', 'arcD2Visited', 1], ['set', 'arcTessaJoined', 1], ['join', 'c04']],   // 4장 성채·테사 = sc_c04_tessa_meet·tamed
+    ch04: [['set', 'arcD2Visited', 1], ['set', 'arcTessaJoined', 1], ['join', 'c04']],   // 4장 성채·테사 = 결전 뒤 합류(안전망)
     ch05: [['set', 'arcTorcaJoined', 1], ['join', 'c05']],                // 5장 심층 권양기 갱도 · 데스스콜피온 토르카 합류
     ch06: [['set', 'arcPhiliaJoined', 1], ['join', 'c06']],               // 6장 북측 망루 · 가고일 필리아 합류 및 제1막 완결
     ch07: [['set', 'arcCalorieJoined', 1], ['join', 'c07']],              // 7장 화산 기관구 살롱 · 샐러맨더 칼로리 합류
@@ -434,8 +435,17 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_field', 
   };
   // 장이 끝나는 시각(맵의 하루 칸) — 적지 않은 장은 저녁
   M._chapterSlot = { ch04: '낮' };
-  // 필드 HUD 「다음 목적지」 한 줄 — 위에서부터 처음 맞는 것(조건 글은 RPG.test), 장 마지막 대사에서 따온 말
+  // 필드 HUD 「다음 목적지」 한 줄 — 위에서부터 처음 맞는 것(장 도중 chMid_ 목표가 최우선, 끝나면 잠자리 안내)
   M._storyGoals = [
+    ['chMid_ch09', '오페라 극장 「벨벳 기어」 무대 안쪽 — 전열의 베스파 결전 제압'],
+    ['chMid_ch08', '벨몬트 공작저 지하 보일러실 — 비가역의 엔트로 결전 제압'],
+    ['chMid_ch07', '제3구역 상회가 살롱 화로 — 열원의 칼로리 결전 제압'],
+    ['chMid_ch06', '강철 성채 북측 망루 최상층 — 굽힘의 필리아 결전 제압'],
+    ['chMid_ch05', '강철 성채 병영 지하 연병장 — 비틀림의 토르카 결전 제압'],
+    ['chMid_ch04', '강철 성채 용광로 결계실 — 응력의 테사 결전 제압'],
+    ['chMid_ch03', '귀족가 대로 비탈길 — 폭주 증기 마차 제동선(보스) 진압'],
+    ['chMid_ch02', '대성문 왼쪽 성벽 보수 현장 — 현무암 거석 지렛대 평형 돌파'],
+    ['chMid_ch01', '길드 거리 오른쪽 끝 수문 배수로 — 배관실 감압 수차 보스 진압'],
     ['chDone_ch09', ''],
     ['chDone_ch08', '다락방 침대에서 쉬기 — 내일은 대극장 「벨벳 기어」 응축기실로'],
     ['chDone_ch07', '다락방 침대에서 쉬기 — 내일은 벨몬트 공작저 긴급 보일러 점검'],

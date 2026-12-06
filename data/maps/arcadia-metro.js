@@ -50,6 +50,7 @@ window.MAPS = window.MAPS || {};
     ],
     monsters: [
       { id: 'r1', pool: { parts: ['0-1'], n: [1, 2] }, x: 9, move: 'patrol', r: 2.5 },
+      { id: 'r4', pool: { parts: ['0-2'], n: [1, 2] }, x: 17.5, move: 'patrol', r: 2 },
       { id: 'r2', pool: { parts: ['0-1'], n: [1, 2] }, x: 22, y: 3.6, move: 'fly', r: 3 },
       { id: 'r3', pool: { concepts: ['unit-prefix'], n: [1, 3] }, x: 30, move: 'patrol', r: 1.6 },
     ] };
@@ -61,7 +62,7 @@ window.MAPS = window.MAPS || {};
     exits: { left: ['arcadia-river', 44.8, 7, 'left'], right: ['arcadia-d1', 1.2, 6, 'right'] },
     events: [
       door('to-wall', 8, '성벽 공사장 통로', ['arcadia-wall', 2, 10, 'right'], {
-        cond: 'chDone_ch02', lock: '「외벽 낙석 보수 공사 중 — 힘과 모멘트 안전 교육을 마친 기술자 외 출입 통제」 팻말이 걸려 있다.' }),
+        cond: 'chMid_ch02|chDone_ch02', lock: '「외벽 낙석 보수 공사 중 — 힘과 모멘트 안전 교육을 마친 기술자 외 출입 통제」 팻말이 걸려 있다.' }),
       { id: 'gate-guard', kind: 'npc', x: 12.6, name: '성문 파수병', color: '#5c728a', run: [
         ['msg', '성문 파수병', '왕도 아르카디아 대성문에 오신 걸 환영하오! 마력 수치가 낮아도 통행증만 있으면 누구든 드나들 수 있소!']] },
       { id: 'save', kind: 'save', x: 17 },
@@ -95,12 +96,12 @@ window.MAPS = window.MAPS || {};
       note: '노점 2층 창고 회벽에 미세한 균열이 번져 있다. 응력을 한 점에 집중해 치면 단숨에 무너질 것 같다.' }];
     d1.events.push(
       door('to-roof', 9.2, '지붕길', ['arcadia-roof', 3, 4, 'right'], {
-        y: 2.6, cond: 'chDone_ch02', lock: '지붕 기와 보수용 비계가 걸려 있다. 성벽 외벽 공사를 마친 뒤에 올라가 보자.' }),
+        y: 2.6, cond: 'chMid_ch02|chDone_ch02', lock: '지붕 기와 보수용 비계가 걸려 있다. 성벽 외벽 공사에 나선 뒤에 올라가 보자.' }),
       door('to-archive', 30.4, '지하 서고 계단', ['arcadia-archive', 2, 8, 'right'], {
-        cond: 'chDone_ch03', lock: '길드 지하 서고는 정식 F랭크 심사를 통과한 모험가만 열람할 수 있다.' }),
+        cond: 'chMid_ch03|chDone_ch03', lock: '길드 지하 서고는 정식 F랭크 심사 후보자부터 열람할 수 있다.' }),
       chest('c-market', 54.8, 3.4, [['item', 'c_gear'], ['money', 80]]),
       door('to-noble', 60.4, '귀족가 언덕 계단', ['arcadia-noble', 56, 7, 'left'], {
-        cond: 'chDone_ch03', lock: '언덕 위 제3구역 귀족가로 오르는 대리석 계단이다. 정식 모험가 자격을 얻은 뒤에 올라가 보자.' }),
+        cond: 'chMid_ch03|chDone_ch03', lock: '언덕 위 제3구역 귀족가로 오르는 대리석 계단이다. 정식 심사 후보가 된 뒤에 올라가 보자.' }),
     );
     const W = window.WORLD?.nodes || {}; if (W['arcadia-d1']) W['arcadia-d1'].at = [3, 6, 'right'];
   }
@@ -123,8 +124,15 @@ window.MAPS = window.MAPS || {};
         ['msg', '굴뚝 청소부', '저기 종탑 꼭대기에 까마귀들이 물어다 놓은 빛나는 전술 패가 걸려 있는데, 공중에서 한 번 더 치솟는 재주 없이는 어림도 없어요!']] },
       chest('c-alley', 27, null, [['item', 'a_coat'], ['money', 35]]),
       chest('c-belfry', 47.5, 0.6, [['tactic', 't_a_inertia'], ['money', 90]]),   // 상승 기류(힘 6)
+      { id: 'roof-seal-06', kind: 'sign', x: 33.4, y: 4, name: '옥상 풍차 동력 수련석', run: [
+        ['msg', '오르페이아|explain', '지붕길 풍차와 물받이에 깃든 일·동력 수련석이에요!'],
+        ['choice', [
+          ['위치·운동 에너지 수련 (연습-485)', [['battle', '연습-485', 1, 11]]],
+          ['인양 동력 수련 (연습-498)', [['battle', '연습-498', 1, 12]]],
+          ['일·동력·압력·온도 각인하기', [['engrave', 'work-energy'], ['engrave', 'power'], ['engrave', 'pressure'], ['engrave', 'temperature']]],
+          ['물러선다', []]], '옥상 풍차 수련석', '어느 수련을 해 볼까?']] },
       door('to-noble', 40.6, '귀족가 뒷담', ['arcadia-noble', 4, 3.2, 'right'], {
-        y: 4, cond: 'chDone_ch03', lock: '귀족가 뒷담 철창이 잠겨 있다. 정식 모험가 등록을 마친 뒤에 넘어갈 수 있다.' }),
+        y: 4, cond: 'chMid_ch03|chDone_ch03', lock: '귀족가 뒷담 철창이 잠겨 있다. 정식 모험가 심사 후보가 된 뒤에 넘어갈 수 있다.' }),
     ],
     monsters: [
       { id: 'f1', pool: { parts: ['0-3'], n: [1, 2] }, x: 19, y: 4.6, move: 'patrol', r: 2.5 },
@@ -158,8 +166,14 @@ window.MAPS = window.MAPS || {};
         ['msg', '오르페이아|explain', '왕도 건국 초기의 단위 변환 장부와 차원(M·L·T) 해설서가 꽂혀 있어요! 여기서 차원 각인도 바로 새길 수 있겠어요.'],
         ['choice', [
           ['차원(dimension) 판서 & 각인', [['note', 'dimension'], ['engrave', 'dimension']]],
-          ['속도와 가속도 각인', [['engrave', 'speed-accel'], ['engrave', 'newton-law']]],
+          ['속도·가속도 · 뉴턴 법칙 · 그래프 각인', [['engrave', 'speed-accel'], ['engrave', 'newton-law'], ['engrave', 'graph-slope'], ['engrave', 'graph-area'], ['engrave', 'calculator']]],
           ['덮어 둔다', []]], '오르페이아|smile', '어느 장을 펼쳐 볼까요?']] },
+      { id: 'archive-seal-08', kind: 'sign', x: 14.2, name: '길드 F랭크 차원 검정석', run: [
+        ['msg', '오르페이아|explain', '길드 정식 F랭크 검정용 차원·계산기 수련석이에요!'],
+        ['choice', [
+          ['물리량 차원 검정 (연습-500)', [['battle', '연습-500', 1, 17]]],
+          ['공학용 계산기 검정 (연습-491)', [['battle', '연습-491', 1, 16]]],
+          ['물러선다', []]], '차원 검정석', '어느 검정 문제에 도전할까?']] },
       chest('c-high', 7.5, 2.6, [['tactic', 't_keep'], ['money', 45]]),
       chest('c-forbidden', 23, 3.4, [['relic', 'r_blueprint'], ['money', 150]]),
     ],
@@ -168,7 +182,7 @@ window.MAPS = window.MAPS || {};
       { id: 'a2', pool: { parts: ['0-2'], n: [1, 2] }, x: 6, y: 4.6, move: 'patrol', r: 1.6 },
     ] };
 
-  // 1-6. 수문 배수로(탑뷰 → 횡스크롤) — 세이브 · LAB · 수문지기 · 강철 광산 연결 균열문
+  // 1-6. 수문 배수로(탑뷰 → 횡스크롤) — 세이브 · LAB · 수문지기 · 감압 수차 보스(ch01) · 강철 광산 연결 균열문
   toSide('arcadia-sluice', { w: 48, h: 8, ground: 7, bg: ['pxl_sluice_far'], floor: 'pxg_sewer_stone', mini: { x: 22, y: 7, region: 'd1' },
     props: [['pxf_steam_pipe', 12], ['pxf_waterwheel', 25.4], ['pxf_steam_pipe', 40]],
     plats: [[7, 4.6, 7], [17, 4.4, 9]],
@@ -180,9 +194,25 @@ window.MAPS = window.MAPS || {};
     { save: 3.2, 'lab-prefix': 9.4, 'sluice-sign': 5.2,
       sp1: [10, 4.6], sp2: 15, sp3: [21, 4.4], sp4: 28, sn1: 32, sboss: 37.6 },
     [
+      { id: 'sluice-rune-board', kind: 'sign', x: 11.4, y: 4.6, name: '배수로 치수 각인판', run: [
+        ['choice', [
+          ['이항 · 비례 각인하기', [['engrave', 'algebra-move'], ['engrave', 'proportion']]],
+          ['회전수·각속도(ω = 2πN/60) 각인하기', [['engrave', 'angle-rad']]],
+          ['닫는다', []]], '오르페이아|explain', '안쪽 배관실 감압 수차를 제압하기 전에 각속도 공식 카드를 새겨 두시면 든든해요!']] },
       { id: 'sluice-keeper', kind: 'npc', x: 13.2, y: 4.6, name: '늙은 수문지기', color: '#7a8a7a', run: [
         ['msg', '늙은 수문지기', '수차 아래 깊은 물웅덩이에 예비 패킹 상자가 가라앉아 있다네. 물속을 자유롭게 헤엄치는 부력의 가호가 생기거든 건져 가시게!']] },
       { id: 'save-boss', kind: 'save', x: 35 },
+      { id: 'sluice-valve-boss', kind: 'sign', x: 39.8, name: '배관실 감압 수차 밸브', run: [
+        ['if', 'arcCh01ValveDone !chMid_ch01',
+          [['msg', '오르페이아|smile', '이미 압력을 잠재운 배관실 감압 수차예요. 다시 회전속도 수련을 해 보실래요?'],
+           ['choice', [
+             ['감압 수차 재조율 (연습-481)', [['battle', '연습-481', 1, 6]]],
+             ['단위 환산 보스 수련 (연습-493)', [['battle', '연습-493', 1, 7]]],
+             ['그만둔다', []]], '감압 수차 밸브', '어느 밸브를 시험할까?']],
+          [['msg', '오르페이아|serious', '주인님, 이 철문 안쪽 감압 수차 축이 과충전 마력으로 폭주하고 있어요! 각속도(ω = 2πN/60) 제어로 수차 핵을 진정시켜요!'],
+           ['battle', '연습-481', 1, 6],
+           ['set', 'arcCh01ValveDone', 1],
+           ['if', 'chMid_ch01', [['chresume', 'ch01', 'after_map']]]]]] },
       door('pipe', 29.6, '배수관 지름길', ['arcadia-river', 44.2, 7, 'left'], {
         cond: 'power:torque', lock: '배수관 반대편에서 대형 녹슨 밸브가 길을 막고 있다. 외곽 강변 쪽에서 비틀림 토크로 열어야 한다.' }),
       chest('c-channel', 23.2, null, [['item', 'c_gasket'], ['money', 85]]),   // 부력(힘 8)
@@ -190,7 +220,7 @@ window.MAPS = window.MAPS || {};
     { 'lab-prefix': { y: 4.6 } });
 
   // ═════════ 제2구역 · 강철 성채 ═════════
-  // 2-1. 성벽 보수 현장(2장 뒤) — 브룬 현장 감독 · 힘의 분해 관찰 · 모멘트 LAB
+  // 2-1. 성벽 보수 현장(2장) — 브룬 현장 감독 · 현무암 거석 보스(ch02) · 모멘트 LAB
   M['arcadia-wall'] = { id: 'arcadia-wall', side: true, pixel: true, name: '제2구역 · 성벽 보수 현장', bgm: 'bgm_field',
     w: 46, h: 11, ground: 10, ...D2, mini: { x: 7, y: 4, region: 'd2' },
     props: [['pxf_boulder', 13], ['pxb_crates', 22], ['pxf_crane', 33]],
@@ -198,22 +228,33 @@ window.MAPS = window.MAPS || {};
     ladders: [[16.4, 2.6, 10], [27.4, 5, 10], [25.6, 1.4, 5]],
     secret: { plats: [[37, -0.2, 3]] },
     exits: { right: ['arcadia-d2', 1.2, 8, 'right'] },
-    exitLock: { right: ['chDone_ch04', '성채 정문을 근위기사단이 통제 중이다. 4장 강철 성채 급파 임무를 마친 뒤에 자유로이 드나들 수 있다.'] },
+    exitLock: { right: ['chMid_ch04|chDone_ch04', '성채 정문을 근위기사단이 통제 중이다. 강철 성채 급파 지령을 받은 뒤에 드나들 수 있다.'] },
     events: [
       door('to-gate', 1.6, '대성문 광장으로', ['arcadia-gate', 8, 6, 'right']),
       { id: 'save', kind: 'save', x: 5.6 },
       { id: 'wall-brun', kind: 'npc', x: 9.2, name: '브룬', sprite: 'brun', color: '#c47a3b', run: [
-        ['msg', '브룬|smile', '오호, 지렛대 총각 왔구먼! 자네가 받침목 각도를 잡아 준 덕분에 인부들이 땀 한 방울 덜 흘리고 석재를 올리고 있다네!'],
+        ['msg', '브룬|smile', '오호, 지렛대 총각! 먼저 질량·마찰·모멘트·평형 공식부터 단단히 각인한 뒤에 오른편 현무암 거석 밑에 지렛대를 걸어 보시게!'],
         ['choice', [
-          ['평형·무게중심 공식을 각인한다', [['engrave', 'equilibrium'], ['engrave', 'centroid']]],
+          ['질량·힘의 분해·마찰력 각인하기', [['engrave', 'mass-weight'], ['engrave', 'force-resolve'], ['engrave', 'friction']]],
+          ['모멘트·평형·무게중심 각인하기', [['engrave', 'moment'], ['engrave', 'equilibrium'], ['engrave', 'centroid']]],
           ['비계 꼭대기 크레인에 대해 묻는다', [['msg', '브룬|smile', '크레인 위쪽에 메이리 아가씨 눈금으로만 보이는 숨은 점검 발판이 하나 있다더군!']]],
           ['인사하고 지나간다', []]], '브룬|smile', '성벽 현장은 언제나 활기차지!']] },
       { id: 'lab-lever', kind: 'lab', x: 11.4, concept: 'moment' },
+      { id: 'wall-boulder-boss', kind: 'sign', x: 13.0, name: '성벽 낙석 현무암 거석', run: [
+        ['if', 'arcCh02BoulderDone !chMid_ch02',
+          [['msg', '오르페이아|smile', '주인님이 지렛대로 번쩍 들어 올려 치워 둔 현무암 거석 자리예요! 모멘트 평형 수련을 다시 해 보실래요?'],
+           ['choice', [
+             ['지렛대 평형 재수련 (연습-496)', [['battle', '연습-496', 1, 11]]],
+             ['그만둔다', []]], '현무암 거석', '다시 지렛대 하중을 시험할까?']],
+          [['msg', '오르페이아|excited', '수레를 짓누른 이만 뉴턴짜리 현무암 거석이에요! 지렛대 받침점 모멘트 평형(ΣM = 0)으로 들어 올려요, 주인님!'],
+           ['battle', '연습-496', 1, 11],
+           ['set', 'arcCh02BoulderDone', 1],
+           ['if', 'chMid_ch02', [['chresume', 'ch02', 'after_map']]]]]] },
       { id: 'ob-power', kind: 'observe', x: 14.6, concept: 'power' },
       chest('c-scaffold', 17.2, 2.6, [['tactic', 't_lever'], ['money', 35]]),
       chest('c-crane', 38.5, 0, [['item', 'a_leather'], ['money', 70]]),
       door('to-mine', 36, '갱도 승강장', ['arcadia-mine', 25, 9, 'right'], {
-        cond: 'chDone_ch04', lock: '광산 수직 승강 바구니가 멈춰 서 있다. 성채 마당 통행 허가가 떨어진 뒤에 가동된다.' }),
+        cond: 'chMid_ch04|chDone_ch04', lock: '광산 수직 승강 바구니가 멈춰 서 있다. 성채 마당 통행 허가가 떨어진 뒤에 가동된다.' }),
     ],
     monsters: [
       { id: 'w1', pool: { parts: ['0-4'], n: [1, 2] }, x: 20, move: 'patrol', r: 2.5 },
@@ -222,7 +263,7 @@ window.MAPS = window.MAPS || {};
       { id: 'w4', pool: { parts: ['0-4'], n: [1, 2] }, x: 40, move: 'patrol', r: 2 },
     ] };
 
-  // 2-2. 강철 성채 마당 — 공방 증축 · 유압 승강(힘 12) 무기고 · 병영(5장 뒤) · 망루(6장 뒤)
+  // 2-2. 강철 성채 마당 — 공방 증축 · 유압 승강(힘 12) 무기고 · 병영(5장) · 망루(6장)
   const oldD2 = toSide('arcadia-d2', { name: '제2구역 · 강철 성채 마당', w: 62, h: 9, ground: 8, ...D2, mini: { x: 2, y: 4, region: 'd2' },
     props: [['pxb_lamp', 3], ['pxb_shop', 12], ['pxb_barracks', 24], ['pxb_crates', 31], ['pxb_lamp', 34], ['pxf_anvil_furnace', 44], ['pxb_lamp', 58]],
     plats: [[50, 4.2, 9]],
@@ -230,7 +271,7 @@ window.MAPS = window.MAPS || {};
     gates: [{ id: 'armory', x: 54.3, y: 1.6, h: 2.6, need: 'hyd_lift',
       note: '성채 2층 중장비 무기고의 수 톤짜리 압착 철문이다. 파스칼의 유압 승강기를 연결해야 들어 올릴 수 있다.' }],
     exits: { left: ['arcadia-wall', 44.8, 10, 'left'], right: ['arcadia-tower', 1.2, 21, 'right'] },
-    exitLock: { right: ['chDone_ch06', '북측 망루로 통하는 철문 너머에서 보강 비계 공사가 한창이다. 6장 망루 급파 이후에 열릴 예정이다.'] } },
+    exitLock: { right: ['chMid_ch06|chDone_ch06', '북측 망루로 통하는 철문 너머에서 보강 비계 공사가 한창이다. 북측 망루 급파 지령 이후에 열린다.'] } },
     { save: 5.5, 'steel-shop-door': 12, 'steel-smith': 14.4, brun: 15.8, 'steel-tablet': 18, 'rune-stress': 19.6, 'rune-vessel': 21.2,
       'lab-d2-stress': 30, 'lab-d2-beam': 32, 'seal-altar': 37, d2m1: 27, d2m2: 40, d2m3: 47, d2boss: 52 },
     [
@@ -241,7 +282,7 @@ window.MAPS = window.MAPS || {};
           ['닫는다', []]], '오르페이아|smile', '성채 공방 설비를 증축하면 브룬 씨 가게에 고급 판금 조끼와 탄성 전술 카드가 들어와요!']] },
       { id: 'portal', kind: 'portal', x: 7.4, name: '강철 성채 마당' },
       door('to-barracks', 24, '병영 · 지하 연병장', ['arcadia-barracks', 1.6, 5, 'right'], {
-        cond: 'chDone_ch05', lock: '근위기사단 병영과 심층 권양기 연병장 입구다. 5장 비틀림 사건 이후 출입이 허가된다.' }),
+        cond: 'chMid_ch05|chDone_ch05', lock: '근위기사단 병영과 심층 권양기 연병장 입구다. 권양기 비틀림 작전 개시 후 출입이 허가된다.' }),
       door('to-furnace', 44, '용광로 결계실', ['arcadia-furnace', 1.6, 8, 'right']),
       chest('c-armory', 57, 4.2, [['item', 'a_plate'], ['tactic', 't_hooke']]),
     ]);
@@ -315,10 +356,11 @@ window.MAPS = window.MAPS || {};
            ['choice', [
              ['다시 결전(부위 파괴)을 치른다', [['duel', 'c05', [['msg', '토르카|shy', '아앙… 몇 번을 다시 맞물려도 네 계산엔 독침이 꼼짝을 못 하네…♥']], []]]],
              ['그만둔다', []]], '토르카|dmg', '어쩔 셈이야, 내 계약자?']],
-          [['msg', '토르카|armor', '감히 내 권양기 둥지까지 내려오다니! 네 그 뻣뻣한 자존심을 극관성모멘트 끝까지 비틀어 꺾어 주마!'],
-           ['duel', 'c05',
-             [['set', 'arcTorcaJoined', 1], ['vn', 'sc_c05_torca_tamed'], ['join', 'c05'], ['tactic', 't_stress']],
-             [['msg', '오르페이아|explain', '결계가 남아 있다면 바로 옆 「전단·비틀림 봉인 수련석」과 「심층 권양기 수직갱」 보스를 먼저 제압해 보세요!']]]]]] },
+           [['msg', '토르카|armor', '감히 내 권양기 둥지까지 내려오다니! 네 그 뻣뻣한 자존심을 극관성모멘트 끝까지 비틀어 꺾어 주마!'],
+            ['duel', 'c05',
+              [['set', 'arcTorcaJoined', 1], ['join', 'c05'], ['tactic', 't_stress'],
+               ['if', 'chMid_ch05', [['chresume', 'ch05', 'after_map']], [['vn', 'sc_c05_torca_tamed']]]],
+              [['msg', '오르페이아|explain', '결계가 남아 있다면 바로 옆 「전단·비틀림 봉인 수련석」과 「심층 권양기 수직갱」 보스를 먼저 제압해 보세요!']]]]]] },
     ],
     monsters: [
       { id: 'b1', pool: { parts: ['1-3'], n: [1, 2] }, x: 14, move: 'patrol', r: 2.2 },
@@ -381,7 +423,8 @@ window.MAPS = window.MAPS || {};
              ['그만둔다', []]], '필리아|dmg', '무엇을 명하겠느냐?']],
           [['msg', '필리아|armor', '이 북측 첨탑의 처짐과 좌굴은 내가 수백 년간 홀로 짊어진 숙명…! 마력 없는 자여, 내 기둥을 꺾어 보거라!'],
            ['duel', 'c06',
-             [['set', 'arcPhiliaJoined', 1], ['vn', 'sc_c06_philia_tamed'], ['join', 'c06'], ['tactic', 't_euler']],
+             [['set', 'arcPhiliaJoined', 1], ['join', 'c06'], ['tactic', 't_euler'],
+              ['if', 'chMid_ch06', [['chresume', 'ch06', 'after_map']], [['vn', 'sc_c06_philia_tamed']]]],
              [['msg', '오르페이아|explain', '결계가 굳게 닫혀 있다면 바로 아래층 「굽힘·좌굴 봉인 수련석」의 수호 보스들을 먼저 진정시켜 보세요!']]]]]] },
       { id: 'glide', kind: 'door', x: 18.4, y: 1.6, name: '첨탑 활공대', run: [
         ['if', 'power:glide chDone_ch08',
@@ -398,7 +441,7 @@ window.MAPS = window.MAPS || {};
     ] };
 
   // ═════════ 제3구역 · 귀족가·증기역 ═════════
-  // 3-1. 귀족가 대로(3장 뒤 개방) — 엘레나 조우 · 마도상회 기관부 상점 · 살롱(6장) · 증기역(7장) · 정원(8장) · 오페라(9장)
+  // 3-1. 귀족가 대로(3장 개방) — 폭주 마차 제동선(ch03 보스) · 엘레나 조우 · 마도상회 기관부 상점 · 살롱 · 증기역 · 정원 · 오페라
   M['arcadia-noble'] = { id: 'arcadia-noble', side: true, pixel: true, name: '제3구역 · 귀족가 대로', bgm: 'bgm_daily',
     w: 64, h: 8, ground: 7, ...D3, mini: { x: 16, y: 2, region: 'd3' },
     props: [['pxb_lamp', 9], ['pxf_carriage', 15], ['pxb_lamp', 21], ['pxb_commerce_hall', 28], ['pxf_fountain', 37], ['pxb_lamp', 42], ['pxb_opera_hall', 49], ['pxb_lamp', 59]],
@@ -406,11 +449,26 @@ window.MAPS = window.MAPS || {};
     ladders: [[7, 3.2, 7]],
     exits: { left: ['arcadia-garden', 54.8, 9, 'left'], right: ['arcadia-station', 1.2, 8, 'right'] },
     exitLock: {
-      left: ['chDone_ch08', '벨몬트 공작저 정문 철창이 굳게 닫혀 있다. 8장 공작저 보일러 긴급 점검 이후에 출입이 허가된다.'],
-      right: ['chDone_ch07', '중앙 증기역 진입로에 고압 배관 점검 울타리가 쳐져 있다. 7장 상회가 화로 소동을 해결한 뒤에 열린다.']
+      left: ['chMid_ch08|chDone_ch08', '벨몬트 공작저 정문 철창이 굳게 닫혀 있다. 공작저 보일러 긴급 호출을 받은 뒤에 출입이 허가된다.'],
+      right: ['chMid_ch07|chDone_ch07', '중앙 증기역 진입로에 고압 배관 점검 울타리가 쳐져 있다. 상회가 화로 소동에 나선 뒤에 열린다.']
     },
     events: [
       door('roof-in', 4, '지붕길 뒷담', ['arcadia-roof', 40.6, 4, 'left'], { y: 3.2 }),
+      { id: 'noble-carriage-boss', kind: 'sign', x: 15.0, name: '폭주 증기 마차 제동선', run: [
+        ['if', 'arcCh03CarriageDone !chMid_ch03',
+          [['msg', '오르페이아|smile', '주인님이 강철 와이어로 벨몬트 공작가 마차를 멈춰 세웠던 자리예요! 제동력 수련을 다시 해 보실래요?'],
+           ['choice', [
+             ['마차 제동력 재수련 (연습-488)', [['battle', '연습-488', 1, 16]]],
+             ['등가속도 · 그래프 각인하기', [['engrave', 'speed-accel'], ['engrave', 'newton-law'], ['engrave', 'graph-slope'], ['engrave', 'graph-area']]],
+             ['그만둔다', []]], '마차 제동 지점', '어느 연습을 할까?']],
+          [['msg', '오르페이아|serious', '샤를로트 영애가 탄 폭주 증기 마차가 코앞이에요! 먼저 운동 공식을 새긴 뒤 뉴턴 제2법칙(F = ma) 알짜 제동력으로 멈춰 세워요!'],
+           ['choice', [
+             ['강철 와이어 제동선을 당겨 멈춰 세운다! (연습-488)', [
+               ['battle', '연습-488', 1, 16],
+               ['set', 'arcCh03CarriageDone', 1],
+               ['if', 'chMid_ch03', [['chresume', 'ch03', 'after_map']]]]],
+             ['먼저 속도·뉴턴·그래프 공식을 각인한다', [['engrave', 'speed-accel'], ['engrave', 'newton-law'], ['engrave', 'graph-slope'], ['engrave', 'graph-area']]],
+             ['잠깐 숨을 고른다', []]], '오르페이아|excited', '준비되셨나요, 주인님?!']]]] },
       { id: 'noble-gent', kind: 'npc', x: 17.6, name: '산책하는 귀족 신사', color: '#8a6a9a', run: [
         ['msg', '산책하는 귀족 신사', '허허, 요즘 빅토리아 회장님 살롱과 벨벳 기어 오페라 극장에서 평민 출신 젊은 조율사 얘기가 끊이질 않더군요!']] },
       { id: 'save', kind: 'save', x: 22.6 },
@@ -422,7 +480,7 @@ window.MAPS = window.MAPS || {};
         ['msg', '엘레나|shy', '흥, 뭐예요 무술사! 밤중에 하숙집 다락방 창문은 절대 안 두드릴 거니까 괜히 기다리지 말아요!']] },
       chest('c-balcony', 42, 1.6, [['relic', 'r_feather'], ['money', 120]]),   // 고공 도약(힘 15)
       door('to-opera', 49, '오페라 극장 「벨벳 기어」', ['arcadia-opera', 38.4, 11, 'left'], {
-        cond: 'chDone_ch09', lock: '「오페라 극장 회전무대 응축기 정비 중 — 9장 개막 전까지 일반 출입 통제」 안내판이 서 있다.' }),
+        cond: 'chMid_ch09|chDone_ch09', lock: '「오페라 극장 회전무대 응축기 정비 중 — 공연 개막 전까지 일반 출입 통제」 안내판이 서 있다.' }),
       door('to-d1', 56, '언덕 계단 — 길드 거리로', ['arcadia-d1', 60.4, 6, 'left']),
     ],
     monsters: [
@@ -431,7 +489,7 @@ window.MAPS = window.MAPS || {};
       { id: 'o3', pool: { parts: ['0-7'], n: [1, 2] }, x: 45, y: 3.4, move: 'fly', r: 3 },
     ] };
 
-  // 3-2. 상회가 살롱(6장 뒤 입장 · 7장 뒤 c07 칼로리 결전) — 빅토리아 회장 · 열역학 1법칙/이상기체 LAB · 와인 저장고(열팽창 힘 5)
+  // 3-2. 상회가 살롱(6장 뒤 입장 · 7장 c07 칼로리 결전) — 빅토리아 회장 · 열역학 1법칙/이상기체 LAB · 와인 저장고(열팽창 힘 5)
   M['arcadia-salon'] = { id: 'arcadia-salon', side: true, pixel: true, name: '제3구역 · 상회가 살롱', bgm: 'bgm_daily',
     w: 28, h: 7, ground: 6.4, view: 280, wall: 'pxl_manor_wall', look: { floor: '#3a1e22', ceil: '#24121a', under: '#1a0c10' }, mini: { x: 15.5, y: 0, w: 2, region: 'd3' },
     props: [['pxf_door', 1.6], ['pxf_velvet_sofa', 6.8], ['pxf_table', 10.2], ['pxf_fireplace', 14.2], ['pxf_velvet_sofa', 17.4, null, { flip: 1 }], ['pxf_frame', 10.2, 4.4]],
@@ -458,13 +516,13 @@ window.MAPS = window.MAPS || {};
              ['인사만 나누고 나온다', []]], '빅토리아|smile', '어서 오세요, 상철 도련님. 제 살롱에선 편히 쉬셔도 좋아요♪']]]] },
       { id: 'lab-work', kind: 'lab', x: 11.4, concept: 'work-heat' },
       { id: 'lab-gas', kind: 'lab', x: 13.0, concept: 'ideal-gas' },
-      { id: 'seal-altar-c07', kind: 'sign', x: 16.0, cond: 'chDone_ch07', name: '열원 화로 봉인 수련석', run: [
+      { id: 'seal-altar-c07', kind: 'sign', x: 16.0, cond: 'chMid_ch07|chDone_ch07', name: '열원 화로 봉인 수련석', run: [
         ['msg', '오르페이아|explain', '칼로리의 화로 결계를 지탱하는 열역학 제1법칙·이상기체 수호 보스들이에요!'],
         ['choice', [
           ['계 · 경계일 · 1법칙 · 열량 수호자', [['battle', 'P1-16', 1], ['battle', '2026-1-39', 1], ['battle', '2025-3-32', 1], ['battle', '2026-1-22', 1]]],
           ['이상기체 · 상태변화 · 개방계 수호자', [['battle', '2025-3-35', 1], ['battle', '2026-1-29', 1], ['battle', '2025-3-22', 1]]],
           ['물러선다', []]], '열원 화로 수련석', '어느 불씨 장벽을 제압할까?']] },
-      { id: 'calorie-duel', kind: 'npc', x: 19.6, name: '열원의 칼로리', sprite: 'calorie', cond: 'chDone_ch07', color: '#ff7a3a', run: [
+      { id: 'calorie-duel', kind: 'npc', x: 19.6, name: '열원의 칼로리', sprite: 'calorie', cond: 'chMid_ch07|chDone_ch07', color: '#ff7a3a', run: [
         ['if', 'arcCalorieJoined',
           [['msg', '칼로리|dmg', '크하하, 내 화로 열기가 그리워서 또 찾아왔냐 계약자?!'],
            ['choice', [
@@ -472,7 +530,8 @@ window.MAPS = window.MAPS || {};
              ['그만둔다', []]], '칼로리|dmg', '한판 더 뜨겁게 붙어 볼래?']],
           [['msg', '칼로리|armor', '밀폐된 화로에 마력을 꾸역꾸역 쑤셔 넣으니 터지기 일보 직전이잖아! 내 압력이랑 온도를 감당할 수 있나 시험해 보자고!'],
            ['duel', 'c07',
-             [['set', 'arcCalorieJoined', 1], ['vn', 'sc_c07_calorie_tamed'], ['join', 'c07'], ['tactic', 't_preheat']],
+             [['set', 'arcCalorieJoined', 1], ['join', 'c07'], ['tactic', 't_preheat'],
+              ['if', 'chMid_ch07', [['chresume', 'ch07', 'after_map']], [['vn', 'sc_c07_calorie_tamed']]]],
              [['msg', '오르페이아|explain', '결계가 남아 있다면 옆의 「열원 화로 봉인 수련석」 수호 보스들을 먼저 진정시켜 주세요!']]]]]] },
       chest('c-cellar', 25.4, null, [['item', 'w_ember'], ['money', 110]]),
     ],
@@ -543,22 +602,24 @@ window.MAPS = window.MAPS || {};
              ['그만둔다', []]], '엔트로|dmg', '다시 날개 합을 맞춰 보실래요?']],
           [['msg', '엔트로|armor', '백 퍼센트 효율의 영구기관 따위 있을 리 없는데, 마법진이 제 날개 열기를 놓아주질 않아요…! 제발 이 굴레를 끊어 주세요!'],
            ['duel', 'c08',
-             [['set', 'arcEntroJoined', 1], ['vn', 'sc_c08_entro_tamed'], ['join', 'c08'], ['tactic', 't_carnot']],
+             [['set', 'arcEntroJoined', 1], ['join', 'c08'], ['tactic', 't_carnot'],
+              ['if', 'chMid_ch08', [['chresume', 'ch08', 'after_map']], [['vn', 'sc_c08_entro_tamed']]]],
              [['msg', '오르페이아|explain', '결계가 남아 있다면 옆의 「엔트로피 봉인 수련석」 보스들을 먼저 진정시켜 보세요!']]]]]] },
       chest('c-boiler', 28.4, null, [['tactic', 't_f_rev'], ['money', 110]]),
     ],
     monsters: [
       { id: 'h1', pool: { parts: ['2-4'], n: [1, 2] }, x: 12.6, move: 'patrol', r: 2.2 },
       { id: 'h2', pool: { parts: ['2-3'], n: [1, 3] }, x: 16.4, move: 'patrol', r: 1.8 },
+      { id: 'h3', pool: { parts: ['2-5'], n: [1, 2] }, x: 25.6, move: 'patrol', r: 1.6 },
     ] };
 
-  // 3-5. 중앙 증기역(7장 뒤 개방) — 포탈 · 정비사 레이 · 지하 증기회랑 던전(8장 뒤) · 증기탕(9장 뒤) · 하늘항구 케이블카
+  // 3-5. 중앙 증기역(7장 개방) — 포탈 · 정비사 레이 · 지하 증기회랑 던전(8장) · 증기탕(9장) · 하늘항구 케이블카
   M['arcadia-station'] = { id: 'arcadia-station', side: true, pixel: true, name: '제3구역 · 중앙 증기역', bgm: 'bgm_field',
     w: 52, h: 9, ground: 8, ...D3, mini: { x: 22.5, y: 2, w: 5, region: 'd3' },
     props: [['pxb_lamp', 4], ['pxb_crates', 9], ['pxb_steam_station', 24], ['pxf_steam_pipe', 38], ['pxf_gondola', 46, 3.4]],
     plats: [[35, 6, 3], [37.6, 4, 3], [39.4, 1, 4]],
     gates: [{ id: 'steam-heat', x: 47.2, h: 3, need: 'thermo_veil',
-      note: '주 기관차 보일러 배출구에서 초고온 생증기가 뿜어져 나온다. 베스파의 단열 돌파 없이는 안쪽 정비고에 접근할 수 없다.' }],
+      note: '주 기관차 보일러 배출구에서 초고온 생증기가 뿜어져 나온다. 베스파의 단열 돌파 없이는 안쪽 정비고에 접근할 수 있다.' }],
     exits: { left: ['arcadia-noble', 62.8, 7, 'left'] },
     events: [
       { id: 'portal', kind: 'portal', x: 10.5, name: '중앙 증기역' },
@@ -572,13 +633,13 @@ window.MAPS = window.MAPS || {};
              ['지하 증기회랑 상태를 묻는다', [['msg', '레이|smile', '플랫폼 오른쪽 맨홀이 지하 증기회랑 입구예요! 열역학 훈련하기엔 딱일걸요!']]],
              ['인사하고 물러난다', []]], '레이|shy', '어, 어쩐 일이세요 형님?']],
           [['msg', '레이|smile', '중앙 증기역 기관차들은 오늘도 압력 양호합니다! 오른쪽 점검 계단 위로 올라가면 상승 기류로 닿는 비밀 선반도 있어요!']]]] },
-      { id: 'steam-dg-gate', kind: 'sign', x: 25.4, cond: 'chDone_ch08', name: '중앙 지하 증기회랑 맨홀', run: [
+      { id: 'steam-dg-gate', kind: 'sign', x: 25.4, cond: 'chMid_ch08|chDone_ch08', name: '중앙 지하 증기회랑 맨홀', run: [
         ['msg', '증기회랑 표지판', '「제3구역 중앙 지하 증기회랑 — 고압 분기관 및 가스 사이클 열교환 심실」'],
         ['choice', [
           ['지하 증기회랑으로 내려간다 (갈림길 던전)', [['dungeon', 'arcadia-steam-dg']]],
           ['물러선다', []]], '오르페이아|explain', '안쪽 끝에 가스 사이클 수호 보스(2025-3-23)가 기다리고 있어요!']] },
       door('to-bath', 30, '황실 증기탕', ['arcadia-bath', 1.6, 8, 'right'], {
-        cond: 'chDone_ch09', lock: '「증기탕 배관 온도 조율 중 — 9장 이후 개장」 나무 패가 걸려 있다.' }),
+        cond: 'chMid_ch09|chDone_ch09', lock: '「증기탕 배관 온도 조율 중 — 응축기 조율 후 개장」 나무 패가 걸려 있다.' }),
       chest('c-vent', 41.4, 1, [['tactic', 't_f_expand'], ['money', 95]]),   // 상승 기류(힘 6)
       { id: 'cable', kind: 'sign', x: 44, name: '하늘항구 케이블카 승강장', run: [
         ['msg', '', '제6구역 하늘항구와 왕립 아카데미 고원으로 오르는 공중 케이블카다. 상부 구역 봉인이 풀릴 때까지 운행이 중지되어 있다.']] },
@@ -588,9 +649,10 @@ window.MAPS = window.MAPS || {};
       { id: 's1', pool: { concepts: ['ideal-gas'], n: [1, 2] }, x: 21.5, move: 'patrol', r: 2.2 },
       { id: 's2', pool: { parts: ['2-1', '2-2'], n: [1, 3] }, x: 33.4, move: 'patrol', r: 2 },
       { id: 's3', pool: { parts: ['2-3'], n: [1, 2] }, x: 28, y: 3.6, move: 'fly', r: 3 },
+      { id: 's4', pool: { parts: ['2-5'], n: [1, 2] }, x: 39.5, move: 'patrol', r: 2 },
     ] };
 
-  // 3-6. 오페라 극장 「벨벳 기어」(9장 뒤) — 루나&솔라 무대 · 증기/냉동 LAB · c09 베스파 결전 · 결정 공명(힘 11) 분장실 금고
+  // 3-6. 오페라 극장 「벨벳 기어」(9장) — 루나&솔라 무대 · 증기/냉동 LAB · c09 베스파 결전 · 결정 공명(힘 11) 분장실 금고
   M['arcadia-opera'] = { id: 'arcadia-opera', side: true, pixel: true, name: '제3구역 · 오페라 극장 「벨벳 기어」', bgm: 'bgm_tension',
     w: 40, h: 12, ground: 11, view: 320, wall: 'pxl_manor_wall', look: { floor: '#3a1418', ceil: '#200a0e', under: '#16070a' }, mini: { x: 19.5, y: 0, w: 4, region: 'd3' },
     props: [['pxf_velvet_sofa', 30], ['pxf_velvet_sofa', 34], ['pxf_pipe_organ', 18], ['pxf_walllamp', 26, 7]],
@@ -633,7 +695,8 @@ window.MAPS = window.MAPS || {};
              ['그만둔다', []]], '베스파|dmg', '어쩔 셈이실까나, 서방님?']],
           [['msg', '베스파|armor', '한쪽은 얼어붙고 한쪽은 타오르는 이 응축 무대의 온도차를, 마력 한 방울 없는 서방님이 어떻게 다스릴지 구경해 볼까♥'],
            ['duel', 'c09',
-             [['set', 'arcVespaJoined', 1], ['vn', 'sc_c09_vespa_tamed'], ['join', 'c09'], ['relic', 'r_heatsink']],
+             [['set', 'arcVespaJoined', 1], ['join', 'c09'], ['relic', 'r_heatsink'],
+              ['if', 'chMid_ch09', [['chresume', 'ch09', 'after_map']], [['vn', 'sc_c09_vespa_tamed']]]],
              [['msg', '오르페이아|explain', '결계가 남아 있다면 옆의 「빙염 전열 봉인 수련석」 수호 보스 3기를 먼저 진정시켜 보세요!']]]]]] },
       chest('c-fly', 17, 0.8, [['tactic', 't_sync'], ['money', 110]]),   // 상승 기류(힘 6)
       chest('c-dressing', 3, null, [['relic', 'r_gear'], ['money', 160]]),

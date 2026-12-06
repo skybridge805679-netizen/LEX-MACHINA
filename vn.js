@@ -195,7 +195,7 @@ function step(){
   if(S.replay&&(!op||(S.pc>S.replay.from&&(['dive','quiz','battle','end','ending','return','rpg'].includes(op.t)||(op.t==='bg'&&!/^cg_/.test(op.arg))))))return endReplay();
   if(!op)return finishChapter();
   if(op.t==='return')return sceneCb?sceneEnd():finishChapter();
-  if(op.t==='rpg'){if(typeof RPG!=='undefined'&&RPG.state()?.storyMode){const [m,x,y,d]=op.arg.trim().split(/\s+/);meta.flags={...S.flags};persist();return RPG.enterStoryMap(m||'arcadia-inn',+(x||6),+(y||7),d||'up',S.flags);}S.pc++;continue;}
+  if(op.t==='rpg'){if(typeof RPG!=='undefined'&&RPG.state()?.storyMode){const [m,x,y,d]=op.arg.trim().split(/\s+/);if(!sceneCb&&!curCh().side)S.flags['chMid_'+curCh().id]=1;meta.flags={...S.flags};persist();return RPG.enterStoryMap(m||'arcadia-inn',+(x||6),+(y||7),d||'up',S.flags,'낮');}S.pc++;continue;}
   switch(op.t){
    case 'label':S.pc++;break;
    case 'jump':S.pc=ch.labels[op.arg]??S.pc+1;break;
@@ -484,6 +484,7 @@ function notebook(view='notes',sel=null,q=''){
 // ── 기출 문항. quiz.js 가 문제를 띄우고, 끝나면 결과를 플래그로 돌려준다.
 //    quizFirst: 이번 묶음에서 첫 시도에 맞힌 수, quizTotal: 이번 묶음 문항 수, quizAll: 이야기 전체 누적.
 function quiz(arg,noPre){
+ if(typeof RPG!=='undefined'&&RPG.state()?.storyMode&&!curCh()?.side){S.pc++;return step();}   // 이야기 모드: VN에서는 가르치기만 하고 문제는 맵에서 만난다
  if(!noPre&&!skip){const ids=notesFor(String(arg).split(/\s+/).filter(isQKey)).filter(id=>!(S.boardShown||[]).includes(id));
   if(ids.length){coreNotes().then(()=>{const ids2=notesFor(String(arg).split(/\s+/).filter(isQKey)).filter(id=>!(S.boardShown||[]).includes(id));if(ids2.length)board(ids2,()=>quiz(arg,true),true,String(arg).split(/\s+/));else quiz(arg,true);}).catch(()=>quiz(arg,true));return;}
   if(!window.CORE_NOTES?.length&&!quiz._tried){quiz._tried=1;busy=true;coreNotes().then(()=>quiz(arg,false)).catch(()=>quiz(arg,true));return;}}
@@ -659,7 +660,7 @@ function finishChapter(next){
   c.querySelector('button').onclick=e=>{e.stopPropagation();busy=false;title();};return;}
  meta.flags={...S.flags};persist();
  // 이야기 모드(맵이 있는 판): 장을 마치면 표시를 남기고 그 장의 거점 맵으로(기본 하숙집) — 다음 장은 맵에서 잠들면(nextch) 시작
- if(typeof RPG!=='undefined'&&RPG.state()?.storyMode&&!curCh().side&&window.MAPS?._storyStart){S.flags['chDone_'+curCh().id]=1;meta.flags={...S.flags};persist();
+ if(typeof RPG!=='undefined'&&RPG.state()?.storyMode&&!curCh().side&&window.MAPS?._storyStart){delete S.flags['chMid_'+curCh().id];S.flags['chDone_'+curCh().id]=1;meta.flags={...S.flags};persist();
   const hub=(window.MAPS._chapterHub||{})[curCh().id]||[window.MAPS._storyStart.map,window.MAPS._storyStart.x,window.MAPS._storyStart.y,window.MAPS._storyStart.dir];return RPG.enterStoryMap(hub[0],hub[1],hub[2],hub[3],S.flags);}
  const i=chapters.indexOf(curCh()),nx=next?byId[next]:chapters[i+1];
  if(nx){reach(nx.id);S={...fresh(nx.id),flags:S.flags,day:S.day,phone:S.phone};autosave('장 시작');paint();return step();}
@@ -922,13 +923,15 @@ document.addEventListener('keyup',e=>{if(e.key==='Control'&&skip){skip=false;if(
 
 // 「새 모험」(engine/title.js → RPG.newStory): 첫 장부터 / 「이어하기」: VN 자동 저장에서
 // 맵에서 다음 장 시작(RPG 명령 nextch): 아직 마치지 않은 첫 본편 장
+function midChapter(flags){return chapters.find(c=>!c.side&&flags?.['chMid_'+c.id]&&!flags?.['chDone_'+c.id])?.id||null;}
 function nextChapter(flags){return chapters.find(c=>!flags?.['chDone_'+c.id]&&c.id!==chapters[0].id)?.id||null;}
 function playChapter(id,flags){const ch=byId[id];if(!ch)return false;reach(id);S={...fresh(id),flags:{...meta.flags,...(flags||{})}};log=[];autosave('장 시작');shell();paint();step();return true;}
+function resumeChapter(id,label,flags){const ch=byId[id];if(!ch)return false;reach(id);const st={...fresh(id),flags:{...meta.flags,...(flags||{})}};st.pc=(label&&ch.labels[label]!=null)?ch.labels[label]:0;S=st;log=[];autosave('장 이어 보기');shell();paint();step();return true;}
 function start(){reach(chapters[0].id);S=fresh(chapters[0].id);log=[];autosave('처음');shell();paint();step();}
 function resume(){const c=latest();if(!c)return false;loadFrom(c);return true;}
 function castInfo(who,expr='smile'){const raw=String(who||'').trim();if(!raw)return null;const id=ALIAS[raw]||raw,c=CAST[id];if(!c||id==='me'||!c.stand)return null;
  const s=c.stand,f=s[expr]||s.smile||s.neutral||Object.values(s)[0];if(!f)return null;
  const fb=s.smile||s.tamed||s.dmg||s.neutral||Object.values(s)[0];
  return {id,name:c.name||raw,src:asset(f+'.webp'),fb:fb&&fb!==f?asset(fb+'.webp'):'',phone:id==='orpheia'};}
-return {start,resume,nextChapter,playChapter,hasSave:()=>!!latest(),lastTime:()=>meta.saves[latest()]?.time||0,scene,defScene,castInfo,_s:()=>S,_b:()=>({busy,typing:!!typing,hidden,auto,skip}),openSheets,flag:k=>S?.flags?.[k],chapter,title,splash,_pick:null,chapters,_dev:(id,pc)=>{S=fresh(id);if(pc!=null)S.pc=pc;log=[];shell();paint();step();}};
+return {start,resume,midChapter,nextChapter,playChapter,resumeChapter,hasSave:()=>!!latest(),lastTime:()=>meta.saves[latest()]?.time||0,scene,defScene,castInfo,_s:()=>S,_b:()=>({busy,typing:!!typing,hidden,auto,skip}),openSheets,flag:k=>S?.flags?.[k],chapter,title,splash,_pick:null,chapters,_dev:(id,pc)=>{S=fresh(id);if(pc!=null)S.pc=pc;log=[];shell();paint();step();}};
 })();

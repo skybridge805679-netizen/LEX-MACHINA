@@ -2,13 +2,14 @@
 // 일시정지 메뉴(필드·월드맵에서 Esc) — 왼쪽 명령 · 가운데 내용 · 오른쪽 파티 카드.
 //  상태 · 마도서(카드 앞뒷면) · 도감 · 학습 기록(과목별 풀이 기록) · 설정 · 타이틀로
 const PauseMenu=(()=>{
-const TABS=[['status','상태'],['party','파티'],['map','지도'],['deck','덱·유물'],['book','마도서'],['bench','작업대'],['dex','도감'],['know','지식'],['quest','의뢰'],['life','생활'],['study','학습 기록'],['cfg','설정'],['title','타이틀로'],['close','닫기']];
+const TABS_ALL=[['status','상태'],['party','파티'],['map','지도'],['deck','덱·유물'],['book','마도서'],['bench','작업대'],['dex','도감'],['know','지식'],['quest','의뢰'],['life','생활'],['study','학습 기록'],['cfg','설정'],['title','타이틀로'],['close','닫기']];
+const tabsOf=()=>TABS_ALL.filter(([k])=>typeof RPG==='undefined'||!RPG.unlocked?true:k==='deck'?RPG.unlocked('tactics'):k==='bench'?RPG.unlocked('bench'):true);
 const CT={spell:'술식',compound:'합성',convert:'변환',truename:'진명',ability:'능력',support:'보조'};
 const ctype_=c=>c.compound?'compound':c.type;
 let tab='status',sel=0,ctype='spell',card=null,pmem=null;
 function open(){return new Promise(ok=>{const prev=RPG.handler;const box=RPG.layer();tab='status';sel=0;
  const done=()=>{box.innerHTML='';RPG.handler=prev;ok();};
- const draw=()=>{const g=RPG.state(),r=RPG.rank(),pct=r.next?Math.round((r.pts-r.floor)/(r.next-r.floor)*100):100;
+ const draw=()=>{const TABS=tabsOf(),g=RPG.state(),r=RPG.rank(),pct=r.next?Math.round((r.pts-r.floor)/(r.next-r.floor)*100):100;
   box.innerHTML=`<div class="pm"><nav class="pm-cmd"><header>MENU</header>${TABS.map(([k,t],i)=>`<button data-t="${k}" class="${tab===k?'on':''}${i===sel?' cur':''}">${t}</button>`).join('')}<footer>${esc((window.MAPS||{})[g.map]?.name||(window.WORLD||{}).name||'')}<br><span>${playTime(g.playTime)}</span></footer></nav>
    <main class="pm-body">${body()}</main>
    <aside class="pm-party"><div class="pm-rank"><small>ADVENTURER RANK</small><b>${r.name}</b><div class="pm-rbar"><i style="width:${pct}%"></i></div><span>${r.pts}점${r.next?` · ${r.nextName}까지 ${r.next-r.pts}`:' · 최고 랭크'}</span></div>
@@ -20,7 +21,7 @@ function open(){return new Promise(ok=>{const prev=RPG.handler;const box=RPG.lay
   wire(box,draw);
  };
  const pick=(k,i)=>{sel=i;if(k==='close')return done();if(k==='title'){if(confirm('타이틀로 갈까요? 마지막 세이브 포인트 뒤의 진행은 사라져요.')){done();RPG.toTitle();}return;}tab=k;card=null;SFX.play('select');draw();};
- RPG.handler=e=>{e.preventDefault();if(RPG.isCancel(e))return done();
+ RPG.handler=e=>{const TABS=tabsOf();e.preventDefault();if(RPG.isCancel(e))return done();
   if(e.key==='ArrowDown'||e.key==='s'){sel=(sel+1)%TABS.length;draw();}else if(e.key==='ArrowUp'||e.key==='w'){sel=(sel+TABS.length-1)%TABS.length;draw();}
   else if(RPG.isOk(e)&&!e.repeat)pick(TABS[sel][0],sel);RPG.held.clear();};
  draw();});}

@@ -338,27 +338,38 @@ const S = {
     if (!re.ok || re.scene !== 'dungeon' || !re.same || !re.left) throw new Error('이어하기·나가기 ' + JSON.stringify(re));
     console.log('   dungeon kinds', [...seen].join(','));
   },
-  // VN 대본의 @quiz → 턴제 전투 다리(vn.js fight): 1장을 열어 첫 문제까지 넘기고, 전투를 이기면 VN이 다음 줄로 돌아오는지 · 정산 플래그
+  // 장 흐름 정렬(§9-4): VN 전반부(수업·판서, 전투 0) → @rpg 필드(chMid_ch01 · 전술 덱 잠금 · 잠자기 장 넘김 방지) → 맵 보스 제압 → chresume 후반부 VN → chDone_ch01
   async vnquiz(p, shot) {
-    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); VN._dev('ch01'); }); await wait(800);
-    let r = ''; for (let n = 0; n < 400 && (r = await vnStep(p)) !== 'battle'; n++) { if (r === 'end') throw new Error('전투 없이 끝남'); await wait(80); }
-    if (r !== 'battle') throw new Error('전투로 안 넘어감');
-    const pc0 = await p.evaluate(() => VN._s().pc); await wait(1500); await shot('battle');
-    await winBattle(p); await wait(800);
-    const st = await p.evaluate(() => [!!document.querySelector('#vn'), !!Battle._w(), VN._s().pc, VN.flag('quizAllTotal')]);
-    if (!st[0] || st[1] || !(st[2] > pc0) || !(st[3] > 0)) throw new Error('VN으로 안 돌아옴 ' + st);
-    await shot('back');
-    // 지는 경우: 다음 전투에서 아군 HP를 1로 — 게임 오버 없이 오르페이아 한마디 → 같은 전투를 다시
-    for (let n = 0; n < 400 && (r = await vnStep(p)) !== 'battle'; n++) await wait(80);
-    if (r !== 'battle') throw new Error('두 번째 전투 없음');
-    await wait(1500); await p.evaluate(() => Battle._w().allies.forEach(a => { a.hp = 1; a.def = 0; }));
-    let said = false; for (let n = 0; n < 40 && !said; n++) { await wait(700); said = await p.evaluate(() => /한 번 더/.test(document.querySelector('.rpg-msg')?.textContent || ''));
-      if (!said) await p.evaluate(() => { const g = document.querySelector('[data-cmd=guard]'); if (g && !g.disabled) g.click(); }); }
-    if (!said) throw new Error('져도 다시 도전 메시지가 없음'); await shot('lose');
-    if (await p.evaluate(() => RPG.scene === 'over' || !!document.querySelector('.rpg-over'))) throw new Error('VN에서 게임 오버로 넘어감');
-    await p.evaluate(() => document.querySelector('.rpg-msg').click()); await wait(1800);
-    if (!(await p.evaluate(() => !!Battle._w()))) throw new Error('다시 도전 전투가 안 열림');
-    await winBattle(p); await wait(800); if (!(await p.evaluate(() => !!document.querySelector('#vn')))) throw new Error('다시 이긴 뒤 VN으로 안 돌아옴');
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newStory(); VN.playChapter('ch01', { chDone_ch00: 1 }); }); await wait(800);
+    for (let n = 0; n < 300; n++) {
+      const sc = await p.evaluate(() => RPG.scene);
+      if (sc === 'field') break;
+      if (await p.evaluate(() => !!Battle._w())) throw new Error('VN 전반부에서 전투가 열림');
+      await vnStep(p); await wait(40);
+    }
+    const mid = await p.evaluate(() => [RPG.scene, RPG.state().map, RPG.flag('chMid_ch01'), RPG.state().day.slot, RPG.unlocked('tactics'), document.querySelector('.rpg-goal')?.textContent || '']);
+    if (mid[0] !== 'field' || mid[1] !== 'arcadia-d1' || mid[2] !== 1 || mid[3] !== '낮' || mid[4] !== false || !/수문 배수로/.test(mid[5])) throw new Error('VN → 필드 전환 ' + JSON.stringify(mid));
+    await shot('mid-field');
+    // 장 도중 잠자기(nextch)가 다음 장으로 넘어가지 않는지 확인
+    await p.evaluate(() => { window._nx = 0; RPG.run([['nextch']]).then(() => window._nx = 1); }); await wait(400);
+    await p.evaluate(() => document.querySelector('.rpg-msg')?.click()); await wait(300);
+    if (await p.evaluate(() => RPG.scene !== 'field' || VN._s()?.ch === 'ch02')) throw new Error('장 도중에 nextch가 다음 장으로 넘어감');
+    // 수문 배수로 감압 수차 보스(연습-481) 제압 → chresume으로 ch01 후반부 복귀
+    await p.evaluate(() => { RPG.giveCard('*'); Field.go('arcadia-sluice', 39.8, 7, 'right'); }); await wait(600);
+    await p.evaluate(() => { const ev = MAPS['arcadia-sluice'].events.find(e => e.id === 'sluice-valve-boss'); RPG.run(ev.run); });
+    for (let i = 0; i < 15 && !(await p.evaluate(() => !!Battle._w())); i++) { await wait(300); await p.evaluate(() => document.querySelector('.rpg-msg')?.click()); }
+    if (!(await p.evaluate(() => !!Battle._w()))) throw new Error('수문 배수로 보스 전투가 안 열림');
+    await wait(1200); await shot('boss'); await winBattle(p); await wait(900);
+    if (!(await p.evaluate(() => RPG.scene === 'vn' && VN._s()?.ch === 'ch01'))) throw new Error('보스 승리 뒤 ch01 후반부 VN으로 이어지지 않음');
+    await shot('resume-vn');
+    for (let n = 0; n < 250; n++) {
+      if ((await p.evaluate(() => RPG.scene)) === 'field') break;
+      await vnStep(p); await wait(40);
+    }
+    const done = await p.evaluate(() => [RPG.scene, RPG.state().map, RPG.flag('chDone_ch01'), !!RPG.flag('chMid_ch01'), RPG.state().day.slot]);
+    if (done[0] !== 'field' || done[1] !== 'arcadia-inn' || done[2] !== 1 || done[3] || done[4] !== '저녁') throw new Error('ch01 완수 상태 ' + JSON.stringify(done));
+    const unl = await p.evaluate(() => { const a = [RPG.unlocked('tactics'), RPG.unlocked('bench')]; RPG.setFlag('unlTactics', 1); const b = [RPG.unlocked('tactics'), RPG.unlocked('bench')]; RPG.setFlag('unlMastery', 1); return [...a, ...b, RPG.unlocked('bench')]; });
+    if (JSON.stringify(unl) !== '[false,false,true,false,true]') throw new Error('단계 개방(전술 덱·작업대) ' + JSON.stringify(unl));
   },
   // 타이틀 흐름: 새 모험 = 이야기 첫 장(VN, 진짜 진행 상태) · 타이틀로 → 이어하기 = 이야기로 · 기록실 = 다시 보기만 · 엔진 시험장 = 맵
   async title(p, shot) {
@@ -410,15 +421,15 @@ const S = {
     if (b[0] !== '낮' || !b[1] || !b[2] || !b[3] || b[4]) throw new Error('4장 뒤 ' + JSON.stringify(b));
     if (!(await vis('arcadia-d1')).includes('charlotte') || !(await vis('arcadia-greenhouse')).includes('mon-tessa')) throw new Error('장 뒤에 맵 사건이 안 열림');
   },
-  // 대본 통째로(오래 걸림 — 전투 수십 판): 서장부터 마지막 장 끝 카드까지, 모든 @quiz 전투를 이기며
+  // 대본 통째로(기록실 다시 보기 흐름): 서장부터 9장 끝 카드까지, VN 안에서 전투 없이 모든 판서·선택지·연출이 끝까지 흐르는지
   async story(p, shot) {
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); VN._dev(VN.chapters[0].id); }); await wait(800);
     let fights = 0, last = '', same = 0, r = '';
-    for (let n = 0; n < 20000; n++) { r = await vnStep(p); if (r === 'end') break;
-      if (r === 'battle') { fights++; await wait(1500); await winBattle(p); await wait(600); continue; }
-      const pos = await p.evaluate(() => VN._s() ? VN._s().ch + ':' + VN._s().pc : '-'); if (pos === last && r === 'line') { if (++same > 80) throw new Error('멈춤 ' + pos); } else same = 0; last = pos; await wait(r === 'line' ? 50 : 200); }
+    for (let n = 0; n < 8000; n++) { r = await vnStep(p); if (r === 'end') break;
+      if (r === 'battle') { fights++; throw new Error('본편 VN 대본에서 @quiz 전투가 열림 ' + last); }
+      const pos = await p.evaluate(() => VN._s() ? VN._s().ch + ':' + VN._s().pc : '-'); if (pos === last && r === 'line') { if (++same > 80) throw new Error('멈춤 ' + pos); } else same = 0; last = pos; await wait(r === 'line' ? 30 : 120); }
     if (r !== 'end') throw new Error('끝까지 못 감 ' + last);
-    const f = await p.evaluate(() => [VN.flag('quizAll'), VN.flag('quizAllTotal')]); console.log(`   story 전투 ${fights}판 · 첫 시도 ${f[0]}/${f[1]}`); await shot('end');
+    console.log(`   story 완주(VN 전투 ${fights}판)`); await shot('end');
   },
   // 의뢰(engine/quest.js): 게시판에서 받기 → HUD 추적 → 목표(사냥 증가분·LAB) → 달성 알림 → 의뢰인 보고(보상) → 연작 다음 편 → 아직일 때 독촉 → 건네기·완료 · 메뉴 「의뢰」 탭
   async quest(p, shot) {
@@ -697,7 +708,7 @@ const S = {
 (async () => {
   let srv = null; if (!(await up())) { srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' }); for (let i = 0; i < 30 && !(await up()); i++) await wait(200); }
   const pick = process.argv.slice(2), names = pick.length ? pick : Object.keys(S); let bad = 0;
-  const b = await chromium.launch();
+  const b = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN, args: ['--no-sandbox', '--disable-dev-shm-usage'] } : undefined);
   for (const name of names) {
     const p = await b.newPage({ viewport: { width: 1600, height: 900 } }), errs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.status() >= 400 && !/favicon|\/assets\/px_/.test(r.url())) errs.push(r.status() + ' ' + r.url()); });   // px_: 조작화면 도트 — 아직 없으면 field.js가 기본 모양으로 그린다(발주 중)

@@ -8,15 +8,16 @@ const Phone=(()=>{
 const APPS={status:['상태','狀','#4fd8ff'],party:['파티','隊','#7affb0'],quest:['의뢰','依','#ffcf6a'],deck:['덱·유물','札','#ff9a6a'],book:['마도서','書','#b48cff'],bench:['작업대','工','#ffb84f'],
  dex:['도감','鑑','#6ae0ff'],know:['지식','識','#9fd0ff'],life:['생활','日','#ff8ac8'],study:['학습 기록','學','#7ad8a8'],title:['타이틀로','題','#8a9bb8',1],
  talk:['톡','話','#5fe08a',1],map:['지도','圖','#6aa8ff'],save:['저장','記','#ffd36a',1],cfg:['설정','設','#a8b4c8']};
-const GRID=['status','party','quest','deck','book','bench','dex','know','life','study','title'],DOCK=['talk','map','save','cfg'],COLS=4;
-const ORDER=[...GRID,...DOCK];
-const pos=i=>i<GRID.length?[Math.floor(i/COLS),i%COLS]:[Math.ceil(GRID.length/COLS),i-GRID.length];
+const GRID_ALL=['status','party','quest','deck','book','bench','dex','know','life','study','title'],DOCK=['talk','map','save','cfg'],COLS=4;
+const appOn=id=>typeof RPG==='undefined'||!RPG.unlocked?true:id==='deck'?RPG.unlocked('tactics'):id==='bench'?RPG.unlocked('bench'):true;
+const gridOf=()=>GRID_ALL.filter(appOn),orderOf=()=>[...gridOf(),...DOCK];
+const pos=i=>{const G0=gridOf();return i<G0.length?[Math.floor(i/COLS),i%COLS]:[Math.ceil(G0.length/COLS),i-G0.length];};
 let box=null,view='home',sel=0,roomSel=0,room=null,ctl=null,ask=null,land=false;
 const fmt=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 
 function open(start){return new Promise(ok=>{const prev=RPG.handler;box=RPG.layer();view='home';ask=null;room=null;land=null;
  const close=async()=>{ctl?.stop();ctl=null;box.innerHTML='';RPG.handler=prev;const cmds=Talk.flush();if(cmds.length)await RPG.run(cmds);Talk.badge();ok();};
- const go=v=>{ctl?.stop();ctl=null;ask=null;view=v;if(v==='home')sel=Math.max(0,ORDER.indexOf(lastApp));draw();};
+ const go=v=>{ctl?.stop();ctl=null;ask=null;view=v;if(v==='home')sel=Math.max(0,orderOf().indexOf(lastApp));draw();};
  let lastApp=null;
  const openApp=id=>{lastApp=id;if(id==='talk'){room=null;roomSel=0;}SFX.play('select');go(id);};
  // 폰 틀: 세로/가로가 바뀔 때만 새로 짓고(돌리는 연출), 그 밖에는 화면 안만 바꾼다
@@ -33,11 +34,11 @@ function open(start){return new Promise(ok=>{const prev=RPG.handler;box=RPG.laye
  const back=()=>{if(view==='talk'&&room){ctl?.stop();ctl=null;room=null;draw();return;}go('home');};
  function draw(){
   const isLand=view!=='home'&&!APPS[view]?.[3];const el=frame(isLand);stat();
-  if(view==='home'){const g=RPG.state(),r=RPG.rank(),un=Talk.unread();
+  if(view==='home'){const g=RPG.state(),r=RPG.rank(),un=Talk.unread(),G0=gridOf();
    const btn=(id,i)=>`<button class="ph-app${i===sel?' cur':''}" data-app="${id}"><i style="--ac:${APPS[id][2]}">${APPS[id][1]}</i><span>${esc(APPS[id][0])}</span>${id==='talk'&&un?`<em>${un}</em>`:''}</button>`;
    el.innerHTML=`<div class="ph-home"><div class="ph-clock"><b>${esc(g.day?.slot||'')}</b><small>${esc(`${g.day?.n||1}일째 · ${(window.MAPS||{})[g.map]?.name||(window.WORLD||{}).name||''}`)}</small></div>
     <div class="ph-widget"><div><small>모험가 랭크</small><b>${esc(r.name)}</b></div><div><small>은화</small><b>${g.money||0}</b></div><div><small>${esc(PauseMenu.playTime(g.playTime))}</small></div></div>
-    <div class="ph-apps">${GRID.map((id,i)=>btn(id,i)).join('')}</div><div class="ph-dock">${DOCK.map((id,i)=>btn(id,GRID.length+i)).join('')}</div></div>`;
+    <div class="ph-apps">${G0.map((id,i)=>btn(id,i)).join('')}</div><div class="ph-dock">${DOCK.map((id,i)=>btn(id,G0.length+i)).join('')}</div></div>`;
    el.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>openApp(b.dataset.app));return;}
   if(view==='talk'){
    if(!room){el.innerHTML=appbar('톡')+`<div class="ph-pane">${Talk.listHtml(roomSel)}</div>`;wireBack(el);
@@ -62,13 +63,13 @@ function open(start){return new Promise(ok=>{const prev=RPG.handler;box=RPG.laye
   el.querySelector('[data-yes]')?.addEventListener('click',async()=>{const id=ask;ask=null;await close();RPG.loadSlot(id);});
   el.querySelector('[data-no]')?.addEventListener('click',()=>{ask=null;draw();});}
  // 홈 화면 방향키: 격자 4칸 + 아래 독
- function move(dr,dc){const [r,c]=pos(sel);if(dc){const n=sel+dc;if(n>=0&&n<ORDER.length&&pos(n)[0]===r)sel=n;return;}
-  const tr=r+dr,cand=ORDER.map((_,i)=>i).filter(i=>pos(i)[0]===tr);if(!cand.length)return;sel=cand.reduce((a,b)=>Math.abs(pos(b)[1]-c)<Math.abs(pos(a)[1]-c)?b:a);}
+ function move(dr,dc){const ORD=orderOf(),[r,c]=pos(sel);if(dc){const n=sel+dc;if(n>=0&&n<ORD.length&&pos(n)[0]===r)sel=n;return;}
+  const tr=r+dr,cand=ORD.map((_,i)=>i).filter(i=>pos(i)[0]===tr);if(!cand.length)return;sel=cand.reduce((a,b)=>Math.abs(pos(b)[1]-c)<Math.abs(pos(a)[1]-c)?b:a);}
  const handler=e=>{
   if(view==='talk'&&room&&ctl?.key(e)){e.preventDefault();return;}
   if(RPG.isCancel(e)){e.preventDefault();if(e.repeat)return;if(view==='home')close();else back();return;}
-  if(view==='home'){const k={ArrowUp:[-1,0],w:[-1,0],ArrowDown:[1,0],s:[1,0],ArrowLeft:[0,-1],a:[0,-1],ArrowRight:[0,1],d:[0,1]}[e.key];
-   if(k){e.preventDefault();move(...k);draw();}else if(RPG.isOk(e)&&!e.repeat){e.preventDefault();openApp(ORDER[sel]);}RPG.held.clear();return;}
+  if(view==='home'){const ORD=orderOf();if(sel>=ORD.length)sel=0;const k={ArrowUp:[-1,0],w:[-1,0],ArrowDown:[1,0],s:[1,0],ArrowLeft:[0,-1],a:[0,-1],ArrowRight:[0,1],d:[0,1]}[e.key];
+   if(k){e.preventDefault();move(...k);draw();}else if(RPG.isOk(e)&&!e.repeat){e.preventDefault();openApp(ORD[sel]);}RPG.held.clear();return;}
   if(view==='talk'&&!room){const n=Talk.rooms().length;if(!n)return;if(e.key==='ArrowDown'||e.key==='s'){e.preventDefault();roomSel=(roomSel+1)%n;draw();}else if(e.key==='ArrowUp'||e.key==='w'){e.preventDefault();roomSel=(roomSel+n-1)%n;draw();}else if(RPG.isOk(e)&&!e.repeat){e.preventDefault();room=Talk.rooms()[roomSel]?.k;draw();}RPG.held.clear();return;}
   RPG.held.clear();};
  handler.phone=true;RPG.handler=handler;

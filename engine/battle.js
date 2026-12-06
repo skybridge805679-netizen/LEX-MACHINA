@@ -76,7 +76,7 @@ function problem(k,opts={},vary=false){const q=QBY[k],inf=info(k),phases=build(k
  Object.assign(pb,{k,q,ex:(q?.expT&&phases[0]?.vvals&&window.FILL_EXP)?{...window.FILL_EXP(q.expT,phases[0].vvals),wrong:{}}:EX(k),info:inf,phases,i:0,cur:null,broken:new Set(),turns:0,noch:false,challenge:false,stage:Mastery.stage(inf.concept),mistakes:0,phaseMiss:0,
   state:'cmd',sel:0,hand:null,card:null,fill:{},chipSel:null,elim:new Set(),tried:new Set(),chips:[],variant:vary,vtext:phases.find(p=>p.vtext)?.vtext||null});
  const bb=B;B=pb;seedChips();B=bb;return pb;}
-function mkFoe(k,opts){const pb=problem(k,opts,!!opts.random&&!!QBY[k]?.vary),s=foeStats(k,pb);if(opts.elite){s.hp=Math.round(s.hp*1.6);s.atk*=1.2;}const f={k,pb,info:pb.info,...s,maxHp:s.hp,ct:0,down:false,dead:false,gauge:0,gaugeMax:0,defMul:1,guard:false,lastElem:null,intent:null,solvedOnce:false,weakN:0,_tear:0};
+function mkFoe(k,opts){const pb=problem(k,opts,!!opts.random&&!!QBY[k]?.vary);if(opts.lv)pb.info={...pb.info,lv:opts.lv};const s=foeStats(k,pb);if(opts.elite){s.hp=Math.round(s.hp*1.6);s.atk*=1.2;}const f={k,pb,info:pb.info,...s,maxHp:s.hp,ct:0,down:false,dead:false,gauge:0,gaugeMax:0,defMul:1,guard:false,lastElem:null,intent:null,solvedOnce:false,weakN:0,_tear:0};
  f.gaugeMax=f.gauge=pb.info.tier==='boss'?Math.max(2,Math.min(4,pb.phases.length-1)):1;pb.foe=f;if(opts.duelParts?.[k])f.duel=opts.duelParts[k];return f;}
 function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st={...Party.stats({...m,lv})},d=Party.def(m.id),bf=typeof Bonds!=='undefined'&&!arenaLv?Bonds.fx(m.id):null;if(bf){st.atk*=bf.atk;st.def*=bf.def;}   // 커뮤 랭크 코옵 보정(engine/life.js)
  return {id:m.id,m,name:d.name,elem:d.elem||null,lv,...st,maxHp:st.hp,hp:arenaLv?st.hp:Math.min(st.hp,m.hp||st.hp),ct:0,guard:false,ko:false,fx:Party.fx(m),first:true};}
@@ -303,8 +303,9 @@ function commands(){const ph=B.phases[B.i]||{},lock=B.info.locked,st=B.state,a=W
  // 연습 문제 잡몹: 조립해서 풀기(✦ 영창 — 공식 카드에 값을 넣어 발동) / 술식 없이 풀기(✧ 무술(無術) — 답을 바로, 2026.12.03 주인님 지정 이름). 실전 기출의 자유 영창·무술과 같은 갈래
  //  율령 차례의 「답을 바로」는 공명 충전이 있을 때만(술식공명)
  if(dr){if(drillCards(ph).all.length)list.push(['cast','✦ 영창','공식 카드를 골라 값을 넣어 조립·발동']);list.push(dok?main:RESO_WAIT);}
- if(ph.type==='spell'){if(Mastery.mental())list.push(['mind','✎ 암산','장벽 값을 머릿속으로 구해 적는다']);
-  if(writable().length)list.push(['write','✍ 자작 영창','외운 식을 직접 적는다']);
+ const benchOn=typeof RPG==='undefined'||!RPG.unlocked||RPG.unlocked('bench');
+ if(ph.type==='spell'){if(benchOn&&Mastery.mental())list.push(['mind','✎ 암산','장벽 값을 머릿속으로 구해 적는다']);
+  if(benchOn&&writable().length)list.push(['write','✍ 자작 영창','외운 식을 직접 적는다']);
   if(nochOK()&&!dok)list.push(RESO_WAIT);else if(nochOK())list.push(B.stage>=2||W.foes[W.target].down?['noch','✧ '+directName(),W.foes[W.target].down?'넉다운 중 — 빗나가도 반격 없음':'답을 바로 계산해 일격']:['noch','✧ '+directName()+' 도전','위험 ×2 · 성공하면 달인']);}
  if((ph.type==='choice'||ph.type==='free')&&!ph.final&&ph.ans)list.push(directOK()?['noch','✧ '+directName(),directDesc('답을 바로 계산해 적는다')]:RESO_WAIT);
  // 기초 다지기 문(학습-장치-설계 ④): 보스의 같은 장벽에서 두 번 막히면 — 선수 개념 판서 + 연습 한 문제 뒤 그대로 복귀(차례 안 씀)
@@ -811,15 +812,17 @@ function banner(a,b,ms){return new Promise(ok=>{const el=$('#bxBanner');if(!el)r
 
 // ── 전술 덱(재미-설계 v1.0 ③-2, data/tactics.js): 아군 차례마다 손패 5·집중 3. 전술 카드는 차례를 끝내지 않는다. 풀이는 집중을 쓰지 않는다
 const TD=()=>window.TACTICS||{};
-const hasRelic=id=>(RPG.state()?.relics||[]).includes(id);
+const tacOn=()=>!W?.vn&&(W?.arena||typeof RPG==='undefined'||!RPG.unlocked||RPG.unlocked('tactics'));
+const hasRelic=id=>tacOn()&&(RPG.state()?.relics||[]).includes(id);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function tacInit(G){const deck=(G.deck&&G.deck.length?G.deck:window.TACTICS_START||[]).filter(id=>TD()[id]);
+function tacInit(G){if(!tacOn()){W.draw=[];W.disc=[];W.hand=null;W.exh=[];W.focus=0;W.firstTurn=false;W.reactMul=0;return;}
+ const deck=(G.deck&&G.deck.length?G.deck:window.TACTICS_START||[]).filter(id=>TD()[id]);
  W.draw=shuffle([...deck]);W.disc=[];W.hand=[];W.exh=[];W.focus=0;W.firstTurn=true;W.reactMul=0;
  if(hasRelic('r_gear'))W.sync=Math.min(100,W.sync+20);
  if(hasRelic('r_seed'))W.nextCrit=true;
  W.sync=Math.min(100,W.sync+W.allies.reduce((s,a)=>s+(a.fx.sync||0),0));}
 function drawN(n){for(let i=0;i<n;i++){if(!W.draw.length){if(!W.disc.length)return;W.draw=shuffle(W.disc);W.disc=[];}if(W.hand.length>=8)return;W.hand.push(W.draw.pop());}}
-function tacTurn(u){if(u.buff&&--u.buff.turns<0)delete u.buff;
+function tacTurn(u){if(u.buff&&--u.buff.turns<0)delete u.buff;if(!tacOn()){u.first=false;W.lastReact=false;return;}
  const keep=W.hand.filter(id=>(TD()[id]?.kw||[]).includes('retain'));W.disc.push(...W.hand.filter(id=>!keep.includes(id)));W.hand=keep;
  drawN(5-keep.length+(hasRelic('r_blueprint')?1:0));W.focus=3+(W.firstTurn&&hasRelic('r_feather')?1:0)+(u.first?(u.fx.focus||0):0);W.firstTurn=false;u.first=false;W.lastReact=false;}
 // 한 장 쓰기: i = 손패 번호
@@ -883,7 +886,7 @@ function victory(){
  BGM.play('');{const w0=W;setTimeout(()=>{if(W===w0)BGM.play('bgm_result');},4000);}draw();$('.bx').dataset.st='done';
  const exp=Math.round(W.exp*(hasRelic('r_journal')?1.1:1)),money=Math.round(W.money*(hasRelic('r_ledger')?1.2:1));
  if(hasRelic('r_coolant'))for(const a of W.allies)if(!a.ko)a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.1));
- const reward=W.arena?null:tacReward();
+ const reward=W.arena||!tacOn()?null:tacReward();
  if(!W.arena){const S=g.stats||(g.stats={});const up=(k,n=1)=>S[k]=(S[k]||0)+n;if(W.foes.every(f=>f.first))up('calc');if(W.allies.every(a=>a.hp===a.maxHp))up('prec');if(W.foes.some(f=>f.info.tier==='boss')||W.duel)up('nerve');}
  // 애널라이저 재화: 잡몹(보스·결전 제외)마다 그 개념 조각 1개, 첫 시도면 1개 더
  const drops={};if(!W.arena&&!W.duel&&typeof Hints!=='undefined')for(const f of W.foes)if(f.info.tier!=='boss'&&f.info.tier!=='named'&&f.info.concept){const n=f.first?2:1;Hints.give(f.info.concept,n,g);drops[f.info.concept]=(drops[f.info.concept]||0)+n;}

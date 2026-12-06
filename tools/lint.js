@@ -209,10 +209,11 @@ function parse(c) {
 const SPECIAL_SPEAKERS = new Set(['먹물', '댓글', '나', '??', '???', '악귀', '책 속 목소리']);   // 실루엣 없이 말하는 자리(먹물 계정·팬 댓글·1인칭·보이지 않는 목소리)
 const META = /히로인|CG\b|엔딩|컷인|히든|러브코미디|배틀 규칙|주인님 지정|[0-9]단계|이 장의|이번 장|(?<![제0-9])[0-9]{1,2}장(?=[에의은이엔을까부때,·\s)]|$)/;   // 「3장에서 본」 같은 장 번호 회상도 만드는 쪽 말
 const standFile = (who, expr) => { const s = CAST[who]?.stand || {}; return s[expr] || null; };
-const quizSeen = new Map();
+const quizSeen = new Map(), chLabels = new Map();
 for (const c of chapters) {
   const ops = parse(c), labels = new Map();
   ops.forEach(o => { if (o.t === 'label') { if (labels.has(o.arg)) E(o.at, `라벨 중복: ${o.arg}`); labels.set(o.arg, o.at); } });
+  if (!c.scene) chLabels.set(c.id, labels);
   const need = (lab, at) => { if (!labels.has(lab)) E(at, `없는 라벨로 이동: ${lab}`); };
   for (const o of ops) {
     switch (o.t) {
@@ -220,7 +221,8 @@ for (const c of chapters) {
       case 'if': need(o.label, o.at); break;
       case 'choice': if (!o.opts.length) E(o.at, '선택지가 비었다'); o.opts.forEach(x => { need(x.label, x.at); if (x.set && !/^(\s*\w+\s*[+\-=]\s*-?\d+\s*,?)+$/.test(x.set)) W(x.at, `선택지 플래그 형식 {${x.set}}`); }); break;
       case 'top': o.flags.forEach(f => need(o.prefix + f, o.at)); break;
-      case 'quiz': for (const k of o.arg.split(/\s+/).filter(Boolean)) { if (!QKEYS.has(k)) E(o.at, `없는 문항 ${k}`); if ((W_.QS || []).some(q => `${q.r}-${q.n}` === k && q.x)) E(o.at, `검증에서 결함으로 뺀 문항 ${k}(tools/qfix.json)`); if (quizSeen.has(k)) E(o.at, `문항 ${k} 두 번 출제(먼저: ${quizSeen.get(k)})`); else quizSeen.set(k, o.at); } break;
+      case 'quiz': if (!c.side) W(o.at, '본편 장 대본에 @quiz가 있음 — VN에서는 가르치기만 하고 문제는 맵에서 만난다(장-흐름-정렬)');
+        for (const k of o.arg.split(/\s+/).filter(Boolean)) { if (!QKEYS.has(k)) E(o.at, `없는 문항 ${k}`); if ((W_.QS || []).some(q => `${q.r}-${q.n}` === k && q.x)) E(o.at, `검증에서 결함으로 뺀 문항 ${k}(tools/qfix.json)`); if (quizSeen.has(k)) E(o.at, `문항 ${k} 두 번 출제(먼저: ${quizSeen.get(k)})`); else quizSeen.set(k, o.at); } break;
       case 'bg': { const [a, b] = o.arg.split('|').map(x => x.trim()); if (a === 'off') break;
         if (!ASSETS.has(a)) { if (b && ASSETS.has(b)) W(o.at, `아직 없는 그림 ${a} → 대체 ${b}`); else E(o.at, `없는 배경 ${a}${b ? ' (대체 ' + b + '도 없음)' : ''}`); } break; }
       case 'cutin': { const a = o.arg.trim(); if (a === 'off') break; const ks = CUTIN_ALL[a] || (CUTIN[a] ? [CUTIN[a]()] : [a]); ks.forEach(k => { if (!ASSETS.has(k)) E(o.at, `없는 컷인 그림 ${k}`); }); break; }
@@ -517,6 +519,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'talk') { if (!(W_.TALKS || {})[a[0]]) E(w, `없는 톡 ${a[0]}`); }
     else if (op === 'phone') { if (a[0] && !PHONE_APPS.includes(a[0])) E(w, `없는 폰 앱 ${a[0]}`); }
     else if (op === 'bond') { if (!(W_.PARTY_DEFS || {})[a[0]]) E(w, `없는 동료 ${a[0]}`); if (a[1] != null && typeof a[1] !== 'number') E(w, '점수가 숫자가 아니다'); }
+    else if (op === 'chresume') { const lbs = chLabels.get(a[0]); if (!lbs) E(w, `없는 장 ${a[0]}`); else if (!lbs.has(a[1] || 'after_map')) E(w, `${a[0]}에 없는 라벨 ${a[1] || 'after_map'}`); }
     else if (!['msg', 'set', 'add', 'heal', 'save', 'gone', 'wait', 'sfx', 'sleep', 'review', 'nextch', 'portal'].includes(op)) E(w, `모르는 명령 ${op}`); } };
   // 생활(data/life.js): 마을 시설 단계의 상점·품목 · 공방 제작의 장치·목표·등급 장비 · 커뮤 표
   try { load('data/party.js'); load('data/life.js'); const EQ = W_.EQUIP || {};

@@ -100,12 +100,22 @@ function enterPlace(){if(G.dungeon&&typeof Dungeon!=='undefined'&&Dungeon.resume
 function newGame(){G=fresh(false);savePoint('처음');enterPlace();}   // 엔진 시험장(맵)에서 시작 — 타이틀 「엔진 시험장」·연기 시험
 // 새 모험: 본편 RPG 진행 상태를 새로 만들고 서장(ch00) 오프닝 뒤 왕도 제1구역 타일 맵으로 진입한다
 function newStory(){G=fresh(true);stopAll();scene='vn';VN.start();}
-function enterStoryMap(map,x,y,dir,flags){
+// 이야기 진행에 따른 게임 장치 개방(§6 — 이야기 모드 밖 시험장·훈련장에서는 모두 열림)
+function unlocked(kind){
+ if(!G||!G.storyMode||G.training)return true;
+ const f=G.flags||{};
+ if(kind==='tactics')return !!(f.unlTactics||f.chMid_ch02||f.chDone_ch02||f.chDone_ch03||f.chDone_ch04);
+ if(kind==='bench')return !!(f.unlMastery||f.chMid_ch03||f.chDone_ch03||f.chDone_ch04);
+ return true;
+}
+function enterStoryMap(map,x,y,dir,flags,slot){
  if(!G)G=fresh(true);
  // 이번에 막 끝낸 장(chDone_ 새로 붙은 것): 그 장이 끝나는 시각으로 · 맵 쪽에 남길 결과(MAPS._chapterAfter)는 맵에 들어간 뒤 실행
  const M_=window.MAPS||{},newly=Object.keys(flags||{}).filter(k=>/^chDone_/.test(k)&&flags[k]&&!G.flags?.[k]).map(k=>k.slice(7));
  if(flags)G.flags={...G.flags,...flags};
+ for(const k of Object.keys(G.flags||{}))if(/^chDone_/.test(k)&&G.flags[k])delete G.flags['chMid_'+k.slice(7)];
  for(const id of newly){if(G.day)G.day.slot=(M_._chapterSlot||{})[id]||'저녁';}
+ if(slot&&G.day)G.day.slot=slot;
  const after=newly.flatMap(id=>(M_._chapterAfter||{})[id]||[]);
  G.map=map||'arcadia-inn';if(x!=null)G.x=x;if(y!=null)G.y=y;if(dir)G.dir=dir;
  if((window.MAPS||{})._storyStart?.node)G.node=window.MAPS._storyStart.node;
@@ -162,13 +172,14 @@ async function run(cmds,ctx={}){
    case 'card':{giveCard(a[0]);const c=(window.CARDS||[]).find(x=>x.id===a[0]);SFX.play('card');await msg('',a[0]==='*'?'마도서에 모든 영창 카드가 새겨졌다.':`영창 카드 「${c?.name||a[0]}」를 얻었다.`);break;}
    case 'join':{if(typeof Party!=='undefined'&&(window.PARTY_DEFS||{})[a[0]]&&!G.party?.members?.[a[0]]){Party.join(G,a[0]);SFX.play('clear');const d=Party.def(a[0]);await msg(d.name,`「${d.name}」(${d.title})이(가) 파티에 합류했다!`);if(typeof Powers!=='undefined')await Powers.announce(a[0]);}break;}
    case 'portal':{if(typeof Powers==='undefined')break;const r=await Powers.portal(ctx.ev||(a[0]?{id:a[0],name:a[1]}:null));if(r==='moved')return 'moved';break;}
-   case 'nextch':{const id=typeof VN!=='undefined'&&VN.nextChapter(G.flags);if(!id){await msg('','눈을 감자 금세 잠이 들었다.');break;}stopAll();scene='vn';VN.playChapter(id,G.flags);return 'moved';}
+   case 'nextch':{const mid=typeof VN!=='undefined'&&VN.midChapter?.(G.flags);if(mid){await msg('오르페이아|explain','숨을 고르고 새 아침을 맞았어요! 아직 마무리하지 못한 현장 조율 목표(▶ 다음)부터 끝내러 가요, 주인님!');break;}const id=typeof VN!=='undefined'&&VN.nextChapter(G.flags);if(!id){await msg('','눈을 감자 금세 잠이 들었다.');break;}stopAll();scene='vn';VN.playChapter(id,G.flags);return 'moved';}
+   case 'chresume':{const [cid,lbl]=a;if(typeof VN==='undefined'||!VN.resumeChapter)break;stopAll();scene='vn';VN.resumeChapter(cid,lbl||'after_map',G.flags);return 'moved';}
    case 'heal':G.hp=G.hpMax;Party.healAll(G);Field.hud?.();break;
    case 'save':await savePrompt();break;
    case 'go':Field.go(a[0],a[1],a[2],a[3]);return 'moved';
    case 'world':G.map=null;G.node=a[0]||G.node;World.enter();return 'moved';
    case 'vn':await vn(a[0],a[1]);break;
-   case 'battle':{const r=await Battle.start(a[0],{boss:!!a[1]});if(r==='lose')return 'over';back();if(r==='flee')return 'flee';break;}
+   case 'battle':{const r=await Battle.start(a[0],{boss:!!a[1],lv:a[2]});if(r==='lose')return 'over';back();if(r==='flee')return 'flee';break;}
    case 'duel':{const r=await Duel.start(a[0]);if(r==='lose')return 'over';if(r!=='locked')back();if(r==='win')await run(a[1],ctx);else await run(a[2],ctx);break;}
    case 'gone':if(ctx.id&&!G.gone.includes(ctx.id))G.gone.push(ctx.id);break;
    case 'wait':await new Promise(ok=>setTimeout(ok,a[0]||400));break;
@@ -237,6 +248,6 @@ function loadSlot(id){loadSnap(id==='point'?meta.point:meta.slots[id]);}
 function lastSave(){return [meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time)[0]||null;}
 function lastPoint(){return meta.point?.label||'';}
 
-return {saveSlot,newStory,enterStoryMap,portrait,portraitHtml,hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
+return {saveSlot,newStory,enterStoryMap,unlocked,portrait,portraitHtml,hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
  get scene(){return scene;},set scene(v){scene=v;},get handler(){return handler;},set handler(v){handler=v;},held,isOk,isCancel,layer,HP_MAX,fill};
 })();
