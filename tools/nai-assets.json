@@ -330,6 +330,20 @@
       "ao_shard_rezona",
       "ao_shard_shafty",
       "ao_shard_geary"
+    ],
+    "@astraea_v1": [
+      "st_astraea_loli_bound",
+      "st_astraea_loli_nude",
+      "st_astraea_adult_armor",
+      "st_astraea_adult_dmg",
+      "st_astraea_adult_nude",
+      "st_astraea_transcend_full",
+      "st_astraea_transcend_open",
+      "cut_foe_astraea",
+      "ao_shard_astraea",
+      "ao_finish_astraea",
+      "cg_h_astraea_coronation_adult",
+      "cg_selfie_astraea_throne"
     ]
   },
   "items": [
@@ -12024,6 +12038,243 @@
           "at": "D3",
           "prompt": "conducting dramatically with one arm raised high, regal smile, coat tails flying",
           "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "st_astraea_loli_bound",
+      "size": "stand",
+      "transparent": true,
+      "seed": 5902001,
+      "model": "nai-diffusion-5-full",
+      "effort": "high",
+      "steps": 23,
+      "rating": "sfw",
+      "prompt": "1girl, solo, full body, standing, head to toe, centered",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, 1boy, clone, duplicate, border, frame, panel, magic circle, glowing rune circle, aura ring, floor puddle, ground, floor, pedestal, background scenery, cropped head, cropped feet, cropped limbs, cut off, simple background",
+      "chars": [
+        {
+          "cast": "astraea_loli",
+          "outfit": "default",
+          "prompt": "arrogant condescending expression looking down at viewer, oversized tattered black gold royal mantle, heavy black iron shackles on wrists and ankles with broken chain links, glowing cyan mana tubes",
+          "uc": "medium breasts, large breasts, huge breasts, mature female, horns, wings, pubic hair"
+        }
+      ]
+    },
+    {
+      "id": "st_astraea_loli_nude",
+      "size": "stand",
+      "transparent": true,
+      "seed": 5902002,
+      "model": "nai-diffusion-5-full",
+      "effort": "high",
+      "steps": 23,
+      "rating": "nsfw",
+      "prompt": "1girl, solo, full body, standing, head to toe, centered, nsfw, uncensored",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, 1boy, clone, duplicate, border, frame, panel, magic circle, glowing rune circle, aura ring, floor puddle, ground, floor, pedestal, background scenery, cropped head, cropped feet, cropped limbs, cut off, simple background",
+      "chars": [
+        {
+          "cast": "astraea_loli",
+          "outfit": "nude",
+          "prompt": "flustered blushing humiliated expression, trembling, shattered iron collar, completely nude petite body, flat chest, glowing silver gear womb tattoo, smooth hairless pussy, sweat",
+          "uc": "clothes, dress, underwear, medium breasts, large breasts, huge breasts, mature female, pubic hair, futanari, penis"
+        }
+      ]
+    },
+    {
+      "id": "st_astraea_adult_armor",
+      "size": "stand",
+      "transparent": true,
+      "seed": 5902003,
+      "model": "nai-diffusion-5-full",
+      "effort": "high",
+      "steps": 23,
+      "rating": "sfw",
+      "prompt": "1girl, solo, full body, standing, head to toe, centered",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, 1boy, clone, duplicate, border, frame, panel, magic circle, glowing rune circle, aura ring, floor puddle, ground, floor, pedestal, background scenery, cropped head, cropped feet, cropped limbs, cut off, simple background",
+      "chars": [
+        {
+          "cast": "astraea_adult",
+          "outfit": "default",
+          "prompt": "dominant imperious smirk, arms crossed under huge breasts, ornate black and gold demon empress armor gown, glowing crimson gold mana circuits, royal aura",
+          "uc": "flat chest, small breasts, medium breasts, loli, missing horns"
+        }
+      ]
+    },
+    {
+      "id": "st_astraea_adult_dmg",
+      "size": "stand",
+      "transparent": true,
+      "seed": 5902004,
+      "model": "nai-diffusion-5-full",
+      "effort": "high",
+      "steps": 23,
+      "rating": "nsfw",
+      "prompt": "1girl, solo, full body, standing, head to toe, centered, nsfw",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, 1boy, clone, duplicate, border, frame, panel, magic circle, glowing rune circle, aura ring, floor puddle, ground, floor, pedestal, background scenery, cropped head, cropped feet, cropped limbs, cut off, simple background",
+      "chars": [
+        {
+          "cast": "astraea_adult",
+          "outfit": "default",
+          "prompt": "shocked blushing angry expression, torn shredded black gold empress dress, broken chestplate corset, one huge breast and nipple exposed, torn thighhighs, glowing womb crest visible through ripped skirt, heavy breathing, sweat",
+          "uc": "flat chest, small breasts, loli, intact clothes, futanari, penis"
+        }
+      ]
+    },
+    {
+      "id": "st_astraea_adult_nude",
+      "size": "stand",
+      "transparent": true,
+      "seed": 5902005,
+      "model": "nai-diffusion-5-full",
+      "effort": "high",
+      "steps": 23,
+      "rating": "nsfw",
+      "prompt": "1girl, solo, full body, standing, head to toe, centered, nsfw, uncensored",
+      "negative": "multiple views, reference sheet, character sheet, multiple girls, 2girls, 1boy, clone, duplicate, border, frame, panel, magic circle, glowing rune circle, aura ring, floor puddle, ground, floor, pedestal, background scenery, cropped head, cropped feet, cropped limbs, cut off, simple background",
+      "chars": [
+        {
+          "cast": "astraea_adult",
+          "outfit": "nude",
+          "prompt": "shy defeated blushing expression, covering mouth slightly, completely nude voluptuous empress body, huge breasts dripping faint glowing ambrosia milk from puffy pink nipples, glowing crimson gold mana circuits and silver gear womb tattoo, neat silver pubic hair, wet thighs",
+          "uc": "clothes, dress, armor, underwear, flat chest, small breasts, loli, hairless, futanari, penis"
+        }
+      ]
+    },
+    {
+      "id": "st_astraea_transcend_full",
+      "size": "stand",
+      "transparent": true,
+      "seed": 5902006,
+      "model": "nai-diffusion-5-full",
+      "effort": "high",
+      "steps": 23,
+      "rating": "sfw",
+      "prompt": "1girl, solo, full body, centered, boss monster",
+      "negative": "multiple views, reference sheet, multiple girls, 2girls, 1boy, border, frame, panel, background scenery, cropped head, cut off, simple background",
+      "chars": [
+        {
+          "cast": "astraea_transcend",
+          "outfit": "default",
+          "prompt": "overwhelming divine mechanical empress floating with giant triple golden astrolabe rings, six glowing prism and black steel mechanical wings, biomechanical clockwork lower body and cyan ether tentacles, glowing crimson core in chest",
+          "uc": "flat chest, small breasts, loli, human legs only, mundane clothes"
+        }
+      ]
+    },
+    {
+      "id": "st_astraea_transcend_open",
+      "size": "stand",
+      "transparent": true,
+      "seed": 5902007,
+      "model": "nai-diffusion-5-full",
+      "effort": "high",
+      "steps": 23,
+      "rating": "nsfw",
+      "prompt": "1girl, solo, full body, centered, nsfw, uncensored",
+      "negative": "multiple views, reference sheet, multiple girls, 2girls, 1boy, border, frame, panel, background scenery, cropped head, cut off, simple background",
+      "chars": [
+        {
+          "cast": "astraea_transcend",
+          "outfit": "nude",
+          "prompt": "panting blushing ecstasy expression, shattered broken prism wings and cracked astrolabe rings, completely exposed sweaty naked huge breasts and body tangled in her own glowing ether tentacles, exposed pulsing core in chest",
+          "uc": "intact armor, flat chest, small breasts, loli, futanari, penis"
+        }
+      ]
+    },
+    {
+      "id": "cut_foe_astraea",
+      "size": "wide",
+      "cutin": "foe",
+      "seed": 5902008,
+      "model": "nai-diffusion-5-full",
+      "effort": "high",
+      "steps": 23,
+      "rating": "sfw",
+      "prompt": "1girl, solo, extreme close-up, eyes focus, intense glowing heterochromia yellow and red clockwork eyes, dramatic dark lighting, golden sparks and crimson mana lightning",
+      "chars": [
+        {
+          "cast": "astraea_adult",
+          "outfit": "face",
+          "prompt": "fierce imperious demon empress gaze, glowing yellow right eye and red left eye with clockwork pupils, silver starry hair",
+          "uc": "full body, breasts, torso"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_astraea",
+      "size": "square",
+      "transparent": true,
+      "seed": 5902009,
+      "model": "nai-diffusion-5-full",
+      "effort": "high",
+      "steps": 23,
+      "rating": "sfw",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, from above, looking down at viewer, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
+      "chars": [
+        {
+          "cast": "astraea_adult",
+          "outfit": "face",
+          "prompt": "haughty seductive empress smirk, glowing yellow and red heterochromia eyes, silver starry hair",
+          "uc": "full body, breasts, shoulders, background scenery"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_astraea",
+      "size": "bg",
+      "seed": 5902010,
+      "model": "nai-diffusion-5-full",
+      "effort": "high",
+      "steps": 23,
+      "rating": "sfw",
+      "prompt": "1girl, solo, cowboy shot, dynamic angle, dutch angle, from below, foreshortening, extreme perspective, action pose, stylish jrpg all-out attack finishing blow splash art, explosive pop-art poster composition, chaotic layered background of jagged torn-paper collage shards and slashing diagonal color bands in crimson-gold and starry abyssal indigo, giant splattered ink brush strokes, radial speed lines, halftone dots, risograph print texture, shattering golden astrolabe rings and clockwork gears, crisp white sticker cutout outline around character, thick black ink outlines, harsh dramatic cel shading with deep black shadows, left third of frame covered by one bold diagonal flat color band with halftone and no figures, reserved for a title slogan, high contrast, no text, no watermark",
+      "chars": [
+        {
+          "cast": "astraea_adult",
+          "outfit": "default",
+          "prompt": "reaching hand forward toward viewer in commanding empress pose, black and gold royal demon gown, curved horns, glowing heterochromia eyes",
+          "uc": "flat chest, small breasts, loli"
+        }
+      ]
+    },
+    {
+      "id": "cg_h_astraea_coronation_adult",
+      "size": "bg",
+      "seed": 5902011,
+      "model": "nai-diffusion-5-full",
+      "effort": "high",
+      "steps": 23,
+      "rating": "nsfw",
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, grand black-steel and cyan-rune demon king altar, defeated demon empress royal wedding mating press, vaginal, penetration, penis, erection, lactation, cum overflow, dramatic golden and cyan lighting, no text",
+      "chars": [
+        {
+          "cast": "astraea_adult",
+          "outfit": "nude",
+          "prompt": "lying on her back on royal altar with legs spread wide and ankles raised, torn black bridal veil and broken astrolabe halo, completely nude sweaty voluptuous body, huge breasts bouncing and dripping glowing milk from puffy nipples, glowing crimson gold mana circuits and silver gear womb tattoo blazing brightly, neat silver pubic hair, crying tears of pleasure with heart-shaped yellow and red eyes, wet pussy taking thick erect penis deep inside",
+          "uc": "futanari, penis, male, flat chest, small breasts, loli, intact dress, hairless"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, pressing down from above, muscular hands pinning her wrists and squeezing her huge breast, thick erect penis buried to the hilt inside her wet pussy",
+          "uc": "girl, female, breasts, futanari, face in frame, head in frame, multiple boys, extra penises"
+        }
+      ]
+    },
+    {
+      "id": "cg_selfie_astraea_throne",
+      "size": "stand",
+      "seed": 5902012,
+      "model": "nai-diffusion-5-full",
+      "effort": "high",
+      "steps": 23,
+      "rating": "nsfw",
+      "prompt": "1girl, solo, nsfw, uncensored, vertical portrait, mirror reflection pov, dark opulent mechanical demon castle bedroom, sitting on edge of black velvet canopy bed at night, intimate secret selfie mood, warm golden bedside glow, no text, no smartphone",
+      "chars": [
+        {
+          "cast": "astraea_adult",
+          "outfit": "nude",
+          "prompt": "blushing embarrassed yet seductive expression looking at viewer, wearing only sheer unbuttoned black royal negligee slipping off shoulders, huge breasts and puffy pink nipples exposed, glowing silver gear womb tattoo on lower abdomen, neat silver pubic hair peeking out, thighs pressed together",
+          "uc": "modern smartphone, cellphone, camera in hand, 1boy, flat chest, small breasts, loli, futanari, penis"
         }
       ]
     }

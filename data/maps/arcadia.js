@@ -20,7 +20,7 @@ window.MAPS['arcadia-inn'] = { id: 'arcadia-inn', name: '하숙집 「부러진 
     '#wwwwwwwwwwwwww#',
     '#######D########',
   ],
-  onEnter: [['if', '!arcArrived', [['set', 'arcArrived', 1], ['vn', 'sc_arc_arrival']]]],
+  onEnter: [['if', '!arcArrived !chDone_ch00 !chDone_ch01', [['set', 'arcArrived', 1], ['vn', 'sc_arc_arrival']]]],
   events: [
     { id: 'save', kind: 'save', x: 10, y: 2 },
     { id: 'milly', kind: 'npc', x: 7, y: 3, name: '밀리', color: '#c96f4a', run: [
@@ -147,6 +147,42 @@ window.MAPS['arcadia-greenhouse'] = { id: 'arcadia-greenhouse', name: '별채 ·
         ['베스파와 어울린다 (유대 상승)', [['hangout', 'c09']]],
         ['서리와 여우불이 교차하는 나신을 열교환 조율한다 (전라 조율)', [['vn', 'h_mon_vespa']]],
         ['그만둔다', []]], '베스파|dmg', '오늘 밤은 어느 쪽 가슴부터 녹여 줄래…?♥']] },
+    { id: 'mon-larmor', kind: 'npc', x: 6, y: 2, name: '리빙아머 걸', sprite: 'm_larmor', cond: 'hunt:force-vector>=1|hunt:section>=1|chDone_ch04', color: '#6fd8e8', run: [
+      ['msg', '리빙아머 걸|tamed', '저, 저기… 빈 갑옷 밖으로 나오면 반투명한 알몸이 다 비쳐서 아직도 부끄러워요…♥'],
+      ['choice', [
+        ['에테르 영체의 흔들리는 파장을 밀착 고정한다 (전라 조율)', [['vn', 'h_mon_larmor']]],
+        ['흑철 흉갑의 경첩을 닦아 준다', [['msg', '리빙아머 걸|nude', '히야앗…♥ 갑옷 안쪽 가죽 끈을 만지시면 제 영체 가슴까지 간질거려요…!']]],
+        ['그만둔다', []]], '리빙아머 걸|tamed', '조율사님 손에 닿을 때만 진짜 체온이 느껴져요…']] },
+    { id: 'mon-salamander', kind: 'npc', x: 12, y: 3, name: '살라만더 걸', sprite: 'salamander', cond: 'hunt:work-heat>=1|hunt:first-law>=1|chDone_ch07', color: '#f06a38', run: [
+      ['msg', '살라만더 걸|tamed', '하아… 온실 연못 물에 꼬리를 담가도 뱃속 불씨는 주인님 아니면 안 꺼져요…♥'],
+      ['choice', [
+        ['달아오른 배 비늘과 속살의 열량을 빼 준다 (전라 조율)', [['vn', 'h_mon_salamander']]],
+        ['화염 도마뱀 꼬리를 토닥인다', [['msg', '살라만더 걸|nude', '앗 뜨거♥ 꼬리 뿌리 쥐시면 입에서 뜨거운 김이 새어 나와 버려요…!']]],
+        ['그만둔다', []]], '살라만더 걸|tamed', '오늘도 시원하게 안아 주실 거죠?♥']] },
+    { id: 'mon-imp', kind: 'npc', x: 13, y: 4, name: '파이어 임프걸', sprite: 'm_imp', cond: 'hunt:thermo-system>=1|hunt:second-law>=1|chDone_ch08', color: '#e04888', run: [
+      ['msg', '파이어 임프걸|tamed', '흥, 바보 인간~ 소악마한테 또 홀리러 온 거야? …아, 그렇게 무서운 눈으로 다가오진 말고…!♥'],
+      ['choice', [
+        ['건방진 소악마의 버릇을 끝까지 고쳐 놓는다 (전라 조율)', [['vn', 'h_mon_imp']]],
+        ['화살표 꼬리 끝을 살짝 잡는다', [['msg', '파이어 임프걸|nude', '흐아앙?! 꼬, 꼬리 잡는 건 반칙이잖아… 다리 힘 풀린단 말이야…♥']]],
+        ['그만둔다', []]], '파이어 임프걸|tamed', '다, 다음엔 안 질 거거든… 아마도…♥']] },
+    { id: 'mon-sphinx', kind: 'npc', x: 8, y: 2, name: '스핑크스 걸', sprite: 'b_sphinx', cond: 'chDone_ch03', color: '#d8b048', run: [
+      ['msg', '스핑크스 걸|tamed', '고르릉… 내 모든 수수께끼를 풀어낸 주인님 앞에서는 사자 발톱도 얌전히 접어 두마…♥'],
+      ['choice', [
+        ['배를 뒤집어 보인 스핑크스 여왕을 길들인다 (전라 조율)', [['vn', 'h_mon_sphinx']]],
+        ['황금 귀 장식 아래 갈기를 빗겨 준다', [['msg', '스핑크스 걸|nude', '크흐으응…♥ 목덜미랑 귀 뒤를 긁어 주면 사자 꼬리가 절로 말려 올라가 버린다…']]],
+        ['그만둔다', []]], '스핑크스 걸|tamed', '오늘 밤 수수께끼의 상은 내 몸으로 내리마…♥']] },
+    { id: 'mon-minotaur', kind: 'npc', x: 6, y: 8, name: '미노타우로스 걸', sprite: 'b_minotaur', cond: 'chDone_ch04', color: '#b87458', run: [
+      ['msg', '미노타우로스 걸|tamed', '음메에… 주인님, 오늘도 가슴에 마력이 너무 괴어서 무겁고 욱신거려요… 빨리 짜 주세요…♥'],
+      ['choice', [
+        ['불어난 폭유의 마력 모유를 남김없이 착유 조율한다 (전라 조율)', [['vn', 'h_mon_minotaur']]],
+        ['코걸이 링과 뿔 밑동을 쓰다듬는다', [['msg', '미노타우로스 걸|nude', '하으우웅…♥ 코걸이 당기시면서 가슴 만지시면 그 자리에서 새어 나와 버려요…!']]],
+        ['그만둔다', []]], '미노타우로스 걸|tamed', '갓 짜낸 따뜻한 우유, 주인님 몫으로 모아 뒀어요…♥']] },
+    { id: 'mon-cerberus', kind: 'npc', x: 15, y: 8, name: '케르베로스 걸', sprite: 'b_cerberus', cond: 'chDone_ch07', color: '#c83838', run: [
+      ['msg', '케르베로스 걸|tamed', '킁킁, 주인님 냄새다! 세 갈래 꼬리가 주인님 보자마자 멋대로 붕붕 돌아가요…♥'],
+      ['choice', [
+        ['목줄 사슬을 쥐고 충실한 마견으로 깊숙이 길들인다 (전라 조율)', [['vn', 'h_mon_cerberus']]],
+        ['턱 밑과 검은 마견 귀를 긁어 준다', [['msg', '케르베로스 걸|nude', '깨갱…♥ 거, 거기 긁어 주시면 혀 내밀고 배까지 다 보여 주게 되잖아요…!']]],
+        ['그만둔다', []]], '케르베로스 걸|tamed', '주인님 손길 기다리느라 목줄 물고 있었어요…♥']] },
   ],
   monsters: [],
 };
@@ -397,11 +433,12 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_field', 
     [],
     { 'to-world': { kind: 'portal', name: '전이 포탈', run: undefined }, 'q-board': { img: 'pxf_noticeboard' }, 'board-d1': { img: 'pxf_blackboard' }, 'door-inn': { name: '하숙집', run: [['go', 'arcadia-inn', 2.6, 6.4, 'right']] }, 'guild-sign': { name: '길드 지부' }, 'shop-door': { name: '만물상' } });
   // 별채 · 몬무스 온실 & 공방 — 유리 벽 너머 저녁 하늘, 실험 장치(LAB) · 화단(조율된 요정들) · 수차 · 정밀 가공 선반
-  side('arcadia-greenhouse', { w: 33, h: 7, view: 300, ground: 6.4, wall: 'pxl_gh_wall', look: { floor: '#4a4036', ceil: '#2a2620', under: '#2a221a' },
-    props: [['pxf_door', 1.6], ['pxf_potted', 3], ['pxf_planter', 12.4], ['pxf_planter', 17.2, null, { flip: 1 }], ['pxf_planter', 22.4], ['pxf_potted', 25.6], ['pxf_waterwheel', 27.6], ['pxf_lathe', 30.8]] },
+  side('arcadia-greenhouse', { w: 44, h: 7, view: 300, ground: 6.4, wall: 'pxl_gh_wall', look: { floor: '#4a4036', ceil: '#2a2620', under: '#2a221a' },
+    props: [['pxf_door', 1.6], ['pxf_potted', 3], ['pxf_planter', 12.4], ['pxf_planter', 17.2, null, { flip: 1 }], ['pxf_planter', 22.4], ['pxf_planter', 27.6, null, { flip: 1 }], ['pxf_planter', 33.0], ['pxf_potted', 36.6], ['pxf_waterwheel', 38.4], ['pxf_lathe', 41.6]] },
     { 'door-inn': 1.6, 'gh-sign': 4.4, 'lab-mass': 6.2, 'lab-moment': 7.8, 'lab-stress': 9.4,
       'mon-npixie': 11.4, 'mon-mimic': 13.0, 'mon-islime': 14.8, 'mon-tessa': 16.6, 'mon-torca': 18.3, 'mon-philia': 20.0,
-      'mon-calorie': 21.8, 'mon-entro': 23.5, 'mon-vespa': 25.2, 'craft-bench': 30.8 },
+      'mon-calorie': 21.8, 'mon-entro': 23.5, 'mon-vespa': 25.2, 'mon-larmor': 26.9, 'mon-salamander': 28.6, 'mon-imp': 30.3,
+      'mon-sphinx': 32.0, 'mon-minotaur': 33.8, 'mon-cerberus': 35.6, 'craft-bench': 41.6 },
     [], { 'door-inn': { name: '하숙집으로' }, 'craft-bench': { hide: 1 } });
   M._storyStart = { ...M._storyStart, map: 'arcadia-inn', x: 4, y: 6.4, dir: 'right', slot: '저녁' };
   // 위 탑뷰 맵에서 하숙집·제1구역으로 들어오던 길의 좌표도 새 자리로

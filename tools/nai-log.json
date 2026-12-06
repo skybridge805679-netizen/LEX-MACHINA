@@ -1113,5 +1113,41 @@
       "default": "large breasts, glossy green leaf halter bra, pink flower-petal skirt, vine bracelets"
     },
     "gender": "girl"
+  },
+  "astraea_loli": {
+    "seed": 5901001,
+    "bwh": "73 · 49 · 75",
+    "breast_tier": "flat chest",
+    "looks": "1girl, solo, loli, petite, flat chest, -3::medium breasts, large breasts, huge breasts::, silver hair, white hair, gradient hair, blue tips, starry hair, floating hair, very long hair, heterochromia, yellow eyes, red eyes, symbol-shaped pupils, pale skin, broken black and gold astrolabe halo floating above head, haughty regal expression",
+    "outfits": {
+      "default": "flat chest, oversized tattered black and gold imperial cloak slipping off shoulders, heavy black iron shackles on neck and wrists, glowing cyan ether tubes attached to collar",
+      "nude": "nude, completely nude, flat chest, smooth hairless pussy, glowing silver gear womb tattoo on lower abdomen, pale porcelain skin"
+    },
+    "gender": "girl",
+    "face": "loli, 1girl, silver hair, white hair, gradient hair, starry hair, heterochromia, yellow eyes, red eyes, symbol-shaped pupils, broken black and gold astrolabe halo"
+  },
+  "astraea_adult": {
+    "seed": 5901002,
+    "bwh": "100 · 58 · 99",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, solo, mature female, tall female, voluptuous, huge breasts, -3::flat chest, small breasts, loli::, silver hair, white hair, gradient hair, starry hair, floating hair, very long hair, curved black and gold horns, heterochromia, yellow eyes, red eyes, symbol-shaped pupils, broken black and gold astrolabe halo floating above head, imperious seductive empress smile",
+    "outfits": {
+      "default": "huge breasts, ornate black and gold royal demon empress gown, high pelvic curtain, deep cleavage armor corset, glowing crimson and gold mana circuit lines on chest, gold thighhighs",
+      "nude": "nude, completely nude, huge breasts, puffy pink nipples, glowing crimson and gold mana circuit lines from cleavage to silver gear womb tattoo, neat silver pubic hair"
+    },
+    "gender": "girl",
+    "face": "1girl, silver hair, white hair, gradient hair, starry hair, curved black and gold horns, heterochromia, yellow eyes, red eyes, symbol-shaped pupils, broken black and gold astrolabe halo"
+  },
+  "astraea_transcend": {
+    "seed": 5901003,
+    "bwh": "100 · 58 · 99",
+    "breast_tier": "huge breasts",
+    "looks": "1girl, solo, monster girl, mechanical goddess, huge breasts, -3::flat chest, small breasts, loli::, silver hair, white hair, starry hair, floating hair, curved black and gold horns, heterochromia, yellow eyes, red eyes, giant triple golden astrolabe rings behind back, six mechanical prism wings, glowing crystal core in chest",
+    "outfits": {
+      "default": "huge breasts, biomechanical black steel and gold armor fused with giant brass clockwork throne lower body and glowing cyan ether tentacles, glowing crimson core inside crystal chest",
+      "nude": "nude, huge breasts, shattered mechanical outer shell, exposed wet naked goddess body suspended in golden astrolabe rings and glowing ether tentacles, exposed glowing core"
+    },
+    "gender": "girl",
+    "face": "1girl, silver hair, starry hair, curved black and gold horns, heterochromia, yellow eyes, red eyes, golden astrolabe halo"
   }
 }
