@@ -489,6 +489,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
   const condCheck = (cond, w) => { for (const tok of String(cond || '').trim().split(/\s+/).filter(Boolean)) for (let c of tok.split('|')) { if (c[0] === '!') c = c.slice(1);
     const m = c.match(/^(engraved|hunt|lab|seen):([\w-]+)(>=\d+)?$/); if (m) { if (!CONCEPT_IDS.has(m[2])) E(w, `조건 ${c}: 없는 개념 ${m[2]}`); else if (m[1] === 'engraved' && !coreOf(m[2]).length) E(w, `조건 ${c}: 새길 카드가 없는 개념`); continue; }
     if (/^(engraved|hunt|lab|seen):/.test(c)) E(w, `조건 글을 읽을 수 없다 ${c}`);
+    if (c.startsWith('stat:')) { const sm = c.slice(5).match(/^(\w+)(>=|>|==)(\d+)$/); if (!sm || !['calc','prec','nerve','craft','talk'].includes(sm[1])) E(w, `조건 ${c}: 잘못된 능력치 조건`); continue; }
     if (c.startsWith('beat:') && !QKEYS.has(c.slice(5))) E(w, `조건 ${c}: 없는 문항`);
     if (c.startsWith('card:') && !CARD_IDS.has(c.slice(5))) E(w, `조건 ${c}: 없는 카드`);
     if (c.startsWith('power:') && !POW[c.slice(6)]) E(w, `조건 ${c}: 없는 율령의 힘`);
@@ -522,21 +523,24 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
     else if (op === 'tactic') { if (!(W_.TACTICS || {})[a[0]]) E(w, `없는 전술 카드 ${a[0]}`); }
     else if (op === 'relic') { if (!(W_.RELICS || {})[a[0]]) E(w, `없는 유물 ${a[0]}`); }
     else if (op === 'money' || op === 'hp') { if (typeof a[0] !== 'number') E(w, '숫자가 아니다'); }
-    else if (op === 'choice') a[0].forEach(o => cmds(o[1], w));
+    else if (op === 'choice') a[0].forEach(o => { cmds(o[1], w); if (o[2]) condCheck(o[2], w); });
     else if (op === 'if') { condCheck(a[0], w); cmds(a[1], w); cmds(a[2], w); }
     else if (op === 'talk') { if (!(W_.TALKS || {})[a[0]]) E(w, `없는 톡 ${a[0]}`); }
     else if (op === 'phone') { if (a[0] && !PHONE_APPS.includes(a[0])) E(w, `없는 폰 앱 ${a[0]}`); }
     else if (op === 'bond') { if (!(W_.PARTY_DEFS || {})[a[0]]) E(w, `없는 동료 ${a[0]}`); if (a[1] != null && typeof a[1] !== 'number') E(w, '점수가 숫자가 아니다'); }
     else if (op === 'chresume') { const lbs = chLabels.get(a[0]); if (!lbs) E(w, `없는 장 ${a[0]}`); else if (!lbs.has(a[1] || 'after_map')) E(w, `${a[0]}에 없는 라벨 ${a[1] || 'after_map'}`); }
     else if (!['msg', 'set', 'add', 'heal', 'save', 'gone', 'wait', 'sfx', 'sleep', 'review', 'nextch', 'portal'].includes(op)) E(w, `모르는 명령 ${op}`); } };
-  // 생활(data/life.js): 마을 시설 단계의 상점·품목 · 공방 제작의 장치·목표·등급 장비 · 커뮤 표
-  try { load('data/party.js'); load('data/life.js'); const EQ = W_.EQUIP || {};
+  // 생활(data/life.js · data/bond-talks.js): 마을 시설 단계 · 공방 제작 · 커뮤 표 · 코옵 어빌리티·어울리기 에피소드
+  try { load('data/party.js'); load('data/life.js'); load('data/bond-talks.js'); const EQ = W_.EQUIP || {};
     for (const [id, p] of Object.entries(POW)) { if (p.from && !(W_.PARTY_DEFS || {})[p.from]) E('data/powers.js ' + id, `없는 율령 ${p.from}`); if (!['clear', 'move', 'sense'].includes(p.kind)) E('data/powers.js ' + id, `모르는 종류 ${p.kind}`); }
     for (const [id, T] of Object.entries(W_.TOWN || {})) (T.levels || []).forEach((L1, i) => { if (!(L1.cost >= 0)) E('data/life.js ' + id, `${i + 1}단계 값`); if (L1.cond) condCheck(L1.cond, id);
       for (const [sh, x] of Object.entries(L1.shop || {})) { if (!(W_.SHOPS || {})[sh]) E('data/life.js ' + id, `없는 상점 ${sh}`); for (const e of x.equip || []) if (!EQ[e]) E('data/life.js ' + id, `없는 장비 ${e}`); for (const t of x.tactics || []) if (!(W_.TACTICS || {})[t]) E('data/life.js ' + id, `없는 전술 카드 ${t}`); } });
     for (const [id, C] of Object.entries(W_.CRAFT || {})) { if (!(C.grades || []).length) E('data/life.js ' + id, '등급이 없다'); for (const g of C.grades || []) if (!EQ[g[1]]) E('data/life.js ' + id, `없는 장비 ${g[1]}`); if (!C.goal?.lab || !C.goal.target) E('data/life.js ' + id, '장치·목표가 없다'); }
     const B = W_.BONDS || {}; if ((B.pts || []).length !== 6 || (B.gate || []).length !== 6) E('data/life.js BONDS', 'pts·gate는 랭크 0~5 여섯 칸'); for (let r = 2; r <= 5; r++) if (B.pts[r] < B.pts[r - 1]) E('data/life.js BONDS', `랭크 ${r} 점수가 줄어든다`);
     for (const e of (W_.LIFE || {}).dayEvents || []) { if (e.cond) condCheck(e.cond, e.id); cmds(e.run, 'data/life.js ' + e.id); }
+    for (const [id, sk] of Object.entries(W_.BOND_SKILLS || {})) { if (!(W_.PARTY_DEFS || {})[id]) E('data/bond-talks.js ' + id, '없는 동료'); for (const r of [2, 3, 4, 5]) if (!sk[r]?.name || !sk[r]?.note) E('data/bond-talks.js ' + id, `랭크 ${r} 코옵 어빌리티 누락`); }
+    for (const [id, eps] of Object.entries(W_.BOND_TALKS || {})) { if (!(W_.PARTY_DEFS || {})[id]) E('data/bond-talks.js ' + id, '없는 동료'); if (!Array.isArray(eps) || !eps.length) E('data/bond-talks.js ' + id, '어울리기 대화 없음');
+      for (const ep of eps) { if (!(ep.opts || []).length) E('data/bond-talks.js ' + id, '선택지 없음'); for (const o of ep.opts || []) if (o[4] && !['calc','prec','nerve','craft','talk'].includes(o[4])) E('data/bond-talks.js ' + id, `모르는 능력치 ${o[4]}`); } }
   } catch (e) { E('data/life.js', '읽기 실패 ' + e.message); }
   // 던전(data/dungeons.js): 층·칸 종류·풀·사건·상점·끝 칸·손으로 박은 칸·명령
   // 의뢰(data/quests.js): 이름·목표 종류와 대상·보상 명령·연작(next 있는지·고리 없음)·조건
@@ -556,7 +560,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
       if (t.cond) condCheck(t.cond, at); cmds(t.after, at + ' after');
       const walkL = (L, w) => { if (!Array.isArray(L) || !L.length) return E(w, '줄이 없다');
         for (const l of L) { if (!Array.isArray(l)) { E(w, '줄은 [누가, 글] 모양'); continue; } const [who, x] = l;
-          if (who === 'reply') { if (!Array.isArray(x) || !x.length) E(w, '답장 칸에 갈래가 없다'); else x.forEach((o, i) => { if (typeof o[0] !== 'string' || !o[0]) E(w, `답장 ${i + 1} 글 없음`); if (o[1] && o[1].length) walkL(o[1], w + ` 답장${i + 1}`); }); }
+          if (who === 'reply') { if (!Array.isArray(x) || !x.length) E(w, '답장 칸에 갈래가 없다'); else x.forEach((o, i) => { if (typeof o[0] !== 'string' || !o[0]) E(w, `답장 ${i + 1} 글 없음`); if (o[2]) condCheck(o[2], w + ` 답장${i + 1}`); if (o[1] && o[1].length) walkL(o[1], w + ` 답장${i + 1}`); }); }
           else if (who === 'do') cmds(x, w + ' do');
           else if (who === 'photo') { const [, pWho, img, cap] = l; if (!mem.includes(pWho)) E(w, `방에 없는 사람이 사진을 보낸다 ${pWho}`); if (typeof img !== 'string' || (!ASSETS.has(img) && !NAI_PENDING.has(img))) E(w, `없는 사진 그림 ${img}`); if (cap != null && typeof cap !== 'string') E(w, '사진 설명은 문자열'); }
           else { if (who !== 'me' && who !== 'sys' && !mem.includes(who)) E(w, `방에 없는 사람이 말한다 ${who}`); if (typeof x !== 'string' || !x) E(w, `${who}의 글이 없다`); } } };

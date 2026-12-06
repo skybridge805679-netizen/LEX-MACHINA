@@ -49,5 +49,16 @@ async function fusion(a,b,o={}){const A1=el(def(a).elem),B1=el(def(b).elem);if(t
  return stage(`<div class="bf-dim"></div>${ca}${cb}<div class="bf-pair">${card(a,'front from-l')}${card(b,'front from-r')}</div>
   <div class="bf-cap low"><small class="bf-kicker">LAW FUSION · 법칙 융합</small><h2>${esc(o.name||`${A1.hanja} × ${B1.hanja}`)}</h2><p class="bf-title">${esc(def(a).name)} × ${esc(def(b).name)}</p><p class="bf-next">▶ 계속</p></div>`,'bf-fusion',2600,A1);}
 
-return {rankUp,awaken,fusion};
+// 어울리기 응답 음표 연출(P-2a): 선택한 대답에 맞춰 ♪ ~ ♪♪♪ 음표가 솟아오르고 호감도 상승 배지가 뜬다
+function notes(id,pts=2,extra=''){const d=def(id),E=el(d.elem),n=Math.max(1,Math.min(3,pts|0));
+ if(typeof SFX!=='undefined')SFX.play(n>=3?'vb_combo':n===2?'clear':'stamp');
+ document.querySelectorAll('.bf-notes').forEach(x=>x.remove());
+ const box=document.createElement('div');box.className=`bf-notes n${n}`;box.style.setProperty('--c',E.color);box.style.setProperty('--g',E.glow);
+ const syms=Array.from({length:n},(_,i)=>`<i style="--i:${i}">♪</i>`).join('');
+ const feel=n>=3?'마음이 크게 통했다!':n===2?'분위기가 무르익었다♪':'조금 가까워졌다';
+ box.innerHTML=`<div class="bf-notes-float">${syms}</div><div class="bf-notes-tag"><span class="bf-notes-sym">${'♪'.repeat(n)}</span><div><small>BOND +${pts}${extra?' · '+esc(extra):''}</small><b>${esc(d.name)} — ${feel}</b></div></div>`;
+ document.body.appendChild(box);
+ setTimeout(()=>{box.classList.add('out');setTimeout(()=>box.remove(),320);},1450);}
+
+return {rankUp,awaken,fusion,notes};
 })();

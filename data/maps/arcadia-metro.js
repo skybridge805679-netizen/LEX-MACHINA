@@ -77,6 +77,7 @@ window.MAPS = window.MAPS || {};
              ['성문 조사 의뢰 현황을 확인한다', [['offer', 'q-sub-seraphina']]],
              ['격려 인사만 건네고 물러난다', []]], '세라피나|shy', '어, 어떻게 하시겠습니까…?']],
           [['choice', [
+             ['성문 경비대 교대 검문표를 배짱 있게 재편성해 준다', [['set', 'stSeraShift', 1], ['msg', '세라피나|smile', '오오, 병사들의 피로도까지 계산한 대담하고 완벽한 배치군요! 경비대 예비 수당을 지급하겠습니다!'], ['money', 50], ['stat', 'talk', 1]], '!stSeraShift stat:nerve>=1'],
              ['대성문 바닥 균열 조사 의뢰 확인', [['offer', 'q-sub-seraphina']]],
              ['제2구역 성벽 방위 상황을 묻는다', [['msg', '세라피나|smile', '성벽 보수 현장은 브룬 석공장님께서 맡고 계시고, 그 너머 강철 성채는 레오나 단장님께서 직접 지휘 중이십니다!']]],
              ['인사하고 지나간다', []]], '세라피나|smile', '대성문 이상 무! 무엇을 도와드릴까요, 상철 귀하?']]]] },
@@ -238,6 +239,7 @@ window.MAPS = window.MAPS || {};
       { id: 'wall-brun', kind: 'npc', x: 9.2, name: '브룬', sprite: 'brun', color: '#c47a3b', run: [
         ['msg', '브룬|smile', '오호, 지렛대 총각! 먼저 질량·마찰·모멘트·평형 공식부터 단단히 각인한 뒤에 오른편 현무암 거석 밑에 지렛대를 걸어 보시게!'],
         ['choice', [
+          ['현장 윈치 톱니의 유격을 손수 조여 마찰 손실을 줄인다', [['set', 'stWallWinch', 1], ['msg', '브룬|smile', '크하하, 손놀림 한 번 야무지구먼! 아낀 윤활유 값으로 은화 좀 챙겨 가게!'], ['money', 55], ['tactic', 't_brace']], '!stWallWinch stat:craft>=1'],
           ['질량·힘의 분해·마찰력 각인하기', [['engrave', 'mass-weight'], ['engrave', 'force-resolve'], ['engrave', 'friction']]],
           ['모멘트·평형·무게중심 각인하기', [['engrave', 'moment'], ['engrave', 'equilibrium'], ['engrave', 'centroid']]],
           ['비계 꼭대기 크레인에 대해 묻는다', [['msg', '브룬|smile', '크레인 위쪽에 메이리 아가씨 눈금으로만 보이는 숨은 점검 발판이 하나 있다더군!']]],
@@ -512,6 +514,7 @@ window.MAPS = window.MAPS || {};
              ['제3구역 열교환 설비를 증축한다', [['build', 'arcadia-velvet-stage']]],
              ['정중히 인사하고 물러난다', []]], '빅토리아|shy', '오늘 밤엔 무엇을 원하시나요, 도련님?']],
           [['choice', [
+             ['귀족 살롱 열원 투자 계약서의 독소 조항을 짚어 준다', [['set', 'stVicContract', 1], ['msg', '빅토리아|shy', '어머… 상철 도련님, 말솜씨에 계산까지 빈틈이 없으시네요♥ 제 개인 사례금이에요.'], ['money', 110], ['stat', 'calc', 1]], '!stVicContract stat:talk>=2'],
              ['상회가 보일러 의뢰 확인', [['offer', 'q-arc-07']]],
              ['와인 저장고 항온 부탁 확인', [['offer', 'q-sub-victoria']]],
              ['열역학 제1법칙 · 이상기체 각인하기', [['engrave', 'thermo-system'], ['engrave', 'work-heat'], ['engrave', 'first-law'], ['engrave', 'ideal-gas'], ['engrave', 'gas-process'], ['engrave', 'open-system']]],
@@ -584,6 +587,7 @@ window.MAPS = window.MAPS || {};
              ['열역학 제2법칙 · 가스 사이클 각인하기', [['engrave', 'second-law'], ['engrave', 'entropy'], ['engrave', 'gas-cycle']]],
              ['정중히 인사하고 물러난다', []]], '샤를로트|shy', '어, 어떤 수업을 할 건데요…?']],
           [['choice', [
+             ['선대 공작의 난방 열효율 장부를 암산으로 대조해 준다', [['set', 'stManorCalc', 1], ['msg', '샤를로트|shy', '이, 이걸 종이도 안 쓰고 머릿속으로 끝냈다고요?! …상급 전술 패 하나 특별히 하사하죠!'], ['tactic', 't_preheat'], ['money', 85]], '!stManorCalc stat:calc>=2'],
              ['공작저 보일러 의뢰(q-arc-08) 확인', [['offer', 'q-arc-08']]],
              ['열역학 제2법칙 · 엔트로피 · 사이클 각인', [['engrave', 'second-law'], ['engrave', 'entropy'], ['engrave', 'thermo-relations'], ['engrave', 'gas-cycle']]],
              ['물러난다', []]], '샤를로트|smug', '사다리 아래 지하 보일러실에 아직 잔류 열기가 남아 있으니 깔끔히 정리해 오도록 하세요!']]]] },
@@ -635,7 +639,10 @@ window.MAPS = window.MAPS || {};
              ['구내 자재 창고에서 젖은 옷 말리는 레이를 돕는다', [['vn', 'h_heroine_rei'], ['stat', 'craft', 1]]],
              ['지하 증기회랑 상태를 묻는다', [['msg', '레이|smile', '플랫폼 오른쪽 맨홀이 지하 증기회랑 입구예요! 열역학 훈련하기엔 딱일걸요!']]],
              ['인사하고 물러난다', []]], '레이|shy', '어, 어쩐 일이세요 형님?']],
-          [['msg', '레이|smile', '중앙 증기역 기관차들은 오늘도 압력 양호합니다! 오른쪽 점검 계단 위로 올라가면 상승 기류로 닿는 비밀 선반도 있어요!']]]] },
+          [['choice', [
+             ['증기 기관차 피스톤 밸브 간극을 즉석에서 손봐 준다', [['set', 'stReiValve', 1], ['msg', '레이|shy', '우와, 형님 스패너 놀리는 거 진짜 예술이네요!! 정비반 특별 수당 나눠 드릴게요!'], ['money', 90], ['stat', 'prec', 1]], '!stReiValve stat:craft>=2'],
+             ['중앙 증기역 운행 상태를 묻는다', [['msg', '레이|smile', '중앙 증기역 기관차들은 오늘도 압력 양호합니다! 오른쪽 점검 계단 위로 올라가면 상승 기류로 닿는 비밀 선반도 있어요!']]],
+             ['인사하고 지나간다', []]], '레이|smile', '어서 오세요 형님! 증기역엔 무슨 일이세요?']]]] },
       { id: 'steam-dg-gate', kind: 'sign', x: 25.4, cond: 'chMid_ch08|chDone_ch08', name: '중앙 지하 증기회랑 맨홀', run: [
         ['msg', '증기회랑 표지판', '「제3구역 중앙 지하 증기회랑 — 고압 분기관 및 가스 사이클 열교환 심실」'],
         ['choice', [
@@ -678,6 +685,7 @@ window.MAPS = window.MAPS || {};
              ['증기 · 냉동 · 열전달 각인하기', [['engrave', 'steam'], ['engrave', 'refrigeration'], ['engrave', 'heat-transfer']]],
              ['인사하고 물러난다', []]], '루나|shy', '상철 님, 어떤 용무로 찾아오셨나요…?']],
           [['choice', [
+             ['파이프 오르간 미세 리드 떨림을 영점 단위로 조율한다', [['set', 'stTwinsReed', 1], ['msg', '루나|shy', '세상에… 반음의 백분의 일까지 딱 맞았어요! 언니랑 모아 둔 감사 예물이에요♪'], ['money', 100], ['tactic', 't_coolant']], '!stTwinsReed stat:prec>=2'],
              ['벨벳 기어 회전무대 의뢰(q-arc-09) 확인', [['offer', 'q-arc-09']]],
              ['파이프 오르간 조율 부탁 확인', [['offer', 'q-sub-twins']]],
              ['증기 · 냉동 · 열전달 공식 각인', [['engrave', 'steam'], ['engrave', 'refrigeration'], ['engrave', 'heat-transfer']]],

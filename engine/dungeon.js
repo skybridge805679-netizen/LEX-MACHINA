@@ -82,10 +82,10 @@ const KIND={
   else if(k===1)await upgrade();
   else if(k===2){if(typeof Bonds!=='undefined')await Bonds.hangout();else await RPG.msg('오르페이아','조금 쉬어 가요. 이야기는 나중에 천천히.');}
   return 'win';},
- // 사건: DG_EVENTS[id] = {who, text, choices:[[글, 명령, 조건?]…]} — 조건이 거짓인 선택지는 숨긴다
+ // 사건: DG_EVENTS[id] = {who, text, choices:[[글, 명령, 조건?]…]} — stat: 조건은 잠금 배지(🔒)로 보여 주고 나머지 거짓 조건은 숨긴다
  async event(n,F){const list=n.arg?.event?[n.arg.event]:F.events||S.D.events||[],id=list[Math.floor(Math.random()*list.length)],E=(window.DG_EVENTS||{})[id];
   if(!E){await RPG.msg('','아무 일도 일어나지 않았다.');return 'win';}
-  const ch=E.choices.filter(c=>RPG.test(c[2]));const r=await RPG.run([['choice',ch.map(c=>[c[0],c[1]]),E.who||'',E.text]],{id:'dge:'+id});return r==='over'?'over':'win';},
+  const r=await RPG.run([['choice',E.choices,E.who||'',E.text]],{id:'dge:'+id});return r==='over'?'over':'win';},
  async shop(n,F){await Shop.open(n.arg?.shop||F.shop||S.D.shop||'test');return 'win';},
  async treasure(n,F){const g=G(),m=20+Math.floor(Math.random()*41);g.money=(g.money||0)+m;const T=window.TACTICS||{},ids=Object.keys(T).filter(x=>!x.endsWith('+')&&(T[x].region===S.D.elem||!T[x].region)),c=ids[Math.floor(Math.random()*ids.length)];
   if(c)g.deck.push(c);SFX.play('card');await RPG.msg('',`보물 상자 — 은화 ${m}닢${c?`과 전술 카드 「${T[c].name}」`:''}을(를) 얻었다.`);return 'win';},

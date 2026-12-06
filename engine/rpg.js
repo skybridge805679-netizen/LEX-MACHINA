@@ -60,6 +60,17 @@ function test(cond){if(!cond)return true;return String(cond).trim().split(/\s+/)
 // 상철 다섯 능력치(계산력 calc·정밀함 prec·배짱 nerve·손재주 craft·말솜씨 talk): 점수 5마다 1단계(재미-설계 ⑤-1)
 const STAT_NAMES={calc:'계산력',prec:'정밀함',nerve:'배짱',craft:'손재주',talk:'말솜씨'};
 function statLv(k){return Math.min(5,Math.floor((G?.stats?.[k]||0)/5));}
+// 선택지·답장용 조건 판정: 일반 조건이 거짓이면 숨기고(hide), stat: 조건은 잠금 배지(🔒) 또는 해금 배지(✦)로 보여 준다
+function condMeta(cond){if(!cond)return {hide:false,locked:false,tag:''};
+ const toks=String(cond).trim().split(/\s+/).filter(Boolean),stats=[],others=[];
+ for(const t of toks)(t.replace(/^!/,'').startsWith('stat:')?stats:others).push(t);
+ if(others.some(t=>!test(t)))return {hide:true,locked:false,tag:''};
+ if(!stats.length)return {hide:false,locked:false,tag:''};
+ const need=[],ok=[];
+ for(const t of stats){const m=t.match(/^stat:(\w+)(>=|>|==)(\d+)$/);const nm=m?(STAT_NAMES[m[1]]||m[1]):'능력치',lv=m?(m[2]==='>'?+m[3]+1:+m[3]):1,cur=m?statLv(m[1]):0;
+  if(test(t))ok.push(`${nm} ${lv}`);else need.push({nm,lv,cur});}
+ if(need.length)return {hide:false,locked:true,tag:`🔒 [${need.map(x=>`${x.nm} ${x.lv} 필요`).join(' · ')}]`,reason:`상철의 ${need.map(x=>`${x.nm} Lv ${x.lv} 이상(현재 Lv ${x.cur})`).join(', ')}이 필요해요.`};
+ return {hide:false,locked:false,tag:`✦ [${ok.join(' · ')}]`};}
 // ── 모험가 랭크(docs/배틀-설계.md §2-3): 처음 쓰러뜨린 개체 레벨 합, 첫 시도면 ×1.5
 function level(key){return (window.LEVELS?.q||{})[key]||1;}
 // defeated[키] = 점수 배율(첫 시도 ×1.5 × 경로 압축 최대 ×2). 옛 기록(true/false)도 읽는다
@@ -155,13 +166,15 @@ function msg(who,text){return new Promise(ok=>{const box=layer();const prev=hand
  box.innerHTML=`<div class="rpg-msg${ph?' has-port':''}">${ph}${wName?`<b>${esc(wName)}</b>`:''}<p>${esc(text)}</p><span class="rpg-caret">▼</span></div>`;
  const done=()=>{box.innerHTML='';handler=prev;ok();};
  box.querySelector('.rpg-msg').onclick=done;handler=e=>{if(isOk(e)||isCancel(e)){e.preventDefault();if(!e.repeat)done();}};});}
-// 선택지: opts = 글 목록 → 고른 번호(취소면 -1)
-function choice(opts,who,text){return new Promise(ok=>{const box=layer();const prev=handler;let i=0;
+// 선택지: opts = 글 또는 {label,tag,locked,reason} 목록 → 고른 번호(취소면 -1, 잠긴 항목은 안내만)
+function choice(opts,who,text){return new Promise(ok=>{const box=layer();const prev=handler;
+ const items=opts.map(o=>typeof o==='string'?{label:o}:o);let i=Math.max(0,items.findIndex(x=>!x.locked));
  const [wName,wExpr]=String(who||'').split('|'),ph=portraitHtml(wName,wExpr||'smile');
- const draw=()=>{box.innerHTML=`<div class="rpg-msg rpg-choice${ph?' has-port':''}">${ph}${wName?`<b>${esc(wName)}</b>`:''}${text?`<p>${esc(text)}</p>`:''}<div class="rpg-opts">${opts.map((o,k)=>`<button class="${k===i?'on':''}" data-k="${k}">${k===i?'▶ ':''}${esc(o)}</button>`).join('')}</div></div>`;
-  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>done(+b.dataset.k));};
+ const pick=k=>{if(k<0)return done(-1);const it=items[k];if(it?.locked){SFX.play('thud');toast(it.reason||'능력치가 부족해 고를 수 없어요.');return;}done(k);};
+ const draw=()=>{box.innerHTML=`<div class="rpg-msg rpg-choice${ph?' has-port':''}">${ph}${wName?`<b>${esc(wName)}</b>`:''}${text?`<p>${esc(text)}</p>`:''}<div class="rpg-opts">${items.map((o,k)=>`<button class="${k===i?'on':''}${o.locked?' locked':''}" data-k="${k}">${k===i?'▶ ':''}${o.tag?`<em class="rpg-opt-tag${o.locked?' lock':''}">${esc(o.tag)}</em> `:''}${esc(o.label)}</button>`).join('')}</div></div>`;
+  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pick(+b.dataset.k));};
  const done=k=>{box.innerHTML='';handler=prev;ok(k);};
- handler=e=>{e.preventDefault();if(e.key==='ArrowUp'||e.key==='w')i=(i+opts.length-1)%opts.length;else if(e.key==='ArrowDown'||e.key==='s')i=(i+1)%opts.length;else if(isOk(e)&&!e.repeat)return done(i);else if(isCancel(e))return done(-1);else if(/^[1-9]$/.test(e.key)&&+e.key<=opts.length)return done(+e.key-1);held.clear();draw();};
+ handler=e=>{e.preventDefault();if(e.key==='ArrowUp'||e.key==='w')i=(i+items.length-1)%items.length;else if(e.key==='ArrowDown'||e.key==='s')i=(i+1)%items.length;else if(isOk(e)&&!e.repeat)return pick(i);else if(isCancel(e))return done(-1);else if(/^[1-9]$/.test(e.key)&&+e.key<=items.length)return pick(+e.key-1);held.clear();draw();};
  draw();});}
 function layer(){let l=$('#rpgLayer');if(!l){l=document.createElement('div');l.id='rpgLayer';l.className='rpg-layer';($('.rpg')||$('#main')).appendChild(l);}return l;}
 
@@ -170,7 +183,9 @@ async function run(cmds,ctx={}){
  for(const c of cmds||[]){const [op,...a]=c;
   switch(op){
    case 'msg':await msg(a[0],fill(a[1]));break;
-   case 'choice':{const k=await choice(a[0].map(x=>x[0]),a[1],a[2]);if(k>=0)await run(a[0][k][1],ctx);break;}
+   case 'choice':{const vis=(a[0]||[]).map(o=>({o,m:condMeta(o[2])})).filter(x=>!x.m.hide);if(!vis.length)break;
+    const k=await choice(vis.map(({o,m})=>m.tag?{label:o[0],tag:m.tag,locked:m.locked,reason:m.reason}:o[0]),a[1],a[2]);
+    if(k>=0)await run(vis[k].o[1],ctx);break;}
    case 'if':await run(test(a[0])?a[1]:a[2],ctx);break;
    case 'set':setFlag(a[0],a[1]??1);break;
    case 'add':setFlag(a[0],flag(a[0])+(a[1]??1));break;
@@ -253,6 +268,6 @@ function loadSlot(id){loadSnap(id==='point'?meta.point:meta.slots[id]);}
 function lastSave(){return [meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time)[0]||null;}
 function lastPoint(){return meta.point?.label||'';}
 
-return {saveSlot,newStory,enterStoryMap,unlocked,portrait,portraitHtml,hunted,loot,STAT_NAMES,statLv,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
+return {saveSlot,newStory,enterStoryMap,unlocked,portrait,portraitHtml,hunted,loot,STAT_NAMES,statLv,condMeta,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
  get scene(){return scene;},set scene(v){scene=v;},get handler(){return handler;},set handler(v){handler=v;},held,isOk,isCancel,layer,HP_MAX,fill};
 })();

@@ -58,3 +58,16 @@
 /* 넘기기: 누르면 바로 끝 모습 */
 .bf.skip *{animation-delay:0s!important;animation-duration:.01s!important;transition-duration:.01s!important}
 .bf-seal{display:inline-grid;place-items:center;width:1.2em;height:1.2em;margin-right:.3em;border:2px solid var(--g);border-radius:8px;font-style:normal;font-size:.8em;color:#fff;background:rgba(0,0,0,.3);box-shadow:0 0 14px var(--g);vertical-align:.08em}
+/* 어울리기 음표 상승 배지(P-2a) */
+.bf-notes{position:fixed;left:50%;bottom:210px;transform:translateX(-50%);z-index:9200;pointer-events:none;font-family:"IBM Plex Sans KR",sans-serif;transition:opacity .3s,transform .3s}
+.bf-notes.out{opacity:0;transform:translate(-50%,-16px)}
+.bf-notes-float{position:absolute;left:28px;bottom:100%;display:flex;gap:14px;margin-bottom:4px}
+.bf-notes-float i{font:700 34px/1 "Do Hyeon",sans-serif;font-style:normal;color:#ffe47a;text-shadow:0 0 14px var(--g,#4fd8ff),0 2px 4px #000;opacity:0;animation:bfNoteUp 1.25s calc(var(--i)*.14s) cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes bfNoteUp{0%{opacity:0;transform:translateY(18px) scale(.4) rotate(-18deg)}28%{opacity:1;transform:translateY(-8px) scale(1.22) rotate(8deg)}100%{opacity:0;transform:translateY(-54px) scale(.95) rotate(-6deg)}}
+.bf-notes-tag{display:flex;align-items:center;gap:14px;padding:10px 24px 10px 18px;background:linear-gradient(100deg,#061124f5,#10284cf0);border:1px solid var(--g,#4fd8ff);border-left:4px solid #f0c76a;transform:skewX(-12deg);box-shadow:0 12px 30px #000b,0 0 22px color-mix(in srgb,var(--g,#4fd8ff) 45%,transparent);animation:bfTagPop .34s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bfTagPop{from{opacity:0;transform:skewX(-12deg) scale(.82) translateY(12px)}}
+.bf-notes-tag>*{transform:skewX(12deg)}
+.bf-notes-sym{font:700 26px/1 "Do Hyeon",sans-serif;color:#ffe47a;text-shadow:0 0 12px var(--g,#4fd8ff);letter-spacing:2px}
+.bf-notes-tag small{display:block;font:700 11px Orbitron,sans-serif;letter-spacing:.18em;color:var(--g,#4fd8ff)}
+.bf-notes-tag b{display:block;font:600 15px "IBM Plex Sans KR",sans-serif;color:#fff}
+

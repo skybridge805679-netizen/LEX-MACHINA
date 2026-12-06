@@ -59,10 +59,11 @@ function body(){
  if(tab==='dex')return `<h2>도감</h2>${Title.dexHtml()}`;
  if(tab==='know')return Codex.html();
  if(tab==='quest')return Quest.menuHtml();
- // 생활(6단계 장치): 오늘 · 커뮤(랭크·다음 조건·코옵) · 마을 시설 — 인물 이야기는 스토리 뒤
+ // 생활(6단계 장치): 오늘 · 커뮤(랭크·다음 조건·캐릭터별 고유 코옵 어빌리티) · 마을 시설
  if(tab==='life'&&typeof Life!=='undefined'){const g=RPG.state(),B=window.BONDS||{},mem=g.party?.members||{};
-  const bonds=Object.keys(mem).filter(x=>Party.def(x)?.elem).map(id=>{const b=Life.Bonds.get(id),n=Life.Bonds.nextNeed(id);
-   return `<div class="pm-bond"><b>${esc(Party.def(id).name)}</b><span>랭크 ${b.rank}${b.rank>=5?' · 각성':''}</span><div class="pm-bar"><i style="width:${n?Math.min(100,b.pts/n.pts*100):100}%"></i></div><small>${n?`다음 랭크 ${n.r}: 점수 ${b.pts}/${n.pts} · 숙련 개념 ${n.have}/${n.gate}`:'최고 랭크'}</small><em>${Object.entries(B.skills||{}).filter(([r])=>b.rank>=+r).map(([,s])=>esc(s.note)).join(' · ')||'코옵 효과 없음'}</em></div>`;}).join('')||'<p>함께하는 동료가 없다.</p>';
+  const bonds=Object.keys(mem).filter(x=>Party.def(x)?.elem).map(id=>{const b=Life.Bonds.get(id),n=Life.Bonds.nextNeed(id),sks=Life.Bonds.skillsOf(id),nx=n?sks[n.r]:null;
+   const got=Object.entries(sks).filter(([r])=>b.rank>=+r).map(([r,s])=>`R${r} <b>${esc(s.name||'코옵')}</b>(${esc(s.note)})`).join(' · ');
+   return `<div class="pm-bond"><b>${esc(Party.def(id).name)}</b><span>랭크 ${b.rank}${b.rank>=5?' · 각성':''}</span><div class="pm-bar"><i style="width:${n?Math.min(100,b.pts/n.pts*100):100}%"></i></div><small>${n?`다음 랭크 ${n.r}: 점수 ${b.pts}/${n.pts} · 숙련 개념 ${n.have}/${n.gate}${nx?` → 【${esc(nx.name||'')}】 ${esc(nx.note)}`:''}`:'최고 랭크 달성'}</small><em>${got||'코옵 어빌리티 개방 전(랭크 2부터)'}</em></div>`;}).join('')||'<p>함께하는 동료가 없다.</p>';
   const fus=(B.fusions||[]).map(f=>{const [a,b]=f.pair,ra=Life.Bonds.get(a).rank,rb=Life.Bonds.get(b).rank,on=ra>=5&&rb>=5,na=mem[a]?Party.def(a).name:'???',nb=mem[b]?Party.def(b).name:'???';
    return `<li><b>${on?'✦ 【'+esc(f.name)+'】':esc(na+' × '+nb)}</b> — ${on?`${esc(na)} × ${esc(nb)} · ${esc(f.note)}`:`두 율령 모두 커뮤 랭크 5 필요 (${mem[a]?ra:0}/5 · ${mem[b]?rb:0}/5)`}</li>`;}).join('');
   const town=Object.entries(window.TOWN||{}).map(([id,T])=>`<li><b>${esc(T.name)}</b> ${Life.Town.lv(id)}/${T.levels.length}단계</li>`).join('');
@@ -88,6 +89,7 @@ function partyHtml(){const g=RPG.state(),P=g.party,E=window.EQUIP||{},ids=[...P.
   <div class="pm-party-list">${ids.map(id=>{const x=P.members[id],dd=Party.def(id),xs=Party.stats(x),front=P.front.includes(id),p=RPG.portrait(id,'smile');return `<button class="pm-mem${id===pmem?' on':''}" data-mem="${id}" style="${dd.elem?Elements.vars(dd.elem):''}">${p?`<span class="pm-mem-face"><img src="${esc(p.src)}"${p.fb?` data-fb="${esc(p.fb)}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}"`:''} style="--py:${p.py}" alt=""></span>`:`<i>${dd.elem?Elements.get(dd.elem).hanja:'無'}</i>`}<b>${esc(dd.name)}</b><small>Lv ${x.lv} · ${front?'전열':'대기'}</small><span>HP ${x.hp}/${xs.hp}</span></button>`;}).join('')}</div>
   <div class="pm-mem-detail"><h3>${esc(d.name)} <small>${esc(d.title||'')} · Lv ${m.lv} · 다음 레벨까지 ${Party.need(m.lv)-m.exp}</small></h3>
    ${d.trait?`<p class="pm-note">✦ 고유 특성 <b>${esc(d.trait.name)}</b> — ${esc(d.trait.note)}</p>`:''}
+   ${pmem!=='sangcheol'&&typeof Life!=='undefined'?(()=>{const bf=Life.Bonds.fx(pmem);return bf.list?.length?`<p class="pm-note">♪ 코옵 어빌리티(랭크 ${Life.Bonds.get(pmem).rank}) — ${bf.list.map(s=>`<b>${esc(s.name)}</b>(${esc(s.note)})`).join(' · ')}</p>`:'';})():''}
     <div class="pm-stats">${[['HP',st.hp],['공격',st.atk],['방어',st.def],['속도',st.spd]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
    ${pmem!=='sangcheol'?`<button class="pm-btn" data-swap>${P.front.includes(pmem)?'대기로 빼기':'전열로 넣기'}</button>`:'<p class="pm-note">상철은 늘 전열 — 식을 세우는 지휘예요.</p>'}
    <h4>장비</h4><div class="pm-slots">${['weapon','armor','charm'].map(sl=>{const id=m.equip?.[sl],e=E[id];return `<div class="pm-slot"><small>${Shop.slotName(sl)}</small><b>${e?esc(e.name):'—'}</b><em>${e?esc(Shop.statTxt(e)):''}</em>${e?`<button data-unequip="${sl}">빼기</button>`:''}</div>`;}).join('')}</div>

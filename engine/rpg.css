@@ -30,6 +30,10 @@
 .rpg-opts{display:flex;flex-direction:column;gap:4px;margin-top:10px}
 .rpg-opts button{text-align:left;background:transparent;border:1px solid transparent;padding:7px 12px;font:500 16px var(--f-ui);color:var(--ink2);cursor:pointer;border-radius:2px}
 .rpg-opts button.on,.rpg-opts button:hover{background:linear-gradient(90deg,#4fd8ff26,transparent);border-color:#4fd8ff44;color:#fff}
+.rpg-opts button.locked{color:#7589a6;opacity:.75;border-style:dashed}
+.rpg-opts button.locked.on,.rpg-opts button.locked:hover{background:linear-gradient(90deg,#ff5a6e1c,transparent);border-color:#ff5a6e55;color:#b8c8dc}
+.rpg-opt-tag{display:inline-block;margin-right:4px;padding:1px 7px;border-radius:3px;font:600 13px var(--f-ui);font-style:normal;background:#ffd36a24;border:1px solid #ffd36a88;color:#ffe28a}
+.rpg-opt-tag.lock{background:#ff5a6e1c;border-color:#ff5a6e66;color:#ff9aa8}
 /* 메뉴 */
 .rpg-menu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(860px,92vw);max-height:80vh;display:flex;flex-direction:column;background:var(--win);color:var(--ink);border:1px solid var(--paper-edge);box-shadow:var(--win-shadow);border-radius:2px}
 .rpg-menu nav{display:flex;gap:4px;padding:14px 16px;border-bottom:1px solid #2c538499;align-items:center}

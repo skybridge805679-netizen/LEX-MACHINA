@@ -104,6 +104,10 @@
 .tk-replies{display:flex;flex-direction:column;gap:6px;padding:10px 0 4px;border-top:1px solid #ffffff14}
 .tk-replies button{padding:10px 14px;border-radius:18px;border:1px solid #5fe08a66;background:#0d2a1c;color:#d8ffe6;font:600 14px var(--f-ui);text-align:left;cursor:pointer}
 .tk-replies button.cur,.tk-replies button:hover{background:#1c5a36;border-color:#5fe08a;box-shadow:0 0 12px #5fe08a55}
+.tk-replies button.locked{background:#181d29;border:1px dashed #ff688466;color:#93a3ba;opacity:.82}
+.tk-replies button.locked.cur,.tk-replies button.locked:hover{background:#2a1722;border-color:#ff6884aa;box-shadow:none}
+.tk-rtag{display:inline-block;margin-right:4px;padding:1px 7px;border-radius:10px;font:700 11px var(--f-ui);font-style:normal;background:#ffd36a28;border:1px solid #ffd36a88;color:#ffe28a}
+.tk-rtag.lock{background:#ff5a6e22;border-color:#ff5a6e77;color:#ffa0b0}
 /* 화면 위 알림 · 필드 구석 폰 배지 */
 .tk-note{position:absolute;top:14px;right:18px;z-index:30;display:flex;gap:10px;align-items:center;width:min(380px,60%);padding:10px 14px;border-radius:18px;background:#0e1a2ce8;backdrop-filter:blur(8px);box-shadow:0 10px 30px #000a,inset 0 0 0 1px #ffffff20;color:#e8f4ff;cursor:pointer;animation:tk-note .38s cubic-bezier(.2,.9,.3,1)}
 .tk-note.out{transition:transform .36s,opacity .36s;transform:translateY(-130%);opacity:0}

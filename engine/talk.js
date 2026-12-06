@@ -115,15 +115,20 @@ function open(k,host,onEnd){const s=st(),group=k.startsWith('g:');
  const sleep=ms=>new Promise(ok=>{const t=setTimeout(()=>{skip=null;ok();},ms);skip=()=>{clearTimeout(t);skip=null;ok();};});
  const add=h=>{chat.insertAdjacentHTML('beforeend',h);wirePhotos(chat);scroll();};
  const typing=async who=>{add(`<div class="tk-row tk-typing">${avatar(who)}<div><p><i></i><i></i><i></i></p></div></div>`);};
- const choose=opts=>new Promise(ok=>{let i=0;const draw=()=>{inp.innerHTML=`<div class="tk-replies">${opts.map((o,j)=>`<button class="${j===i?'cur':''}" data-r="${j}">${esc(o)}</button>`).join('')}</div>`;
-   inp.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>fin(+b.dataset.r));scroll();};
+ const choose=items=>new Promise(ok=>{let i=Math.max(0,items.findIndex(x=>!x.locked));
+  const pick=j=>{const it=items[j];if(it?.locked){if(typeof SFX!=='undefined')SFX.play('thud');if(typeof toast==='function')toast(it.reason||'능력치가 부족해 고를 수 없어요.');return;}fin(j);};
+  const draw=()=>{inp.innerHTML=`<div class="tk-replies">${items.map((o,j)=>`<button class="${j===i?'cur':''}${o.locked?' locked':''}" data-r="${j}">${o.tag?`<em class="tk-rtag${o.locked?' lock':''}">${esc(o.tag)}</em> `:''}${esc(o.label)}</button>`).join('')}</div>`;
+   inp.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>pick(+b.dataset.r));scroll();};
   const fin=j=>{ask=null;inp.innerHTML='';ok(j);};
-  ask=e=>{if(e.key==='ArrowUp'||e.key==='w'||e.key==='ArrowLeft'){i=(i+opts.length-1)%opts.length;draw();}else if(e.key==='ArrowDown'||e.key==='s'||e.key==='ArrowRight'){i=(i+1)%opts.length;draw();}else if(RPG.isOk(e)&&!e.repeat)fin(i);else if(/^[1-9]$/.test(e.key)&&+e.key<=opts.length)fin(+e.key-1);};draw();});
+  ask=e=>{if(e.key==='ArrowUp'||e.key==='w'||e.key==='ArrowLeft'){i=(i+items.length-1)%items.length;draw();}else if(e.key==='ArrowDown'||e.key==='s'||e.key==='ArrowRight'){i=(i+1)%items.length;draw();}else if(RPG.isOk(e)&&!e.repeat)pick(i);else if(/^[1-9]$/.test(e.key)&&+e.key<=items.length)pick(+e.key-1);};draw();});
  // 대화 하나를 재생 — 끝까지 가면 true
  async function playOne(id){const t=T()[id],log=[],dos=[];
   const x=s.got[id],d=dayTxt(x.at);if(d!==curDay){add(`<div class="tk-day">${esc(d)}</div>`);curDay=d;}
   async function walk(lines){for(const l of lines||[]){if(!alive)return false;const [w,a,b,c]=l;
-    if(w==='reply'){const j=await choose(a.map(o=>o[0]));if(!alive)return false;const [txt,sub]=a[j];add(bubble(['me',txt]));log.push(['me',txt]);if(typeof SFX!=='undefined')SFX.play('select');await sleep(260);if(!(await walk(sub)))return false;continue;}
+    if(w==='reply'){const vis=(a||[]).map(o=>{const m=RPG.condMeta?RPG.condMeta(o[2]):{hide:o[2]&&!RPG.test(o[2])};return {o,m};}).filter(z=>!z.m.hide);
+     if(!vis.length)continue;
+     const j=await choose(vis.map(({o,m})=>({label:o[0],tag:m.tag||'',locked:!!m.locked,reason:m.reason||''})));if(!alive)return false;
+     const [txt,sub]=vis[j].o;add(bubble(['me',txt]));log.push(['me',txt]);if(typeof SFX!=='undefined')SFX.play('select');await sleep(260);if(!(await walk(sub)))return false;continue;}
     if(w==='do'){dos.push(...(a||[]));continue;}
     if(w==='me'){await sleep(380);add(bubble(['me',a]));log.push(['me',a]);continue;}
     if(w==='sys'){await sleep(300);add(bubble(['sys',a]));log.push(['sys',a]);continue;}

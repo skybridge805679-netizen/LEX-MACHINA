@@ -78,8 +78,9 @@ function problem(k,opts={},vary=false){const q=QBY[k],inf=info(k),phases=build(k
  const bb=B;B=pb;seedChips();B=bb;return pb;}
 function mkFoe(k,opts){const pb=problem(k,opts,!!opts.random&&!!QBY[k]?.vary);if(opts.lv)pb.info={...pb.info,lv:opts.lv};const s=foeStats(k,pb);if(opts.elite){s.hp=Math.round(s.hp*1.6);s.atk*=1.2;}const f={k,pb,info:pb.info,...s,maxHp:s.hp,ct:0,down:false,dead:false,gauge:0,gaugeMax:0,defMul:1,guard:false,lastElem:null,intent:null,solvedOnce:false,weakN:0,_tear:0};
  f.gaugeMax=f.gauge=pb.info.tier==='boss'?Math.max(2,Math.min(4,pb.phases.length-1)):1;pb.foe=f;if(opts.duelParts?.[k])f.duel=opts.duelParts[k];return f;}
-function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st={...Party.stats({...m,lv})},d=Party.def(m.id),bf=typeof Bonds!=='undefined'&&!arenaLv?Bonds.fx(m.id):null;if(bf){st.atk*=bf.atk;st.def*=bf.def;}   // 커뮤 랭크 코옵 보정(engine/life.js)
- return {id:m.id,m,name:d.name,elem:d.elem||null,lv,...st,maxHp:st.hp,hp:arenaLv?st.hp:Math.min(st.hp,m.hp||st.hp),ct:0,guard:false,ko:false,fx:Party.fx(m),first:true};}
+function mkAlly(m,arenaLv){const lv=arenaLv||m.lv,st={...Party.stats({...m,lv})},d=Party.def(m.id),bf=typeof Bonds!=='undefined'&&!arenaLv?Bonds.fx(m.id):null;
+ const fx={...Party.fx(m)};if(bf){st.atk=Math.round(st.atk*bf.atk);st.def=Math.round(st.def*bf.def);fx.guardHeal=(fx.guardHeal||0)+(bf.guardHeal||0);if(bf.resistBurn)fx.resistBurn=1;if(bf.resistWeak)fx.resistWeak=1;if(bf.resistSlow)fx.resistSlow=1;}
+ return {id:m.id,m,name:d.name,elem:d.elem||null,lv,...st,maxHp:st.hp,hp:arenaLv?st.hp:Math.min(st.hp,m.hp||st.hp),ct:0,guard:false,ko:false,fx,bf:bf||{},first:true};}
 
 const hasAlly=id=>!!W?.allies?.some(x=>x.id===id&&!x.ko);
 const hasBody=cid=>!W?.arena&&!!(RPG.state()?.flags?.['duel_'+cid]||records.duel?.[cid]?.done);
@@ -98,8 +99,9 @@ function start(k,opts={}){return new Promise(done=>{
  for(const u of [...W.allies,...W.foes])u.ct=K.turn/u.spd*(.4+Math.random()*.6);
  if(hasAlly('c11'))W.allies.forEach(a=>{a.ct*=.85;});          // 베르나 [베르누이 가속]: 아군 초동 단축
  if(hasAlly('c20'))W.foes.forEach(f=>{f.ct+=K.turn/f.spd*.25;}); // 기어리 [감속비 지배]: 적 전체 초동 지연
+ const sg=Math.max(1,...W.allies.map(a=>a.bf?.startGuard||1));if(sg>1)W.guardUp=sg;
  if(!W.arena&&typeof Bonds!=='undefined')W.sync=Math.min(100,W.sync+W.allies.reduce((s,a)=>s+Bonds.fx(a.id).sync,0));
- if(opts.first)W.foes.forEach(f=>f.ct+=K.turn/f.spd);       // 필드에서 먼저 닿으면 적이 늦게 시작
+ if(opts.first){const fs=Math.max(0,...W.allies.map(a=>a.bf?.firstSpd||0));W.foes.forEach(f=>f.ct+=K.turn/f.spd);if(fs>0)W.allies.forEach(a=>a.ct*=(1-fs));}       // 필드에서 먼저 닿으면 적이 늦게 시작
  W.foes.forEach(f=>f.intent=pickIntent(f));
  tacInit(G);
  B=W.foes[0].pb;
@@ -175,7 +177,9 @@ function pickIntent(f){const pb=f.pb,boss=f.info.tier==='boss';
  const P=(window.PATTERNS||{})[f.info.elem]||(window.PATTERNS||{}).rul,list=(boss?P?.boss:P?.mob)||[{k:'atk',name:'공격',icon:'⚔',mult:1,w:1}];
  const ok=it=>it.k==='regen'?brokenSp.length>0:it.k==='disg'?canDisg:it.k==='heal'?f.hp<f.maxHp*.8:it.k==='buff'?(f.buffs||0)<2:true;
  const c=list.filter(ok),tot=c.reduce((a,x)=>a+(x.w||1),0);let r=Math.random()*tot,it=c[0];for(const x of c){r-=x.w||1;if(r<=0){it=x;break;}}
- if(it?.k==='disg'){const ids=[...new Set(pb.chips.flatMap(ch=>trapsFor(ch).map(t=>t.id)))],want=pickOne(ids),t=TRAPS.find(x=>x.id===want);if(t)return {...it,trap:t.id,name:`함정 술식: ${t.name}`};}
+ if(it?.k==='disg'){const ids=[...new Set(pb.chips.flatMap(ch=>trapsFor(ch).map(t=>t.id)))],want=pickOne(ids),t=TRAPS.find(x=>x.id===want);
+  const warn=!W.arena&&typeof Bonds!=='undefined'&&Bonds.partyFx?.().trapWarn;
+  if(t)return {...it,trap:t.id,name:warn?`함정 간파: ${t.name}`:'함정 술식 준비'};}
  return it||{k:'atk',name:'공격',icon:'⚔',mult:1};}
 // 아군 상태 이상(화상·침식): 그 아군 차례가 올 때 줄고, 화상은 피해
 function allyStatusTick(a){const st=a.st||(a.st={});
@@ -214,7 +218,11 @@ function enemyTurn(f){B.state='busy';W.actor=null;draw();
 function hurtFx(k=1){const st=$('.bx-stage');if(st){st.style.setProperty('--shk',(3+k*7)+'px');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');}const fx=$('#bxFx');if(fx){const fl=document.createElement('div');fl.className='bx-flashhurt';fx.appendChild(fl);setTimeout(()=>fl.remove(),380);}}
 // 아군이 맞는다: 공격력 × 배율 − 방어. 가드면 절반
 function allyHit(a,power){let d=Math.max(1,Math.round(power*K.ehit-a.def*(a.st?.weak>0?.7:1)*K.edef*(W.guardUp||1)));if(hasAlly('c04'))d=Math.max(1,Math.round(d*.88));if(a.guard)d=Math.ceil(d/2);if(hasRelic('r_safety')&&a.hp<a.maxHp/2)d=Math.ceil(d*.75);a.hp=Math.max(0,a.hp-d);
- if(a.hp<=0){if(a.id!=='sangcheol'&&!W.muscleRevived&&hasBody('c14')){W.muscleRevived=1;a.ko=false;a.hp=Math.max(1,Math.round(a.maxHp*.5));setTimeout(()=>floatParty(a,'⚡ 유압 재기동!'),160);W.log.push({t:`오르페이아 [유압 근육] — ${a.name} HP 50% 긴급 재기동!`,c:'ok'});}else{a.ko=true;W.log.push({t:`${a.name} 기절!`,c:'bad'});}}draw();return d;}
+ if(a.hp<=0){
+  const gd=a.id==='sangcheol'&&!W.coopEndured?W.allies.find(x=>x.id!=='sangcheol'&&!x.ko&&x.bf?.endure):null;
+  if(gd){W.coopEndured=1;a.ko=false;a.hp=1;fxCutin(gd.id,'CO-OP GUARD · 호위 방패',`${gd.name}: 「내 계약자는 내가 지킨다!」`,gd.elem||'steel','serious',900);setTimeout(()=>{floatParty(gd,'🛡 호위!');floatParty(a,'HP 1 버팀!');},140);W.log.push({t:`코옵 【호위 방패】 — ${gd.name}이(가) 상철의 치명상을 대신 막아냈다!`,c:'ok'});}
+  else if(a.id!=='sangcheol'&&!W.muscleRevived&&hasBody('c14')){W.muscleRevived=1;a.ko=false;a.hp=Math.max(1,Math.round(a.maxHp*.5));setTimeout(()=>floatParty(a,'⚡ 유압 재기동!'),160);W.log.push({t:`오르페이아 [유압 근육] — ${a.name} HP 50% 긴급 재기동!`,c:'ok'});}
+  else{a.ko=true;W.log.push({t:`${a.name} 기절!`,c:'bad'});}}draw();return d;}
 function checkLose(){const sc=W.allies.find(a=>a.id==='sangcheol')||W.allies[0];if(!sc.ko)return false;
  B.state='busy';setTimeout(()=>{if(!W)return;for(const f of W.foes)if(f.solvedOnce===false&&f.pb.mistakes)logAnswer(f.k,false,true);
   if(!W.arena)W.foes.forEach(f=>Mastery.lose(f.info.concept));if(W.arena)return arenaOut();syncField();const d=W.done,vn=W.vn;last={r:'lose',first:0,total:W.foes.length};W=B=null;RPG.handler=null;d('lose');if(!vn)RPG.gameOver();},900);return true;}
@@ -502,10 +510,12 @@ function swapAlly(){const g=RPG.state(),P=g?.party,bench=(P?.bench||[]).filter(i
   SFX.play('vb_combo');fxCutin(neo.id,'SWAP · 전열 교대',`${neo.name}, 교대 투입!`,neo.elem||'rul','smile',820);
   if(hasBody('c17')){W.log.push({t:`[자이로 걸음] ${cur.name} ⇄ ${neo.name} 무소모 교대!`,c:'ok'});draw();say(`${neo.name} 투입! 자이로 균형기로 차례 소모 없이 바로 행동해요!`,'hit');}
   else{W.log.push({t:`${cur.name} ⇄ ${neo.name} 교대`});endAction('swap');}});}
-// 연계 인계: 추가 행동을 다른 파티원에게(넘겨받은 쪽 다음 공격 SYNC +10)
+// 연계 인계: 추가 행동을 다른 파티원에게(넘겨받은 쪽 다음 공격 SYNC +10, 코옵 바통 증폭 시 추가 보너스)
 function passTo(){const others=W.allies.filter(x=>!x.ko&&x!==W.actor);
  RPG.choice(others.map(x=>`${x.elem?Elements.get(x.elem).hanja:'無'} ${x.name}`),'연계 인계','누구에게 넘길까요?').then(i=>{if(i<0||!W)return draw();
-  const to=others[i];W.log.push({t:`${W.actor.name} → ${to.name} 인계!`});W.actor=to;W.passBonus=true;SFX.play('vb_combo');fxCutin(to.id,'BATON TOUCH',`${to.name}, 바통 이어받았어요!`,to.elem||'rul','smile',820);banner('BATON',`${to.name}에게`,700);draw();say(`${to.name}, 받아요! 같은 속성 장벽을 노려요.`,'hit');});}
+  const to=others[i],bp=W.actor.bf?.batonPlus||to.bf?.batonPlus;W.log.push({t:`${W.actor.name} → ${to.name} 인계!`});
+  if(bp){W.sync=Math.min(100,W.sync+10);W.nextPow=Math.max(W.nextPow||1,1.15);W.log.push({t:`코옵 【바통 증폭】 — ${to.name} 다음 위력 +15% · SYNC +10!`,c:'ok'});}
+  W.actor=to;W.passBonus=true;SFX.play('vb_combo');fxCutin(to.id,'BATON TOUCH',`${to.name}, 바통 이어받았어요!`,to.elem||'rul','smile',820);banner('BATON',`${to.name}에게`,700);draw();say(`${to.name}, 받아요! 같은 속성 장벽을 노려요.`,'hit');});}
 // 총공격: 살아 있는 적이 전부 넉다운일 때 — 파티 전원이 덮친다. 보스는 결정타 전이면 HP 1에서 멈춘다
 function allOut(){const tg=W.foes.filter(f=>!f.dead),sum=W.allies.filter(a=>!a.ko).reduce((s,a)=>s+a.atk,0);
  B.state='busy';SFX.play('allout');fxAllOutCutin();banner('ALL-OUT ATTACK','총공격!',1100).then(()=>{if(!W)return;
@@ -530,11 +540,12 @@ function hit(t,list){
   else if(eff==='speed')W.speedUp=v;else if(eff==='crit')W.nextCrit=true;else if(eff==='guardup')W.guardUp=v;else if(eff==='pow')W.nextPow=v;
   if((rname==='담금질'||rname==='가공 경화')&&pickFu('c13','c15')){W.guardUp=Math.max(W.guardUp||1,1.2);a.buff={mul:1.15,turns:2};}
   if((ce==='fire'||ce==='water'||prevEl==='fire'||prevEl==='water')&&hasAlly('c09'))rmul*=1.25;
+  const rs=W.allies.reduce((s,x)=>s+(!x.ko?x.bf?.reactSync||0:0),0);if(rs)W.sync=Math.min(100,W.sync+rs);
   const rd=records.reactions||(records.reactions={});rd[rname]=(rd[rname]||0)+1;save();}
  const crit=first||W.nextCrit;if(W.nextCrit)W.nextCrit=false;
  if(react&&W.reactMul){rmul*=W.reactMul;W.reactMul=0;}if(react&&hasRelic('r_catalyst'))rmul*=1.25;
  const direct=B.noch||(kind==='attack'&&!!B.phases[list[0]]?.drill),reso=unl('musul')&&direct&&a.id!=='sangcheol';if(reso){rmul*=K.reso;W.reso=0;}
- // 율령 고유 패시브 · 설계도 · 법칙 융합 보정
+ // 율령 고유 패시브 · 코옵 어빌리티 · 설계도 · 법칙 융합 보정
  if(a.id==='rul01'&&ce==='rul'){rmul*=1.08;if(!a._rulFocus){a._rulFocus=1;W.focus=(W.focus||0)+1;}}
  if(a.id==='c07'&&(react||prevEl==='fire'))rmul*=1.2;
  if(a.id==='c12')rmul*=1.12;
@@ -543,21 +554,25 @@ function hit(t,list){
  if(W.opts?.first&&!W._zairaUsed&&hasAlly('c17')){W._zairaUsed=1;rmul*=1.25;}
  if((direct||reso)&&pickFu('rul01','c16'))rmul*=1.15;
  if(kind==='write'&&hasBody('c15'))rmul*=1.1;
+ if(B.spec?.card?.compound||kind==='write'){const fp=W.allies.reduce((s,x)=>s+(!x.ko?x.bf?.forgePow||0:0),0);if(fp)rmul*=1+fp;}
+ if(weak){const fuA=W.allies.find(x=>x!==a&&!x.ko&&x.bf?.followUp);if(fuA){rmul*=1+fuA.bf.followUp;W.log.push({t:`코옵 추격 — ${fuA.name}!`,c:'ok'});}}
  // 상철의 무술이 들어가면 공명 충전(율령이 함께 있을 때) — 다음 율령 차례에 술식공명
  const charged=unl('musul')&&direct&&a.id==='sangcheol'&&!W.reso&&W.allies.some(x=>x.id!=='sangcheol'&&!x.ko)&&W.foes.some(x=>!x.dead&&(x!==f||!last||f.hp-1>0));if(charged){W.reso=1;W.log.push({t:'공명 충전 — 율령이 술식공명을 쏠 수 있다',c:'ok'});}
  const use=B.spec?.card?.id?cardUse(B.spec.card.id):1;   // 같은 공식을 많이 쓸수록 숙달(최대 +30%)
- const critMul=crit?K.crit*(hasRelic('r_vernier')?1.15:1)*(hasAlly('c13')?1.1:1)*(first&&/^(torsion|shaft|gear|belt-chain|power|friction-drive)$/.test(cid)&&pickFu('c05','c19')?1.2:1):1;
+ const cb=W.allies.reduce((s,x)=>s+(!x.ko?x.bf?.critBonus||0:0),0),cp=W.allies.reduce((s,x)=>s+(!x.ko?x.bf?.chainPow||0:0),0);
+ const critMul=crit?K.crit*(hasRelic('r_vernier')?1.15:1)*(hasAlly('c13')?1.1:1)*(1+cb)*(first&&/^(torsion|shaft|gear|belt-chain|power|friction-drive)$/.test(cid)&&pickFu('c05','c19')?1.2:1):1;
  const foeGuard=f.guard&&a.id!=='c12'?1.5:1;
- const pow=list.length*(B.noch?1.2:1),dmg=Math.max(1,Math.round(K.pow*pow*(a.atk*(a.buff?.mul||1)/(f.def*f.defMul*foeGuard))*(weak?K.weak:1)*critMul*(1+(K.chain+(hasRelic('r_flywheel')?.05:0))*W.chain)*rmul*(W.nextPow||1)*use*(a.fx?.elem&&a.fx.elem===ce?1.15:1)*(.95+Math.random()*.1)));
+ const pow=list.length*(B.noch?1.2:1),dmg=Math.max(1,Math.round(K.pow*pow*(a.atk*(a.buff?.mul||1)/(f.def*f.defMul*foeGuard))*(weak?K.weak:1)*critMul*(1+(K.chain+(hasRelic('r_flywheel')?.05:0)+cp)*W.chain)*rmul*(W.nextPow||1)*use*(a.fx?.elem&&a.fx.elem===ce?1.15:1)*(.95+Math.random()*.1)));
  W.nextPow=1;f.hp=isBoss&&!last?Math.max(1,f.hp-dmg):f.hp-dmg;
  if(weak&&a.id==='c05')f.defMul*=.9;   // 토르카 [전단 비틀림]: 약점 적중 시 방어 삭감
+ if(weak&&a.bf?.weakDef)f.defMul*=1-a.bf.weakDef;   // 코옵 약점 방어 삭감
  if(ce==='wind'&&W.chain>=1&&pickFu('c17','c18'))f.ct+=K.turn/f.spd*.3;   // 자이라×레조나 [음속 공진 폭풍]
  // WEAK → 넉다운(잡몹·네임드) / 흔들림 게이지(보스)
  let downNow=false;
  if(weak){f.weakN++;const dx=records.dex?.[f.k];if(dx&&!dx.weak){dx.weak=1;save();}
-  if(isBoss){const gCut=(react?.[2]==='gauge'?react[3]:1)+(a.id==='c18'?1:0)+(reso&&ce==='water'&&pickFu('c11','c14')?1:0);f.gauge-=gCut;if(f.gauge<=0){f.gauge=0;f.down=true;downNow=true;}}else{f.down=true;downNow=true;}}
+  if(isBoss){const bg=!W._coopGauge&&W.allies.some(x=>!x.ko&&x.bf?.bossGauge)?(W._coopGauge=1):0;const gCut=(react?.[2]==='gauge'?react[3]:1)+(a.id==='c18'?1:0)+(reso&&ce==='water'&&pickFu('c11','c14')?1:0)+bg;f.gauge-=gCut;if(f.gauge<=0){f.gauge=0;f.down=true;downNow=true;}}else{f.down=true;downNow=true;}}
  else if(unl('knockdown')&&isBoss&&(react?.[2]==='gauge'||(reso&&ce==='water'&&pickFu('c11','c14')))){f.gauge=Math.max(0,f.gauge-1);if(!f.gauge){f.down=true;downNow=true;}}
- if(unl('musul')){if(first)W.sync=Math.min(100,W.sync+Math.round((weak?20:12)*list.length*(weak&&hasBody('c07')?1.25:1)));if(W.passBonus){W.sync=Math.min(100,W.sync+10);W.passBonus=false;}}
+ if(unl('musul')){if(first)W.sync=Math.min(100,W.sync+Math.round((weak?20:12)*list.length*(weak&&hasBody('c07')?1.25:1)));if(direct&&a.id==='sangcheol'){const ms=W.allies.reduce((s,x)=>s+(!x.ko?x.bf?.musulSync||0:0),0);if(ms)W.sync=Math.min(100,W.sync+ms);}if(W.passBonus){W.sync=Math.min(100,W.sync+10);W.passBonus=false;}}
  W.log.push({t:`${a.name}: ${t}`,c:'ok'});SFX.play(weak&&W.chain>=2?'vb_purify':list.length>1||weak?'vb_combo':'vb_break');
  const sp=B.phases[list[0]].type==='spell';fxBeam(sp);
  if(trigFu){W.log.push({t:`법칙 융합 발동 — 【${trigFu.name}】!`,c:'ok'});fxFusionShowtime(trigFu);}
@@ -897,18 +912,19 @@ function tacInit(G){if(!tacOn()){W.draw=[];W.disc=[];W.hand=null;W.exh=[];W.focu
 function drawN(n){for(let i=0;i<n;i++){if(!W.draw.length){if(!W.disc.length)return;W.draw=shuffle(W.disc);W.disc=[];}if(W.hand.length>=8)return;W.hand.push(W.draw.pop());}}
 function tacTurn(u){u._rulFocus=0;if(u.buff&&--u.buff.turns<0)delete u.buff;if(!tacOn()){u.first=false;W.lastReact=false;return;}
  const keep=W.hand.filter(id=>(TD()[id]?.kw||[]).includes('retain'));W.disc.push(...W.hand.filter(id=>!keep.includes(id)));W.hand=keep;
- drawN(5-keep.length+(hasRelic('r_blueprint')?1:0)+(W.firstTurn&&hasBody('c10')?1:0));
- W.focus=3+(W.firstTurn&&hasRelic('r_feather')?1:0)+(u.first?(u.fx.focus||0):0)+(u.id==='c08'&&Math.random()<.4?1:0);W.firstTurn=false;u.first=false;W.lastReact=false;}
+ const coopDraw=W.firstTurn?W.allies.reduce((s,x)=>s+(!x.ko?x.bf?.extraDraw||0:0),0):0;
+ drawN(5-keep.length+(hasRelic('r_blueprint')?1:0)+(W.firstTurn&&hasBody('c10')?1:0)+coopDraw);
+ W.focus=3+(W.firstTurn&&hasRelic('r_feather')?1:0)+(u.first?(u.fx.focus||0)+(u.bf?.firstFocus||0):0)+(u.id==='c08'&&Math.random()<.4?1:0);W.firstTurn=false;u.first=false;W.lastReact=false;}
 // 한 장 쓰기: i = 손패 번호
 function tacPlay(i){if(!W||B.state!=='cmd')return;const id=W.hand[i],c=TD()[id],a=W.actor;if(!c||!a)return;
  const kw=c.kw||[],cost=kw.includes('react')&&W.lastReact?0:c.cost;if(cost>W.focus){SFX.play('thud');return say(`집중이 모자라요(필요 ${cost}).`,'hurt');}
  W.focus-=cost;W.hand.splice(i,1);(kw.includes('exhaust')?W.exh:W.disc).push(id);if(kw.includes('exhaust')&&hasRelic('r_anvil'))drawN(1);
- const k=(c.elem&&a.elem===c.elem?1.5:1)*(kw.includes('chain')&&W.more?2:1),pk=hasAlly('c14')?1.2:1,fx=c.fx||{},f=W.foes[W.target];
+ const k=(c.elem&&a.elem===c.elem?1.5:1)*(kw.includes('chain')&&W.more?2:1),pk=hasAlly('c14')?1.2:1,th=1+W.allies.reduce((s,x)=>s+(!x.ko?x.bf?.tacHeal||0:0),0),fx=c.fx||{},f=W.foes[W.target];
  const allies=W.allies.filter(x=>!x.ko),low=[...allies].sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0];
  const tgA=c.to==='party'?allies:c.to==='ally'?[low]:[a],tgF=c.to==='foes'?W.foes.filter(x=>!x.dead):[f];
  if(fx.guard)tgA.forEach(x=>x.guard=true);
  if(fx.cleanse)tgA.forEach(x=>{if(x.st&&(x.st.burn>0||x.st.weak>0)){x.st.burn=0;x.st.weak=0;floatParty(x,'✚ 해제');}});
- if(fx.heal)tgA.forEach(x=>{const h=Math.round(x.maxHp*fx.heal*k*pk);x.hp=Math.min(x.maxHp,x.hp+h);floatParty(x,'+'+h);});
+ if(fx.heal)tgA.forEach(x=>{const h=Math.round(x.maxHp*fx.heal*k*pk*th);x.hp=Math.min(x.maxHp,x.hp+h);floatParty(x,'+'+h);});
  if(fx.atk)a.buff={mul:1+(fx.atk-1)*k*pk,turns:fx.turns||1};
  if(fx.pow)W.nextPow=Math.max(W.nextPow||1,1+(fx.pow-1)*k*pk);
  if(fx.crit)W.nextCrit=true;if(fx.react)W.reactMul=1+(fx.react-1)*k;
@@ -958,16 +974,18 @@ function victory(){
  const g=RPG.state(),lvUps=[],lvIds=[],memRes=[];B.state='done';
  // 승리: 전투 곡을 줄여 끄고 → 승리 효과음(TransFX.victory의 victory) → 효과음이 끝날 무렵 결과 곡. 그 전에 결과 화면을 넘겨 전투를 떠났으면 틀지 않는다.
  BGM.play('');{const w0=W;setTimeout(()=>{if(W===w0)BGM.play('bgm_result');},4000);}draw();$('.bx').dataset.st='done';
- const exp=Math.round(W.exp*(hasRelic('r_journal')?1.1:1)),money=Math.round(W.money*(hasRelic('r_ledger')?1.2:1));
+ const pfx=!W.arena&&typeof Bonds!=='undefined'&&Bonds.partyFx?Bonds.partyFx():{benchExp:.5,moneyMul:0};
+ const exp=Math.round(W.exp*(hasRelic('r_journal')?1.1:1)),money=Math.round(W.money*(hasRelic('r_ledger')?1.2:1)*(1+(pfx.moneyMul||0)));
  if(hasRelic('r_coolant'))for(const a of W.allies)if(!a.ko)a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.1));
  if(hasAlly('c10'))for(const a of W.allies)if(!a.ko)a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.08));   // 메르 [아르키메데스 포용]
+ {const wh=W.allies.reduce((s,x)=>s+(!x.ko?x.bf?.winHeal||0:0),0);if(wh>0)for(const a of W.allies)if(!a.ko)a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*wh));}
  const reward=W.arena||!tacOn()?null:tacReward();
  if(!W.arena){const S=g.stats||(g.stats={});const up=(k,n=1)=>S[k]=(S[k]||0)+n;if(W.foes.every(f=>f.first))up('calc');if(W.allies.every(a=>a.hp===a.maxHp))up('prec');if(W.foes.some(f=>f.info.tier==='boss')||W.duel)up('nerve');}
  // 애널라이저 재화: 잡몹(보스·결전 제외)마다 그 개념 조각 1개, 첫 시도면 1개 더
  const drops={};if(!W.arena&&!W.duel&&unl('analyzer')&&typeof Hints!=='undefined')for(const f of W.foes)if(f.info.tier!=='boss'&&f.info.tier!=='named'&&f.info.concept){const n=f.first?2:1;Hints.give(f.info.concept,n,g);drops[f.info.concept]=(drops[f.info.concept]||0)+n;}
  if(!W.arena){g.money=(g.money||0)+money;
   for(const id of Object.keys(g.party.members)){const m=g.party.members[id],inBattle=W.allies.find(a=>a.id===id);
-   if(inBattle)m.hp=inBattle.ko?1:inBattle.hp;const lv0=m.lv,exp0=m.exp,gx=inBattle&&!inBattle.ko?exp:Math.round(exp/2),up=Party.gain(m,gx);if(up){lvUps.push(`${Party.def(id).name} Lv ${m.lv}`);if(inBattle)lvIds.push(id);}
+   if(inBattle)m.hp=inBattle.ko?1:inBattle.hp;const lv0=m.lv,exp0=m.exp,gx=inBattle&&!inBattle.ko?exp:Math.round(exp*(pfx.benchExp||.5)),up=Party.gain(m,gx);if(up){lvUps.push(`${Party.def(id).name} Lv ${m.lv}`);if(inBattle)lvIds.push(id);}
    if(inBattle)memRes.push({id,lv0,exp0,need0:Party.need(lv0),lv:m.lv,exp:m.exp,need:Party.need(m.lv),gain:gx,ko:inBattle.ko});}}
  const r=RPG.rank(),first=W.foes.every(f=>f.first),ev=W.events,gain=W.arena?0:W.foes.reduce((s,f)=>s+(f.had?0:Math.round(f.info.lv*(f.mult||1))),0);
  // 승리 리본·문장(연출 §4 E) → 리설트 화면(engine/result.js)이 이어서 정산 줄·EXP 막대(LV UP)·랭크 막대(오르면 인장)·보상 카드를 연출

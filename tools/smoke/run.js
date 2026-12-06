@@ -342,7 +342,7 @@ const S = {
       const st = await p.evaluate(() => ({ dg: !!Dungeon._s(), scene: RPG.scene, b: !!Battle._b(), choice: !!document.querySelector('.rpg-choice'), msg: !!document.querySelector('.rpg-msg'), shop: !!document.querySelector('#rpgLayer [data-close]'), kinds: Dungeon._s() ? Dungeon.options().map(i => Dungeon._s().map.nodes[i].kind) : [] }));
       if (!st.dg && !st.choice && !st.msg) break;
       if (st.b) { await winBattle(p); continue; }
-      if (st.choice) { await p.evaluate(() => document.querySelector('.rpg-choice [data-k]').click()); await wait(400); continue; }
+      if (st.choice) { await p.evaluate(() => document.querySelector('.rpg-choice [data-k]:not(.locked)')?.click()); await wait(400); continue; }
       if (st.msg) { await p.evaluate(() => document.querySelector('.rpg-msg').click()); await wait(300); continue; }
       if (st.shop) { await p.evaluate(() => document.querySelector('#rpgLayer [data-close]').click()); await wait(300); continue; }
       if (st.scene === 'dungeon') { st.kinds.forEach(k => seen.add(k)); await p.evaluate(() => { Dungeon.go(Dungeon.options()[0]); }); await wait(900); continue; }
@@ -453,7 +453,7 @@ const S = {
   },
   // 의뢰(engine/quest.js): 게시판에서 받기 → HUD 추적 → 목표(사냥 증가분·LAB) → 달성 알림 → 의뢰인 보고(보상) → 연작 다음 편 → 아직일 때 독촉 → 건네기·완료 · 메뉴 「의뢰」 탭
   async quest(p, shot) {
-    const auto = () => p.evaluate(async () => { for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 200)); const c = document.querySelector('.rpg-choice [data-k]'), m = document.querySelector('.rpg-msg'); if (c) c.click(); else if (m) m.click(); else if (!window._busy) return; } });
+    const auto = () => p.evaluate(async () => { for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 200)); const c = document.querySelector('.rpg-choice [data-k]:not(.locked)'), m = document.querySelector('.rpg-msg'); if (c) c.click(); else if (m) m.click(); else if (!window._busy) return; } });
     const go = cmds => p.evaluate(c => { window._busy = 1; RPG.run(c).then(() => window._busy = 0); }, cmds);
     await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newGame(); window._labKeep = JSON.stringify(records.lab || {}); }); await wait(700);
     await p.evaluate(() => { RPG.hunted('unit-prefix', 5); });   // 받기 전 사냥은 세지 않는다
@@ -481,9 +481,9 @@ const S = {
     if (c[0] !== 'done' || c[1] !== 0 || c[2] !== 2 || c[3] !== null || c[4] !== 2) throw new Error('건네기·완료 ' + c);
     await p.evaluate(() => { records.lab = JSON.parse(window._labKeep); save(); });
   },
-  // 생활 장치(engine/life.js): 하루 칸 · 마을 발전(상점 품목) · 커뮤(숙련 잠금·코옵) · 복습 의뢰판 순서 · 공방 제작(가공 LAB 정밀도 등급) · 어울리기
+  // 생활 장치(engine/life.js): 하루 칸 · 마을 발전(상점 품목) · 커뮤(숙련 잠금·고유 코옵·어울리기 대화 선택지) · 5대 능력치 잠금 표기 · 복습 · 공방 제작
   async life(p, shot) {
-    const auto = () => p.evaluate(async () => { for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 250)); const f = document.querySelector('.bf'), c = document.querySelector('.rpg-choice [data-k]'), m = document.querySelector('.rpg-msg'); if (f) f.click(); else if (c) c.click(); else if (m) m.click(); else if (!window._busy) return; } });
+    const auto = () => p.evaluate(async () => { for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 250)); if (typeof Battle !== 'undefined' && Battle._b?.()) return; const f = document.querySelector('.bf'), c = document.querySelector('.rpg-choice [data-k]:not(.locked)'), m = document.querySelector('.rpg-msg'); if (f) f.click(); else if (c) c.click(); else if (m) m.click(); else if (!window._busy) return; } });
     const r1 = await p.evaluate(async () => { RPG.training(); const g = RPG.state(); g.day = { n: 1, slot: '낮' }; await Life.Day.pass(1); const a = Life.Day.label(); await Life.Day.pass(1); const b = Life.Day.label(); window._busy = 1; Life.Day.sleep().then(() => window._busy = 0); return [a, b]; });
     await auto(); const r1b = await p.evaluate(() => Life.Day.label());
     if (r1[0] !== '1일째 · 저녁' || r1[1] !== '2일째 · 낮' || r1b !== '3일째 · 낮') throw new Error('하루 칸 ' + r1 + ' ' + r1b);
@@ -492,9 +492,9 @@ const S = {
     const bd = await p.evaluate(async () => { const S = records.skill || (records.skill = {}); const keep = JSON.stringify(S); for (const k of Object.keys(S)) delete S[k];
       window._busy = 1; const p1 = Life.Bonds.add('rul01', 12); await new Promise(r => setTimeout(r, 50)); const blocked = Life.Bonds.get('rul01').rank; window._keep = keep; return blocked; });
     await auto();
-    const bd2 = await p.evaluate(async () => { records.skill['unit-prefix'] = { w: 2, f: 0, st: 1 }; window._busy = 1; Life.Bonds.add('rul01', 0).then(() => window._busy = 0); await new Promise(r => setTimeout(r, 50)); return 0; });
-    await auto(); const rk = await p.evaluate(() => [Life.Bonds.get('rul01').rank, Life.Bonds.fx('rul01').atk]);
-    if (bd !== 1 || rk[0] !== 2 || !(rk[1] > 1)) throw new Error('커뮤 잠금·랭크 ' + bd + ' ' + rk);
+    await p.evaluate(async () => { records.skill['unit-prefix'] = { w: 2, f: 0, st: 1 }; window._busy = 1; Life.Bonds.add('rul01', 0).then(() => window._busy = 0); await new Promise(r => setTimeout(r, 50)); });
+    await auto(); const rk = await p.evaluate(() => [Life.Bonds.get('rul01').rank, Life.Bonds.fx('rul01').atk, Life.Bonds.skillAt('rul01', 2)?.name, RPG.condMeta('stat:nerve>=2').locked]);
+    if (bd !== 1 || rk[0] !== 2 || !(rk[1] > 1) || !rk[2] || rk[3] !== true) throw new Error('커뮤 잠금·코옵·능력치 잠금 ' + bd + ' ' + rk);
     const rv = await p.evaluate(() => { records.skill['pow10'] = { w: 1, f: 0, st: 0 }; records.skill['unit-convert'] = { w: 5, f: 3, st: 1, rust: 1 }; return Life.Review.list().map(r => r.c + ':' + r.why[0]); });
     if (!rv[0]?.startsWith('unit-convert:rust') || !rv.some(x => x.startsWith('pow10:young'))) throw new Error('복습 의뢰판 순서 ' + rv);
     await p.evaluate(() => { const g = RPG.state(); g.money = 200; window._busy = 1; RPG.run([['craft', 'c-shaft']]).then(() => window._busy = 0); }); await wait(400);
@@ -502,9 +502,10 @@ const S = {
     await p.evaluate(() => Lab.set('N', 636.6)); await wait(300); await shot('craft');
     await p.evaluate(() => document.querySelector('[data-finish]').click()); await auto();
     if (!(await p.evaluate(() => RPG.state().items.w_micro >= 1 && Lab.last.err < .005))) throw new Error('공방 제작 등급');
-    await p.evaluate(() => { window._busy = 1; RPG.run([['hangout', 'rul01']]).then(() => window._busy = 0); }); await wait(1500);
+    await p.evaluate(() => { window._busy = 1; RPG.run([['hangout', 'rul01']]).then(() => window._busy = 0); });
+    await auto(); await wait(800);
     if (await p.evaluate(() => !!Battle._b())) await winBattle(p); await auto();
-    if (!(await p.evaluate(() => Life.Bonds.get('rul01').pts > 12))) throw new Error('어울리기 점수');
+    if (!(await p.evaluate(() => Life.Bonds.get('rul01').pts >= 16))) throw new Error('어울리기 점수');
     await p.evaluate(() => { const S = records.skill; for (const k of Object.keys(S)) delete S[k]; Object.assign(S, JSON.parse(window._keep || '{}')); save(); });
   },
   // 진명 틀(개념형 잡몹): 풀에서 3마리 — 일부러 거짓 이름을 한 번 부른 뒤 끝까지
