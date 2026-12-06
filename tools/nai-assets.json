@@ -221,6 +221,30 @@
       "cg_selfie_entro_feathers",
       "cg_selfie_vespa_tails",
       "cg_selfie_twins_dressing"
+    ],
+    "checklist_v1": [
+      "bg_ui_cyber_atelier",
+      "cg_atelier_orpheia_host",
+      "cg_allout_finish_splash",
+      "cg_fusion_showtime_spark",
+      "cg_h_calorie_bath",
+      "cg_h_entro_nest",
+      "cg_h_npixie_greenhouse",
+      "cg_h_mimic_chest",
+      "cg_h_islime_core",
+      "cg_h_salamander_steam",
+      "cg_h_imp_correction",
+      "cg_h_sphinx_riddle",
+      "bg_ui_defeat_drain",
+      "cg_defeat_pixie_swarm",
+      "cg_defeat_slime_engulf",
+      "cg_defeat_minotaur_smother",
+      "cg_defeat_imp_facesit",
+      "pxm_mover_gear",
+      "pxm_gondola_crane",
+      "pxm_switch_lever",
+      "pxm_hatch_shortcut",
+      "pxm_pulley_weight"
     ]
   },
   "items": [
@@ -10760,6 +10784,429 @@
           "uc": "futanari, penis, male, huge breasts, flat chest, blue hair, bun, modern smartphone, extra arms"
         }
       ]
+    },
+    {
+      "id": "bg_ui_cyber_atelier",
+      "size": "bg",
+      "seed": 4700001,
+      "model": "nai-diffusion-5-full-medium",
+      "rating": "sfw",
+      "effort": "medium",
+      "negative": "1girl, 1boy, people, character, modern office, text, watermark",
+      "prompt": "no humans, scenery, game ui background art, mystical deep velvet sapphire-indigo magitech dimension room, floating glowing cyan blueprint formulas and golden brass astrolabe rings in midair, towering clockwork gears in dreamy indigo mist, ornate brass drafting table and velvet armchair in center, dramatic rim lighting, detailed anime background art, no text"
+    },
+    {
+      "id": "cg_atelier_orpheia_host",
+      "size": "bg",
+      "seed": 4700002,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, mystical deep sapphire-blue velvet magitech atelier chamber, floating glowing cyan holographic grimoire cards and golden brass astrolabe rings, seated gracefully at ornate brass drafting desk welcoming viewer, dramatic sapphire and gold rim lighting, cinematic angle, no text",
+      "chars": [
+        {
+          "cast": "orpheia",
+          "outfit": "default",
+          "prompt": "sitting with legs crossed on velvet-cushioned brass chair, holding open a glowing cyan blueprint tome in one hand and resting chin lightly near a golden vernier caliper, mysterious warm welcoming smile looking at viewer",
+          "uc": "nsfw, nude, cleavage cutout, modern smartphone, extra fingers, bad hands, multiple girls"
+        }
+      ]
+    },
+    {
+      "id": "cg_allout_finish_splash",
+      "size": "bg",
+      "seed": 4700003,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1boy, 1girl, dynamic stylish jrpg all-out attack finishing touch splash art, bold graphic diagonal geometric shards in deep navy, glowing cyan runes, and blazing gold, flying brass gear silhouettes and speed lines, high contrast cel-shaded dramatic rim light, triumphant back-to-back victory pose, no text",
+      "chars": [
+        {
+          "cast": "sangcheol",
+          "outfit": "default",
+          "at": "B3",
+          "prompt": "standing on left resting heavy steel wrench over shoulder while adjusting work glove with a cool confident smirk, dramatic sharp rim lighting, dynamic low angle",
+          "uc": "girl, female, breasts, long hair, extra arms, bad hands"
+        },
+        {
+          "cast": "meiri",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "floating beside him on right striking a flashy triumphant wink pose, pointing golden vernier caliper wand forward with sparkling cyan rune trails",
+          "uc": "huge breasts, large breasts, mature female, extra wings, extra arms, bad hands"
+        }
+      ]
+    },
+    {
+      "id": "cg_fusion_showtime_spark",
+      "size": "bg",
+      "seed": 4700004,
+      "model": "nai-diffusion-5-full-medium",
+      "rating": "sfw",
+      "effort": "medium",
+      "negative": "1girl, 1boy, people, character, text, letters, watermark",
+      "prompt": "no humans, dynamic diagonal split-screen impact background, two giant interlocking brass and obsidian clockwork gears colliding at center, twin crimson-gold and cyan-violet arcane resonance circles fusing in blinding lightning sparks, anime special attack cut-in backdrop, no text"
+    },
+    {
+      "id": "cg_h_calorie_bath",
+      "size": "bg",
+      "seed": 4700101,
+      "model": "nai-diffusion-5-full",
+      "rating": "nsfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, steaming marble hot spring bath inside glass conservatory at night, wet straddling cowgirl position on stone bath ledge, vaginal, penetration, penis, erection, rising white steam wisps and warm orange glow, no text",
+      "chars": [
+        {
+          "cast": "calorie",
+          "prompt": "straddling his lap completely nude with wet glistening skin, heavy wet large breasts pressed against his chest, pink nipples, glowing orange lava circuit markings on belly and thighs, forked long tongue licking her lips in flushed ecstasy, flaming tail coiled around his waist, wet pussy taking erect penis deep inside",
+          "uc": "futanari, penis, male, flat chest, small breasts, clothes, armor, furry, snout, extra arms, cropped tail"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, sitting on warm stone bath edge gripping her wet hips with both hands, erect penis buried deep inside her steaming wet pussy",
+          "uc": "girl, female, breasts, futanari, feminine hands, face in frame, head in frame, extra penises, multiple boys, extra arms"
+        }
+      ]
+    },
+    {
+      "id": "cg_h_entro_nest",
+      "size": "bg",
+      "seed": 4700102,
+      "model": "nai-diffusion-5-full",
+      "rating": "nsfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, warm golden feather-strewn canopy bed in sunlit glass conservatory at night, intimate lotus position embrace, vaginal, penetration, penis, erection, floating glowing golden embers and soft feathers, no text",
+      "chars": [
+        {
+          "cast": "entro",
+          "prompt": "seated on his lap in lotus position completely nude, wrapping warm fiery feathered winged arms affectionately around his back, perky small breasts and pale pink nipples pressed close, smooth hairless lower belly, teary orange eyes and devoted blushing smile, tight wet pussy connected to erect penis",
+          "uc": "futanari, penis, male, huge breasts, large breasts, clothes, human hands on wings, bird beak, extra arms"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, holding her narrow waist and thighs up on bed, erect penis inserted deep upward into her warm pussy",
+          "uc": "girl, female, breasts, futanari, feminine hands, face in frame, head in frame, extra penises, multiple boys, extra arms"
+        }
+      ]
+    },
+    {
+      "id": "cg_h_npixie_greenhouse",
+      "size": "bg",
+      "seed": 4700103,
+      "model": "nai-diffusion-5-full",
+      "rating": "nsfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, misty botanical glass greenhouse bed surrounded by glowing night flowers, eager cowgirl position, vaginal, penetration, penis, erection, female ejaculation splash, cyan magic particles, no text",
+      "chars": [
+        {
+          "cast": "npixie",
+          "prompt": "human-sized riding on his lap completely nude, loli, petite body, flat chest with tiny pink nipples, smooth hairless pussy stretched tight around erect penis, glowing cyan vernier ruler tattoo on lower belly, translucent wings fluttering wildly, teary heart-shaped magenta eyes gasping in climax",
+          "uc": "futanari, penis, male, huge breasts, large breasts, medium breasts, mature female, pubic hair, clothes, extra arms"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, lying on conservatory cushion holding her narrow waist with both hands, erect penis thrusting deep into her tight pussy",
+          "uc": "girl, female, breasts, futanari, feminine hands, face in frame, head in frame, extra penises, multiple boys, extra arms"
+        }
+      ]
+    },
+    {
+      "id": "cg_h_mimic_chest",
+      "size": "bg",
+      "seed": 4700104,
+      "model": "nai-diffusion-5-full",
+      "rating": "nsfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, open velvet-lined wooden treasure chest bed in warm conservatory at night, missionary position with legs spread wide, vaginal, penetration, penis, erection, cum overflow, warm lantern light, no text",
+      "chars": [
+        {
+          "cast": "mimic",
+          "prompt": "lying back inside plush velvet treasure chest completely nude except brass padlock collar, loli, flat chest, glowing crimson keyhole crest on smooth lower belly, legs held wide open, smooth hairless wet pussy taking thick erect penis to the hilt, blushing overwhelmed expression with tongue out",
+          "uc": "futanari, penis, male, huge breasts, large breasts, medium breasts, mature female, pubic hair, clothes, extra legs"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, leaning over the open treasure chest holding her thighs apart, erect penis buried deep inside her wet pussy",
+          "uc": "girl, female, breasts, futanari, feminine hands, face in frame, head in frame, extra penises, multiple boys, extra arms"
+        }
+      ]
+    },
+    {
+      "id": "cg_h_islime_core",
+      "size": "bg",
+      "seed": 4700105,
+      "model": "nai-diffusion-5-full",
+      "rating": "nsfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, x-ray style translucent abdomen view, marble poolside in warm conservatory at night, straddling cowgirl position, vaginal, penetration, penis, erection, cum inside translucent belly, shimmering silver-cyan glow, no text",
+      "chars": [
+        {
+          "cast": "islime",
+          "prompt": "straddling his lap completely nude, semi-translucent silver-blue slime body, bouncing medium breasts, glowing purple round slime core visible inside her clear lower belly being nudged directly by the tip of his penis through translucent slime walls, melty blissful smile",
+          "uc": "futanari, penis, male, huge breasts, flat chest, opaque human skin, clothes, armor, extra arms"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, hands sinking slightly into her soft translucent slime hips, erect penis visible pressing deep inside her glistening slime pussy",
+          "uc": "girl, female, breasts, futanari, feminine hands, face in frame, head in frame, extra penises, multiple boys, extra arms"
+        }
+      ]
+    },
+    {
+      "id": "cg_h_salamander_steam",
+      "size": "bg",
+      "seed": 4700106,
+      "model": "nai-diffusion-5-full",
+      "rating": "nsfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, heated volcanic stone alcove in conservatory at night, from behind doggy style position, vaginal, penetration, penis, erection, sweat and steam rising from skin, warm ember lighting, no text",
+      "chars": [
+        {
+          "cast": "salamander",
+          "prompt": "on all fours looking back over shoulder with flushed ecstatic grin, completely nude sweaty body, swaying large breasts, glowing ember markings along spine and hips, flaming lizard tail raised high exposing wet pussy taking erect penis from behind",
+          "uc": "futanari, penis, male, flat chest, small breasts, clothes, furry, lizard snout, extra tails"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, kneeling behind her gripping her warm hips, erect penis thrusting deep into her wet pussy from behind",
+          "uc": "girl, female, breasts, futanari, feminine hands, face in frame, head in frame, extra penises, multiple boys, extra arms"
+        }
+      ]
+    },
+    {
+      "id": "cg_h_imp_correction",
+      "size": "bg",
+      "seed": 4700107,
+      "model": "nai-diffusion-5-full",
+      "rating": "nsfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, dimly lit boiler conservatory couch at night, mating press missionary position pinning legs up, vaginal, penetration, penis, erection, heart-shaped pupils, cum drip, warm crimson glow, no text",
+      "chars": [
+        {
+          "cast": "m_imp",
+          "prompt": "pinned on her back with ankles pushed up near shoulders completely nude, small breasts bouncing, spade-tipped tail curling desperately, bratty smirk broken into teary-eyed ahegao blush with cute fangs showing, tight wet pussy stuffed full by erect penis",
+          "uc": "futanari, penis, male, huge breasts, large breasts, clothes, mature female, extra wings, extra legs"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, leaning over pressing her thighs down firmly, erect penis buried to the root inside her tight pussy",
+          "uc": "girl, female, breasts, futanari, feminine hands, face in frame, head in frame, extra penises, multiple boys, extra arms"
+        }
+      ]
+    },
+    {
+      "id": "cg_h_sphinx_riddle",
+      "size": "bg",
+      "seed": 4700108,
+      "model": "nai-diffusion-5-full",
+      "rating": "nsfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, luxurious golden silk cushions inside sunlit conservatory pavilion, dominant cowgirl position leaning down, vaginal, penetration, penis, erection, golden dust motes, no text",
+      "chars": [
+        {
+          "cast": "b_sphinx",
+          "prompt": "straddling him completely nude except gold nemes headdress, dark skin glistening with sweat, heavy large breasts dangling close to viewer, golden lion ears twitching, furry golden lion paws pinning his shoulders, lion tail swaying, seductive purring smile while riding erect penis",
+          "uc": "futanari, penis, male, flat chest, small breasts, pale skin, lion head, animal snout, full bodysuit"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, pinned on silk cushions beneath her with hands on her dark-skinned waist, erect penis deep inside her wet pussy",
+          "uc": "girl, female, breasts, futanari, feminine hands, face in frame, head in frame, extra penises, multiple boys, extra arms"
+        }
+      ]
+    },
+    {
+      "id": "bg_ui_defeat_drain",
+      "size": "bg",
+      "seed": 4700201,
+      "model": "nai-diffusion-5-full-medium",
+      "rating": "sfw",
+      "effort": "medium",
+      "negative": "1girl, 1boy, people, character, bright daylight, text, watermark",
+      "prompt": "no humans, scenery, game ui background art, dark seductive dungeon chamber filled with glowing pink aphrodisiac mist, scattered broken brass tools on stone floor, glowing magenta magic runes and creeping glowing vines around vignette edges, moody violet-crimson lighting, detailed anime background art, no text"
+    },
+    {
+      "id": "cg_defeat_pixie_swarm",
+      "size": "bg",
+      "seed": 4700202,
+      "model": "nai-diffusion-5-full",
+      "rating": "nsfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, femdom, defeated man pinned flat on stone ruin floor in glowing pink mist, dominant reverse-control cowgirl milking, vaginal, penetration, penis, erection, cum strings, triumphant glowing eyes, no text",
+      "chars": [
+        {
+          "cast": "npixie",
+          "prompt": "straddling defeated man's hips completely nude, loli, flat chest, glowing cyan wing markings blazing bright, leaning down with smug predatory fairy grin pressing palms on his chest, smooth hairless pussy greedily milking his erect penis until cum overflows",
+          "uc": "futanari, penis, male, huge breasts, large breasts, medium breasts, mature female, clothes, hurt, crying"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, exhausted defeated lying on stone floor, powerless hands on stone, erect penis being ridden and milked",
+          "uc": "girl, female, breasts, futanari, feminine hands, face in frame, head in frame, extra penises, multiple boys, extra arms"
+        }
+      ]
+    },
+    {
+      "id": "cg_defeat_slime_engulf",
+      "size": "bg",
+      "seed": 4700203,
+      "model": "nai-diffusion-5-full",
+      "rating": "nsfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, femdom, slime immobilization on dungeon floor, lower body engulfed in warm translucent metallic-blue slime pool while straddled from above, vaginal, penetration, penis, erection, cum suspended in slime, eerie cyan glow, no text",
+      "chars": [
+        {
+          "cast": "islime",
+          "prompt": "looming over viewer in cowgirl position completely nude, semi-translucent liquid silver-blue body melting around his hips to immobilize him, medium breasts pressed forward, glowing cyan eyes narrowed in sweet possessive trance while her slime pussy squeezes his erect penis",
+          "uc": "futanari, penis, male, huge breasts, flat chest, clothes, opaque skin, hurt"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, pinned on back with wrists held in viscous translucent slime, erect penis trapped deep inside her glowing slime core",
+          "uc": "girl, female, breasts, futanari, feminine hands, face in frame, head in frame, extra penises, multiple boys, extra arms"
+        }
+      ]
+    },
+    {
+      "id": "cg_defeat_minotaur_smother",
+      "size": "bg",
+      "seed": 4700204,
+      "model": "nai-diffusion-5-full",
+      "rating": "nsfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, femdom, dark iron mine cavern floor, overwhelming cowgirl position with lactation dripping onto viewer, vaginal, penetration, penis, erection, milk splash, steamy heavy breathing, no text",
+      "chars": [
+        {
+          "cast": "b_minotaur",
+          "prompt": "straddling defeated man completely nude with broken chain collar, massive lactating huge breasts hanging right above viewer dripping white milk from swollen nipples, flushed dominant grin with cow ears and curved bull horns, wet pussy slamming down onto his erect penis",
+          "uc": "futanari, penis, male, flat chest, small breasts, medium breasts, cow snout, furry face, clothes, hurt"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, pinned helplessly on cavern floor beneath her heavy hips, milk droplets on chest, erect penis buried inside her pussy",
+          "uc": "girl, female, breasts, futanari, feminine hands, face in frame, head in frame, extra penises, multiple boys, extra arms"
+        }
+      ]
+    },
+    {
+      "id": "cg_defeat_imp_facesit",
+      "size": "bg",
+      "seed": 4700205,
+      "model": "nai-diffusion-5-full",
+      "rating": "nsfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, 1boy, nsfw, uncensored, pov, femdom, steamy boiler room floor with pink aphrodisiac haze, smug bratty cowgirl position looking down at defeated viewer, vaginal, penetration, penis, erection, cum drip, crimson rim lighting, no text",
+      "chars": [
+        {
+          "cast": "m_imp",
+          "prompt": "riding on top completely nude with hands on own waist, small breasts, spade-tipped demon tail wrapped tightly around his wrist, mocking smug mesugaki grin with fangs and glowing yellow eyes looking down at viewer while mercilessly milking erect penis with tight wet pussy",
+          "uc": "futanari, penis, male, huge breasts, large breasts, mature female, clothes, crying, hurt"
+        },
+        {
+          "gender": "boy",
+          "prompt": "pov, lying defeated on boiler room grating with wrist bound by demon tail, erect penis pulsing inside her tight pussy",
+          "uc": "girl, female, breasts, futanari, feminine hands, face in frame, head in frame, extra penises, multiple boys, extra arms"
+        }
+      ]
+    },
+    {
+      "id": "pxm_mover_gear",
+      "w": 768,
+      "h": 512,
+      "outSize": [
+        96,
+        40
+      ],
+      "seed": 4700301,
+      "transparent": true,
+      "trim": true,
+      "effort": "medium",
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one horizontal steampunk floating platform made of riveted dark steel beam with two glowing cyan brass cogwheels underneath, side view platformer moving platform, isolated object, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "pxm_gondola_crane",
+      "w": 768,
+      "h": 768,
+      "outSize": [
+        96,
+        72
+      ],
+      "seed": 4700302,
+      "transparent": true,
+      "trim": true,
+      "effort": "medium",
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one industrial steampunk suspended crane gondola lift platform with brass safety railing and top pulley hook, side view platformer elevator asset, isolated object, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "pxm_switch_lever",
+      "w": 512,
+      "h": 512,
+      "outSize": [
+        44,
+        48
+      ],
+      "seed": 4700303,
+      "transparent": true,
+      "trim": true,
+      "effort": "medium",
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one floor-mounted heavy brass mechanical ratchet lever switch box with glowing cyan indicator gem and red-tipped handle, side view game interactable switch, isolated object, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "pxm_hatch_shortcut",
+      "w": 768,
+      "h": 512,
+      "outSize": [
+        72,
+        36
+      ],
+      "seed": 4700304,
+      "transparent": true,
+      "trim": true,
+      "effort": "medium",
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one heavy cast-iron floor shortcut hatch trapdoor with brass hinges and locking wheel, side view platformer hatch asset, isolated object, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "pxm_pulley_weight",
+      "w": 512,
+      "h": 768,
+      "outSize": [
+        48,
+        84
+      ],
+      "seed": 4700305,
+      "transparent": true,
+      "trim": true,
+      "effort": "medium",
+      "model": "nai-diffusion-5-full-medium",
+      "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
+      "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
+      "prompt": "no humans, one heavy dark iron counterweight block hanging from a brass pulley wheel with iron chain, side view mechanical puzzle asset, isolated object, flat lighting, plain white background, no text"
     }
   ]
 }
