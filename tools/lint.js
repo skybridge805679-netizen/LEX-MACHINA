@@ -282,12 +282,12 @@ try {
     const b = parseInt(p.bwh.split('·')[0].trim(), 10);
     if (!isNaN(b) && bmap[p.id] !== tierOf(b)) E('tools/nai-rules.json', `${p.id} 바스트(${b}) 구간은 '${tierOf(b)}'이어야 하는데 '${bmap[p.id]}'로 적힘`);
   }
-  const checkPrompt = (where, txt, cast) => {
+  const checkPrompt = (where, txt, cast, opt = {}) => {
     if (!txt) return;
     const posOnly = txt.replace(/-?\d+(?:\.\d+)?::[^:]+::/g, '');
     for (const r of badRe) { const m = posOnly.match(r); if (m) E(where, `금지된 나이·비표준 프롬프트 '${m[0]}' (tools/nai-rules.json)`); }
     for (const [k, r] of aliasRe) if (r.test(posOnly)) E(where, `단부루 비표준 태그 '${k}' → '${rules.tag_replacements[k]}'로 바꿀 것`);
-    if (cast && bmap[cast]) {
+    if (cast && bmap[cast] && !opt.face) {
       const tiers = posOnly.match(/\b(flat chest|small breasts|medium breasts|large breasts|huge breasts)\b/g) || [];
       if (!tiers.includes(bmap[cast])) E(where, `${cast} 가슴 크기 태그 '${bmap[cast]}' 누락`);
       const wrong = tiers.find(t => t !== bmap[cast]);
@@ -307,11 +307,12 @@ try {
       if (bmap[cid] && entry.breast_tier !== bmap[cid]) E(`tools/nai-log.json (${cid})`, `breast_tier '${entry.breast_tier}' !== '${bmap[cid]}'`);
       if (!entry.seed) W(`tools/nai-log.json (${cid})`, '고유 seed 누락');
       for (const [ok, op] of Object.entries(entry.outfits || {})) checkPrompt(`tools/nai-log.json (${cid}.outfits.${ok})`, op, null);
+      if (entry.face) { checkPrompt(`tools/nai-log.json (${cid}.face)`, entry.face, cid, { face: true }); if (/\b(breasts?|flat chest|hips|thighs?|abs|waist|tail|legs?)\b/i.test(entry.face)) W(`tools/nai-log.json (${cid}.face)`, '얼굴 클로즈업용 외형에 몸 쪽 태그가 있음'); }
     }
   }
   // 프롬프트 칸 / 캐릭터 칸 구분(2026.12.04 주인님 지정 — tools/nai.py 머리말):
   //  프롬프트 칸(it.prompt) = 장면만 · 캐릭터 칸 = nai-log looks(+outfit) + it.char 또는 chars[].prompt
-  const looksOf = (cid, outfit) => { const e = naiLog[cid]; if (!e) return ''; if (typeof e === 'string') return e; return [e.looks, outfit ? (e.outfits || {})[outfit] : ''].filter(Boolean).join(', '); };
+  const looksOf = (cid, outfit) => { const e = naiLog[cid]; if (!e) return ''; if (typeof e === 'string') return e; if (outfit === 'face' && e.face) return e.face; return [e.looks, outfit ? (e.outfits || {})[outfit] : ''].filter(Boolean).join(', '); };
   const tagsOf = t => (t || '').replace(/-?\d+(?:\.\d+)?::[^:]+::/g, '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
   const STYLE_IN_CHAR = /\bartist:|\b(best quality|very aesthetic|masterpiece|amazing quality|highres|best details|year \d{4})\b/i;
   const charStyle = (where, t) => { const m = (t || '').match(STYLE_IN_CHAR); if (m) E(where, `작화·작풍 태그 '${m[0]}'는 캐릭터 칸이 아니라 프롬프트 칸(style)에`); };
@@ -360,7 +361,7 @@ try {
       const where = `${at}#char${ci + 1}`;
       if (p.cast && !naiLog[p.cast]) { E(where, `nai-log.json에 외형이 없는 인물 '${p.cast}'`); continue; }
       const full = [p.cast ? looksOf(p.cast, p.outfit) : '', p.extra || ''].filter(Boolean).join(', ');
-      checkPrompt(where, full, typeof p.cast === 'string' ? p.cast : null);
+      checkPrompt(where, full, typeof p.cast === 'string' ? p.cast : null, { face: p.outfit === 'face' });   // 얼굴 클로즈업은 몸 쪽 태그(가슴 구간)를 요구하지 않는다
       charStyle(where, p.extra);
       if (p.cast) for (const t of tagsOf(looksOf(p.cast, p.outfit))) if (!['1girl', '1boy', 'solo'].includes(t)) own.add(t);
     }

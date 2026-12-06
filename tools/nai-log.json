@@ -8,7 +8,8 @@
       "default": "large breasts, classic black and white frilled maid dress, white maid headdress, blue ribbon tie, white thighhighs",
       "hanbok": "large breasts, green ribbon, hair ribbon, gold binyeo hairclip, korean clothes, hanbok, pale jade green jeogori with white dongjeong collar, long emerald goreum ribbon, long deep green chima skirt with gold leaf pattern, emerald norigae tassel at waist, embroidered flower shoes"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, silver white hair, very long hair, blue eyes, braid headband, white maid headdress, blue ribbon tie at collar"
   },
   "sayeon": {
     "seed": 5050505,
@@ -463,7 +464,8 @@
     "outfits": {
       "default": "dark hoodie jacket with brass tool belt and heavy steel wrench, dark work pants"
     },
-    "gender": "boy"
+    "gender": "boy",
+    "face": "1boy, short black hair, dark eyes, dark hoodie collar, work gloves"
   },
   "ungnyeo": {
     "seed": 2711101,
@@ -492,7 +494,8 @@
     "outfits": {
       "default": "small breasts, steampunk magitech navy and white frilled vest dress, brass caliper brooch, ruler-patterned ribbon sash, white thighhighs, brass buckled boots, holding a small golden vernier caliper wand"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, fairy, aqua hair, short hair, side braid, yellow eyes, pointed ears, brass gear hair ornament, tiny antennae"
   },
   "leona": {
     "seed": 3001003,
@@ -582,7 +585,8 @@
     "outfits": {
       "default": "huge breasts, full heavy black steel dragon plate armor, armored breastplate covering chest, armored tassets skirt, glowing red pressure gauge core on chestplate, iron gauntlets, steel greaves"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, dragon girl, tanned skin, crimson long hair, slit yellow eyes, curved dragon horns, black steel gauntlet"
   },
   "salamander": {
     "seed": 20261214,
@@ -692,7 +696,8 @@
     "outfits": {
       "default": "medium breasts, glossy obsidian-and-gold scorpion carapace breastplate, black chitin shoulder guards, high-slit pleated crimson battle wrap skirt, armored thigh-high greaves"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, scorpion girl, black and violet two-tone twintails, sharp purple eyes, black chitin gauntlet"
   },
   "philia": {
     "seed": 3020006,
@@ -702,7 +707,8 @@
     "outfits": {
       "default": "huge breasts, gothic cathedral stone-textured silver knight breastplate, arch shoulder pauldrons, white and slate draped tabard skirt, heavy greaves"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, gargoyle girl, pale grey marble-like skin, silver long wavy hair, glowing cyan eyes, stone curved horns, silver gauntlet"
   },
   "calorie": {
     "seed": 3020007,
@@ -712,7 +718,8 @@
     "outfits": {
       "default": "large breasts, obsidian and brass boiler-valve corset armor, copper heat-pipe shoulder guards, flame-hemmed loincloth skirt, clawed greaves"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, salamander girl, fiery red-orange spiky long hair, slit yellow eyes, flame horns"
   },
   "entro": {
     "seed": 3020008,
@@ -722,7 +729,8 @@
     "outfits": {
       "default": "small breasts, white and gold vestal vest with brass thermometer brooch, red ribbon sash, sheer flame-patterned skirt"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, phoenix girl, warm golden-pink gradient hair, orange eyes, fiery feathers"
   },
   "vespa": {
     "seed": 3020009,
@@ -732,7 +740,8 @@
     "outfits": {
       "default": "large breasts, asymmetrical half-frost blue half-crimson kimono corset dress, brass heat-exchanger obi belt, uneven thighhighs, sandals"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, fox girl, kitsune, fluffy fox ears, split two-tone white and crimson long hair, heterochromia, blue right eye, red left eye"
   },
   "mer": {
     "seed": 3020010,
@@ -742,7 +751,8 @@
     "outfits": {
       "default": "huge breasts, translucent pearl- trimmed water veil gown, golden pressure-gauge crown, floating jellyfish bell aura"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, jellyfish girl, translucent blue-violet jelly skin, long floating luminescent tentacle hair, sleepy aqua eyes, golden crown"
   },
   "berna": {
     "seed": 3020011,
@@ -752,7 +762,8 @@
     "outfits": {
       "default": "medium breasts, streamlined silver and cerulean hydro-armor bodysuit, brass nozzle gauntlets, high-cut hip vents"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, sea dragon girl, sleek teal long hair, sharp aqua eyes, fin ears, curved coral horns"
   },
   "cavita": {
     "seed": 3020012,
@@ -762,7 +773,8 @@
     "outfits": {
       "default": "flat chest, loli, frilled deep-sea gothic princess bolero, pearl crown, bubble-hemmed tutu skirt over tentacles"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "loli, petite, 1girl, kraken girl, pearl white wavy twintails, magenta eyes, pearl crown"
   },
   "marten": {
     "seed": 3020013,
@@ -772,7 +784,8 @@
     "outfits": {
       "default": "medium breasts, silver latticework crystal empress gown, geometric prism pauldrons, high slit skirt"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, crystal girl, faceted amethyst purple long straight hair, violet eyes, crystal crown, amethyst crystal earrings"
   },
   "pasca": {
     "seed": 3020014,
@@ -782,7 +795,8 @@
     "outfits": {
       "default": "large breasts, petal-layered floral corset top, brass hydraulic cylinder bracelets, translucent pollen veil"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, alraune, plant girl, lush green wavy long hair, pink lotus hair flower, emerald eyes"
   },
   "melty": {
     "seed": 3020015,
@@ -792,7 +806,8 @@
     "outfits": {
       "default": "large breasts, gilded blacksmith foundry halter breastplate, molten gold chain waist belt over snake scales, brass armlets"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, lamia, tanned skin, golden blonde long hair, slit orange eyes, bronze horns"
   },
   "micra": {
     "seed": 3020016,
@@ -802,7 +817,8 @@
     "outfits": {
       "default": "flat chest, loli, precision clockwork maid bolero uniform, micrometer gauge apron, striped kneehighs, mary janes"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "loli, petite, 1girl, android, mint green twin-tail bob hair, emerald cross-hair eyes, ribbon hairclips, emerald and brass clockwork forearm blade"
   },
   "zaira": {
     "seed": 3020017,
@@ -812,7 +828,8 @@
     "outfits": {
       "default": "medium breasts, royal sky-knight white and gold armored vest, leather harness straps, pleated wind skirt"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, griffin girl, golden blonde wild ponytail, sharp orange hawk eyes, feathered ears"
   },
   "rezona": {
     "seed": 3020018,
@@ -822,7 +839,8 @@
     "outfits": {
       "default": "medium breasts, tuning-fork silver chain black leather corset bikini, sheer dark purple concert veil skirt, thighhigh boots"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, succubus, rose pink wavy long hair, purple eyes, curved black demon horns, tongue piercing"
   },
   "shafty": {
     "seed": 3020019,
@@ -832,7 +850,8 @@
     "outfits": {
       "default": "large breasts, heavy brass bearing-ring shoulder armor, black insulated rubber-and-gold chest harness, armored belt skirt"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, chimera girl, wild black and gold mane hair, aqua eyes, lion ears, curved dark ram horns, black gloves"
   },
   "geary": {
     "seed": 3020020,
@@ -842,7 +861,8 @@
     "outfits": {
       "default": "huge breasts, aristocratic black and gold clockwork corset gown merging into mechanical brass spider carapace, sheer black lace sleeves"
     },
-    "gender": "girl"
+    "gender": "girl",
+    "face": "1girl, platinum silver updo hair, ornate golden clockwork tiara with small ruby gems, red eyes, black lace gloves"
   },
   "isolde": {
     "seed": 3030001,

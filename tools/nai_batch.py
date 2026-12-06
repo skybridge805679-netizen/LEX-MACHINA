@@ -9,7 +9,7 @@ NAI_TOKEN=pst-... python3 tools/nai_batch.py bg_lecture_room cg_ch01_dolmen   # 
   prompt : 프롬프트 칸 = 장면만(인원수 태그 1girl·2girls·solo, 구도, 배경, 조명, 카메라). 인물 외형·옷은 넣지 않는다
   style  : (선택) 작화·작풍을 이 주문만 바꿀 때. 없으면 tools/nai-style.json style
   cast   : 인물 id(하나 또는 목록, tools/nai-log.json) — 그 외형(+outfit)이 인물마다 캐릭터 칸 하나로 들어간다
-  outfit : (선택) nai-log.json outfits의 키
+  outfit : (선택) nai-log.json outfits의 키 · "face"면 looks·의상 대신 그 인물의 face(얼굴·머리·손 언저리만) — 얼굴 클로즈업용
   char   : (선택) cast 인물의 캐릭터 칸에 더할 표정·자세·동작(인물이 여럿이면 목록으로 인물 순서대로)
   pos    : (선택, cast와 함께) 인물 위치 — 없거나 "ai"면 AI's choice, "spread"면 가로로 고르게, 목록이면 인물 순서대로 at 값(["B3", "D3"])
   chars  : (cast 대신, 인물 네거티브까지 손으로) [{cast?, outfit?, prompt, uc?, at?, gender?}] — prompt는 외형 뒤에 붙는다,
@@ -67,7 +67,10 @@ def looks(cast, outfit=None):
         if c not in LOOKS:
             sys.exit(f"nai-log.json에 외형이 없는 인물: {c}")
         entry = LOOKS[c]
-        if isinstance(entry, dict):
+        if isinstance(entry, dict) and outfit == "face" and entry.get("face"):
+            # 얼굴 클로즈업(2026.12.07 주인님: NAI는 프롬프트에 적힌 걸 다 그리려 한다 — 클로즈업엔 몸 쪽 요소를 뺀다)
+            out.append(sanitize_prompt(entry["face"], c))
+        elif isinstance(entry, dict):
             base = entry.get("looks", "")
             cloth = (entry.get("outfits") or {}).get(outfit, "") if outfit else ""
             out.append(sanitize_prompt(", ".join(p for p in (base, cloth) if p), c))

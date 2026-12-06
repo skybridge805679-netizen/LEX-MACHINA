@@ -11270,20 +11270,21 @@
     {
       "id": "ao_shard_sangcheol",
       "size": "square",
-      "seed": 4801001,
+      "seed": 4851001,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1boy, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, three-quarter view from below, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1boy, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, three-quarter view from below, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "sangcheol",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "sharp confident smirk with narrowed eyes locked on viewer, gloved hand tugging work glove at the wrist beside his face",
           "uc": "girl, female, breasts, long hair, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_sangcheol",
@@ -11307,20 +11308,21 @@
     {
       "id": "ao_shard_orpheia",
       "size": "square",
-      "seed": 4801003,
+      "seed": 4851003,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, dutch angle, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, dutch angle, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "orpheia",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "playful wink with index finger touching her lips, cyan glint in her eye",
           "uc": "nsfw, nude, flat chest, small breasts, modern smartphone, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_orpheia",
@@ -11344,20 +11346,21 @@
     {
       "id": "ao_shard_meiri",
       "size": "square",
-      "seed": 4801005,
+      "seed": 4851005,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, tilted head seen from slightly above, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, tilted head seen from slightly above, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "meiri",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "cheeky wink with tip of tongue out, v sign held beside her eye",
           "uc": "nsfw, nude, huge breasts, large breasts, mature female, extra wings, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_meiri",
@@ -11381,20 +11384,21 @@
     {
       "id": "ao_shard_tessa",
       "size": "square",
-      "seed": 4801007,
+      "seed": 4851007,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, low angle from below, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, low angle from below, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "tessa",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "fierce fanged grin, armored clawed hand clenched into a fist beside her face",
           "uc": "nsfw, nude, flat chest, small breasts, loli, pale skin, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_tessa",
@@ -11418,20 +11422,21 @@
     {
       "id": "ao_shard_torca",
       "size": "square",
-      "seed": 4801009,
+      "seed": 4851009,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, looking back over shoulder, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, looking back over shoulder, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "torca",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "half-lidded teasing smirk, black gloved fingertip resting on her lower lip",
           "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_torca",
@@ -11455,20 +11460,21 @@
     {
       "id": "ao_shard_philia",
       "size": "square",
-      "seed": 4801011,
+      "seed": 4851011,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, side profile, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, side profile, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "philia",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "calm stern gaze forward, gauntleted hand raised at her temple",
           "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_philia",
@@ -11492,20 +11498,21 @@
     {
       "id": "ao_shard_calorie",
       "size": "square",
-      "seed": 4801013,
+      "seed": 4851013,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, frontal, leaning toward viewer, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, frontal, leaning toward viewer, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "calorie",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "wild laughing grin showing a sharp tooth, flaming fist raised beside her cheek",
           "uc": "nsfw, nude, flat chest, small breasts, furry face, snout, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_calorie",
@@ -11529,20 +11536,21 @@
     {
       "id": "ao_shard_entro",
       "size": "square",
-      "seed": 4801015,
+      "seed": 4851015,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, three-quarter view, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, three-quarter view, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "entro",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "serene confident smile, feathered wing tip framing her face",
           "uc": "nsfw, nude, huge breasts, large breasts, bird beak, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_entro",
@@ -11566,20 +11574,21 @@
     {
       "id": "ao_shard_vespa",
       "size": "square",
-      "seed": 4801017,
+      "seed": 4851017,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, looking back over shoulder, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, looking back over shoulder, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "vespa",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "sly fox smirk, fingertips near her lips holding a small foxfire",
           "uc": "nsfw, nude, flat chest, small breasts, furry face, animal snout, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_vespa",
@@ -11603,20 +11612,21 @@
     {
       "id": "ao_shard_mer",
       "size": "square",
-      "seed": 4801019,
+      "seed": 4851019,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, tilted head, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, tilted head, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "mer",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "dreamy half-lidded gaze with a gentle smile, hand brushing hair away from her cheek",
           "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_mer",
@@ -11640,20 +11650,21 @@
     {
       "id": "ao_shard_berna",
       "size": "square",
-      "seed": 4801021,
+      "seed": 4851021,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, low angle, looking down at viewer, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, low angle, looking down at viewer, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "berna",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "haughty smirk, hand sweeping her hair back",
           "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_berna",
@@ -11677,20 +11688,21 @@
     {
       "id": "ao_shard_cavita",
       "size": "square",
-      "seed": 4801023,
+      "seed": 4851023,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, leaning toward viewer, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, leaning toward viewer, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "cavita",
-          "outfit": "default",
-          "prompt": "loli, flat chest, bratty smug grin with sparkling eyes, finger pointing at viewer",
+          "outfit": "face",
+          "prompt": "bratty smug grin with sparkling eyes, finger pointing at viewer",
           "uc": "nsfw, nude, huge breasts, large breasts, medium breasts, mature female, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_cavita",
@@ -11714,20 +11726,21 @@
     {
       "id": "ao_shard_marten",
       "size": "square",
-      "seed": 4801025,
+      "seed": 4851025,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, side profile, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, side profile, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "marten",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "cool regal gaze, gloved hand touching her crystal earring",
           "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_marten",
@@ -11751,20 +11764,21 @@
     {
       "id": "ao_shard_pasca",
       "size": "square",
-      "seed": 4801027,
+      "seed": 4851027,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, tilted head, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, tilted head, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "pasca",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "sweet wink, cheek resting on her fingertips",
           "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_pasca",
@@ -11788,20 +11802,21 @@
     {
       "id": "ao_shard_melty",
       "size": "square",
-      "seed": 4801029,
+      "seed": 4851029,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, three-quarter view from below, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, three-quarter view from below, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "melty",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "fearless passionate grin, hand pushing her hair back",
           "uc": "nsfw, nude, flat chest, small breasts, human legs, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_melty",
@@ -11825,20 +11840,21 @@
     {
       "id": "ao_shard_micra",
       "size": "square",
-      "seed": 4801031,
+      "seed": 4851031,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, frontal, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, frontal, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "micra",
-          "outfit": "default",
-          "prompt": "loli, flat chest, cool expressionless gaze locked on target, forearm blade raised beside her face",
+          "outfit": "face",
+          "prompt": "cool expressionless gaze locked on target, forearm blade raised beside her face",
           "uc": "nsfw, nude, huge breasts, large breasts, medium breasts, mature female, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_micra",
@@ -11862,20 +11878,21 @@
     {
       "id": "ao_shard_zaira",
       "size": "square",
-      "seed": 4801033,
+      "seed": 4851033,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, low angle, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, low angle, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "zaira",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "fierce confident grin, fist raised beside her face, windswept hair",
           "uc": "nsfw, nude, huge breasts, flat chest, bird head, animal snout, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_zaira",
@@ -11899,20 +11916,21 @@
     {
       "id": "ao_shard_rezona",
       "size": "square",
-      "seed": 4801035,
+      "seed": 4851035,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, dutch angle, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, dutch angle, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "rezona",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "playful wink with tip of tongue out, horns hand sign beside her face",
           "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_rezona",
@@ -11936,20 +11954,21 @@
     {
       "id": "ao_shard_shafty",
       "size": "square",
-      "seed": 4801037,
+      "seed": 4851037,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, frontal, leaning close to viewer, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, frontal, leaning close to viewer, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "shafty",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "wild ferocious grin, cracking knuckles near her chin",
           "uc": "nsfw, nude, flat chest, small breasts, furry face, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_shafty",
@@ -11973,20 +11992,21 @@
     {
       "id": "ao_shard_geary",
       "size": "square",
-      "seed": 4801039,
+      "seed": 4851039,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
       "steps": 23,
-      "prompt": "1girl, solo, extreme close-up, face focus, face filling the frame, top of head cropped by frame edge, from above, looking down at viewer, intense eye contact, stylish jrpg all-out attack cut-in, flat solid crimson-red background shattered into jagged angular red and black glass shards, sharp polygon fragments flying past, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, limited palette of crimson red, black and white plus the character's own colors, dramatic lighting, no text, no watermark",
+      "prompt": "1girl, solo, extreme close-up, face focus, portrait, face filling the frame, top of head cropped by frame edge, from above, looking down at viewer, intense eye contact, simple background, hard two-tone cel shading with flat colors, bold solid black shadow shapes on face and hair, thick clean lineart, anime key visual screencap look, high contrast, dramatic lighting, no text, no watermark",
       "chars": [
         {
           "cast": "geary",
-          "outfit": "default",
+          "outfit": "face",
           "prompt": "aristocratic smirk, gloved hand lightly touching her chin",
           "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
         }
-      ]
+      ],
+      "transparent": true
     },
     {
       "id": "ao_finish_geary",
