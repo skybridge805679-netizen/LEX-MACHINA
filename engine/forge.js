@@ -93,13 +93,15 @@ function match(phases,r,isOpen){
  return null;}
 
 // ── 작업대(유도 각인) — 일시정지 메뉴 탭에서 그린다
-let wsel=0,wtry=0,wmsg='';
+let wsel=0,wtry=0,wmsg='';const whint=new Set();
 // 열린(숙련) 것 먼저, 그다음 개념·목표 이름 순 — 새겨도 순서가 바뀌지 않게
 function sorted(){const open=r=>Mastery.stage(r.concept)>=1?0:1;return recipes().slice().sort((a,b)=>open(a)-open(b)||a.concept.localeCompare(b.concept)||a.sig.localeCompare(b.sig));}
 function benchHtml(){
  const rs=recipes(),byC={};for(const r of rs)(byC[r.concept]||(byC[r.concept]=[])).push(r);
  const open=r=>Mastery.stage(r.concept)>=1,list=sorted();if(wsel>=list.length)wsel=0;const r=list[wsel];
  const CN=c=>(window.CONCEPTS||[]).find(x=>x.id===c)?.name||c;
+ const fineMod=typeof RPG!=='undefined'&&RPG.hasOrpMod?.('c15'),g=typeof RPG!=='undefined'?RPG.state?.():null,freeHintLeft=fineMod&&!g?._forgeHintUsed;
+ const showHint=r&&open(r)&&!has(r)&&(wtry>=3||whint.has(r.sig));
  const steps=r?r.steps.map((s,i)=>{const c=cardBy(s.card);const ln=Object.entries(s.links).map(([sym,k])=>`${c.sym[sym]?.label} 자리에 ②의 결과`.replace('②','①②③④⑤'[k])).join(', ');return `<li><b>${'①②③④⑤'[i]} ${esc(c.name)}</b> <code>${esc(Battle.front(c))}</code>${s.target!==c.lhs?` <em>→ ${esc(c.sym[s.target]?.label)}에 대해 정리</em>`:''}${ln?`<small>${esc(ln)}</small>`:''}</li>`;}).join(''):'';
  return `<h2>작업대 <small>유도 각인 — 기본 카드를 접어 합성 술식을 새긴다</small></h2>
   <div class="fg"><div class="fg-list">${list.map((x,i)=>`<button data-fg="${i}" class="${i===wsel?'on':''}${open(x)?'':' lock'}${has(x)?' done':''}"><b>${esc(x.target.name||x.target.label)}</b><small>${esc(CN(x.concept))} · ${x.steps.length}장${has(x)?' · 새김':open(x)?'':' · 🔒 숙련 필요'}</small></button>`).join('')||'<p class="pm-note">아직 접을 수 있는 식이 없어요.</p>'}</div>
@@ -109,12 +111,14 @@ function benchHtml(){
    <p>쓸 수 있는 기호 <small>(눌러서 넣기)</small></p><div class="fg-keys">${r.free.map(f=>`<button data-key="${esc(f.key)}" title="${esc(f.name)}"><b>${esc(f.label)}</b><small>${esc(f.key)} · ${esc(f.name)}${f.unit?' · '+esc(f.unit):''}</small></button>`).join('')}</div>
    ${has(r)?`<p class="fg-done">새긴 식: <code>${(()=>{const L=Object.fromEntries(r.free.map(f=>[f.key,f.label]));const h=window.MathType&&MathType.eq('T__',R()[idOf(r)].expr,{...L,T__:r.target.label});return h||`${esc(r.target.label)} = ${esc(Spell.pretty(R()[idOf(r)].expr,L))}`;})()}</code></p>`:''}
    <form class="fg-in" data-fgform ${open(r)?'':'hidden'}><span>${esc(r.target.label)} =</span><input id="fgExpr" autocomplete="off" spellcheck="false" placeholder="예: p*d*S/(2*su)"><button class="bx-go rune">각인 ✦</button></form>
-   ${wmsg?`<p class="fg-msg">${wmsg}</p>`:''}${wtry>=3&&open(r)&&!has(r)?`<p class="fg-hint">실마리 — 대입만 하면: <code>${esc(substituted(r))}</code> 여기서 ${esc(r.target.label)}만 남게 정리해요.</p>`:''}
+   ${open(r)&&!has(r)&&!showHint&&freeHintLeft?`<button type="button" class="pm-btn" data-fghint>⌬ [제7설계도 · 정밀 손끝] 대입 실마리 바로 보기 (1회)</button>`:''}
+   ${wmsg?`<p class="fg-msg">${wmsg}</p>`:''}${showHint?`<p class="fg-hint">실마리 — 대입만 하면: <code>${esc(substituted(r))}</code> 여기서 ${esc(r.target.label)}만 남게 정리해요.</p>`:''}
    <p class="pm-note">곱하기 *, 나누기 /, 거듭제곱 ^, 제곱근 sqrt( ), π는 pi. 기호는 버튼 아래 영문 이름으로 적어요.</p></div>`:''}</div>`;
 }
 function benchWire(box,redraw){
  box.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{wsel=+b.dataset.fg;wtry=0;wmsg='';redraw();});
  box.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{const i=$('#fgExpr');if(!i)return;const p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+b.dataset.key+i.value.slice(p);i.focus();});
+ box.querySelector('[data-fghint]')?.addEventListener('click',()=>{const r=sorted()[wsel],g=RPG.state?.();if(!r)return;whint.add(r.sig);if(g)g._forgeHintUsed=1;SFX.play('select');redraw();});
  const f=box.querySelector('[data-fgform]');if(f){f.onsubmit=e=>{e.preventDefault();const r=sorted()[wsel],ex=$('#fgExpr').value.trim();
   const v=verify(r,ex);if(v.ok){const c=forge(r,ex,r.concept,'bench');SFX.play('vb_purify');wmsg=`✦ 각인 성공 — 「${esc(c.name)}」가 마도서에 새겨졌어요. 같은 사슬의 보스에서 한 장으로 여러 겹을 깰 수 있어요.`;wtry=0;}
   else{wtry++;SFX.play('wrong');wmsg=`✕ ${esc(v.why)}`;}redraw();};

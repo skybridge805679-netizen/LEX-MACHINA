@@ -23,13 +23,13 @@ const pct=(a,b)=>Math.max(0,Math.min(100,b?a/b*100:0));
 //      reward:{html}|null, steps:[[제목,설명,식]]}
 function show(host,d){
  skip(true);R={host,timers:[],done:false,d};
- const k=spd(),el=d.mvp?.elem,vars=typeof Elements!=='undefined'?Elements.vars(el||'rul'):'';
+ const k=spd(),t0=d.immediate?.04:T0,el=d.mvp?.elem,vars=typeof Elements!=='undefined'?Elements.vars(el||'rul'):'';
  const tags=[d.perfect?'<b class="pf">PERFECT</b>':'',d.noch?'<b class="nc">NO-CHANT</b>':'',d.turns>1?`<b>기본 경로 ${d.turns}턴</b>`:''].join('');
  const mem=d.members.map((m,i)=>`<li class="${m.ko?'ko':''}" style="--j:${i}"><span class="rs-eye"${face(m)?` style="background-image:url(${face(m)})"`:''}></span><b>${esc(m.name)}</b>
    <em class="rs-lv">Lv <i data-lv="${i}">${m.lv0}</i></em><div class="rs-bar"><i data-bar="${i}" style="width:${pct(m.exp0,m.need0)}%"></i></div><small>+${m.gain}</small><strong class="rs-up" data-up="${i}">LV UP!</strong></li>`).join('');
  const rk=d.rank,rkW0=rk.up?0:pct(rk.pts0-rk.floor,(rk.next??rk.pts)-rk.floor),rkW=rk.next==null?100:pct(rk.pts-rk.floor,rk.next-rk.floor);
  let i=0;const row=(cls,body)=>`<div class="rs-row ${cls}" style="--i:${i++}"><div>${body}</div></div>`;
- host.innerHTML=`<div class="rs" style="${vars};--k:${k};--t0:${T0}s" tabindex="-1">
+ host.innerHTML=`<div class="rs" style="${vars};--k:${k};--t0:${t0}s" tabindex="-1">
   <div class="rs-bg"><i class="v"></i><i class="slab"></i><i class="dots"></i><i class="ln a"></i><i class="ln b"></i></div>
   <h2 class="rs-title"><span>RESULT</span><div class="rs-tags">${tags}</div></h2>
   ${d.mvp?`<div class="rs-mvp">${face(d.mvp)?`<img class="rs-band" src="${face(d.mvp)}" alt="">`:''}<div class="rs-mvp-tag"><small>MVP</small><b>${esc(d.mvp.name)}</b><em>${esc(d.mvp.title||'')}</em></div></div>`:''}
@@ -47,7 +47,7 @@ function show(host,d){
  const box=host.querySelector('.rs');
  box.addEventListener('click',e=>{if(e.target.closest('button,details,summary,[data-rw]'))return;skip();});
  // 숫자 세기
- const t=T0*1000;
+ const t=t0*1000;
  later(t+700,()=>{if(d.arena)return;SFX.play('select');count(box.querySelector('[data-n=exp]'),d.exp,700,v=>'+'+v);count(box.querySelector('[data-n=money]'),d.money,700,v=>'+'+v+'닢');});
  // EXP 막대: 넘치면 100% → LV UP 도장 → 0에서 끝 값
  later(t+950,()=>d.members.forEach((m,j)=>{const b=box.querySelector(`[data-bar="${j}"]`);if(!b)return;

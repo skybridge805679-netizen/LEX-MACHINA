@@ -268,6 +268,24 @@ function loadSlot(id){loadSnap(id==='point'?meta.point:meta.slots[id]);}
 function lastSave(){return [meta.point,...SLOTS.map(s=>meta.slots[s])].filter(Boolean).sort((a,b)=>b.time-a.time)[0]||null;}
 function lastPoint(){return meta.point?.label||'';}
 
-return {saveSlot,newStory,enterStoryMap,unlocked,portrait,portraitHtml,hunted,loot,STAT_NAMES,statLv,condMeta,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
+// ── 오르페이아 생체의체 모듈 선택 장착 슬롯제(P-1b: 초반 2칸 → 설계도 4종 이상 해금 시 3칸)
+function orpUnlocked(){if(!G)return [];return (window.CHAPTERS||[]).filter(c=>c.body&&(c.id==='c01'?(G.flags?.chDone_ch01||!G.storyMode||G.training):(G.flags?.['duel_'+c.id]||records.duel?.[c.id]?.done)));}
+function orpMaxSlots(){return orpUnlocked().length>=4?3:2;}
+function orpSync(){
+ if(!G)return [];const u=orpUnlocked(),ids=new Set(u.map(c=>c.id)),mx=orpMaxSlots();
+ if(!Array.isArray(G.orpModules)){G.orpModules=u.slice(0,mx).map(c=>c.id);G._orpSeen=u.map(c=>c.id);return G.orpModules;}
+ G.orpModules=G.orpModules.filter(id=>ids.has(id)).slice(0,mx);
+ const seen=new Set(G._orpSeen||[]);
+ for(const c of u)if(!seen.has(c.id)){seen.add(c.id);if(G.orpModules.length<mx&&!G.orpModules.includes(c.id))G.orpModules.push(c.id);}
+ G._orpSeen=[...seen];return G.orpModules;}
+function hasOrpMod(cid){return !!G&&orpSync().includes(cid);}
+function toggleOrpMod(cid){
+ if(!G)return {ok:false};const u=orpUnlocked();if(!u.some(c=>c.id===cid))return {ok:false};
+ const cur=orpSync(),mx=orpMaxSlots(),i=cur.indexOf(cid);
+ if(i>=0){cur.splice(i,1);return {ok:true,on:false,max:mx};}
+ if(cur.length>=mx)return {ok:false,full:true,max:mx};
+ cur.push(cid);return {ok:true,on:true,max:mx};}
+
+return {saveSlot,newStory,enterStoryMap,unlocked,portrait,portraitHtml,hunted,loot,STAT_NAMES,statLv,condMeta,orpUnlocked,orpMaxSlots,orpSync,hasOrpMod,toggleOrpMod,mult,toTitle,training,saves,loadSlot,lastSave,lastPoint,state,flag,setFlag,test,level,points,rank,hasCard,cards,giveCard,dex,run,msg,choice,menu,vn,newGame,continueGame,hasSave,gameOver,savePoint,
  get scene(){return scene;},set scene(v){scene=v;},get handler(){return handler;},set handler(v){handler=v;},held,isOk,isCancel,layer,HP_MAX,fill};
 })();

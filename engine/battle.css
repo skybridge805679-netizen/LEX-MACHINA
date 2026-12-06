@@ -567,3 +567,38 @@ body:has(> #main .bx), body.vn-mode{overflow:hidden}
 /* 공명 충전(상철의 무술이 들어가면 — 율령 차례에 술식공명 한 번) */
 .bx-ally small .bx-reso{color:#ffe08a;text-shadow:0 0 6px #ffcf4a,0 0 12px #ff9a3a;animation:bxReso 1.6s ease-in-out infinite}
 @keyframes bxReso{50%{opacity:.55}}
+/* [표준 눈금] c01 생체의체 차원 불일치 사전 경고(P-1b) */
+.bx-sock.dim-warn{border-color:#ff6b57!important;box-shadow:0 0 16px #ff5a4488,inset 0 0 10px #ff5a4433!important}
+.bx-dimtag{display:block;margin-top:2px;font:700 10px var(--f-body);color:#ff9b8a;font-style:normal}
+.bx-dim-live{margin:6px 0 8px;padding:6px 12px;border-radius:6px;border:1px solid #4fd8ff55;background:#08182ee6;font-size:12.5px;color:#a8dcff}
+.bx-dim-live.warn{border-color:#ff6b57aa;background:#2a0d12e6;color:#ffb4a8}
+.bx-dim-live.ok{border-color:#5ef2b888;background:#09261fe6;color:#9efad6}
+/* 원터치 고속 바통 터치(⇄ 인계) · 전열 교대(⇄ 교대) 인라인 타겟팅 바(P-4a) */
+.bx-quick{position:absolute;left:440px;right:490px;bottom:18px;z-index:22}
+.bx-quick[hidden]{display:none}
+.bx[data-st=quick] .bx-tac{opacity:0;pointer-events:none}
+.bx-qbar{padding:12px 16px 14px;background:linear-gradient(135deg,#07152cf5,#0d2344f2);border:1.5px solid #4fd8ffaa;border-radius:10px;box-shadow:0 14px 36px #000d,0 0 24px #4fd8ff33;transform:skewX(-4deg);animation:bxQuickIn .16s cubic-bezier(.16,1,.3,1)}
+@keyframes bxQuickIn{from{opacity:0;transform:skewX(-4deg) translateY(14px)}to{opacity:1;transform:skewX(-4deg) translateY(0)}}
+.bx-qbar header{display:flex;align-items:center;gap:10px;margin-bottom:10px;transform:skewX(4deg)}
+.bx-qbar header b{font:400 17px var(--f-title);color:#ffd978;letter-spacing:.04em}
+.bx-qbar header span{font-size:12px;color:#9fc4e6;flex:1}
+.bx-qback{padding:4px 10px;border-radius:5px;border:1px solid #4d6e96;background:#0b1a30;color:#cfe4ff;font-size:12px;cursor:pointer}
+.bx-qback:hover{border-color:#7ce2ff;color:#fff}
+.bx-qlist{display:flex;gap:10px;flex-wrap:wrap;transform:skewX(4deg)}
+.bx-qcard{position:relative;flex:1 1 180px;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 10px;border-radius:8px;border:1.5px solid color-mix(in srgb,var(--el,#4fd8ff) 55%,#274264);background:linear-gradient(135deg,#0b1c36,#10294b);color:#eaf6ff;text-align:left;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s}
+.bx-qcard:hover,.bx-qcard.on{transform:translateY(-3px);border-color:var(--el,#4fd8ff);box-shadow:0 6px 18px #000a,0 0 18px color-mix(in srgb,var(--el,#4fd8ff) 45%,transparent)}
+.bx-qcard.wk{border-color:#ffd66b;box-shadow:0 0 18px #ffd66b55}
+.bx-qcard>kbd{position:absolute;top:-7px;left:8px;padding:1px 6px;border-radius:4px;background:#ffd66b;color:#081322;font:800 11px var(--f-tech);box-shadow:0 2px 6px #000a}
+.bx-qface{flex:0 0 46px;width:46px;height:52px;border-radius:6px;overflow:hidden;border:1px solid color-mix(in srgb,var(--el,#4fd8ff) 60%,#335);display:grid;place-items:center;background:#071120}
+.bx-qface i{font:400 20px var(--f-title);color:var(--el,#7ee8ff);font-style:normal}
+.bx-qface .rpg-port.bx-qport{position:relative;left:auto;bottom:auto;width:46px;height:52px;border:0}
+.bx-qface .rpg-port.bx-qport::before,.bx-qface .rpg-port.bx-qport::after{display:none}
+.bx-qface .rpg-port.bx-qport img{transform:scale(2.7);transform-origin:50% var(--py,7%)}
+.bx-qmeta{display:flex;flex-direction:column;min-width:0}
+.bx-qmeta b{font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx-qmeta small{font-size:11.5px;color:#9ebbd9}
+.bx-qmeta em{font-style:normal;font-size:11px;font-weight:700;margin-top:2px}
+.bx-qmeta em.wk{color:#ffd86b;text-shadow:0 0 8px #ffb83388}
+.bx-qmeta em.bp{color:#6ef2ff}
+.bx-ally.qtarget{cursor:pointer;outline:1.5px dashed #ffd86bcc;outline-offset:2px;transition:transform .12s,box-shadow .12s}
+.bx-ally.qtarget:hover{transform:translateX(-4px);box-shadow:0 0 18px #ffd86b66}

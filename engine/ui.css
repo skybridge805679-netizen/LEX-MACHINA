@@ -243,3 +243,12 @@
 .lx-sub{display:block;font:700 17px var(--f-lex);font-style:normal;letter-spacing:.62em;color:#cfeeff;text-shadow:0 0 10px #4fd8ffaa;margin:-2px 0 4px}
 .lx-splash .lx-sub{font-size:14px;margin:12px 0 0;padding-left:.62em}
 .vn-title h1.lx-legacy .lx-sub{font-size:13px;margin:6px 0 0}
+/* 오르페이아 생체의체 모듈 장착 슬롯(P-1b) */
+.pm-orpmods{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.pm-orpmod{text-align:left;padding:9px 12px;border-radius:6px;border:1px solid #35547c;background:#0a172dd9;color:#a9bcd6;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.pm-orpmod b{display:block;font-size:13px;color:#cfddee;margin-bottom:3px}
+.pm-orpmod small{display:block;font-size:11.5px;color:#8aa2c0;line-height:1.4}
+.pm-orpmod:hover{border-color:#68d8ffaa;background:#102544}
+.pm-orpmod.on{border-color:#4fd8ff;background:linear-gradient(135deg,#0d2a4d,#123960);box-shadow:0 0 14px #4fd8ff33}
+.pm-orpmod.on b{color:#7ee8ff}
+.pm-orpmod.on small{color:#d2ecff}

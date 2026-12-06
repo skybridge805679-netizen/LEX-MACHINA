@@ -113,7 +113,7 @@ const Craft={
  async open(id){const C=(window.CRAFT||{})[id];if(!C)return;const g=G();
   const k=await RPG.choice([`만든다 (은화 ${C.cost})`,'그만둔다'],'공방',`${C.name} — 정밀할수록 좋은 물건이 나온다.`);if(k!==0)return;if((g.money||0)<C.cost)return RPG.msg('','은화가 모자라다.');
   g.money-=C.cost;const r=await Lab.open({...C.goal,title:C.name,manual:1,noGuess:1,guess:{q:'',ch:[''],a:1},calc:'',unit:'',explain:''});if(r!=='done'){g.money+=C.cost;return;}
-  const fine=!!(g?.flags?.duel_c15||(typeof records!=='undefined'&&records.duel?.c15?.done)),rawErr=Lab.last?.err??1,err=fine?rawErr*.7:rawErr;
+  const fine=typeof RPG!=='undefined'&&RPG.hasOrpMod?RPG.hasOrpMod('c15'):!!(g?.flags?.duel_c15||(typeof records!=='undefined'&&records.duel?.c15?.done)),rawErr=Lab.last?.err??1,err=fine?rawErr*.7:rawErr;
   const gr=C.grades.find(x=>err<=x[0])||C.grades[C.grades.length-1],it=gr[1];
   g.items[it]=(g.items[it]||0)+1;const S=g.stats||(g.stats={});S[C.stat||'craft']=(S[C.stat||'craft']||0)+1;SFX.play('clear');
   await RPG.msg('공방',`오차 ${(err*100).toFixed(2)} %${fine?' (정밀 손끝 보정)':''} — 「${(window.EQUIP||{})[it]?.name||it}」이(가) 나왔다.`);await Day.cost('craft');},
