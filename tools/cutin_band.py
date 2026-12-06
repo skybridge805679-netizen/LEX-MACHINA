@@ -26,7 +26,8 @@ BAND = [(0, 165), (W, 75), (W, 345), (0, 435)]
 GLOW = {"sangcheol": "#4fd8ff", "orpheia": "#9ff4ff", "meiri": "#5fe8ff", "tessa": "#d8e4f4", "torca": "#b46aff",
         "philia": "#a8eaff", "calorie": "#ff7a3a", "entro": "#ffb38a", "vespa": ("#bfefff", "#ff4a4a"), "mer": "#6a7aff",
         "berna": "#3ae0d0", "cavita": "#ff6ad5", "marten": "#b07aff", "pasca": "#7aff9a", "melty": "#ffcc33",
-        "micra": "#7affd8", "zaira": "#ffd36a", "rezona": "#ff7ad1", "shafty": "#ffe94f", "geary": "#fff0a0"}
+        "micra": "#7affd8", "zaira": "#ffd36a", "rezona": "#ff7ad1", "shafty": "#ffe94f", "geary": "#fff0a0",
+        "astraea": ("#ffd36a", "#ff3a5e")}
 # 결전이 있는 율령(메이리는 처음부터 동료, 상철·오르페이아는 적이 아님)
 FOES = [k for k in GLOW if k not in ("sangcheol", "orpheia", "meiri")]
 

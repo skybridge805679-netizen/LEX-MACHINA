@@ -12183,19 +12183,22 @@
     },
     {
       "id": "cut_foe_astraea",
-      "size": "wide",
+      "w": 1024,
+      "h": 512,
       "cutin": "foe",
+      "init": "tools/cutin/tpl_foe_astraea.png",
+      "strength": 0.82,
       "seed": 5902008,
-      "model": "nai-diffusion-5-full",
+      "model": "nai-diffusion-5-full-medium",
       "effort": "high",
       "steps": 23,
       "rating": "sfw",
-      "prompt": "1girl, solo, extreme close-up, eyes focus, intense glowing heterochromia yellow and red clockwork eyes, dramatic dark lighting, golden sparks and crimson mana lightning",
+      "prompt": "1girl, solo, extreme close-up, eyes focus, upper face, face fills the whole diagonal band across black background, glowing energy streaks along the edges of the band, shattering golden astrolabe rings, crimson mana lightning, starry cosmic sparks, dynamic angle, dramatic lighting, black background, no text",
       "chars": [
         {
           "cast": "astraea_adult",
           "outfit": "face",
-          "prompt": "fierce imperious demon empress gaze, glowing yellow right eye and red left eye with clockwork pupils, silver starry hair",
+          "prompt": "looking at viewer, fierce imperious demon empress gaze, glowing yellow right eye and red left eye with clockwork pupils",
           "uc": "full body, breasts, torso"
         }
       ]
@@ -12232,8 +12235,9 @@
         {
           "cast": "astraea_adult",
           "outfit": "default",
+          "at": "D3",
           "prompt": "reaching hand forward toward viewer in commanding empress pose, black and gold royal demon gown, curved horns, glowing heterochromia eyes",
-          "uc": "flat chest, small breasts, loli"
+          "uc": "nsfw, nude, flat chest, small breasts, loli, text, letters"
         }
       ]
     },

@@ -326,8 +326,12 @@ try {
   for (const [cid, entry] of Object.entries(naiLog)) charStyle(`tools/nai-log.json (${cid})`, typeof entry === 'string' ? entry : [entry.looks, ...Object.values(entry.outfits || {})].join(', '));
   // 승인 전 초안(tools/nai-drafts/*.json — nai-assets.json에 넣으면 Actions가 바로 뽑으므로 따로 둔다)도 같은 규칙으로 본다
   const naiDrafts = []; try { for (const f of fs.readdirSync(rel('tools/nai-drafts'))) if (f.endsWith('.json')) for (const it of JSON.parse(fs.readFileSync(rel('tools/nai-drafts/' + f), 'utf8')).items || []) naiDrafts.push([it, `tools/nai-drafts/${f} (${it.id})`]); } catch (e) { if (e.code !== 'ENOENT') E('tools/nai-drafts', '읽지 못함 ' + e.message); }
+  const NAI_SIZES = new Set(['bg', 'stand', 'square', 'pixel_char', 'pixel_obj']);
   for (const [it, atDraft] of [...(naiAssets.items || []).map(it => [it, null]), ...naiDrafts]) {
     const at = atDraft || `tools/nai-assets.json (${it.id})`;
+    if (!(it.w && it.h) && !NAI_SIZES.has(it.size || 'bg')) E(at, `모르는 size '${it.size}' — bg·stand·square·pixel_char·pixel_obj 중 하나이거나 w·h 숫자 지정`);
+    if (it.init && !fs.existsSync(rel(it.init))) E(at, `없는 init 파일 '${it.init}'`);
+    if (it.cutin && !it.init) W(at, 'cutin 주문에 init 띠 틀이 없음');
     checkPrompt(at, it.prompt, null);   // 프롬프트 칸엔 인물 규칙(가슴 구간·loli)을 요구하지 않는다 — 캐릭터 칸에서 본다
     if (it.cast && it.chars) E(at, 'cast와 chars를 함께 쓰지 않는다 — 인물은 chars 안의 cast로');
     const people = it.chars ? it.chars.map(c => ({ cast: c.cast, outfit: c.outfit, extra: c.prompt })) : (it.cast ? [].concat(it.cast).map((cid, i) => ({ cast: cid, outfit: it.outfit, extra: Array.isArray(it.char) ? it.char[i] : it.char })) : []);
