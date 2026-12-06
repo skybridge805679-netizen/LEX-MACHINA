@@ -60,11 +60,13 @@ function body(){
  if(tab==='know')return Codex.html();
  if(tab==='quest')return Quest.menuHtml();
  // 생활(6단계 장치): 오늘 · 커뮤(랭크·다음 조건·코옵) · 마을 시설 — 인물 이야기는 스토리 뒤
- if(tab==='life'&&typeof Life!=='undefined'){const g=RPG.state(),B=window.BONDS||{};
-  const bonds=Object.keys(g.party?.members||{}).filter(x=>Party.def(x)?.elem).map(id=>{const b=Life.Bonds.get(id),n=Life.Bonds.nextNeed(id),fx=Life.Bonds.fx(id);
+ if(tab==='life'&&typeof Life!=='undefined'){const g=RPG.state(),B=window.BONDS||{},mem=g.party?.members||{};
+  const bonds=Object.keys(mem).filter(x=>Party.def(x)?.elem).map(id=>{const b=Life.Bonds.get(id),n=Life.Bonds.nextNeed(id);
    return `<div class="pm-bond"><b>${esc(Party.def(id).name)}</b><span>랭크 ${b.rank}${b.rank>=5?' · 각성':''}</span><div class="pm-bar"><i style="width:${n?Math.min(100,b.pts/n.pts*100):100}%"></i></div><small>${n?`다음 랭크 ${n.r}: 점수 ${b.pts}/${n.pts} · 숙련 개념 ${n.have}/${n.gate}`:'최고 랭크'}</small><em>${Object.entries(B.skills||{}).filter(([r])=>b.rank>=+r).map(([,s])=>esc(s.note)).join(' · ')||'코옵 효과 없음'}</em></div>`;}).join('')||'<p>함께하는 동료가 없다.</p>';
+  const fus=(B.fusions||[]).map(f=>{const [a,b]=f.pair,ra=Life.Bonds.get(a).rank,rb=Life.Bonds.get(b).rank,on=ra>=5&&rb>=5,na=mem[a]?Party.def(a).name:'???',nb=mem[b]?Party.def(b).name:'???';
+   return `<li><b>${on?'✦ 【'+esc(f.name)+'】':esc(na+' × '+nb)}</b> — ${on?`${esc(na)} × ${esc(nb)} · ${esc(f.note)}`:`두 율령 모두 커뮤 랭크 5 필요 (${mem[a]?ra:0}/5 · ${mem[b]?rb:0}/5)`}</li>`;}).join('');
   const town=Object.entries(window.TOWN||{}).map(([id,T])=>`<li><b>${esc(T.name)}</b> ${Life.Town.lv(id)}/${T.levels.length}단계</li>`).join('');
-  return `<h3>생활</h3><p class="pm-day">${esc(Life.Day.label())}</p><h4>커뮤</h4>${bonds}<h4>마을</h4><ul>${town||'<li>아직 지은 것이 없다.</li>'}</ul><h4>복습 의뢰</h4><ul>${Life.Review.list().map(r=>`<li>${esc((window.CONCEPTS||[]).find(c=>c.id===r.c)?.name||r.c)} — ${esc(r.why[1])}</li>`).join('')||'<li>붙은 의뢰가 없다.</li>'}</ul>`;}
+  return `<h3>생활</h3><p class="pm-day">${esc(Life.Day.label())}</p><h4>커뮤</h4>${bonds}${fus?`<h4>법칙 융합 비기</h4><ul>${fus}</ul>`:''}<h4>마을</h4><ul>${town||'<li>아직 지은 것이 없다.</li>'}</ul><h4>복습 의뢰</h4><ul>${Life.Review.list().map(r=>`<li>${esc((window.CONCEPTS||[]).find(c=>c.id===r.c)?.name||r.c)} — ${esc(r.why[1])}</li>`).join('')||'<li>붙은 의뢰가 없다.</li>'}</ul>`;}
  if(tab==='study'){const rec=records.quiz||{},S=['재료역학','기계열역학','기계유체역학','기계재료 및 유압기기','기계제작법 및 기계동력학','기계설계'];
   const sk=records.skill||{},ms=Mastery.summary(),rows=Object.entries(sk).sort((a,b)=>(b[1].st||0)-(a[1].st||0)||b[1].w-a[1].w);
   return `<h2>학습 기록 <small>게임 오버에도 남아요</small></h2>

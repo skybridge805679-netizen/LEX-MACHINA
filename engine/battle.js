@@ -522,13 +522,13 @@ function hit(t,list){
  const cid=B.spec?.card?.concept||B.info.concept,arte=Elements.arte(cid);
  for(const x of list)B.broken.add(x);B.turns++;
  const left=B.phases.findIndex((_,x)=>!B.broken.has(x)),last=left<0;
- // 공학 반응(앞 속성 → 뒤 속성) + 법칙 융합(c04×c07 열응력 · c07×c10 열충격 · c13×c15 담금질단조) + 베스파(c09) 열교환 역전
- const prevEl=f.lastElem;let react=null,rmul=1;if(ce){if(prevEl&&prevEl!==ce)react=prevEl==='rul'?RUL_REACT:REACT[prevEl+'>'+ce]||null;f.lastElem=ce;}
+ const prevEl=f.lastElem;let react=null,rmul=1,trigFu=null;const pickFu=(x,y)=>{const fu=W?.fusions?.find(z=>z.pair.includes(x)&&z.pair.includes(y));if(fu)trigFu=fu;return !!fu;};
+ if(ce){if(prevEl&&prevEl!==ce)react=prevEl==='rul'?RUL_REACT:REACT[prevEl+'>'+ce]||null;f.lastElem=ce;}
  if(react){W.lastReact=true;const [rname,,eff,v]=react;
-  if(eff==='dmg')rmul=(rname==='열응력'&&hasFusion('c04','c07'))?2.0:v;
-  else if(eff==='def')f.defMul*=(rname==='열충격'&&hasFusion('c07','c10'))?.55:v;
+  if(eff==='dmg')rmul=(rname==='열응력'&&pickFu('c04','c07'))?2.0:v;
+  else if(eff==='def')f.defMul*=(rname==='열충격'&&pickFu('c07','c10'))?.55:v;
   else if(eff==='speed')W.speedUp=v;else if(eff==='crit')W.nextCrit=true;else if(eff==='guardup')W.guardUp=v;else if(eff==='pow')W.nextPow=v;
-  if((rname==='담금질'||rname==='가공 경화')&&hasFusion('c13','c15')){W.guardUp=Math.max(W.guardUp||1,1.2);a.buff={mul:1.15,turns:2};}
+  if((rname==='담금질'||rname==='가공 경화')&&pickFu('c13','c15')){W.guardUp=Math.max(W.guardUp||1,1.2);a.buff={mul:1.15,turns:2};}
   if((ce==='fire'||ce==='water'||prevEl==='fire'||prevEl==='water')&&hasAlly('c09'))rmul*=1.25;
   const rd=records.reactions||(records.reactions={});rd[rname]=(rd[rname]||0)+1;save();}
  const crit=first||W.nextCrit;if(W.nextCrit)W.nextCrit=false;
@@ -541,26 +541,27 @@ function hit(t,list){
  if(a.id==='c15'||(hasAlly('c15')&&(ce==='forge'||ce==='fire')))rmul*=a.id==='c15'?1.15:1.08;
  if(a.id==='c16'&&first)rmul*=1.18;
  if(W.opts?.first&&!W._zairaUsed&&hasAlly('c17')){W._zairaUsed=1;rmul*=1.25;}
- if((direct||reso)&&hasFusion('rul01','c16'))rmul*=1.15;
+ if((direct||reso)&&pickFu('rul01','c16'))rmul*=1.15;
  if(kind==='write'&&hasBody('c15'))rmul*=1.1;
  // 상철의 무술이 들어가면 공명 충전(율령이 함께 있을 때) — 다음 율령 차례에 술식공명
  const charged=unl('musul')&&direct&&a.id==='sangcheol'&&!W.reso&&W.allies.some(x=>x.id!=='sangcheol'&&!x.ko)&&W.foes.some(x=>!x.dead&&(x!==f||!last||f.hp-1>0));if(charged){W.reso=1;W.log.push({t:'공명 충전 — 율령이 술식공명을 쏠 수 있다',c:'ok'});}
  const use=B.spec?.card?.id?cardUse(B.spec.card.id):1;   // 같은 공식을 많이 쓸수록 숙달(최대 +30%)
- const critMul=crit?K.crit*(hasRelic('r_vernier')?1.15:1)*(hasAlly('c13')?1.1:1)*(first&&hasFusion('c05','c19')&&/^(torsion|shaft|gear|belt-chain|power|friction-drive)$/.test(cid)?1.2:1):1;
+ const critMul=crit?K.crit*(hasRelic('r_vernier')?1.15:1)*(hasAlly('c13')?1.1:1)*(first&&/^(torsion|shaft|gear|belt-chain|power|friction-drive)$/.test(cid)&&pickFu('c05','c19')?1.2:1):1;
  const foeGuard=f.guard&&a.id!=='c12'?1.5:1;
  const pow=list.length*(B.noch?1.2:1),dmg=Math.max(1,Math.round(K.pow*pow*(a.atk*(a.buff?.mul||1)/(f.def*f.defMul*foeGuard))*(weak?K.weak:1)*critMul*(1+(K.chain+(hasRelic('r_flywheel')?.05:0))*W.chain)*rmul*(W.nextPow||1)*use*(a.fx?.elem&&a.fx.elem===ce?1.15:1)*(.95+Math.random()*.1)));
  W.nextPow=1;f.hp=isBoss&&!last?Math.max(1,f.hp-dmg):f.hp-dmg;
  if(weak&&a.id==='c05')f.defMul*=.9;   // 토르카 [전단 비틀림]: 약점 적중 시 방어 삭감
- if(ce==='wind'&&W.chain>=1&&hasFusion('c17','c18'))f.ct+=K.turn/f.spd*.3;   // 자이라×레조나 [음속 공진 폭풍]
+ if(ce==='wind'&&W.chain>=1&&pickFu('c17','c18'))f.ct+=K.turn/f.spd*.3;   // 자이라×레조나 [음속 공진 폭풍]
  // WEAK → 넉다운(잡몹·네임드) / 흔들림 게이지(보스)
  let downNow=false;
  if(weak){f.weakN++;const dx=records.dex?.[f.k];if(dx&&!dx.weak){dx.weak=1;save();}
-  if(isBoss){const gCut=(react?.[2]==='gauge'?react[3]:1)+(a.id==='c18'?1:0)+(reso&&ce==='water'&&hasFusion('c11','c14')?1:0);f.gauge-=gCut;if(f.gauge<=0){f.gauge=0;f.down=true;downNow=true;}}else{f.down=true;downNow=true;}}
- else if(unl('knockdown')&&isBoss&&(react?.[2]==='gauge'||(reso&&ce==='water'&&hasFusion('c11','c14')))){f.gauge=Math.max(0,f.gauge-1);if(!f.gauge){f.down=true;downNow=true;}}
+  if(isBoss){const gCut=(react?.[2]==='gauge'?react[3]:1)+(a.id==='c18'?1:0)+(reso&&ce==='water'&&pickFu('c11','c14')?1:0);f.gauge-=gCut;if(f.gauge<=0){f.gauge=0;f.down=true;downNow=true;}}else{f.down=true;downNow=true;}}
+ else if(unl('knockdown')&&isBoss&&(react?.[2]==='gauge'||(reso&&ce==='water'&&pickFu('c11','c14')))){f.gauge=Math.max(0,f.gauge-1);if(!f.gauge){f.down=true;downNow=true;}}
  if(unl('musul')){if(first)W.sync=Math.min(100,W.sync+Math.round((weak?20:12)*list.length*(weak&&hasBody('c07')?1.25:1)));if(W.passBonus){W.sync=Math.min(100,W.sync+10);W.passBonus=false;}}
  W.log.push({t:`${a.name}: ${t}`,c:'ok'});SFX.play(weak&&W.chain>=2?'vb_purify':list.length>1||weak?'vb_combo':'vb_break');
  const sp=B.phases[list[0]].type==='spell';fxBeam(sp);
- if(reso)fxCutin(a.id,'RESONANCE · 술식공명',`상철의 무술 × ${Elements.get(ce).hanja} ${arte}!`,ce||f.info.elem,'serious',960,true);
+ if(trigFu){W.log.push({t:`법칙 융합 발동 — 【${trigFu.name}】!`,c:'ok'});fxFusionShowtime(trigFu);}
+ else if(reso)fxCutin(a.id,'RESONANCE · 술식공명',`상철의 무술 × ${Elements.get(ce).hanja} ${arte}!`,ce||f.info.elem,'serious',960,true);
  else if(B.noch)fxCutin(a.id,'NO-SPELL · 무술(無術)',`${arte} — 장벽째 꿰뚫는다!`,ce||f.info.elem,'serious',960,true);
  else if(weak||list.length>1)fxCutin(a.id,weak?(downNow?'WEAK · BREAK!':'WEAK HIT!'):`CHAIN ×${list.length}`,`${Elements.get(ce||f.info.elem).hanja} · ${arte}!`,ce||f.info.elem,'smile',860);
  if(W.duel)LawArt.face($('#bxMon'),last?'hurt':'angry',1400);
@@ -838,6 +839,17 @@ function fxLawStrip(id,nt,partName){
  const div=document.createElement('div');div.className=`bx-strip-cut t${nt>=3?2:1}`;div.style.cssText=Elements.vars(W.duel?.elem||'steel');
  div.innerHTML=`<div class="bx-strip-art"><img class="is-st" src="${esc(src)}" alt=""></div><div class="bx-strip-txt"><small>${nt>=3?'ALL ARMOR SHATTERED · 전라 개방!':`PART BREAK · ${esc(partName)} 파열!`}</small><b>${esc(m.name)}</b><em>「${esc(q)}」</em></div>`;
  fx.appendChild(div);say(`${m.name}: 「${q}」`,'hit');setTimeout(()=>div.remove(),nt>=3?1550:1250);
+}
+function fxFusionShowtime(fu){
+ const fx=$('#bxFx');if(!fx||!fu)return;fx.querySelectorAll('.bx-cutin,.bx-fusion-show').forEach(x=>x.remove());
+ const [idA,idB]=fu.pair,dA=Party.def(idA),dB=Party.def(idB),fA=dA?.face||idA,fB=dB?.face||idB;
+ const div=document.createElement('div');div.className='bx-fusion-show';div.style.cssText=Elements.vars(dA?.elem||'fire');
+ div.innerHTML=`<img class="bx-fu-bg" src="assets/cg_fusion_showtime_spark.webp" alt="" onerror="this.remove()">
+  <div class="bx-fu-eyes"><img class="a" src="assets/cut_ally_${esc(fA)}.webp" alt="" onerror="this.remove()"><img class="b" src="assets/cut_ally_${esc(fB)}.webp" alt="" onerror="this.remove()"></div>
+  <div class="bx-fu-tag"><small>LAW FUSION · ${esc(dA.name)} × ${esc(dB.name)}</small><b>【${esc(fu.name)}】</b><em>${esc(fu.note)}</em></div>`;
+ fx.appendChild(div);banner('LAW FUSION',`【${fu.name}】`,1150);
+ say(`굉장해요, 주인님! ${dA.name} 씨와 ${dB.name} 씨의 법칙이 공명해 【${fu.name}】이 터졌어요!`,'hit');
+ setTimeout(()=>div.remove(),1500);
 }
 // 화면 그림(engine/uiart.js) — 없으면 글자·도형 그대로
 const elIco=e=>typeof UIArt!=='undefined'?UIArt.el(e):Elements.get(e).hanja;
