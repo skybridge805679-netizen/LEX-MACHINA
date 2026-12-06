@@ -11270,7 +11270,7 @@
     {
       "id": "ao_shard_sangcheol",
       "size": "square",
-      "seed": 4851001,
+      "seed": 4851008,
       "model": "nai-diffusion-5-full",
       "rating": "sfw",
       "effort": "high",
@@ -11280,7 +11280,7 @@
         {
           "cast": "sangcheol",
           "outfit": "face",
-          "prompt": "sharp confident smirk with narrowed eyes locked on viewer, gloved hand tugging work glove at the wrist beside his face",
+          "prompt": "sharp confident smirk with narrowed eyes locked on viewer, gloved hand tugging work glove at the wrist beside his face, natural skin tone",
           "uc": "girl, female, breasts, long hair, extra arms, bad hands, text, letters"
         }
       ],
