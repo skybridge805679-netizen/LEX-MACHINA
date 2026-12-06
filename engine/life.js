@@ -8,8 +8,14 @@ const G=()=>RPG.state(),L=()=>window.LIFE||{slots:['낮','저녁'],cost:{}};
 const Day={
  now(){const d=G().day||(G().day={n:1,slot:L().slots[0]});return d;},
  label(){const d=Day.now();return `${d.n}일째 · ${d.slot}`;},
- async pass(n=1){const S=L().slots,d=Day.now();for(let i=0;i<n;i++){const k=S.indexOf(d.slot);if(k+1<S.length){d.slot=S[k+1];await Day.slotEvent();}else{d.n++;d.slot=S[0];await Day.newDay();}}Field.hud?.();},
- async sleep(){const d=Day.now();d.n++;d.slot=L().slots[0];Party.healAll(G());await Day.newDay();Field.hud?.();},
+ async pass(n=1){const S=L().slots,d=Day.now(),d0=d.n,s0=d.slot;let newD=false,newS=false;
+  for(let i=0;i<n;i++){const k=S.indexOf(d.slot);if(k+1<S.length){d.slot=S[k+1];newS=true;}else{d.n++;d.slot=S[0];newD=true;}}
+  Field.hud?.();
+  if(!G()?.training&&(newD||newS)&&typeof TransFX!=='undefined'&&TransFX.daySlide)await TransFX.daySlide({fromDay:d0,toDay:d.n,fromSlot:s0,toSlot:d.slot});
+  if(newD)await Day.newDay();else if(newS)await Day.slotEvent();Field.hud?.();},
+ async sleep(){const d=Day.now(),d0=d.n,s0=d.slot;d.n++;d.slot=L().slots[0];Party.healAll(G());Field.hud?.();
+  if(!G()?.training&&typeof TransFX!=='undefined'&&TransFX.daySlide)await TransFX.daySlide({fromDay:d0,toDay:d.n,fromSlot:s0,toSlot:d.slot});
+  await Day.newDay();Field.hud?.();},
  async slotEvent(){const g=G();if(g?.training)return;const done=g.dayDone||(g.dayDone={});for(const e of L().nightEvents||[]){if(e.once&&done[e.id])continue;if(!RPG.test(e.cond))continue;done[e.id]=1;await RPG.run(e.run||[],{id:'night:'+e.id});break;}},
  async newDay(){const g=G();if(g?.training)return;const done=g.dayDone||(g.dayDone={});for(const e of L().dayEvents||[]){if(e.once&&done[e.id])continue;if(!RPG.test(e.cond))continue;done[e.id]=1;await RPG.run(e.run||[],{id:'day:'+e.id});break;}},
  cost(kind,c){return Day.pass(c??(L().cost||{})[kind]??0);},

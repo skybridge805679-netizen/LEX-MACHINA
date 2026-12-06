@@ -315,8 +315,41 @@ const TransFX = (() => {
     d.innerHTML = `<div class="rg"><i style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i><i class="r2" style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i></div><b>SAVED</b>`;
     host.appendChild(d); setTimeout(() => d.remove(), 1500 * k);
   }
+  // ── 하루 시간대·날짜 전환 캘린더 아이캐치(P-3a · 페르소나 오마쥬 태엽 달력 슬라이드)
+  const WDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+  function daySlide(o = {}) {
+    return new Promise(ok => {
+      if (typeof document === 'undefined') return ok();
+      document.querySelectorAll('.tfx-day').forEach(x => x.remove());
+      const k = spd(), d0 = o.fromDay || 1, d1 = o.toDay || d0, s0 = o.fromSlot || '낮', s1 = o.toSlot || '낮';
+      const newDay = d1 !== d0, dusk = !newDay && s1 === '저녁', ring = `${FX}fx_save_ring.webp`;
+      const cells = [-2, -1, 0, 1, 2].map(off => {
+        const n = (newDay ? d0 : d1) + off;
+        return n < 1 ? `<span class="c empty"></span>`
+          : `<span class="c${n === d0 ? ' prev' : ''}${n === d1 ? ' cur' : ''}"><small>${WDAYS[(n - 1) % 7]}</small><b>${String(n).padStart(2, '0')}</b></span>`;
+      }).join('');
+      const el = document.createElement('div');
+      el.className = `tfx-day${newDay ? ' newday' : ''}${dusk ? ' dusk' : ''}`;
+      el.style.setProperty('--k', k);
+      el.innerHTML = `<div class="tfx-day-bg"></div>
+        <div class="tfx-day-band">
+          <div class="tfx-day-gear"><i style="-webkit-mask-image:url(${ring});mask-image:url(${ring})"></i></div>
+          <div class="tfx-day-cal"><div class="track">${cells}</div></div>
+          <div class="tfx-day-meta">
+            <small>${newDay ? 'CHRONO GEAR · NEW DAWN' : dusk ? 'CHRONO GEAR · TWILIGHT' : 'CHRONO GEAR · SHIFT'}</small>
+            <b>${newDay ? `제${d1}일 · ${esc(s1)}` : `제${d1}일 · ${esc(s0)} ▸ ${esc(s1)}`}</b>
+          </div>
+        </div>`;
+      document.body.appendChild(el);
+      if (typeof SFX !== 'undefined') setTimeout(() => SFX.play(newDay ? 'stamp' : 'select'), 180 * k);
+      let done = false;
+      const fin = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => el.remove(), 260 * k); ok(); };
+      const t = setTimeout(fin, (newDay ? 920 : 740) * k);
+      el.addEventListener('click', () => { clearTimeout(t); fin(); });
+    });
+  }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preload); else preload();
-  return { shatter, bossPlate, strike, pieces, armor, pillar, seal, preloadDuel, victory, levelUp, rankSeal, preloadWin, power, gateBreak, portal, saveRing };
+  return { shatter, bossPlate, strike, pieces, armor, pillar, seal, preloadDuel, victory, levelUp, rankSeal, preloadWin, power, gateBreak, portal, saveRing, daySlide };
 })();
