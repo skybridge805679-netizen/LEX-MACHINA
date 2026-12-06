@@ -225,7 +225,6 @@
     "checklist_v1": [
       "bg_ui_cyber_atelier",
       "cg_atelier_orpheia_host",
-      "cg_allout_finish_splash",
       "cg_fusion_showtime_spark",
       "cg_h_calorie_bath",
       "cg_h_entro_nest",
@@ -245,6 +244,48 @@
       "pxm_switch_lever",
       "pxm_hatch_shortcut",
       "pxm_pulley_weight"
+    ],
+    "allout_v1": [
+      "ao_shard_sangcheol",
+      "ao_finish_sangcheol",
+      "ao_shard_orpheia",
+      "ao_finish_orpheia",
+      "ao_shard_meiri",
+      "ao_finish_meiri",
+      "ao_shard_tessa",
+      "ao_finish_tessa",
+      "ao_shard_torca",
+      "ao_finish_torca",
+      "ao_shard_philia",
+      "ao_finish_philia",
+      "ao_shard_calorie",
+      "ao_finish_calorie",
+      "ao_shard_entro",
+      "ao_finish_entro",
+      "ao_shard_vespa",
+      "ao_finish_vespa",
+      "ao_shard_mer",
+      "ao_finish_mer",
+      "ao_shard_berna",
+      "ao_finish_berna",
+      "ao_shard_cavita",
+      "ao_finish_cavita",
+      "ao_shard_marten",
+      "ao_finish_marten",
+      "ao_shard_pasca",
+      "ao_finish_pasca",
+      "ao_shard_melty",
+      "ao_finish_melty",
+      "ao_shard_micra",
+      "ao_finish_micra",
+      "ao_shard_zaira",
+      "ao_finish_zaira",
+      "ao_shard_rezona",
+      "ao_finish_rezona",
+      "ao_shard_shafty",
+      "ao_finish_shafty",
+      "ao_shard_geary",
+      "ao_finish_geary"
     ]
   },
   "items": [
@@ -10814,32 +10855,6 @@
       ]
     },
     {
-      "id": "cg_allout_finish_splash",
-      "size": "bg",
-      "seed": 4700003,
-      "model": "nai-diffusion-5-full",
-      "rating": "sfw",
-      "effort": "high",
-      "steps": 23,
-      "prompt": "1boy, 1girl, dynamic stylish jrpg all-out attack finishing touch splash art, bold graphic diagonal geometric shards in deep navy, glowing cyan runes, and blazing gold, flying brass gear silhouettes and speed lines, high contrast cel-shaded dramatic rim light, triumphant back-to-back victory pose, no text",
-      "chars": [
-        {
-          "cast": "sangcheol",
-          "outfit": "default",
-          "at": "B3",
-          "prompt": "standing on left resting heavy steel wrench over shoulder while adjusting work glove with a cool confident smirk, dramatic sharp rim lighting, dynamic low angle",
-          "uc": "girl, female, breasts, long hair, extra arms, bad hands"
-        },
-        {
-          "cast": "meiri",
-          "outfit": "default",
-          "at": "D3",
-          "prompt": "floating beside him on right striking a flashy triumphant wink pose, pointing golden vernier caliper wand forward with sparkling cyan rune trails",
-          "uc": "huge breasts, large breasts, mature female, extra wings, extra arms, bad hands"
-        }
-      ]
-    },
-    {
       "id": "cg_fusion_showtime_spark",
       "size": "bg",
       "seed": 4700004,
@@ -11207,6 +11222,746 @@
       "style": "pixel art, limited palette, retro 16-bit rpg style, clean pixel edges, sharp pixels, side-scrolling platformer game asset, steampunk magitech fantasy, single object, {best quality, very aesthetic}",
       "negative": "blurry, anti-aliasing, smooth shading, painterly, photorealistic, gradient background, drop shadow, pedestal, ground, tile floor, grass, multiple sprites, sprite sheet, reference sheet, border, frame, text, character, person",
       "prompt": "no humans, one heavy dark iron counterweight block hanging from a brass pulley wheel with iron chain, side view mechanical puzzle asset, isolated object, flat lighting, plain white background, no text"
+    },
+    {
+      "id": "ao_shard_sangcheol",
+      "size": "square",
+      "seed": 4701001,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1boy, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "sangcheol",
+          "outfit": "default",
+          "prompt": "confident cool smirk looking sideways at viewer, gloved hand raised near chin, sharp dramatic shadow across cheek",
+          "uc": "girl, female, breasts, long hair, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_sangcheol",
+      "size": "bg",
+      "seed": 4701002,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1boy, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat electric cyan-blue and pitch-black graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "sangcheol",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "standing on right resting heavy steel wrench over shoulder while pulling work glove tight with composed victorious smirk, coat hem flaring",
+          "uc": "girl, female, breasts, long hair, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_orpheia",
+      "size": "square",
+      "seed": 4701003,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "orpheia",
+          "outfit": "default",
+          "prompt": "playful confident maid smirk tilting head at dramatic angle, one index finger raised lightly to lips, glowing cyan glint",
+          "uc": "nsfw, nude, flat chest, small breasts, modern smartphone, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_orpheia",
+      "size": "bg",
+      "seed": 4701004,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat vivid sapphire-blue and cyan-white graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "orpheia",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "posing gracefully on right snapping shut a glowing blueprint tome in one hand while raising index finger to lips with a dazzling wink",
+          "uc": "nsfw, nude, flat chest, small breasts, modern smartphone, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_meiri",
+      "size": "square",
+      "seed": 4701005,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "meiri",
+          "outfit": "default",
+          "prompt": "cheeky energetic wink sticking tip of tongue out playfully, dynamic tilted close-up",
+          "uc": "nsfw, nude, huge breasts, large breasts, mature female, extra wings, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_meiri",
+      "size": "bg",
+      "seed": 4701006,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat bright emerald-mint and golden-yellow graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "meiri",
+          "outfit": "default",
+          "at": "B3",
+          "prompt": "floating dynamically on left flashing a cheerful v gesture with one hand and pointing golden vernier wand with a bright victorious grin",
+          "uc": "nsfw, nude, huge breasts, large breasts, mature female, extra wings, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_tessa",
+      "size": "square",
+      "seed": 4701007,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "tessa",
+          "outfit": "default",
+          "prompt": "fierce chin-up low-angle glare with arrogant queenly smirk, dramatic stark shadow under chin",
+          "uc": "nsfw, nude, flat chest, small breasts, loli, pale skin, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_tessa",
+      "size": "bg",
+      "seed": 4701008,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat blazing scarlet-crimson and obsidian-black graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "tessa",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "standing powerfully on right with arms crossed proudly, fierce triumphant grin looking down at viewer",
+          "uc": "nsfw, nude, flat chest, small breasts, loli, pale skin, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_torca",
+      "size": "square",
+      "seed": 4701009,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "torca",
+          "outfit": "default",
+          "prompt": "seductive over-the-shoulder glance with teasing smirk, sharp dramatic lighting",
+          "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_torca",
+      "size": "bg",
+      "seed": 4701010,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat vivid royal-violet and hot-magenta graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "torca",
+          "outfit": "default",
+          "at": "B3",
+          "prompt": "leaning hip out on left blowing a teasing kiss toward viewer with a confident femme-fatale smile",
+          "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_philia",
+      "size": "square",
+      "seed": 4701011,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "philia",
+          "outfit": "default",
+          "prompt": "stoic noble sideways glance over shoulder, calm composed expression in stark dramatic shadow",
+          "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_philia",
+      "size": "bg",
+      "seed": 4701012,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat cool slate-silver and glowing cyan graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "philia",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "standing tall on right in a crisp knightly salute with one fist over heart, serene dignified expression",
+          "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_calorie",
+      "size": "square",
+      "seed": 4701013,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "calorie",
+          "outfit": "default",
+          "prompt": "wild exuberant grin showing sharp tooth, dynamic tilted close-up with intense energy",
+          "uc": "nsfw, nude, flat chest, small breasts, furry face, snout, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_calorie",
+      "size": "bg",
+      "seed": 4701014,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat fiery tangerine-orange and jet-black graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "calorie",
+          "outfit": "default",
+          "at": "B3",
+          "prompt": "leaning forward on left slamming one fist into open palm with a blazing confident laugh",
+          "uc": "nsfw, nude, flat chest, small breasts, furry face, snout, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_entro",
+      "size": "square",
+      "seed": 4701015,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "entro",
+          "outfit": "default",
+          "prompt": "graceful tilted close-up looking down with serene confident smile, dramatic side shadow",
+          "uc": "nsfw, nude, huge breasts, large breasts, bird beak, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_entro",
+      "size": "bg",
+      "seed": 4701016,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat warm amber-gold and vermilion-red graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "entro",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "turning gracefully on right in an elegant dance-like victory pose with a warm radiant smile",
+          "uc": "nsfw, nude, huge breasts, large breasts, bird beak, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_vespa",
+      "size": "square",
+      "seed": 4701017,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "vespa",
+          "outfit": "default",
+          "prompt": "alluring sly fox-like smirk glancing sideways over shoulder, fingertips lightly near lips",
+          "uc": "nsfw, nude, flat chest, small breasts, furry face, animal snout, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_vespa",
+      "size": "bg",
+      "seed": 4701018,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat split ice-cyan and crimson-magenta graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "vespa",
+          "outfit": "default",
+          "at": "B3",
+          "prompt": "glancing back over shoulder on left in a poised enchanting turn with a bewitching triumphant smile",
+          "uc": "nsfw, nude, flat chest, small breasts, furry face, animal snout, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_mer",
+      "size": "square",
+      "seed": 4701019,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "mer",
+          "outfit": "default",
+          "prompt": "dreamy half-lidded gaze with gentle teasing smile, tilted close-up portrait",
+          "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_mer",
+      "size": "bg",
+      "seed": 4701020,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat deep ocean-aqua and violet-blue graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "mer",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "floating serenely on right with hands clasped lightly together and a soft enchanting queenly smile",
+          "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_berna",
+      "size": "square",
+      "seed": 4701021,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "berna",
+          "outfit": "default",
+          "prompt": "haughty aristocratic sideways glare looking down at viewer, sharp dramatic shadow",
+          "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_berna",
+      "size": "bg",
+      "seed": 4701022,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat vivid turquoise-teal and deep navy graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "berna",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "standing imperiously on right sweeping hair back with one hand and extending the other in a commanding empress pose",
+          "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_cavita",
+      "size": "square",
+      "seed": 4701023,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "cavita",
+          "outfit": "default",
+          "prompt": "loli, flat chest, bratty smug grin with sparkling eyes, tilted close-up portrait",
+          "uc": "nsfw, nude, huge breasts, large breasts, medium breasts, mature female, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_cavita",
+      "size": "bg",
+      "seed": 4701024,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat electric purple and neon-magenta graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "cavita",
+          "outfit": "default",
+          "at": "B3",
+          "prompt": "loli, flat chest, posing proudly on left with arms folded and chin raised in a cheeky triumphant princess grin",
+          "uc": "nsfw, nude, huge breasts, large breasts, medium breasts, mature female, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_marten",
+      "size": "square",
+      "seed": 4701025,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "marten",
+          "outfit": "default",
+          "prompt": "cool regal close-up gaze with composed faint smile, sharp geometric shadow",
+          "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_marten",
+      "size": "bg",
+      "seed": 4701026,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat brilliant amethyst-purple and pale lavender graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "marten",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "standing poised on right extending one hand forward palm-up like presenting a flawless gem, cool noble expression",
+          "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_pasca",
+      "size": "square",
+      "seed": 4701027,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "pasca",
+          "outfit": "default",
+          "prompt": "sweet enchanting wink tilting head warmly, soft confident smile in stark pop-art lighting",
+          "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_pasca",
+      "size": "bg",
+      "seed": 4701028,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat lush rose-pink and emerald-green graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "pasca",
+          "outfit": "default",
+          "at": "B3",
+          "prompt": "posing gracefully on left with one fingertip against her cheek and a sweet victorious smile",
+          "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_melty",
+      "size": "square",
+      "seed": 4701029,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "melty",
+          "outfit": "default",
+          "prompt": "passionate fearless grin looking over shoulder, intense dramatic contrast",
+          "uc": "nsfw, nude, flat chest, small breasts, human legs, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_melty",
+      "size": "bg",
+      "seed": 4701030,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat molten gold and dark crimson-bronze graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "melty",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "posing boldly on right with hands on own hips and a fiery triumphant queenly laugh",
+          "uc": "nsfw, nude, flat chest, small breasts, human legs, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_micra",
+      "size": "square",
+      "seed": 4701031,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "micra",
+          "outfit": "default",
+          "prompt": "loli, flat chest, cool expressionless precision gaze locked onto target, sharp mechanical poise",
+          "uc": "nsfw, nude, huge breasts, large breasts, medium breasts, mature female, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_micra",
+      "size": "bg",
+      "seed": 4701032,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat vivid chartreuse-gold and dark slate graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "micra",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "loli, flat chest, standing on right holding forearm blades horizontally in a crisp precision combat salute, calm composed gaze",
+          "uc": "nsfw, nude, huge breasts, large breasts, medium breasts, mature female, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_zaira",
+      "size": "square",
+      "seed": 4701033,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "zaira",
+          "outfit": "default",
+          "prompt": "fierce confident knightly grin from dramatic low angle, wind-swept energy",
+          "uc": "nsfw, nude, huge breasts, flat chest, bird head, animal snout, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_zaira",
+      "size": "bg",
+      "seed": 4701034,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat sky-blue and blazing golden-amber graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "zaira",
+          "outfit": "default",
+          "at": "B3",
+          "prompt": "poised dynamically on left in a dashing midair knightly stance with one fist raised in victory",
+          "uc": "nsfw, nude, huge breasts, flat chest, bird head, animal snout, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_rezona",
+      "size": "square",
+      "seed": 4701035,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "rezona",
+          "outfit": "default",
+          "prompt": "provocative playful wink sticking tip of tongue out, pop-art rockstar attitude",
+          "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_rezona",
+      "size": "bg",
+      "seed": 4701036,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat neon hot-pink and pitch-black graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "rezona",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "leaning forward on right placing index finger to lips with a dazzling mischievous wink and hip-cocked pose",
+          "uc": "nsfw, nude, huge breasts, flat chest, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_shafty",
+      "size": "square",
+      "seed": 4701037,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "shafty",
+          "outfit": "default",
+          "prompt": "wild ferocious grin with untamed energy, dramatic low-angle close-up",
+          "uc": "nsfw, nude, flat chest, small breasts, furry face, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_shafty",
+      "size": "bg",
+      "seed": 4701038,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat electric yellow-gold and deep indigo graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, right 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "shafty",
+          "outfit": "default",
+          "at": "B3",
+          "prompt": "standing fiercely on left cracking knuckles with a bold wild victorious grin",
+          "uc": "nsfw, nude, flat chest, small breasts, furry face, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_shard_geary",
+      "size": "square",
+      "seed": 4701039,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, close-up portrait, head and shoulders, dutch angle, stylish persona-inspired pop-art graphic cut-in, flat solid vivid crimson-red background with stark pitch-black geometric diagonal shadow blocks, heavy stark black comic ink shadows, crisp bold outlines, high contrast cel shading, no text",
+      "chars": [
+        {
+          "cast": "geary",
+          "outfit": "default",
+          "prompt": "supreme aristocratic smirk looking down condescendingly through stark black shadows",
+          "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
+        }
+      ]
+    },
+    {
+      "id": "ao_finish_geary",
+      "size": "bg",
+      "seed": 4701040,
+      "model": "nai-diffusion-5-full",
+      "rating": "sfw",
+      "effort": "high",
+      "steps": 23,
+      "prompt": "1girl, solo, cowboy shot, stylish jrpg all-out attack finishing touch poster art, bold flat deep ruby-red and antique brass-gold graphic color-block background with giant concentric target rings and halftone dot pattern, crisp white sticker cutout outline around character, heavy stark black graphic cast shadow, left 40 percent of frame left clean and empty for typography, high contrast pop-art cel shading, no text, no letters, no watermark",
+      "chars": [
+        {
+          "cast": "geary",
+          "outfit": "default",
+          "at": "D3",
+          "prompt": "posing regally on right lifting chin with one hand gracefully raised like conducting a grand clockwork symphony",
+          "uc": "nsfw, nude, flat chest, small breasts, extra arms, bad hands, text, letters"
+        }
+      ]
     }
   ]
 }
