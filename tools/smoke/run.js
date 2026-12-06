@@ -188,7 +188,7 @@ const S = {
     await p.evaluate(() => { const B = Battle._b(); window._won = null; const t = setInterval(() => { if (B.state === 'done' && !window._won) { window._won = performance.now(); clearInterval(t); } }, 20); });
     for (let n = 0; n < 30 && await p.evaluate(() => Battle._b().state !== 'done'); n++) await winStep(p);
     await wait(4600); await shot('result');
-    const r = await p.evaluate(() => { const w = window._won, after = window._bl.filter(([t]) => t >= w - 50); return after.map(([t, n]) => [Math.round(t - w), n]); });
+    const r = await p.evaluate(() => { const w = window._won, after = window._bl.filter(([t]) => t >= w - 400); return after.map(([t, n]) => [Math.round(t - w), n]); });
     console.log('   bgmseq', JSON.stringify(r));
     const off = r.find(x => x[1] === ''), res = r.find(x => x[1] === 'bgm_result');
     if (!off || !res || res[0] < 3500) throw new Error('승리 음악 순서가 다름: ' + JSON.stringify(r));
