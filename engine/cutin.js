@@ -15,6 +15,7 @@ window.EyeCutin = (() => {
     marten: { k: 'shards', c: '#b07aff', c2: '#ffffff' }, pasca: { k: 'petals', c: '#ff9ad5', c2: '#7aff9a' }, melty: { k: 'drips', c: '#ffcc33' },
     micra: { k: 'laser', c: '#7affd8' }, zaira: { k: 'feathers', c: '#ffd36a', c2: '#fff4c0' }, rezona: { k: 'rings', c: '#ff7ad1', c2: '#b07aff' },
     shafty: { k: 'bolts', c: '#ffe94f' }, geary: { k: 'gears', c: '#fff0a0', c2: '#ffd84f' },
+    astraea: { k: 'astrolabe', c: '#ffd36a', c2: '#ff3a5e' },
   };
   const GLYPHS = ['σ = F/A', 'τ = Tr/J', 'P = ρgh', 'Q = mcΔT', 'ΣF = 0', 'δ = PL/AE', 'M = Fd', 'η = 1 − T₂/T₁', 'v = ωr', 'E = σ/ε'];
   const R = (a, b) => a + Math.random() * (b - a);
@@ -65,6 +66,15 @@ window.EyeCutin = (() => {
     notes: { init: s => { s.p = Array.from({ length: 18 }, () => ({ x: R(0, W), y: R(0, H), v: R(30, 80), f: R(0, 6), ch: '♪♫♬♩'[Math.floor(R(0, 4))], z: R(18, 34) })); },
       draw: (g, s, t, dt) => { g.globalCompositeOperation = 'lighter'; for (const top of [true, false]) for (let j = 0; j < 5; j++) { g.strokeStyle = rgba(s.c, .3); g.lineWidth = 1; g.beginPath(); for (let x = 0; x <= W; x += 16) { const y = (top ? TOP(x) - 12 - j * 7 : BOT(x) + 12 + j * 7) + Math.sin(x * .012 + t * 4) * 4; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
         for (const p of s.p) { p.y -= p.v * dt; p.x += Math.sin(t * 2 + p.f) * 30 * dt; if (p.y < -30) { p.y = H + 30; p.x = R(0, W); } g.font = `${p.z}px serif`; g.fillStyle = rgba(s.c, .55 + .4 * Math.sin(t * 5 + p.f)); g.fillText(p.ch, p.x, p.y); } } },
+    // 아스트라에아(여마왕, 2026.12.07): 눈 뒤에서 마주 도는 황금 천구의 고리(눈금) + 가장자리에서 튀는 진홍 마력 번개 + 반짝이는 별가루
+    astrolabe: { init: s => { s.st = Array.from({ length: 46 }, () => ({ x: R(0, W), y: R(0, H), f: R(0, 6), r: R(.8, 2.4) })); KIND.bolts.init(s); },
+      draw: (g, s, t, dt) => { g.globalCompositeOperation = 'lighter';
+        for (const [rx, ry, sp, n, a] of [[430, 150, .35, 36, .55], [300, 108, -.55, 24, .45], [520, 196, .18, 60, .28]]) {
+          g.save(); g.translate(W * .5, 260); g.rotate(-.09); g.strokeStyle = rgba(s.c, a); g.lineWidth = 2; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.stroke();
+          for (let i = 0; i < n; i++) { const q = t * sp + i / n * 6.283, c = Math.cos(q), d = Math.sin(q), L = i % 3 ? 7 : 16; g.lineWidth = i % 3 ? 1.2 : 2.4; g.beginPath(); g.moveTo(c * rx, d * ry); g.lineTo(c * (rx + L), d * (ry + L * ry / rx)); g.stroke(); }
+          const q = t * sp * 2.2, bx = Math.cos(q) * rx, by = Math.sin(q) * ry; g.fillStyle = rgba(s.c, .9); g.beginPath(); g.arc(bx, by, 4.5, 0, 7); g.fill(); g.fillStyle = rgba(s.c, .22); g.beginPath(); g.arc(bx, by, 16, 0, 7); g.fill(); g.restore(); }
+        for (const p of s.st) { const k = .5 + .5 * Math.sin(t * 7 + p.f * 3); if (k < .35) continue; g.fillStyle = `rgba(255,248,220,${k * .85})`; g.fillRect(p.x - p.r * 2.2 * k, p.y - .6, p.r * 4.4 * k, 1.2); g.fillRect(p.x - .6, p.y - p.r * 2.2 * k, 1.2, p.r * 4.4 * k); }
+        const c0 = s.c; s.c = s.c2; KIND.bolts.draw(g, s, t); s.c = c0; } },
     glyph: { init: s => { s.p = Array.from({ length: 12 }, (_, i) => ({ x: R(0, W), y: R(0, H), v: R(25, 70), s: GLYPHS[i % GLYPHS.length], z: R(18, 28) })); },
       draw: (g, s, t, dt) => { g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(s.c, .12); g.lineWidth = 1; for (let x = (-(t * 40) % 48); x < W; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
         for (const p of s.p) { p.x -= p.v * dt; if (p.x < -160) { p.x = W + 20; p.y = R(0, H); } g.font = `600 ${p.z}px "JetBrains Mono",monospace`; g.fillStyle = rgba(s.c, .9); g.fillText(p.s, p.x, p.y); } } },
@@ -93,7 +103,7 @@ window.EyeCutin = (() => {
   const ENTRY = {
     sangcheol: 'scan', orpheia: 'iris', meiri: 'scan', tessa: 'shatter', torca: 'twist', philia: 'bloom', calorie: 'burst', entro: 'bloom',
     vespa: 'slash', mer: 'bloom', berna: 'dash', cavita: 'burst', marten: 'shatter', pasca: 'bloom', melty: 'drip', micra: 'scan',
-    zaira: 'slash', rezona: 'iris', shafty: 'bolt', geary: 'twist',
+    zaira: 'slash', rezona: 'iris', shafty: 'bolt', geary: 'twist', astraea: 'shatter',
   };
   const CX = 512, CY = 256, eo = p => 1 - Math.pow(1 - p, 3), CL = x => 300 - 90 * x / W;   // 띠 가운데 줄
   const jag = (x0, y0, x1, y1, n, amp) => { const pts = [[x0, y0]]; for (let i = 1; i < n; i++) { const k = i / n; pts.push([x0 + (x1 - x0) * k + R(-amp, amp), y0 + (y1 - y0) * k + R(-amp * .4, amp * .4)]); } pts.push([x1, y1]); return pts; };
