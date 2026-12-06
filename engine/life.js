@@ -8,9 +8,10 @@ const G=()=>RPG.state(),L=()=>window.LIFE||{slots:['낮','저녁'],cost:{}};
 const Day={
  now(){const d=G().day||(G().day={n:1,slot:L().slots[0]});return d;},
  label(){const d=Day.now();return `${d.n}일째 · ${d.slot}`;},
- async pass(n=1){const S=L().slots,d=Day.now();for(let i=0;i<n;i++){const k=S.indexOf(d.slot);if(k+1<S.length)d.slot=S[k+1];else{d.n++;d.slot=S[0];await Day.newDay();}}Field.hud?.();},
+ async pass(n=1){const S=L().slots,d=Day.now();for(let i=0;i<n;i++){const k=S.indexOf(d.slot);if(k+1<S.length){d.slot=S[k+1];await Day.slotEvent();}else{d.n++;d.slot=S[0];await Day.newDay();}}Field.hud?.();},
  async sleep(){const d=Day.now();d.n++;d.slot=L().slots[0];Party.healAll(G());await Day.newDay();Field.hud?.();},
- async newDay(){const g=G(),done=g.dayDone||(g.dayDone={});for(const e of L().dayEvents||[]){if(e.once&&done[e.id])continue;if(!RPG.test(e.cond))continue;done[e.id]=1;await RPG.run(e.run||[],{id:'day:'+e.id});}},
+ async slotEvent(){const g=G();if(g?.training)return;const done=g.dayDone||(g.dayDone={});for(const e of L().nightEvents||[]){if(e.once&&done[e.id])continue;if(!RPG.test(e.cond))continue;done[e.id]=1;await RPG.run(e.run||[],{id:'night:'+e.id});break;}},
+ async newDay(){const g=G();if(g?.training)return;const done=g.dayDone||(g.dayDone={});for(const e of L().dayEvents||[]){if(e.once&&done[e.id])continue;if(!RPG.test(e.cond))continue;done[e.id]=1;await RPG.run(e.run||[],{id:'day:'+e.id});break;}},
  cost(kind,c){return Day.pass(c??(L().cost||{})[kind]??0);},
 };
 // ── 6-1 복습 의뢰판: 녹슨 종족 > 견습 종족 > 오래 안 만난 종족. 그 개념의 복습 기출(plan.review)이 아직이면 그것을, 아니면 잡몹 풀을
