@@ -124,6 +124,7 @@ function tip(kind,full,short){const R=records.tips||(records.tips={}),n=R[kind]|
 function opening(){const t=B.info.tier,a=W.allies[0],g=RPG.state?.();
  if(B.info.locked)return `술식 장벽이 너무 단단해요. 마도서에 장벽을 깰 카드가 없어요 (${missing(B.k).map(id=>cardBy(id)?.name||id).join(', ')}). 그 개념을 배운 뒤에 다시 와요.`;
  if(g?.storyMode&&!W.arena&&!W.duel&&t==='mob'&&!(g.flags?.tutChantMusul)){g.flags.tutChantMusul=1;return '첫 실전 조율이에요! 새긴 공식 카드로 차근차근 식을 조립하려면 【✦ 영창】, 계산기로 답을 바로 꽂으려면 주인님의 【✧ 무술(無術)】을 쓰세요!';}
+ if(g?.storyMode&&!W.arena&&!W.duel&&t==='mob'&&tacOn()&&!(g.flags?.tutTactics)){g.flags.tutTactics=1;return '브룬 어르신이 주신 『전술 카드』가 화면 아래에 펼쳐졌어요! 매 차례 『집중』 3칸 안에서 차례 소모 없이 방어·회복·약점 보조를 곁들일 수 있어요!';}
  if(W.duel?.multi)return tip('duelm',`율령의 부위 ${W.foes.length}곳에 술식이 둘려 있어요. ← →로 겨눌 부위를 바꿔요 — 부위를 깨면 다음 술식이 다시 둘리고, 전부 깨면 핵이 드러나요.`,'부위를 골라 겨눠요!');
  if(W.foes.length>1)return tip('group',`${W.foes.length}마리 무리예요! 같은 속성 율령으로 첫 시도에 맞히면 WEAK — 쓰러뜨리고 한 번 더. 전부 쓰러뜨리면 총공격이에요.`,`${W.foes.length}마리 무리예요!`);
  if(t==='boss'){const n=B.phases.filter(x=>x.type==='spell'||x.type==='ox'||x.step).length,sp=B.phases.some(x=>x.type==='spell'),st=B.phases.filter(x=>x.step).length;
@@ -987,8 +988,8 @@ function tacDraw(){const el=$('#bxTac');if(!el)return;if(!W.actor||B.state!=='cm
 function tacReward(){const g=RPG.state(),ids=Object.keys(TD()).filter(x=>!x.endsWith('+')),here=new Set(W.foes.map(f=>f.info.elem)),w=id=>[0,6,3,1][TD()[id].rare||1]*(TD()[id].region&&here.has(TD()[id].region)?3:1);const pick=[];   // 그 지역(싸운 몬스터 속성) 카드는 세 배
  for(let n=0;n<3;n++){const pool=ids.filter(x=>!pick.includes(x)),tot=pool.reduce((s,x)=>s+w(x),0);let r=Math.random()*tot;for(const x of pool){r-=w(x);if(r<=0){pick.push(x);break;}}}
  let relic=null;if(W.foes.some(f=>f.info.tier==='boss')||W.duel){const left=Object.keys(window.RELICS||{}).filter(x=>!(g.relics||[]).includes(x)),local=left.filter(x=>here.has(RELICS[x].region)),pool=local.length?local:left;if(pool.length){relic=pool[Math.floor(Math.random()*pool.length)];g.relics=[...(g.relics||[]),relic];}}
- const R=(window.RELICS||{})[relic];
- return {html:`<div class="bx-reward"><header>전술 카드 하나를 덱에 — <small>(덱 ${g.deck.length}장)</small></header><div>${pick.map(id=>{const c=TD()[id];return `<button class="bx-tcard framed tg${tacFull(id)} f${Math.min(3,c.rare||1)} r${c.rare||1}" data-rw="${id}" style="${c.elem?Elements.vars(c.elem)+';':''}--frame:${tacFrame(c)}"><i>${c.cost}</i>${tacBody(id,c)}</button>`;}).join('')}<button class="bx-skip" data-rw="">건너뛰기</button></div>${R?`<p class="bx-relic">공학 유물 「${esc(R.name)}」 — ${esc(R.note)}</p>`:''}</div>`,
+ const R=(window.RELICS||{})[relic],firstRelic=R&&g?.storyMode&&!(g.flags?.tutRelic)&&(g.flags.tutRelic=1);
+ return {html:`<div class="bx-reward"><header>전술 카드 하나를 덱에 — <small>(덱 ${g.deck.length}장)</small></header><div>${pick.map(id=>{const c=TD()[id];return `<button class="bx-tcard framed tg${tacFull(id)} f${Math.min(3,c.rare||1)} r${c.rare||1}" data-rw="${id}" style="${c.elem?Elements.vars(c.elem)+';':''}--frame:${tacFrame(c)}"><i>${c.cost}</i>${tacBody(id,c)}</button>`;}).join('')}<button class="bx-skip" data-rw="">건너뛰기</button></div>${R?`<p class="bx-relic">공학 유물 「${esc(R.name)}」 — ${esc(R.note)}${firstRelic?' · <small>몸에 지니는 것만으로 매 전투 자동 발동해요!</small>':''}</p>`:''}</div>`,
   wire:()=>document.querySelectorAll('#bxWork [data-rw]').forEach(b=>b.onclick=()=>{const id=b.dataset.rw;if(id)g.deck.push(id);document.querySelectorAll('#bxWork [data-rw]').forEach(x=>{x.disabled=true;x.classList.toggle('chosen',x===b);});SFX.play(id?'card':'select');})};}
 // 공식 숙달: 같은 카드를 맞게 쓸수록 위력 +1%씩(최대 +30%) — 진행 상태(G.cardUse)
 function cardUse(id){const g=RPG.state(),u=g.cardUse||(g.cardUse={});u[id]=(u[id]||0)+1;return 1+Math.min(.3,(u[id]-1)*.01);}

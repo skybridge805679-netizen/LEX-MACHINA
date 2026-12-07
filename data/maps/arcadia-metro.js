@@ -81,7 +81,17 @@ window.MAPS = window.MAPS || {};
              ['대성문 바닥 균열 조사 의뢰 확인', [['offer', 'q-sub-seraphina']]],
              ['제2구역 성벽 방위 상황을 묻는다', [['msg', '세라피나|smile', '성벽 보수 현장은 브룬 석공장님께서 맡고 계시고, 그 너머 강철 성채는 레오나 단장님께서 직접 지휘 중이십니다!']]],
              ['인사하고 지나간다', []]], '세라피나|smile', '대성문 이상 무! 무엇을 도와드릴까요, 상철 귀하?']]]] },
-      { id: 'ob-pressure', kind: 'observe', x: 35.2, concept: 'pressure', cond: 'chMid_ch02|chDone_ch02' },
+      { id: 'les-pressure', kind: 'rune', x: 35.2, name: '짐마차 바퀴 자국 · 압력 각인석', cond: 'chMid_ch02|chDone_ch02', run: [
+        ['if', '!engraved:pressure',
+          [['observe', 'pressure', [
+            ['msg', '오르페이아|explain', '같은 짐 무게라도 바퀴 폭이 좁아 닿는 면적 A가 작을수록 바닥을 파고드는 『압력 p = F/A』가 훨씬 세져요!'],
+            ['note', 'pressure'],
+            ['engrave', 'pressure', [['msg', '오르페이아|smile', '압력 술식(p = F/A) 각인 완료! 유압과 노즐을 다룰 때 요긴하게 쓰일 거예요!']]]]]],
+          [['choice', [
+            ['짐마차 바퀴 자국 다시 관찰하기', [['observe', 'pressure']]],
+            ['압력(p = F/A) 판서 다시 보기', [['note', 'pressure']]],
+            ['각인석 다시 연습하기', [['engrave', 'pressure']]],
+            ['닫는다', []]], '오르페이아|smile', '대성문 짐마차 압력 각인석이에요.']]]] },
     ],
     monsters: [] };
 
@@ -109,7 +119,7 @@ window.MAPS = window.MAPS || {};
   if (M['arcadia-inn']) M['arcadia-inn'].mini = { x: 15, y: 9, w: 2, region: 'd1' };
   if (M['arcadia-greenhouse']) M['arcadia-greenhouse'].mini = { x: 11, y: 9, w: 2, region: 'd1' };
 
-  // 1-4. 지붕길 — 이리스 조우 · 활공(힘 4) 틈 · 상승 기류(힘 6) 종탑 꼭대기
+  // 1-4. 지붕길 — 이리스 조우 · 일/동력/온도 현장 각인 · 활공(힘 4) 틈 · 상승 기류(힘 6) 종탑 꼭대기
   M['arcadia-roof'] = { id: 'arcadia-roof', side: true, pixel: true, name: '제1구역 · 지붕길', bgm: 'bgm_field',
     w: 52, h: 10, ground: 9.4, ...D1, floor: undefined, look: { floor: '#2a2216', trim: '#8a6a3a' }, mini: { x: 15, y: 5, w: 5, region: 'd1' },
     blocks: [[0, 4, 12, 5.4], [15, 4.6, 8, 4.8], [31, 4, 11, 5.4], [44, 3.6, 8, 5.8]],
@@ -121,24 +131,60 @@ window.MAPS = window.MAPS || {};
       { id: 'iris-roof', kind: 'npc', x: 9.8, y: 4, name: '이리스', sprite: 'iris', color: '#f09858', run: [
         ['if', '!arcIrisRoofMet', [['set', 'arcIrisRoofMet', 1], ['vn', 'sc_arc_iris_roof']]],
         ['msg', '이리스|smile', '야호, 지붕 바람 시원하지? 앞쪽 큰 지붕 사이는 그냥 뛰면 아래 골목으로 쿵 떨어지니까 활공 날개가 생긴 뒤에 건너가 봐!']] },
-      { id: 'sweep-boy', kind: 'npc', x: 17.2, y: 4.6, name: '굴뚝 청소부', color: '#8a7868', run: [
+      { id: 'les-work', kind: 'rune', x: 15.8, y: 4.6, name: '지붕 기와 도르래 · 일과 에너지 각인석', run: [
+        ['if', '!engraved:work-energy',
+          [['msg', '상철', '기와 다발을 지붕 위까지 끌어 올리는 도르래네. 힘 F로 거리 s만큼 당기면 한 일 W = F·s이고, 올라간 높이에선 위치에너지 mgh로 쌓이지.'],
+           ['msg', '오르페이아|excited', '떨어질 때는 그 위치에너지가 고스란히 운동에너지 『½mv²』으로 바뀌어요! 세 가지 에너지 카드를 마도서에 새겨 볼까요?'],
+           ['note', 'work-energy'],
+           ['engrave', 'work-energy', [['msg', '메이리|smile', '지붕 위에 에너지 정령이 나타났어! 방금 새긴 일·에너지 식으로 꺾어 보자!']]]],
+          [['choice', [
+            ['일과 에너지 판서 다시 보기', [['note', 'work-energy']]],
+            ['각인석 다시 연습하기', [['engrave', 'work-energy']]],
+            ['닫는다', []]], '오르페이아|smile', '지붕 도르래 일·에너지 각인석이에요.']]]] },
+      { id: 'sweep-boy', kind: 'npc', x: 17.6, y: 4.6, name: '굴뚝 청소부', color: '#8a7868', run: [
         ['msg', '굴뚝 청소부', '저기 종탑 꼭대기에 까마귀들이 물어다 놓은 빛나는 전술 패가 걸려 있는데, 공중에서 한 번 더 치솟는 재주 없이는 어림도 없어요!']] },
+      { id: 'les-power', kind: 'rune', x: 22.0, y: 4.6, name: '옥상 소형 풍차 · 동력 각인석', run: [
+        ['if', '!engraved:power',
+          [['observe', 'power', [
+            ['msg', '오르페이아|serious', '일 초당 해내는 일의 빠르기가 『동력 P = W/t』이고, 축 마찰 손실을 뺀 비율이 『효율 η = 출력/입력』이에요!'],
+            ['note', 'power'],
+            ['engrave', 'power', [['msg', '오르페이아|excited', '동력과 효율 카드 각인 완료! 골목 허공을 나는 동력 정령으로 손풀기해 봐요!']]]]]],
+          [['choice', [
+            ['옥상 풍차 동력 다시 관찰하기', [['observe', 'power']]],
+            ['동력과 효율 판서 다시 보기', [['note', 'power']]],
+            ['각인석 다시 연습하기', [['engrave', 'power']]],
+            ['닫는다', []]], '오르페이아|smile', '옥상 풍차 동력 각인석이에요.']]]] },
       chest('c-alley', 27, null, [['item', 'a_coat'], ['money', 35]]),
       chest('c-belfry', 47.5, 0.6, [['tactic', 't_a_inertia'], ['money', 90]]),   // 상승 기류(힘 6)
-      { id: 'roof-seal-06', kind: 'sign', x: 33.4, y: 4, name: '옥상 풍차 동력 수련석', run: [
-        ['msg', '오르페이아|explain', '지붕길 풍차와 물받이에 깃든 일·동력 수련석이에요!'],
+      { id: 'les-temp', kind: 'rune', x: 31.8, y: 4, name: '벽돌 굴뚝 온도계 · 절대온도 각인석', run: [
+        ['if', '!engraved:temperature',
+          [['msg', '상철', '빵집 굴뚝 배기구 옆에 섭씨 눈금이랑 절대온도 눈금이 나란히 적힌 황동 온도계가 걸려 있군.'],
+           ['msg', '오르페이아|explain', '기체와 열역학 공식에서는 섭씨(℃)에 273을 더한 『절대온도 T(K) = t + 273』을 써야 비율이 어긋나지 않아요! 판서를 보고 새겨 두어요!'],
+           ['note', 'temperature'],
+           ['engrave', 'temperature', [['msg', '메이리|smile', '굴뚝 너머 열기 정령이 나타났어! 온도 환산으로 식혀 주자!']]]],
+          [['choice', [
+            ['절대온도와 열량 판서 다시 보기', [['note', 'temperature']]],
+            ['각인석 다시 연습하기', [['engrave', 'temperature']]],
+            ['닫는다', []]], '오르페이아|smile', '벽돌 굴뚝 절대온도 각인석이에요.']]]] },
+      { id: 'roof-seal-06', kind: 'sign', x: 34.2, y: 4, name: '옥상 풍차 동력 수련석', run: [
+        ['msg', '오르페이아|explain', '지붕길 풍차와 도르래에 깃든 일·동력 수련석이에요! 앞쪽 기와 도르래와 소형 풍차에서 카드를 새겼다면 실전 수련에 도전해 보세요!'],
         ['choice', [
-          ['위치·운동 에너지 수련 (연습-485)', [['battle', '연습-485', 1, 11]]],
-          ['인양 동력 수련 (연습-498)', [['battle', '연습-498', 1, 12]]],
-          ['일·동력·압력·온도 각인하기', [['engrave', 'work-energy'], ['engrave', 'power'], ['engrave', 'pressure'], ['engrave', 'temperature']]],
+          ['위치·운동 에너지 수련 (연습-485)', [
+            ['if', '!card:sp-pe|!card:sp-ke',
+              [['msg', '오르페이아|worry', '주인님, 이 수련을 돌파하려면 위치 에너지(mgh)와 운동 에너지(½mv²) 카드가 필요해요! 왼편 지붕의 『지붕 기와 도르래 · 일과 에너지 각인석』에서 먼저 새겨 오세요!']],
+              [['battle', '연습-485', 1, 11]]]]],
+          ['인양 동력·효율 수련 (연습-498)', [
+            ['if', '!card:sp-weight|!card:sp-work|!card:sp-power|!card:sp-eff',
+              [['msg', '오르페이아|worry', '주인님, 인양 동력 수련에는 무게·일·동력·효율 카드가 모두 필요해요! 성벽 계량대와 왼편 지붕의 도르래·풍차 각인석을 먼저 확인해 주세요!']],
+              [['battle', '연습-498', 1, 12]]]]],
           ['물러선다', []]], '옥상 풍차 수련석', '어느 수련을 해 볼까?']] },
       door('to-noble', 40.6, '귀족가 뒷담', ['arcadia-noble', 4, 3.2, 'right'], {
         y: 4, cond: 'chMid_ch03|chDone_ch03', lock: '귀족가 뒷담 철창이 잠겨 있다. 정식 모험가 심사 후보가 된 뒤에 넘어갈 수 있다.' }),
     ],
     monsters: [
-      { id: 'f1', pool: { parts: ['0-3'], n: [1, 2] }, x: 19, y: 4.6, move: 'patrol', r: 2.5 },
-      { id: 'f2', pool: { parts: ['0-6'], n: [1, 2] }, x: 27, y: 3, move: 'fly', r: 3.5 },
-      { id: 'f3', pool: { parts: ['0-6'], n: [1, 3] }, x: 36, y: 4, move: 'patrol', r: 2.5 },
+      { id: 'f1', pool: { concepts: ['work-energy'], n: [1, 2] }, x: 19.8, y: 4.6, move: 'patrol', r: 1.6, cond: 'engraved:work-energy' },
+      { id: 'f2', pool: { concepts: ['power'], n: [1, 2] }, x: 26.8, y: 3, move: 'fly', r: 3, cond: 'engraved:power' },
+      { id: 'f3', pool: { concepts: ['temperature', 'pressure'], n: [1, 3] }, x: 37.2, y: 4, move: 'patrol', r: 2.2, cond: 'engraved:temperature' },
     ] };
 
   // 1-5. 길드 지하 서고 — 리나의 야간 정리 책상 · 초정밀 해정(힘 14) 금서고 · 대기어(힘 18) 중추문
@@ -255,48 +301,110 @@ window.MAPS = window.MAPS || {};
     { 'lab-prefix': { y: 4.6 } });
 
   // ═════════ 제2구역 · 강철 성채 ═════════
-  // 2-1. 성벽 보수 현장(2장) — 브룬 현장 감독 · 현무암 거석 보스(ch02) · 모멘트 LAB
+  // 2-1. 성벽 보수 현장(2장) — 브룬 현장 감독 · 5단 현장 각인(무게→힘 분해→마찰→모멘트→평형) · 현무암 거석 보스(ch02)
   M['arcadia-wall'] = { id: 'arcadia-wall', side: true, pixel: true, name: '제2구역 · 성벽 보수 현장', bgm: 'bgm_field',
     w: 46, h: 11, ground: 10, ...D2, mini: { x: 7, y: 4, region: 'd2' },
-    props: [['pxf_boulder', 13], ['pxb_crates', 22], ['pxf_crane', 33]],
-    plats: [[16, 7.4, 6], [21, 5, 7], [15, 2.6, 9], [26, 1.4, 20]],
+    props: [['pxb_crates', 20.8], ['pxf_crane', 33], ['pxf_boulder', 40.6]],
+    plats: [[15, 7.4, 5], [21, 5, 7], [15, 2.6, 9], [26, 1.4, 20]],
     ladders: [[16.4, 2.6, 10], [27.4, 5, 10], [25.6, 1.4, 5]],
     secret: { plats: [[37, -0.2, 3]] },
     exits: { right: ['arcadia-d2', 1.2, 8, 'right'] },
     exitLock: { right: ['chMid_ch04|chDone_ch04', '성채 정문을 근위기사단이 통제 중이다. 강철 성채 급파 지령을 받은 뒤에 드나들 수 있다.'] },
     events: [
       door('to-gate', 1.6, '대성문 광장으로', ['arcadia-gate', 8, 6, 'right']),
-      { id: 'save', kind: 'save', x: 5.6 },
-      { id: 'wall-brun', kind: 'npc', x: 9.2, name: '브룬', sprite: 'brun', color: '#c47a3b', run: [
-        ['msg', '브룬|smile', '오호, 지렛대 총각! 먼저 질량·마찰·모멘트·평형 공식부터 단단히 각인한 뒤에 오른편 현무암 거석 밑에 지렛대를 걸어 보시게!'],
+      { id: 'save', kind: 'save', x: 3.8 },
+      { id: 'wall-brun', kind: 'npc', x: 6.2, name: '브룬', sprite: 'brun', color: '#c47a3b', run: [
+        ['msg', '브룬|smile', '오호, 지렛대 총각! 여기 계량대부터 비계 밧줄·진흙 수레·지렛대 시험대·받침돌 자리까지 쭉 밟아 가며 이치를 새긴 뒤 동쪽 끝 현무암 거석을 들어 올려 보시게!'],
         ['choice', [
-          ['현장 윈치 톱니의 유격을 손수 조여 마찰 손실을 줄인다', [['set', 'stWallWinch', 1], ['msg', '브룬|smile', '크하하, 손놀림 한 번 야무지구먼! 아낀 윤활유 값으로 은화 좀 챙겨 가게!'], ['money', 55], ['tactic', 't_brace']], '!stWallWinch stat:craft>=1'],
-          ['질량·힘의 분해·마찰력 각인하기', [['engrave', 'mass-weight'], ['engrave', 'force-resolve'], ['engrave', 'friction']]],
-          ['모멘트·평형·무게중심 각인하기', [['engrave', 'moment'], ['engrave', 'equilibrium'], ['engrave', 'centroid']]],
+          ['현장 윈치 톱니의 유격을 손수 조여 마찰 손실을 줄인다', [['set', 'stWallWinch', 1], ['msg', '브룬|smile', '크하하, 손놀림 한 번 야무지구먼! 아낀 윤활유 값으로 은화랑 방어 전술 패 한 장 챙겨 가게!'], ['money', 55], ['tactic', 't_brace']], '!stWallWinch stat:craft>=1'],
           ['비계 꼭대기 크레인에 대해 묻는다', [['msg', '브룬|smile', '크레인 위쪽에 메이리 아가씨 눈금으로만 보이는 숨은 점검 발판이 하나 있다더군!']]],
           ['인사하고 지나간다', []]], '브룬|smile', '성벽 현장은 언제나 활기차지!']] },
-      { id: 'lab-lever', kind: 'lab', x: 11.4, concept: 'moment' },
-      { id: 'wall-boulder-boss', kind: 'sign', x: 13.0, name: '성벽 낙석 현무암 거석', run: [
+      // 현장 학습 1단(VN 직결): 석재 하중 계량대 — 질량과 무게(W = mg)
+      { id: 'les-weight', kind: 'rune', x: 8.4, name: '석재 하중 계량대 · 무게 각인석', run: [
+        ['if', '!engraved:mass-weight',
+          [['msg', '상철', '끊어진 인양 고리 옆 계량대를 보니 석재 질량은 2,000 kg인데 고리 허용 하중은 고작 5,000 N으로 적혀 있었네.'],
+           ['msg', '오르페이아|explain', '중력가속도 『g = 9.8』을 곱한 진짜 무게 『W = mg』를 먼저 마도서에 새겨서, 앞쪽 돌무더기 마물부터 제압해요!'],
+           ['engrave', 'mass-weight', [['msg', '메이리|smile', '좋았어! 바로 앞 자갈밭에서 무게 정령이 기어 나왔으니 몸풀기로 혼내 주자!']]]],
+          [['choice', [
+            ['질량과 무게(W = mg) 판서 다시 보기', [['note', 'mass-weight']]],
+            ['하중 계량대 저울 실험(LAB) 해 보기', [['lab', 'mass-weight']]],
+            ['각인석 다시 연습하기', [['engrave', 'mass-weight']]],
+            ['닫는다', []]], '오르페이아|smile', '석재 하중 계량대 각인석이에요.']]]] },
+      // 현장 학습 2단: 성벽 비계 인양 밧줄 — 힘의 분해(Fx = F cos θ, Fy = F sin θ)
+      { id: 'les-resolve', kind: 'rune', x: 14.4, name: '비계 인양 밧줄 · 힘의 분해 각인석', run: [
+        ['if', '!engraved:force-resolve',
+          [['msg', '상철', '학원 마법사들이 성벽 꼭대기 비계에서 60도 넘게 가파른 각도로 밧줄을 당겼으니, 정작 수레를 앞으로 끄는 힘은 반 토막도 안 나왔겠군.'],
+           ['msg', '오르페이아|serious', '맞아요! 비스듬한 힘 F는 가로로 끄는 『Fx = F cos θ』와 위로 드는 『Fy = F sin θ』로 갈라져요! 판서를 보고 두 성분 카드를 마도서에 새겨요!'],
+           ['note', 'force-resolve'],
+           ['engrave', 'force-resolve', [['msg', '오르페이아|excited', '가로·세로 성분 카드 모두 각인 완료! 비계 아래에 나타난 분해 정령으로 각도 계산을 연습해 봐요!']]]],
+          [['choice', [
+            ['힘의 분해·합성 판서 다시 보기', [['note', 'force-resolve']]],
+            ['인양 밧줄 각도 실험(LAB) 해 보기', [['lab', 'force-resolve']]],
+            ['각인석 다시 연습하기', [['engrave', 'force-resolve']]],
+            ['힘과 벡터(스칼라·벡터) 각인 (선택)', [['note', 'force-vector'], ['engrave', 'force-vector']], 'chDone_ch02'],
+            ['닫는다', []]], '오르페이아|smile', '비계 인양 밧줄 각인석이에요.']]]] },
+      chest('c-scaffold', 18.2, 2.6, [['tactic', 't_lever'], ['money', 35]]),
+      // 현장 학습 3단: 진흙 하역장 수레 — 마찰력(f = μN)
+      { id: 'les-friction', kind: 'rune', x: 20.8, name: '진흙 하역장 수레 · 마찰력 측정대', run: [
+        ['if', '!engraved:friction',
+          [['observe', 'friction', [
+            ['msg', '오르페이아|explain', '바위가 진흙 바닥을 누르는 수직항력 N에 바닥 마찰계수 μ를 곱한 만큼 『마찰력 f = μN』이 버티고 있어요!'],
+            ['note', 'friction'],
+            ['engrave', 'friction', [['msg', '메이리|smile', '수레 앞 진흙탕에서 마찰 슬라임이 꿈틀거려! 방금 새긴 마찰력 식으로 밀어붙이자!']]]]]],
+          [['choice', [
+            ['진흙 수레 마찰 다시 관찰하기', [['observe', 'friction']]],
+            ['마찰력(f = μN) 판서 다시 보기', [['note', 'friction']]],
+            ['각인석 다시 연습하기', [['engrave', 'friction']]],
+            ['닫는다', []]], '오르페이아|smile', '진흙 하역장 마찰력 측정대예요.']]]] },
+      // 현장 학습 4단: 강철 지렛대 시험대 — 모멘트(M = F × d)
+      { id: 'les-moment', kind: 'rune', x: 26.8, name: '강철 지렛대 시험대 · 모멘트 각인석', run: [
+        ['if', '!engraved:moment',
+          [['lab', 'moment', [
+            ['msg', '오르페이아|excited', '회전 받침점에서 멀리 잡을수록 돌리는 힘 『모멘트 M = F × d』가 비례해서 커지는 걸 손끝으로 확인하셨죠? 이제 공식 카드로 새겨요!'],
+            ['note', 'moment'],
+            ['engrave', 'moment', [['msg', '오르페이아|smile', '앞길에 모멘트 마물이 나타났어요! 힘과 팔 길이의 곱을 실전에서 바로 써 봐요!']]]]]],
+          [['choice', [
+            ['강철 지렛대 실험(LAB) 다시 하기', [['lab', 'moment']]],
+            ['모멘트(M = F × d) 판서 다시 보기', [['note', 'moment']]],
+            ['각인석 다시 연습하기', [['engrave', 'moment']]],
+            ['닫는다', []]], '오르페이아|smile', '강철 지렛대 모멘트 각인석이에요.']]]] },
+      // 현장 학습 5단: 현무암 거석 앞 받침돌 쐐기 자리 — 힘과 모멘트의 평형(ΣM = 0)
+      { id: 'les-equilibrium', kind: 'rune', x: 32.8, name: '받침돌 쐐기 자리 · 평형 각인석', run: [
+        ['if', '!engraved:equilibrium',
+          [['msg', '상철', '삼 미터짜리 강철 지렛대 봉을 거석 밑에 깊숙이 박고, 바위 끝에서 삼십 센티미터 자리에 화강암 쐐기돌을 받침점으로 괴면 준비 끝이야.'],
+           ['msg', '오르페이아|excited', '받침돌 양쪽의 돌림힘이 같아지는 『평형(F₁·a = F₂·b)』 지점만 짚으면 맨몸 체중으로도 이만 뉴턴 바위가 들려요! 마지막 평형 카드를 새겨요!'],
+           ['note', 'equilibrium'],
+           ['engrave', 'equilibrium', [['msg', '오르페이아|smile', '지렛대 평형 카드까지 준비 완료! 앞의 파수 마물을 치우고 동쪽 끝 『성벽 낙석 현무암 거석』을 들어 올려요!']]]],
+          [['choice', [
+            ['힘과 모멘트의 평형 판서 다시 보기', [['note', 'equilibrium']]],
+            ['평형 실험(LAB) 해 보기', [['lab', 'equilibrium']]],
+            ['각인석 다시 연습하기', [['engrave', 'equilibrium']]],
+            ['무게중심·합성 도심 각인 (선택)', [['note', 'centroid'], ['engrave', 'centroid']], 'chDone_ch02'],
+            ['닫는다', []]], '오르페이아|smile', '받침돌 쐐기 자리 평형 각인석이에요.']]]] },
+      door('to-mine', 36.8, '갱도 승강장', ['arcadia-mine', 25, 9, 'right'], {
+        cond: 'chMid_ch04|chDone_ch04', lock: '광산 수직 승강 바구니가 멈춰 서 있다. 성채 마당 통행 허가가 떨어진 뒤에 가동된다.' }),
+      { id: 'save-wall-boss', kind: 'save', x: 38.4 },
+      { id: 'wall-boulder-boss', kind: 'sign', x: 40.6, name: '성벽 낙석 현무암 거석', run: [
         ['if', 'arcCh02BoulderDone !chMid_ch02',
           [['msg', '오르페이아|smile', '주인님이 지렛대로 번쩍 들어 올려 치워 둔 현무암 거석 자리예요! 모멘트 평형 수련을 다시 해 보실래요?'],
            ['choice', [
              ['지렛대 평형 재수련 (연습-496)', [['battle', '연습-496', 1, 11]]],
              ['그만둔다', []]], '현무암 거석', '다시 지렛대 하중을 시험할까?']],
-          [['msg', '오르페이아|excited', '수레를 짓누른 이만 뉴턴짜리 현무암 거석이에요! 지렛대 받침점 모멘트 평형(ΣM = 0)으로 들어 올려요, 주인님!'],
-           ['battle', '연습-496', 1, 11],
-           ['set', 'arcCh02BoulderDone', 1],
-           ['if', 'chMid_ch02', [['chresume', 'ch02', 'after_map']]]]]] },
-      { id: 'ob-power', kind: 'observe', x: 14.6, concept: 'power' },
-      chest('c-scaffold', 17.2, 2.6, [['tactic', 't_lever'], ['money', 35]]),
+          [['if', '!card:sp-weight|!card:sp-lever',
+            [['msg', '오르페이아|worry', '주인님, 이만 뉴턴짜리 거석을 들어 올리려면 무게(W = mg)와 지렛대 평형(F₂ = F₁a/b) 카드가 모두 필요해요! 왼편 현장 각인석들을 차례대로 밟고 오세요!']],
+            [['msg', '오르페이아|excited', '수레를 짓누른 이만 뉴턴짜리 현무암 거석이에요! 지렛대 받침점 모멘트 평형(ΣM = 0)으로 번쩍 들어 올려요, 주인님!'],
+             ['battle', '연습-496', 1, 11],
+             ['set', 'arcCh02BoulderDone', 1],
+             ['if', 'chMid_ch02', [['chresume', 'ch02', 'after_map']]]]]]]] },
       chest('c-crane', 38.5, 0, [['item', 'a_leather'], ['money', 70]]),
-      door('to-mine', 36, '갱도 승강장', ['arcadia-mine', 25, 9, 'right'], {
-        cond: 'chMid_ch04|chDone_ch04', lock: '광산 수직 승강 바구니가 멈춰 서 있다. 성채 마당 통행 허가가 떨어진 뒤에 가동된다.' }),
     ],
     monsters: [
-      { id: 'w1', pool: { parts: ['0-4'], n: [1, 2] }, x: 20, move: 'patrol', r: 2.5 },
-      { id: 'w2', pool: { parts: ['0-5'], n: [1, 2] }, x: 24, y: 5, move: 'patrol', r: 2 },
-      { id: 'w3', pool: { parts: ['0-5'], n: [1, 3] }, x: 34, y: 1.4, move: 'patrol', r: 3 },
-      { id: 'w4', pool: { parts: ['0-4'], n: [1, 2] }, x: 40, move: 'patrol', r: 2 },
+      { id: 'w1', pool: { concepts: ['mass-weight'], n: [1, 2] }, x: 11.4, move: 'patrol', r: 1.8, cond: 'engraved:mass-weight' },
+      { id: 'w2', pool: { concepts: ['force-resolve'], n: [1, 2] }, x: 17.6, move: 'patrol', r: 1.8, cond: 'engraved:force-resolve' },
+      { id: 'w3', pool: { concepts: ['friction'], n: [1, 2] }, x: 23.8, move: 'patrol', r: 1.8, cond: 'engraved:friction' },
+      { id: 'w4', pool: { concepts: ['moment'], n: [1, 2] }, x: 29.8, move: 'patrol', r: 1.8, cond: 'engraved:moment' },
+      { id: 'w5', pool: { concepts: ['equilibrium'], n: [1, 2] }, x: 35.0, move: 'patrol', r: 1.4, cond: 'engraved:equilibrium' },
+      { id: 'w6', pool: { concepts: ['moment', 'equilibrium'], n: [1, 3] }, x: 33.5, y: 1.4, move: 'patrol', r: 2.5, cond: 'engraved:equilibrium' },
     ] };
 
   // 2-2. 강철 성채 마당 — 공방 증축 · 유압 승강(힘 12) 무기고 · 병영(5장) · 망루(6장)

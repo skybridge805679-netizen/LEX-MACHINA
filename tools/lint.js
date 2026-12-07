@@ -218,7 +218,7 @@ for (const c of chapters) {
   ops.forEach(o => { if (o.t === 'label') { if (labels.has(o.arg)) E(o.at, `라벨 중복: ${o.arg}`); labels.set(o.arg, o.at); } });
   if (!c.scene) chLabels.set(c.id, labels);
   const need = (lab, at) => { if (!labels.has(lab)) E(at, `없는 라벨로 이동: ${lab}`); };
-  let bgBoards = 0, preRpgBoards = 0, seenRpg = false;
+  let bgBoards = 0, preRpgBoards = 0, postRpgBoards = 0, seenRpg = false;
   for (const o of ops) {
     switch (o.t) {
       case 'jump': need(o.arg.trim(), o.at); break;
@@ -234,7 +234,7 @@ for (const c of chapters) {
       case 'bgm': { const a = o.arg.trim(); if (!['auto', 'off', ''].includes(a) && !BGMS.has(a)) E(o.at, `없는 곡 ${a}`); break; }
       case 'board': { const bids = o.arg.split(/\s+/).filter(Boolean); bids.forEach(id => { if (!NOTES.has(id)) E(o.at, `없는 판서 ${id}`); });
         if (!c.side && bids.length > 1) W(o.at, `판서 몰림: 한 줄에 판서 ${bids.length}장 묶음(${bids.join(' ')}) — 한 번에 한 장씩(판서-몰림-전달.md)`);
-        if (!c.side) { bgBoards += bids.length; if (!seenRpg) preRpgBoards += bids.length; if (bgBoards > 1) W(o.at, `판서 몰림: 같은 장면에서 판서 ${bgBoards}장 연속(판서-몰림-전달.md)`); } break; }
+        if (!c.side) { bgBoards += bids.length; if (!seenRpg) preRpgBoards += bids.length; else postRpgBoards += bids.length; if (bgBoards > 1) W(o.at, `판서 몰림: 같은 장면에서 판서 ${bgBoards}장 연속(판서-몰림-전달.md)`); } break; }
       case 'photo': { const n = o.arg.split('|')[0].trim(); if (n !== 'off' && !photoOk(n)) E(o.at, `사진을 찾을 수 없음: ${n}`); break; }
       case 'battle': { const sk = /^muk\b/.test(o.arg) ? (o.arg.match(/(?:^|\s)skin=(\S+)/) || [])[1] : null, ak = (o.arg.match(/askin=(\S+)/) || [])[1];
         if (sk && !(W_.MUK_SKINS || {})[sk]) E(o.at, `없는 묵 의상 ${sk}`); if (ak && !(W_.SAYEON_SKINS || {})[ak]) E(o.at, `없는 사연 의상 ${ak}`); break; }
@@ -258,6 +258,7 @@ for (const c of chapters) {
     }
   }
   if (!c.side && !c.scene && preRpgBoards > 1) W(c.file, `판서 몰림: 앞부분 VN(@rpg 전)에 판서 ${preRpgBoards}장 몰림 — 첫 개념 1장만 두고 나머지는 현장으로(판서-몰림-전달.md)`);
+  if (!c.side && !c.scene && postRpgBoards > 0) W(c.file, `판서 몰림: 뒷부분 VN(@rpg 뒤)에 판서 ${postRpgBoards}장 있음 — 해결·서사·보상에 집중하고 학습은 현장으로(판서-몰림-전달.md)`);
 }
 // 장 사이 이동(@jump 가 다른 장 라벨이면 위에서 오류가 나므로, 그건 vn.js finishChapter(next)로만 한다)
 
@@ -616,7 +617,7 @@ const showW = process.argv.includes('-w') || process.argv.includes('--warn');
       condCheck(m.cond, ma);
       if (m.pool) { const cs = new Set(m.pool.concepts || []), ps = new Set(m.pool.parts || []);
         for (const c of cs) if (!(W_.CONCEPTS || []).some(x => x.id === c)) E(ma, `풀에 없는 개념 ${c}`);
-        const n = (W_.QS || []).filter(q => q.r === '연습' && q.step === 4 && q.calc && (cs.has(q.unit) || ps.has(q.part))).length; if (!n) E(ma, '종족 풀에 문제 틀(4단 연습 문제)이 하나도 없다'); }
+        const n = (W_.QS || []).filter(q => q.r === '연습' && q.step === 4 && (q.calc || q.gen) && (cs.has(q.unit) || ps.has(q.part))).length; if (!n) E(ma, '종족 풀에 문제 틀(4단 연습 문제)이 하나도 없다'); }
       else if (!QKEYS.has(m.q)) E(ma, `없는 문항 ${m.q}`); else if (QX.has(m.q)) E(ma, `결함 문항 ${m.q}(x:1)는 몬스터로 쓰지 않는다`);
       if (!walk(id, m.x, m.y)) E(ma, `(${m.x},${m.y})는 걸을 수 없는 칸`);
       if (!(mp.side ? ['patrol', 'fly', 'hang', 'chase', 'still'] : ['wander', 'still', 'chase']).includes(m.move)) E(ma, `모르는 움직임 ${m.move}`);
