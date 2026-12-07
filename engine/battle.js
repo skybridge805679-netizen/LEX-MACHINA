@@ -1027,6 +1027,7 @@ function victory(opts={}){
  // 애널라이저 재화: 잡몹(보스·결전 제외)마다 그 개념 조각 1개, 첫 시도면 1개 더
  const drops={};if(!W.arena&&!W.duel&&unl('analyzer')&&typeof Hints!=='undefined')for(const f of W.foes)if(f.info.tier!=='boss'&&f.info.tier!=='named'&&f.info.concept){const n=f.first?2:1;Hints.give(f.info.concept,n,g);drops[f.info.concept]=(drops[f.info.concept]||0)+n;}
  if(Object.keys(drops).length&&g?.storyMode&&!W.arena&&!(g.flags?.tutAnalyzer)){g.flags.tutAnalyzer=1;W.events.push({t:'skill',msg:'결정 조각 첫 획득 — 만물상에서 상대 술식 구조와 약점을 비추는 일회용 『⌬ 애널라이저』로 맞출 수 있어요.'});}
+ if(g?.storyMode&&!W.arena&&unl('bench')&&!(g.flags?.tutMastery)){g.flags.tutMastery=1;W.events.push({t:'skill',msg:'길드 『숙련도·작업대』 개통 — 같은 법칙 마물을 거듭 제압해 숙련도가 오르면 메뉴 【작업대】에서 여러 단계 식을 한 장으로 벼리는 『합성 술식』을 만들 수 있어요.'});}
  if(!W.arena){g.money=(g.money||0)+money;
   for(const id of Object.keys(g.party.members)){const m=g.party.members[id],inBattle=W.allies.find(a=>a.id===id);
    if(inBattle)m.hp=inBattle.ko?1:inBattle.hp;const lv0=m.lv,exp0=m.exp,gx=inBattle&&!inBattle.ko?exp:Math.round(exp*(pfx.benchExp||.5)),up=Party.gain(m,gx);if(up){lvUps.push(`${Party.def(id).name} Lv ${m.lv}`);if(inBattle)lvIds.push(id);}

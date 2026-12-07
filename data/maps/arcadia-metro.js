@@ -203,19 +203,32 @@ window.MAPS = window.MAPS || {};
     exits: {},
     events: [
       door('up', 1.6, '길드 거리로', ['arcadia-d1', 30.4, 6, 'right']),
-      { id: 'archive-lina', kind: 'npc', x: 11.8, name: '리나', sprite: 'lina', cond: 'slot:저녁', color: '#7a6ad8', run: [
+      { id: 'les-calc', kind: 'rune', x: 8.4, name: '연산 규약 서가 · 공학용 계산기 각인석', run: [
+        ['if', '!engraved:calculator',
+          [['msg', '상철', '길드 서고 입구 서가에 분모 괄호랑 제곱근 계산 실수를 경고하는 연산 규약집이 펼쳐져 있네.'],
+           ['msg', '오르페이아|explain', '나눗셈 분모에 두 항 이상이 곱해질 땐 반드시 『a ÷ (b × c)』처럼 괄호로 묶고, 삼각함수가 각도(DEG) 모드인지 확인하는 게 철칙이에요! 판서를 보고 각인해 두어요!'],
+           ['note', 'calculator'],
+           ['engrave', 'calculator', [['msg', '오르페이아|smile', '계산기 발동 규약 각인 완료! 위쪽 복층 서가에 연산 정령이 나타났어요!']]]],
+          [['choice', [
+            ['공학용 계산기 입력 원칙 판서 다시 보기', [['note', 'calculator']]],
+            ['각인석 다시 연습하기', [['engrave', 'calculator']]],
+            ['닫는다', []]], '오르페이아|smile', '연산 규약 각인석이에요.']]]] },
+      { id: 'archive-lina', kind: 'npc', x: 11.4, name: '리나', sprite: 'lina', cond: 'slot:저녁', color: '#7a6ad8', run: [
         ['msg', '리나|shy', '앗, 상철 님…! 저녁엔 서고가 조용해서 혼자 장부를 정리하러 내려오곤 해요.'],
         ['choice', [
           ['서고 도면 책상에서 단둘이 남는다', [['vn', 'h_heroine_lina'], ['stat', 'talk', 1]]],
-          ['기초 차원(M·L·T) 공식을 각인한다', [['engrave', 'dimension']]],
           ['방해하지 않고 물러난다', []]], '리나|shy', '어, 어떤 책을 찾으시나요…?']] },
-      { id: 'archive-desk', kind: 'sign', x: 12.6, name: '고대 도량형 편람', run: [
-        ['msg', '오르페이아|explain', '왕도 건국 초기의 단위 변환 장부와 차원(M·L·T) 해설서가 꽂혀 있어요! 여기서 차원 각인도 바로 새길 수 있겠어요.'],
-        ['choice', [
-          ['차원(dimension) 판서 & 각인', [['note', 'dimension'], ['engrave', 'dimension']]],
-          ['속도·가속도 · 뉴턴 법칙 · 그래프 각인', [['engrave', 'speed-accel'], ['engrave', 'newton-law'], ['engrave', 'graph-slope'], ['engrave', 'graph-area'], ['engrave', 'calculator']]],
-          ['덮어 둔다', []]], '오르페이아|smile', '어느 장을 펼쳐 볼까요?']] },
-      { id: 'archive-seal-08', kind: 'sign', x: 14.2, name: '길드 F랭크 차원 검정석', run: [
+      { id: 'les-dimension', kind: 'rune', x: 12.8, name: '고대 도량형 편람 · 물리량 차원 각인석', run: [
+        ['if', '!engraved:dimension',
+          [['msg', '상철', '왕도 건국 초기의 단위 변환 장부와 물리량의 뼈대인 질량·길이·시간(M·L·T) 차원 해설서가 꽂혀 있군.'],
+           ['msg', '오르페이아|serious', '아무리 낯선 공식이라도 등호 양변의 단위 뼈대인 『차원』이 맞는지 따져 보면 엉터리 식을 단숨에 가려낼 수 있어요! 세 가지 기본 차원 진명을 새겨 봐요!'],
+           ['note', 'dimension'],
+           ['engrave', 'dimension', [['msg', '메이리|smile', '서가 안쪽에서 차원 정령이 깨어났어! 옆 검정석 시험이랑 같이 손풀기해 보자!']]]],
+          [['choice', [
+            ['물리량의 단위와 차원 판서 다시 보기', [['note', 'dimension']]],
+            ['각인석 다시 연습하기', [['engrave', 'dimension']]],
+            ['닫는다', []]], '오르페이아|smile', '고대 도량형 차원 각인석이에요.']]]] },
+      { id: 'archive-seal-08', kind: 'sign', x: 14.6, name: '길드 F랭크 차원 검정석', run: [
         ['msg', '오르페이아|explain', '길드 정식 F랭크 검정용 차원·계산기 수련석이에요!'],
         ['choice', [
           ['물리량 차원 검정 (연습-500)', [['battle', '연습-500', 1, 17]]],
@@ -228,8 +241,8 @@ window.MAPS = window.MAPS || {};
       chest('c-forbidden', 23, 3.4, [['relic', 'r_blueprint'], ['money', 150]]),
     ],
     monsters: [
-      { id: 'a1', pool: { parts: ['0-8'], n: [1, 2] }, x: 18, move: 'patrol', r: 2 },
-      { id: 'a2', pool: { parts: ['0-2'], n: [1, 2] }, x: 6, y: 4.6, move: 'patrol', r: 1.6 },
+      { id: 'a1', pool: { concepts: ['dimension'], n: [1, 2] }, x: 18.4, move: 'patrol', r: 1.8, cond: 'engraved:dimension' },
+      { id: 'a2', pool: { concepts: ['calculator'], n: [1, 2] }, x: 6, y: 4.6, move: 'patrol', r: 1.6, cond: 'engraved:calculator' },
     ] };
 
   // 1-6. 수문 배수로(탑뷰 → 횡스크롤) — 현장 학습 4·5·6단(이항 → 비례 → 각속도) · 세이브 · 감압 수차 보스(ch01) · 강철 광산 연결 균열문
@@ -585,10 +598,10 @@ window.MAPS = window.MAPS || {};
     ] };
 
   // ═════════ 제3구역 · 귀족가·증기역 ═════════
-  // 3-1. 귀족가 대로(3장 개방) — 폭주 마차 제동선(ch03 보스) · 엘레나 조우 · 마도상회 기관부 상점 · 살롱 · 증기역 · 정원 · 오페라
+  // 3-1. 귀족가 대로(3장 개방) — 동→서 4단 마차 추격 각인(등가속도→기울기→넓이→뉴턴 법칙) · 폭주 마차 제동선(ch03 보스) · 살롱 · 증기역 · 정원 · 오페라
   M['arcadia-noble'] = { id: 'arcadia-noble', side: true, pixel: true, name: '제3구역 · 귀족가 대로', bgm: 'bgm_daily',
     w: 64, h: 8, ground: 7, ...D3, mini: { x: 16, y: 2, region: 'd3' },
-    props: [['pxb_lamp', 9], ['pxf_carriage', 15], ['pxb_lamp', 21], ['pxb_commerce_hall', 28], ['pxf_fountain', 37], ['pxb_lamp', 42], ['pxb_opera_hall', 49], ['pxb_lamp', 59]],
+    props: [['pxb_lamp', 9], ['pxf_carriage', 14.6], ['pxb_lamp', 21], ['pxb_commerce_hall', 28], ['pxf_fountain', 37], ['pxb_lamp', 42], ['pxb_opera_hall', 49], ['pxb_lamp', 59]],
     plats: [[1.4, 3.2, 6], [40, 1.6, 4]],
     ladders: [[7, 3.2, 7]],
     exits: { left: ['arcadia-garden', 54.8, 9, 'left'], right: ['arcadia-station', 1.2, 8, 'right'] },
@@ -598,39 +611,84 @@ window.MAPS = window.MAPS || {};
     },
     events: [
       door('roof-in', 4, '지붕길 뒷담', ['arcadia-roof', 40.6, 4, 'left'], { y: 3.2 }),
-      { id: 'noble-carriage-boss', kind: 'sign', x: 15.0, name: '폭주 증기 마차 제동선', run: [
+      { id: 'noble-carriage-boss', kind: 'sign', x: 14.6, name: '폭주 증기 마차 제동선', run: [
         ['if', 'arcCh03CarriageDone !chMid_ch03',
-          [['msg', '오르페이아|smile', '주인님이 강철 와이어로 벨몬트 공작가 마차를 멈춰 세웠던 자리예요! 제동력 수련을 다시 해 보실래요?'],
+          [['msg', '오르페이아|smile', '주인님이 강철 와이어로 벨몬트 공작가 마차를 멈춰 세웠던 자리예요! 운동·제동력 수련을 다시 해 보실래요?'],
            ['choice', [
              ['마차 제동력 재수련 (연습-488)', [['battle', '연습-488', 1, 16]]],
-             ['등가속도 · 그래프 각인하기', [['engrave', 'speed-accel'], ['engrave', 'newton-law'], ['engrave', 'graph-slope'], ['engrave', 'graph-area']]],
+             ['등가속도 주행 거리 수련 (연습-487)', [['battle', '연습-487', 1, 15]]],
              ['그만둔다', []]], '마차 제동 지점', '어느 연습을 할까?']],
-          [['msg', '오르페이아|serious', '샤를로트 영애가 탄 폭주 증기 마차가 코앞이에요! 먼저 운동 공식을 새긴 뒤 뉴턴 제2법칙(F = ma) 알짜 제동력으로 멈춰 세워요!'],
-           ['choice', [
-             ['강철 와이어 제동선을 당겨 멈춰 세운다! (연습-488)', [
-               ['battle', '연습-488', 1, 16],
-               ['set', 'arcCh03CarriageDone', 1],
-               ['if', 'chMid_ch03', [['chresume', 'ch03', 'after_map']]]]],
-             ['먼저 속도·뉴턴·그래프 공식을 각인한다', [['engrave', 'speed-accel'], ['engrave', 'newton-law'], ['engrave', 'graph-slope'], ['engrave', 'graph-area']]],
-             ['잠깐 숨을 고른다', []]], '오르페이아|excited', '준비되셨나요, 주인님?!']]]] },
-      { id: 'noble-gent', kind: 'npc', x: 17.6, name: '산책하는 귀족 신사', color: '#8a6a9a', run: [
-        ['msg', '산책하는 귀족 신사', '허허, 요즘 빅토리아 회장님 살롱과 벨벳 기어 오페라 극장에서 평민 출신 젊은 조율사 얘기가 끊이질 않더군요!']] },
+          [['if', '!card:sp-fma|!card:sp-v-at',
+            [['msg', '오르페이아|worry', '주인님, 폭주 마차를 강철 와이어로 멈춰 세우려면 등가속도(v = v₀ + at)와 뉴턴 제2법칙(F = ma) 카드가 둘 다 필요해요! 오른편 대로변의 이정표와 와이어 앵커 각인석부터 차례대로 밟고 오세요!']],
+            [['msg', '오르페이아|serious', '샤를로트 영애가 탄 폭주 증기 마차가 분수대 코앞까지 밀려왔어요! 방금 새긴 뉴턴 제2법칙(F = ma)과 등가속도 술식으로 알짜 제동력을 걸어 세워요!'],
+             ['battle', '연습-488', 1, 16],
+             ['set', 'arcCh03CarriageDone', 1],
+             ['if', 'chMid_ch03', [['chresume', 'ch03', 'after_map']]]]]]]] },
+      // 추격 학습 4단(서쪽 제동 지점 직전): 가로수 강철 와이어 앵커 — 뉴턴의 운동 제2법칙(F = ma)
+      { id: 'les-newton', kind: 'rune', x: 20.4, name: '가로수 와이어 앵커 · 뉴턴 법칙 각인석', run: [
+        ['if', '!engraved:newton-law',
+          [['msg', '상철', '이 아름드리 가로수 기둥에 화물용 강철 와이어를 감아서 마차 뒷굴대에 걸자. 필요한 감속도에 마차 질량을 곱하면 버텨야 할 알짜 제동력이 나오지.'],
+           ['msg', '오르페이아|serious', '바로 뉴턴의 제2법칙 『F = ma』예요! 무게(N)가 아니라 질량(kg)을 넣어야 하고, 당기는 힘에서 마찰력을 뺀 값이 알짜힘이에요! 마지막 제동 카드를 새겨요!'],
+           ['note', 'newton-law'],
+           ['engrave', 'newton-law', [['msg', '메이리|smile', '제동선 준비 완료! 바로 앞 관성 마물을 뚫고 서쪽 끝 폭주 마차를 멈춰 세우자!']]]],
+          [['choice', [
+            ['뉴턴의 운동 제2법칙(F = ma) 판서 다시 보기', [['note', 'newton-law']]],
+            ['각인석 다시 연습하기', [['engrave', 'newton-law']]],
+            ['닫는다', []]], '오르페이아|smile', '가로수 강철 와이어 앵커 각인석이에요.']]]] },
       { id: 'save', kind: 'save', x: 22.6 },
       { id: 'fire-shop', kind: 'door', x: 25.2, name: '마도상회 기관부 지점', run: [['shop', 'fire']] },
       door('to-salon', 28, '상회가 살롱', ['arcadia-salon', 1.6, 6.4, 'right'], {
         cond: 'chDone_ch06', lock: '살롱 집사가 정중히 고개를 숙인다. 「빅토리아 회장님의 초청장을 받으신 귀빈만 입장하실 수 있습니다.」' }),
-      { id: 'elena-noble', kind: 'npc', x: 35.2, name: '엘레나', sprite: 'elena', cond: 'chDone_ch06', color: '#e898b0', run: [
+      // 추격 학습 3단: 스키드 마크 제동 구간 — 속도-시간 그래프의 넓이(이동 거리)
+      { id: 'les-area', kind: 'rune', x: 32.0, name: '대리석 스키드 마크 · 그래프 넓이 각인석', run: [
+        ['if', '!engraved:graph-area',
+          [['lab', 'graph-area', [
+            ['msg', '오르페이아|explain', '속도-시간(v-t) 선 아래쪽 도형의 넓이가 곧 마차가 미끄러져 내려온 총 이동 거리(s)예요! 선도 넓이 읽기 능력을 마도서에 새겨 두어요!'],
+            ['note', 'graph-area'],
+            ['engrave', 'graph-area', [['msg', '오르페이아|excited', '선도 넓이 판독 각인 완료! 앞쪽 거리 마물을 치우고 세이브 포인트 너머 가로수 제동 지점으로 달려요!']]]]]],
+          [['choice', [
+            ['속도-시간 선도 넓이 실험(LAB) 다시 하기', [['lab', 'graph-area']]],
+            ['속도-시간 그래프 판서 다시 보기', [['note', 'graph-area']]],
+            ['각인석 다시 연습하기', [['engrave', 'graph-area']]],
+            ['닫는다', []]], '오르페이아|smile', '대리석 스키드 마크 넓이 각인석이에요.']]]] },
+      { id: 'elena-noble', kind: 'npc', x: 34.0, name: '엘레나', sprite: 'elena', cond: 'chDone_ch06', color: '#e898b0', run: [
         ['if', '!arcElenaNobleMet', [['set', 'arcElenaNobleMet', 1], ['vn', 'sc_arc_elena_noble']]],
         ['msg', '엘레나|shy', '흥, 뭐예요 무술사! 밤중에 하숙집 다락방 창문은 절대 안 두드릴 거니까 괜히 기다리지 말아요!']] },
+      // 추격 학습 2단: 마차에서 튕겨 나온 황동 주행기록계 — 그래프의 기울기(가속도)
+      { id: 'les-slope', kind: 'rune', x: 39.4, name: '떨어진 주행기록계 · 그래프 기울기 각인석', run: [
+        ['if', '!engraved:graph-slope',
+          [['lab', 'graph-slope', [
+            ['msg', '오르페이아|excited', '마차에서 튕겨 나온 주행기록지의 속도-시간(v-t) 직선 기울기(Δv/Δt)가 바로 비탈길 가속도(a)예요! 기울기 읽기 능력을 각인해요!'],
+            ['note', 'graph-slope'],
+            ['engrave', 'graph-slope', [['msg', '메이리|smile', '분수대 앞에 그래프 정령이 튀어나왔어! 기울기 변화율로 단숨에 꺾어 주자!']]]]]],
+          [['choice', [
+            ['주행기록계 기울기 실험(LAB) 다시 하기', [['lab', 'graph-slope']]],
+            ['속도-시간 그래프 판서 다시 보기', [['note', 'graph-slope']]],
+            ['각인석 다시 연습하기', [['engrave', 'graph-slope']]],
+            ['닫는다', []]], '오르페이아|smile', '황동 주행기록계 기울기 각인석이에요.']]]] },
       chest('c-balcony', 42, 1.6, [['relic', 'r_feather'], ['money', 120]]),   // 고공 도약(힘 15)
+      // 추격 학습 1단(VN 직결): 비탈길 파손된 거리 이정표 — 등가속도 운동 3공식
+      { id: 'les-speed', kind: 'rune', x: 46.6, name: '파손된 비탈길 이정표 · 등가속도 각인석', run: [
+        ['if', '!engraved:speed-accel',
+          [['msg', '상철', '얼음벽을 부수고 지나간 바퀴 자국이 이정표 옆에 선명하네. 시속(km/h)은 3.6으로 나눠 초속(m/s)으로 통일하는 것부터 잊지 말자.'],
+           ['msg', '오르페이아|explain', '방금 본 등가속도 3공식 카드를 먼저 마도서에 새겨서 서쪽으로 도망치는 폭주 마차를 추격해요, 주인님!'],
+           ['engrave', 'speed-accel', [['msg', '오르페이아|excited', '등가속도 카드 3장 모두 각인 완료! 바로 앞 비탈길의 가속 정령을 뚫고 서쪽으로 달려요!']]]],
+          [['choice', [
+            ['등가속도 운동 3공식 판서 다시 보기', [['note', 'speed-accel']]],
+            ['비탈길 가속도 실험(LAB) 해 보기', [['lab', 'speed-accel']]],
+            ['각인석 다시 연습하기', [['engrave', 'speed-accel']]],
+            ['닫는다', []]], '오르페이아|smile', '비탈길 등가속도 이정표 각인석이에요.']]]] },
       door('to-opera', 49, '오페라 극장 「벨벳 기어」', ['arcadia-opera', 38.4, 11, 'left'], {
         cond: 'chMid_ch09|chDone_ch09', lock: '「오페라 극장 회전무대 응축기 정비 중 — 공연 개막 전까지 일반 출입 통제」 안내판이 서 있다.' }),
+      { id: 'noble-gent', kind: 'npc', x: 51.2, name: '산책하는 귀족 신사', color: '#8a6a9a', run: [
+        ['msg', '산책하는 귀족 신사', '허허, 방금 벨몬트 공작가 증기 마차가 연기를 뿜으며 서쪽 분수대 쪽으로 미끄러져 내려갔소! 조심하시오!']] },
       door('to-d1', 56, '언덕 계단 — 길드 거리로', ['arcadia-d1', 60.4, 6, 'left']),
     ],
     monsters: [
-      { id: 'o1', pool: { parts: ['0-7'], n: [1, 2] }, x: 13, move: 'patrol', r: 2.5 },
-      { id: 'o2', pool: { parts: ['0-8'], n: [1, 2] }, x: 32, move: 'patrol', r: 2 },
-      { id: 'o3', pool: { parts: ['0-7'], n: [1, 2] }, x: 45, y: 3.4, move: 'fly', r: 3 },
+      { id: 'o1', pool: { concepts: ['speed-accel'], n: [1, 2] }, x: 43.2, move: 'patrol', r: 1.8, cond: 'engraved:speed-accel' },
+      { id: 'o2', pool: { concepts: ['graph-slope'], n: [1, 2] }, x: 36.2, move: 'patrol', r: 1.6, cond: 'engraved:graph-slope' },
+      { id: 'o3', pool: { concepts: ['graph-area'], n: [1, 2] }, x: 29.8, move: 'patrol', r: 1.2, cond: 'engraved:graph-area' },
+      { id: 'o4', pool: { concepts: ['newton-law'], n: [1, 2] }, x: 17.6, move: 'patrol', r: 1.4, cond: 'engraved:newton-law' },
     ] };
 
   // 3-2. 상회가 살롱(6장 뒤 입장 · 7장 c07 칼로리 결전) — 빅토리아 회장 · 열역학 1법칙/이상기체 LAB · 와인 저장고(열팽창 힘 5)

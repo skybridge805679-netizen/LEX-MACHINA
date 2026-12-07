@@ -399,7 +399,9 @@ const S = {
     const unl0 = await p.evaluate(() => [RPG.unlocked('tactics'), RPG.unlocked('bench')]);
     if (JSON.stringify(unl0) !== '[false,false]') throw new Error('ch01 직후 전술 덱·작업대 잠금 실패 ' + JSON.stringify(unl0));
     // ch02 연속 검증: 잠자기(nextch) → 앞부분 판서 1장(n-mass-weight) → arcadia-wall 현장 → 무치트 현무암 거석(연습-496) 돌파 → after_map 판서 0장 → chDone_ch02
-    await p.evaluate(() => RPG.run([['sleep'], ['nextch']])); await wait(1200);
+    await p.evaluate(() => { RPG.run([['sleep'], ['nextch']]); });
+    for (let i = 0; i < 20 && (await p.evaluate(() => RPG.scene)) !== 'vn'; i++) { await wait(300); await p.evaluate(() => (document.querySelector('.rpg-choice button') || document.querySelector('.rpg-msg'))?.click()); }
+    await wait(600);
     let boards2 = 0, prev2 = false;
     for (let n = 0; n < 200; n++) {
       if ((await p.evaluate(() => RPG.scene)) === 'field') break;
@@ -433,8 +435,43 @@ const S = {
     if (postBoards2 > 0) throw new Error('ch02 뒷부분(after_map) VN에 판서가 남아 있음: ' + postBoards2);
     const done2 = await p.evaluate(() => [RPG.scene, RPG.flag('chDone_ch02'), !!RPG.flag('chMid_ch02')]);
     if (done2[0] !== 'field' || done2[1] !== 1 || done2[2]) throw new Error('ch02 완수 상태 ' + JSON.stringify(done2));
-    const unl = await p.evaluate(() => { RPG.setFlag('unlMastery', 1); return [RPG.unlocked('tactics'), RPG.unlocked('bench')]; });
-    if (JSON.stringify(unl) !== '[true,true]') throw new Error('단계 개방(전술 덱·작업대) ' + JSON.stringify(unl));
+    // ch03 연속 검증: 잠자기(nextch, 아침 일상 사건 클릭 통과) → 앞부분 판서 1장(n-speed-accel) → arcadia-noble 현장 → 무치트 폭주 마차(연습-488) 돌파 → after_map 판서 0장 → chDone_ch03 & unlPowers
+    await p.evaluate(() => { RPG.run([['sleep'], ['nextch']]); });
+    for (let i = 0; i < 20 && (await p.evaluate(() => RPG.scene)) !== 'vn'; i++) { await wait(300); await p.evaluate(() => (document.querySelector('.rpg-choice button') || document.querySelector('.rpg-msg'))?.click()); }
+    await wait(600);
+    let boards3 = 0, prev3 = false;
+    for (let n = 0; n < 220; n++) {
+      if ((await p.evaluate(() => RPG.scene)) === 'field') break;
+      const hb = await p.evaluate(() => { const e = document.querySelector('#vnCard'); return !!(e && !e.hidden && e.offsetParent !== null && e.querySelector('.bo-hand, .vn-board')); });
+      if (hb && !prev3) boards3++; prev3 = hb;
+      await vnStep(p); await wait(40);
+    }
+    if (boards3 > 1) throw new Error('ch03 앞부분 VN에 판서가 2장 이상 몰림: ' + boards3);
+    const mid3 = await p.evaluate(() => [RPG.scene, RPG.state().map, RPG.flag('chMid_ch03'), RPG.unlocked('tactics'), RPG.unlocked('bench'), document.querySelector('.rpg-goal')?.textContent || '']);
+    if (mid3[0] !== 'field' || mid3[1] !== 'arcadia-noble' || mid3[2] !== 1 || !mid3[3] || !mid3[4] || !/등가속도/.test(mid3[5])) throw new Error('ch03 필드 진입·목표 안내 실패 ' + JSON.stringify(mid3));
+    const guard3 = await talk(p, 'arcadia-noble', 'noble-carriage-boss');
+    if (!guard3.includes('와이어 앵커') || await p.evaluate(() => !!Battle._w())) throw new Error('ch03 미각인 보스 사전 안내 실패: ' + guard3);
+    const ready3 = await p.evaluate(() => {
+      ['speed-accel', 'graph-slope', 'graph-area', 'newton-law', 'calculator', 'dimension'].forEach(id => Engrave.core(id).forEach(c => RPG.giveCard(c.id)));
+      Field.hud?.();
+      return [Battle.info('연습-488').locked, Battle.info('연습-487').locked, document.querySelector('.rpg-goal')?.textContent || ''];
+    });
+    if (ready3[0] || ready3[1] || !/폭주 증기 마차/.test(ready3[2])) throw new Error('ch03 정규 핵심 카드 각인 뒤 보스 잠김/나침반 오류 ' + JSON.stringify(ready3));
+    await p.evaluate(() => { const ev = MAPS['arcadia-noble'].events.find(e => e.id === 'noble-carriage-boss'); RPG.run(ev.run); });
+    for (let i = 0; i < 15 && !(await p.evaluate(() => !!Battle._w())); i++) { await wait(300); await p.evaluate(() => document.querySelector('.rpg-msg')?.click()); }
+    if (!(await p.evaluate(() => !!Battle._w()))) throw new Error('귀족가 폭주 마차 보스 전투가 안 열림');
+    await wait(1200); await shot('boss-ch03'); await winBattle(p); await wait(900);
+    if (!(await p.evaluate(() => RPG.scene === 'vn' && VN._s()?.ch === 'ch03'))) throw new Error('보스 승리 뒤 ch03 후반부 VN으로 이어지지 않음');
+    let postBoards3 = 0, prevPost3 = false;
+    for (let n = 0; n < 250; n++) {
+      if ((await p.evaluate(() => RPG.scene)) === 'field') break;
+      const hb = await p.evaluate(() => { const e = document.querySelector('#vnCard'); return !!(e && !e.hidden && e.offsetParent !== null && e.querySelector('.bo-hand, .vn-board')); });
+      if (hb && !prevPost3) postBoards3++; prevPost3 = hb;
+      await vnStep(p); await wait(40);
+    }
+    if (postBoards3 > 0) throw new Error('ch03 뒷부분(after_map) VN에 판서가 남아 있음: ' + postBoards3);
+    const done3 = await p.evaluate(() => [RPG.scene, RPG.flag('chDone_ch03'), !!RPG.flag('chMid_ch03'), RPG.unlocked('powers')]);
+    if (done3[0] !== 'field' || done3[1] !== 1 || done3[2] || !done3[3]) throw new Error('ch03 완수 상태 ' + JSON.stringify(done3));
   },
   // 타이틀 흐름: 새 모험 = 이야기 첫 장(VN, 진짜 진행 상태) · 타이틀로 → 이어하기 = 이야기로 · 기록실 = 다시 보기만 · 엔진 시험장 = 맵
   async title(p, shot) {
