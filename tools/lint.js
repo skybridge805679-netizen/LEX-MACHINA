@@ -218,19 +218,23 @@ for (const c of chapters) {
   ops.forEach(o => { if (o.t === 'label') { if (labels.has(o.arg)) E(o.at, `라벨 중복: ${o.arg}`); labels.set(o.arg, o.at); } });
   if (!c.scene) chLabels.set(c.id, labels);
   const need = (lab, at) => { if (!labels.has(lab)) E(at, `없는 라벨로 이동: ${lab}`); };
+  let bgBoards = 0, preRpgBoards = 0, seenRpg = false;
   for (const o of ops) {
     switch (o.t) {
       case 'jump': need(o.arg.trim(), o.at); break;
       case 'if': need(o.label, o.at); break;
       case 'choice': if (!o.opts.length) E(o.at, '선택지가 비었다'); o.opts.forEach(x => { need(x.label, x.at); if (x.set && !/^(\s*\w+\s*[+\-=]\s*-?\d+\s*,?)+$/.test(x.set)) W(x.at, `선택지 플래그 형식 {${x.set}}`); }); break;
       case 'top': o.flags.forEach(f => need(o.prefix + f, o.at)); break;
+      case 'rpg': seenRpg = true; break;
       case 'quiz': if (!c.side) W(o.at, '본편 장 대본에 @quiz가 있음 — VN에서는 가르치기만 하고 문제는 맵에서 만난다(장-흐름-정렬)');
         for (const k of o.arg.split(/\s+/).filter(Boolean)) { if (!QKEYS.has(k)) E(o.at, `없는 문항 ${k}`); if ((W_.QS || []).some(q => `${q.r}-${q.n}` === k && q.x)) E(o.at, `검증에서 결함으로 뺀 문항 ${k}(tools/qfix.json)`); if (quizSeen.has(k)) E(o.at, `문항 ${k} 두 번 출제(먼저: ${quizSeen.get(k)})`); else quizSeen.set(k, o.at); } break;
-      case 'bg': { const [a, b] = o.arg.split('|').map(x => x.trim()); if (a === 'off') break;
+      case 'bg': { bgBoards = 0; const [a, b] = o.arg.split('|').map(x => x.trim()); if (a === 'off') break;
         if (!ASSETS.has(a)) { if (b && ASSETS.has(b)) W(o.at, `아직 없는 그림 ${a} → 대체 ${b}`); else E(o.at, `없는 배경 ${a}${b ? ' (대체 ' + b + '도 없음)' : ''}`); } break; }
       case 'cutin': { const a = o.arg.trim(); if (a === 'off') break; const ks = CUTIN_ALL[a] || (CUTIN[a] ? [CUTIN[a]()] : [a]); ks.forEach(k => { if (!ASSETS.has(k)) E(o.at, `없는 컷인 그림 ${k}`); }); break; }
       case 'bgm': { const a = o.arg.trim(); if (!['auto', 'off', ''].includes(a) && !BGMS.has(a)) E(o.at, `없는 곡 ${a}`); break; }
-      case 'board': o.arg.split(/\s+/).filter(Boolean).forEach(id => { if (!NOTES.has(id)) E(o.at, `없는 판서 ${id}`); }); break;
+      case 'board': { const bids = o.arg.split(/\s+/).filter(Boolean); bids.forEach(id => { if (!NOTES.has(id)) E(o.at, `없는 판서 ${id}`); });
+        if (!c.side && bids.length > 1) W(o.at, `판서 몰림: 한 줄에 판서 ${bids.length}장 묶음(${bids.join(' ')}) — 한 번에 한 장씩(판서-몰림-전달.md)`);
+        if (!c.side) { bgBoards += bids.length; if (!seenRpg) preRpgBoards += bids.length; if (bgBoards > 1) W(o.at, `판서 몰림: 같은 장면에서 판서 ${bgBoards}장 연속(판서-몰림-전달.md)`); } break; }
       case 'photo': { const n = o.arg.split('|')[0].trim(); if (n !== 'off' && !photoOk(n)) E(o.at, `사진을 찾을 수 없음: ${n}`); break; }
       case 'battle': { const sk = /^muk\b/.test(o.arg) ? (o.arg.match(/(?:^|\s)skin=(\S+)/) || [])[1] : null, ak = (o.arg.match(/askin=(\S+)/) || [])[1];
         if (sk && !(W_.MUK_SKINS || {})[sk]) E(o.at, `없는 묵 의상 ${sk}`); if (ak && !(W_.SAYEON_SKINS || {})[ak]) E(o.at, `없는 사연 의상 ${ak}`); break; }
@@ -253,6 +257,7 @@ for (const c of chapters) {
         if (META.test(o.text)) W(o.at, `화면 글에 만드는 쪽 말: ${o.text.slice(0, 40)}`); break;
     }
   }
+  if (!c.side && !c.scene && preRpgBoards > 1) W(c.file, `판서 몰림: 앞부분 VN(@rpg 전)에 판서 ${preRpgBoards}장 몰림 — 첫 개념 1장만 두고 나머지는 현장으로(판서-몰림-전달.md)`);
 }
 // 장 사이 이동(@jump 가 다른 장 라벨이면 위에서 오류가 나므로, 그건 vn.js finishChapter(next)로만 한다)
 

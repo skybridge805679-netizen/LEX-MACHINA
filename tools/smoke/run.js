@@ -356,24 +356,34 @@ const S = {
     if (!re.ok || re.scene !== 'dungeon' || !re.same || !re.left) throw new Error('이어하기·나가기 ' + JSON.stringify(re));
     console.log('   dungeon kinds', [...seen].join(','));
   },
-  // 장 흐름 정렬(§9-4): VN 전반부(수업·판서, 전투 0) → @rpg 필드(chMid_ch01 · 전술 덱 잠금 · 잠자기 장 넘김 방지) → 맵 보스 제압 → chresume 후반부 VN → chDone_ch01
+  // 장 흐름 + 현장 1개념 1실습 정렬(판서-몰림-전달.md): ch01 앞부분 VN 판서 1장 이하 → 필드 단계별 안내·각인 전후 잡몹 출몰 → 정식 각인으로 보스 제압 → chDone_ch01
   async vnquiz(p, shot) {
-    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newStory(); VN.playChapter('ch01', { chDone_ch00: 1 }); }); await wait(800);
+    await p.evaluate(() => { localStorage.removeItem('orpheia-mech-rpg-v2'); RPG.newStory(); window._vnBoards = 0;
+      const orig = VN._s; VN.playChapter('ch01', { chDone_ch00: 1 }); }); await wait(800);
+    let boards = 0, prevCard = false;
     for (let n = 0; n < 300; n++) {
       const sc = await p.evaluate(() => RPG.scene);
       if (sc === 'field') break;
       if (await p.evaluate(() => !!Battle._w())) throw new Error('VN 전반부에서 전투가 열림');
+      const hasBoard = await p.evaluate(() => { const e = document.querySelector('#vnCard'); return !!(e && !e.hidden && e.offsetParent !== null && e.querySelector('.bo-hand, .vn-board')); });
+      if (hasBoard && !prevCard) boards++; prevCard = hasBoard;
       await vnStep(p); await wait(40);
     }
-    const mid = await p.evaluate(() => [RPG.scene, RPG.state().map, RPG.flag('chMid_ch01'), RPG.state().day.slot, RPG.unlocked('tactics'), document.querySelector('.rpg-goal')?.textContent || '']);
-    if (mid[0] !== 'field' || mid[1] !== 'arcadia-d1' || mid[2] !== 1 || mid[3] !== '낮' || mid[4] !== false || !/수문 배수로/.test(mid[5])) throw new Error('VN → 필드 전환 ' + JSON.stringify(mid));
+    if (boards > 1) throw new Error('ch01 앞부분 VN에 판서가 2장 이상 몰림: ' + boards);
+    const mid = await p.evaluate(() => [RPG.scene, RPG.state().map, RPG.flag('chMid_ch01'), RPG.state().day.slot, RPG.unlocked('tactics'), document.querySelector('.rpg-goal')?.textContent || '', Encounter.candidates({ concepts: ['unit-convert'] }).length]);
+    if (mid[0] !== 'field' || mid[1] !== 'arcadia-d1' || mid[2] !== 1 || mid[3] !== '낮' || mid[4] !== false || !/SI 접두어.*수문 배수로/.test(mid[5]) || mid[6] !== 0) throw new Error('VN → 필드 전환·초기 봉인 ' + JSON.stringify(mid));
     await shot('mid-field');
     // 장 도중 잠자기(nextch)가 다음 장으로 넘어가지 않는지 확인
     await p.evaluate(() => { window._nx = 0; RPG.run([['nextch']]).then(() => window._nx = 1); }); await wait(400);
     await p.evaluate(() => document.querySelector('.rpg-msg')?.click()); await wait(300);
     if (await p.evaluate(() => RPG.scene !== 'field' || VN._s()?.ch === 'ch02')) throw new Error('장 도중에 nextch가 다음 장으로 넘어감');
-    // 수문 배수로 감압 수차 보스(연습-481) 제압 → chresume으로 ch01 후반부 복귀
-    await p.evaluate(() => { RPG.giveCard('*'); Field.go('arcadia-sluice', 39.8, 7, 'right'); }); await wait(600);
+    // 각인 전 감압 수차 보스 접근 시 LOCKED 전투 대신 친절한 안내가 나오는지 확인
+    await p.evaluate(() => { Field.go('arcadia-sluice', 39.8, 7, 'right'); }); await wait(600);
+    const guardMsg = await talk(p, 'arcadia-sluice', 'sluice-valve-boss');
+    if (!guardMsg.includes('각속도 각인석') || await p.evaluate(() => !!Battle._w())) throw new Error('미각인 보스 사전 안내 실패: ' + guardMsg);
+    // giveCard('*') 치트 없이 정규 핵심 카드(angle-rad: sp-omega + sp-tanv) 각인만으로 감압 수차 보스(연습-481) 정면 돌파 → chresume 복귀
+    const ready = await p.evaluate(() => { Engrave.core('angle-rad').forEach(c => RPG.giveCard(c.id)); Field.hud?.(); return [Engrave.done('angle-rad'), Battle.info('연습-481').locked]; });
+    if (!ready[0] || ready[1]) throw new Error('angle-rad 정식 각인 뒤에도 보스 장벽이 잠겨 있음 ' + JSON.stringify(ready));
     await p.evaluate(() => { const ev = MAPS['arcadia-sluice'].events.find(e => e.id === 'sluice-valve-boss'); RPG.run(ev.run); });
     for (let i = 0; i < 15 && !(await p.evaluate(() => !!Battle._w())); i++) { await wait(300); await p.evaluate(() => document.querySelector('.rpg-msg')?.click()); }
     if (!(await p.evaluate(() => !!Battle._w()))) throw new Error('수문 배수로 보스 전투가 안 열림');
@@ -729,16 +739,18 @@ const S = {
 (async () => {
   let srv = null; if (!(await up())) { srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' }); for (let i = 0; i < 30 && !(await up()); i++) await wait(200); }
   const pick = process.argv.slice(2), names = pick.length ? pick : Object.keys(S); let bad = 0;
-  const b = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN, args: ['--no-sandbox', '--disable-dev-shm-usage'] } : undefined);
   for (const name of names) {
-    const p = await b.newPage({ viewport: { width: 1600, height: 900 } }), errs = [];
-    p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.status() >= 400 && !/favicon|\/assets\/(px_|cg_selfie_)/.test(r.url())) errs.push(r.status() + ' ' + r.url()); });   // px_·cg_selfie_: 발주 중이면 기본 도형·초상화 폴백으로 그린다
-    await p.goto(`http://localhost:${PORT}/?dev`); await wait(1200);
+    let b = null, p = null, errs = [];
+    const boot = async () => { if (b) await b.close().catch(() => {}); errs = [];
+      b = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN, args: ['--no-sandbox', '--headless=new'] } : undefined);
+      p = await b.newPage({ viewport: { width: 1600, height: 900 } });
+      p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.status() >= 400 && !/favicon|\/assets\/(px_|cg_selfie_)/.test(r.url())) errs.push(r.status() + ' ' + r.url()); });
+      await p.goto(`http://localhost:${PORT}/?dev`); await wait(1200); };
     const shot = tag => p.screenshot({ path: path.join(OUT, `${name}-${tag}.png`) });
-    try { await S[name](p, shot); if (errs.length) throw new Error('페이지 오류: ' + errs.join(' | ')); console.log('✔', name); }
-    catch (e) { bad++; console.log('✘', name, '—', e.message, process.env.SMOKE_STACK ? e.stack : ''); await shot('fail').catch(() => {}); }
-    await p.close();
+    try { try { await boot(); } catch { await wait(400); await boot(); } await S[name](p, shot); if (errs.length) throw new Error('페이지 오류: ' + errs.join(' | ')); console.log('✔', name); }
+    catch (e) { bad++; console.log('✘', name, '—', e.message, process.env.SMOKE_STACK ? e.stack : ''); if (p) await shot('fail').catch(() => {}); }
+    if (b) await b.close().catch(() => {});
   }
-  await b.close(); if (srv) srv.kill();
+  if (srv) srv.kill();
   process.exit(bad ? 1 : 0);
 })();

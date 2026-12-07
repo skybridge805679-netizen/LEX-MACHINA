@@ -232,17 +232,13 @@ window.MAPS['arcadia-d1'] = { id: 'arcadia-d1', name: '왕도 제1구역 · 하�
     { id: 'merchant', kind: 'npc', x: 20, y: 5, name: '만물상 아저씨', color: '#a8742e', run: [
       ['msg', '만물상 아저씨', '버니어 캘리퍼스부터 보조 배터리, 애널라이저 조립까지! 제1구역 조율사 장비는 다 있소!'],
       ['shop', 'rul']] },
-    // 길드 야외 각인 광장(왼쪽 돌바닥) + 현장 관찰(오른쪽 돌바닥)
+    // 길드 야외 각인 광장(제1개념 SI 접두어) — 나머지 개념은 동쪽 시장·수문 배수로 현장 지점에서 1개씩 배운다
     { id: 'rune-prefix', kind: 'rune', x: 2, y: 8, concept: 'unit-prefix' },
-    { id: 'rune-convert', kind: 'rune', x: 3, y: 8, concept: 'unit-convert' },
-    { id: 'rune-circle', kind: 'rune', x: 2, y: 9, concept: 'circle' },
     { id: 'board-d1', kind: 'sign', x: 4, y: 9, name: '기초 공학 칠판', run: [
       ['choice', [
-        ['단위 접두어 (k·M·G·m·μ) 판서 읽기', [['note', 'unit-prefix']]],
-        ['단위 환산 판서 읽기', [['note', 'unit-convert']]],
-        ['원의 넓이 (πd²/4) 판서 읽기', [['note', 'circle']]],
-        ['닫는다', []]], '오르페이아|explain', '각인하기 전에 칠판 판서를 한 번 읽어 두시면 훨씬 쉬워요!']] },
-    { id: 'ob-circle', kind: 'observe', x: 19, y: 8, concept: 'circle' },
+        ['SI 접두어 (k·M·G·m·μ) 판서 다시 읽기', [['note', 'unit-prefix']]],
+        ['보조 기초 산수·거듭제곱 각인 (선택)', [['note', 'pow10'], ['engrave', 'pow10']], 'chDone_ch01'],
+        ['닫는다', []]], '오르페이아|explain', '시장 좌판에서 본 SI 접두어 판서예요! 옆 각인대에서 공식 카드로 새긴 뒤 동쪽 거리로 나아가 봐요.']] },
     { id: 'ob-friction', kind: 'observe', x: 21, y: 8, concept: 'friction' },
     // 공작 영애 샤를로트(폭주 증기 마차 구조 + q-arc-02 + 심야 서재 호출)
     { id: 'charlotte', kind: 'npc', x: 8, y: 12, name: '샤를로트', color: '#e0a83a', run: [
@@ -298,14 +294,14 @@ window.MAPS['arcadia-sluice'] = { id: 'arcadia-sluice', name: '제1구역 외곽
     { id: 'save', kind: 'save', x: 2, y: 4 },
     { id: 'lab-prefix', kind: 'lab', x: 3, y: 3, concept: 'unit-prefix' },
     { id: 'sluice-sign', kind: 'sign', x: 2, y: 7, run: [
-      ['msg', '배수로 경고판', '「수문 배수로 — 고압 마력 역류 주의! 다리 건너편 수문 밸브에 대장 개체가 둥지를 틀었음.」']] },
+      ['msg', '배수로 경고판', '「수문 배수로 — 고압 마력 역류 주의! 배관 명판과 지지대를 차례로 점검하며 안쪽 수차 밸브실로 진입할 것.」']] },
   ],
   monsters: [
-    { id: 'sp1', pool: { concepts: ['unit-prefix'], n: [1, 2] }, x: 8, y: 2, move: 'wander', r: 2 },
-    { id: 'sp2', pool: { concepts: ['unit-prefix'], n: [1, 3] }, x: 7, y: 9, move: 'wander', r: 2 },
-    { id: 'sp3', pool: { concepts: ['unit-convert'], n: [1, 2] }, x: 11, y: 4, move: 'wander', r: 2 },
-    { id: 'sp4', pool: { parts: ['0-3'], n: [1, 2] }, x: 19, y: 3, move: 'wander', r: 2 },
-    { id: 'sn1', pool: { parts: ['0-2'], n: [1, 2] }, x: 18, y: 8, move: 'chase', r: 3 },
+    { id: 'sp1', pool: { concepts: ['unit-prefix'], n: [1, 2] }, x: 8, y: 2, move: 'wander', r: 1.8 },
+    { id: 'sp2', pool: { concepts: ['algebra-move'], n: [1, 2] }, x: 7, y: 9, move: 'wander', r: 1.6 },
+    { id: 'sp3', pool: { concepts: ['proportion'], n: [1, 2] }, x: 11, y: 4, move: 'wander', r: 1.6 },
+    { id: 'sp4', pool: { concepts: ['circle', 'unit-convert'], n: [1, 2] }, x: 19, y: 3, move: 'wander', r: 1.8 },
+    { id: 'sn1', pool: { concepts: ['angle-rad'], n: [1, 2] }, x: 18, y: 8, move: 'wander', r: 1.4 },
     { id: 'sboss', q: '연습-492', x: 20, y: 10, move: 'still' },
   ],
 };
@@ -433,10 +429,43 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_field', 
       ['pxb_stall', 44], ['pxb_stall', 48.4, null, { flip: 1 }], ['pxb_crates', 51], ['pxb_shop', 56.6], ['pxb_house', 63.2, null, { flip: 1 }], ['pxb_lamp', 67.4]],
     exits: { left: ['arcadia-d2', 1, 6, 'right'], right: ['arcadia-sluice', 1, 6, 'right'] },
     exitLock: { left: ['chDone_ch04', '근위기사단의 지령서가 있어야 강철 광산 성채로 들어갈 수 있다.'], right: ['slot:낮', '해가 져서 수문 배수로로 내려가는 철문이 잠겼다. 날이 밝으면 다시 오자.'] } },
-    { 'to-world': 1.4, 'door-inn': 12.8, 'board-d1': 18.4, 'rune-prefix': 19.9, 'rune-convert': 21.3, 'rune-circle': 22.7, lina: 24.4, 'guild-sign': 28.6, 'q-board': 32.2, save: 34.4,
-      charlotte: 38.2, leona: 40.6, 'ob-circle': 46.2, 'ob-friction': 50.4, merchant: 53, 'shop-door': 56.6 },
-    [],
+    { 'to-world': 1.4, 'door-inn': 12.8, 'board-d1': 18.4, 'rune-prefix': 19.9, lina: 24.4, 'guild-sign': 28.6, 'q-board': 32.2, save: 34.4,
+      charlotte: 38.2, leona: 40.6, 'ob-friction': 50.4, merchant: 53, 'shop-door': 56.6 },
+    [
+      // 현장 학습 2단: 시장 노점 도량형 환산 검수대(관찰 → 판서 1장 → 즉석 각인 → 바로 옆 미믹 등장)
+      { id: 'les-convert', kind: 'rune', x: 44.6, name: '좌판 도량형 환산 검수대', cond: 'chMid_ch01|chDone_ch01', run: [
+        ['if', '!engraved:unit-convert',
+          [['msg', '오르페이아|explain', '밧줄 상인이 급히 도망치며 두고 간 유리판과 철망 치수표예요! 길이(cm↔mm)는 열 배지만 넓이(cm²↔mm²)는 몇 배로 뛰는지 카메라로 먼저 비춰 볼까요?'],
+           ['observe', 'unit-convert'],
+           ['msg', '오르페이아|smile', '눈으로 확인하셨죠? 이제 판서 한 장으로 깔끔히 정리하고, 검수대 휴대 각인판에 바로 새겨 두어요!'],
+           ['note', 'unit-convert'],
+           ['engrave', 'unit-convert', [['msg', '메이리|excited', '야호, 단위 환산 카드 완성! 어랏, 바로 옆 노점 상자 틈에서 과충전 미믹이 튀어나왔어! 방금 새긴 술식으로 혼내 주자!']]]],
+          [['choice', [
+            ['넓이·길이 단위 환산 판서 다시 보기', [['note', 'unit-convert']]],
+            ['현장 관찰 기록 다시 보기', [['observe', 'unit-convert']]],
+            ['각인판 다시 연습하기', [['engrave', 'unit-convert']]],
+            ['닫는다', []]], '오르페이아|smile', '단위 환산 검수대예요. 다시 확인해 보실래요?']]]] },
+      // 현장 학습 3단: 배수로 입구 앞 배수관 단면 측정대(관찰 → 판서 1장 → 즉석 각인 → 입구 픽시 등장)
+      { id: 'les-circle', kind: 'rune', x: 62.6, name: '배수관 단면 측정대', cond: 'chMid_ch01|chDone_ch01', run: [
+        ['if', '!engraved:circle',
+          [['msg', '오르페이아|explain', '수문 배수로 입구 앞에 교체용 둥근 주철 배수관이랑 권양 밧줄이 쌓여 있어요! 현장에선 반지름 대신 캘리퍼스로 바로 재는 『지름(d)』을 쓴다는 점부터 관찰해 봐요!'],
+           ['observe', 'circle'],
+           ['msg', '오르페이아|smile', '지름이 두 배면 단면적은 네 배! 원 넓이 술식 A = πd²/4 판서를 확인하고 바로 마도서에 새겨요!'],
+           ['note', 'circle'],
+           ['engrave', 'circle', [['msg', '오르페이아|excited', '완벽해요! 이제 동쪽 끝 철문을 지나 수문 배수로 안쪽으로 들어가면 돼요!']]]],
+          [['choice', [
+            ['원의 단면적 (πd²/4) 판서 다시 보기', [['note', 'circle']]],
+            ['현장 관찰 기록 다시 보기', [['observe', 'circle']]],
+            ['각인판 다시 연습하기', [['engrave', 'circle']]],
+            ['닫는다', []]], '오르페이아|smile', '배수관 단면 측정대예요. 다시 확인해 보실래요?']]]] },
+    ],
     { 'to-world': { kind: 'portal', name: '전이 포탈', run: undefined }, 'q-board': { img: 'pxf_noticeboard' }, 'board-d1': { img: 'pxf_blackboard' }, 'door-inn': { name: '하숙집', run: [['go', 'arcadia-inn', 2.6, 6.4, 'right']] }, 'guild-sign': { name: '길드 지부' }, 'shop-door': { name: '만물상' } });
+  // 1장 진행 중 거리로 새어 나온 과충전 요정들 — 바로 앞 각인대에서 그 개념을 새긴 순간에만 모습을 드러낸다(Encounter 자동 연동)
+  M['arcadia-d1'].monsters = [
+    { id: 'd1m_prefix', pool: { concepts: ['unit-prefix'], n: [1, 2] }, x: 42.2, move: 'patrol', r: 1.0, cond: 'chMid_ch01' },
+    { id: 'd1m_convert', pool: { concepts: ['unit-convert'], n: [1, 2] }, x: 47.8, move: 'patrol', r: 1.0, cond: 'chMid_ch01' },
+    { id: 'd1m_circle', pool: { concepts: ['circle'], n: [1, 2] }, x: 65.8, move: 'patrol', r: 1.0, cond: 'chMid_ch01' },
+  ];
   // 별채 · 몬무스 온실 & 공방 — 유리 벽 너머 저녁 하늘, 실험 장치(LAB) · 화단(조율된 요정들) · 수차 · 정밀 가공 선반
   side('arcadia-greenhouse', { w: 44, h: 7, view: 300, ground: 6.4, wall: 'pxl_gh_wall', look: { floor: '#4a4036', ceil: '#2a2620', under: '#2a221a' },
     props: [['pxf_door', 1.6], ['pxf_potted', 3], ['pxf_planter', 12.4], ['pxf_planter', 17.2, null, { flip: 1 }], ['pxf_planter', 22.4], ['pxf_planter', 27.6, null, { flip: 1 }], ['pxf_planter', 33.0], ['pxf_potted', 36.6], ['pxf_waterwheel', 38.4], ['pxf_lathe', 41.6]] },
@@ -466,10 +495,7 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_field', 
   cond('arcadia-greenhouse', 'mon-mimic', 'chDone_ch01');
   cond('arcadia-greenhouse', 'mon-islime', 'chDone_ch04 hunt:stress>=1');   // 4장 강철 광산 뒤, 사냥터에서 한 마리 진정시키면
   cond('arcadia-d1', 'rune-prefix', 'chMid_ch01|chDone_ch01');              // 1장 수업·각인 안내 뒤 개방
-  cond('arcadia-d1', 'rune-convert', 'chMid_ch01|chDone_ch01');
-  cond('arcadia-d1', 'rune-circle', 'chMid_ch01|chDone_ch01');
   cond('arcadia-d1', 'board-d1', 'chMid_ch01|chDone_ch01');
-  cond('arcadia-d1', 'ob-circle', 'chMid_ch01|chDone_ch01');
   cond('arcadia-d1', 'ob-friction', 'chMid_ch02|chDone_ch02');
   cond('arcadia-d1', 'charlotte', 'chDone_ch03');                           // 3장 폭주 마차에서 처음 구한다
   if (M['arcadia-d1']?.exitLock) M['arcadia-d1'].exitLock.right = ['slot:낮 chMid_ch01|slot:낮 chDone_ch01', '수문 배수로는 길드의 도량형·배관 점검이 진행되는 낮 시간에만 들어갈 수 있다.'];
@@ -497,7 +523,13 @@ window.WORLD = { name: '마법공학 왕도 아르카디아', bgm: 'bgm_field', 
     ['chMid_ch04', '강철 성채 용광로 결계실 — 응력의 테사 결전 제압'],
     ['chMid_ch03', '귀족가 대로 비탈길 — 폭주 증기 마차 제동선(보스) 진압'],
     ['chMid_ch02', '대성문 왼쪽 성벽 보수 현장 — 현무암 거석 지렛대 평형 돌파'],
-    ['chMid_ch01', '길드 거리 오른쪽 끝 수문 배수로 — 배관실 감압 수차 보스 진압'],
+    ['chMid_ch01 !engraved:unit-prefix', '길드 앞 각인대(왼편)에서 「SI 접두어」 각인 → 수문 배수로 진압'],
+    ['chMid_ch01 !engraved:unit-convert', '동쪽 시장 좌판 검수대에서 「단위 환산」 관찰·각인 → 수문 배수로 진압'],
+    ['chMid_ch01 !engraved:circle', '길드 거리 동쪽 끝 측정대에서 「원의 단면적」 각인 → 수문 배수로 진입'],
+    ['chMid_ch01 !engraved:algebra-move', '수문 배수로 상단 배관 명판에서 「식 변형(이항)」 각인'],
+    ['chMid_ch01 !engraved:proportion', '수문 배수로 중앙 배관 지지대에서 「비례·반비례」 각인'],
+    ['chMid_ch01 !engraved:angle-rad', '수문 배수로 안쪽 수차 회전계에서 「회전수·각속도」 각인'],
+    ['chMid_ch01', '수문 배수로 끝 배관실 — 폭주하는 감압 수차 보스 진압'],
     ['chDone_ch09', ''],
     ['chDone_ch08', '다락방 침대에서 쉬기 — 내일은 대극장 「벨벳 기어」 응축기실로'],
     ['chDone_ch07', '다락방 침대에서 쉬기 — 내일은 벨몬트 공작저 긴급 보일러 점검'],

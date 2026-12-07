@@ -186,7 +186,7 @@ window.MAPS = window.MAPS || {};
       { id: 'a2', pool: { parts: ['0-2'], n: [1, 2] }, x: 6, y: 4.6, move: 'patrol', r: 1.6 },
     ] };
 
-  // 1-6. 수문 배수로(탑뷰 → 횡스크롤) — 세이브 · LAB · 수문지기 · 감압 수차 보스(ch01) · 강철 광산 연결 균열문
+  // 1-6. 수문 배수로(탑뷰 → 횡스크롤) — 현장 학습 4·5·6단(이항 → 비례 → 각속도) · 세이브 · 감압 수차 보스(ch01) · 강철 광산 연결 균열문
   toSide('arcadia-sluice', { w: 48, h: 8, ground: 7, bg: ['pxl_sluice_far'], floor: 'pxg_sewer_stone', mini: { x: 22, y: 7, region: 'd1' },
     props: [['pxf_steam_pipe', 12], ['pxf_waterwheel', 25.4], ['pxf_steam_pipe', 40]],
     plats: [[7, 4.6, 7], [17, 4.4, 9]],
@@ -195,16 +195,45 @@ window.MAPS = window.MAPS || {};
     gates: [{ id: 'crack', x: 42.9, h: 2.8, need: 'shatter',
       note: '배수로 끝 석벽에 깊은 균열이 나 있고 너머에서 서늘한 쇠 냄새가 풍긴다. 응력을 한 점에 집중하면 옛 광산 터널이 열릴 것 같다.' }],
     exits: { left: ['arcadia-d1', 68.8, 6, 'left'], right: ['arcadia-mine', 1.2, 9, 'right'] } },
-    { save: 3.2, 'lab-prefix': 9.4, 'sluice-sign': 5.2,
-      sp1: [10, 4.6], sp2: 15, sp3: [21, 4.4], sp4: 28, sn1: 32, sboss: 37.6 },
+    { save: 3.2, 'lab-prefix': 8.6, 'sluice-sign': 5.2,
+      sp1: [10.2, 4.6], sp2: 15.2, sp3: [23.4, 4.4], sp4: 28, sboss: 31.2, sn1: 36.6 },
     [
-      { id: 'sluice-rune-board', kind: 'sign', x: 11.4, y: 4.6, name: '배수로 치수 각인판', run: [
-        ['choice', [
-          ['이항 · 비례 각인하기', [['engrave', 'algebra-move'], ['engrave', 'proportion']]],
-          ['회전수·각속도(ω = 2πN/60) 각인하기', [['engrave', 'angle-rad']]],
-          ['닫는다', []]], '오르페이아|explain', '안쪽 배관실 감압 수차를 제압하기 전에 각속도 공식 카드를 새겨 두시면 든든해요!']] },
-      { id: 'sluice-keeper', kind: 'npc', x: 13.2, y: 4.6, name: '늙은 수문지기', color: '#7a8a7a', run: [
+      // 현장 학습 4단: 수문 보조 밸브 명판 — 식 변형(이항)
+      { id: 'les-algebra', kind: 'rune', x: 11.8, y: 4.6, name: '역류 밸브 명판 · 이항 각인석', run: [
+        ['if', '!engraved:algebra-move',
+          [['msg', '상철', '보조 밸브 명판에 허용 기준(σ)과 통로 넓이(A)는 찍혀 있는데, 정작 버티는 힘(P) 칸이 녹슬어 지워졌네.'],
+           ['msg', '오르페이아|explain', '원하는 글자 하나만 남기고 등호 반대편으로 연산을 뒤집어 넘기는 『식 변형(이항)』을 쓸 차례예요! 양팔 저울처럼 σ = P/A 에서 나누기 A를 반대편 곱하기로 넘기면 P = σA 가 바로 나오죠!'],
+           ['note', 'algebra-move'],
+           ['engrave', 'algebra-move', [['msg', '오르페이아|smile', '좋아요! 아래 통로에 나타난 미믹에게 방금 익힌 이항 감각을 바로 시험해 봐요!']]]],
+          [['choice', [
+            ['식 변형(이항) 판서 다시 보기', [['note', 'algebra-move']]],
+            ['각인석 다시 연습하기', [['engrave', 'algebra-move']]],
+            ['닫는다', []]], '오르페이아|smile', '역류 밸브 이항 각인석이에요.']]]] },
+      // 현장 학습 5단: 중앙 증기 배관 지지대 — 비례와 반비례
+      { id: 'les-proportion', kind: 'rune', x: 19.0, y: 4.4, name: '배관 지지대 처짐 점검판', run: [
+        ['if', '!engraved:proportion',
+          [['msg', '상철', '이쪽 증기 배관은 받침 기둥 하나가 빠져서 간격이 두 배로 벌어졌더니, 휘어진 정도는 어림잡아도 여덟 배는 더 처졌는데?'],
+           ['msg', '오르페이아|excited', '오늘 아침 온실 들보랑 똑같은 원리예요! 처짐처럼 길이의 세제곱(L³)에 비례하는 건 거리가 2배일 때 8배로 불어나고, 분모에 있는 단면적(1/A)이 2배가 되면 부담은 절반으로 줄어들어요!'],
+           ['note', 'proportion'],
+           ['engrave', 'proportion', [['msg', '메이리|smile', '다리 건너편에 비례 요정이 나타났어! 몇 배가 되는지 지수만 딱 보고 잡아 버리자!']]]],
+          [['choice', [
+            ['비례와 반비례 판서 다시 보기', [['note', 'proportion']]],
+            ['각인판 다시 연습하기', [['engrave', 'proportion']]],
+            ['닫는다', []]], '오르페이아|smile', '배관 지지대 비례 점검판이에요.']]]] },
+      { id: 'sluice-keeper', kind: 'npc', x: 13.4, y: 4.6, name: '늙은 수문지기', color: '#7a8a7a', run: [
         ['msg', '늙은 수문지기', '수차 아래 깊은 물웅덩이에 예비 패킹 상자가 가라앉아 있다네. 물속을 자유롭게 헤엄치는 부력의 가호가 생기거든 건져 가시게!']] },
+      // 현장 학습 6단: 배관실 앞 폭주 수차 회전계 — 회전수(rpm)와 각속도(rad/s) + 원주속도(v = rω)
+      { id: 'les-angle', kind: 'rune', x: 33.4, name: '폭주 수차 회전계 · 각속도 각인석', run: [
+        ['if', '!engraved:angle-rad',
+          [['msg', '상철', '배관실 문 앞 감압 수차가 무섭게 헛돌고 있어. 계기판 바늘은 분당 회전수 『1200 rpm』을 가리키는데 제어 핀 눈금은 초당 라디안(rad/s)이네.'],
+           ['msg', '오르페이아|serious', '1분은 60초이고 한 바퀴는 2π 라디안이니까 각속도는 『ω = 2πN/60』, 수차 날개 끝 속도는 반지름을 곱한 『v = rω』예요! 판서를 확인하고 두 술식 카드를 모두 마도서에 새겨요!'],
+           ['note', 'angle-rad'],
+           ['engrave', 'angle-rad', [['msg', '오르페이아|excited', '수차 제어용 두 카드 모두 각인 완료! 옆 세이브 포인트에서 숨을 고르고, 앞의 파수병 요정과 배관실 감압 수차 보스를 차례로 진압해요!']]]],
+          [['choice', [
+            ['회전수·각속도 (ω = 2πN/60, v = rω) 판서 다시 보기', [['note', 'angle-rad']]],
+            ['각인석 다시 연습하기', [['engrave', 'angle-rad']]],
+            ['보조 도형·삼각비 각인 (선택)', [['note', 'volume'], ['engrave', 'volume'], ['note', 'trig'], ['engrave', 'trig']], 'chDone_ch01'],
+            ['닫는다', []]], '오르페이아|smile', '폭주 수차 회전계 각인석이에요.']]]] },
       { id: 'save-boss', kind: 'save', x: 35 },
       { id: 'sluice-valve-boss', kind: 'sign', x: 39.8, name: '배관실 감압 수차 밸브', run: [
         ['if', 'arcCh01ValveDone !chMid_ch01',
@@ -213,10 +242,12 @@ window.MAPS = window.MAPS || {};
              ['감압 수차 재조율 (연습-481)', [['battle', '연습-481', 1, 6]]],
              ['단위 환산 보스 수련 (연습-493)', [['battle', '연습-493', 1, 7]]],
              ['그만둔다', []]], '감압 수차 밸브', '어느 밸브를 시험할까?']],
-          [['msg', '오르페이아|serious', '주인님, 이 철문 안쪽 감압 수차 축이 과충전 마력으로 폭주하고 있어요! 각속도(ω = 2πN/60) 제어로 수차 핵을 진정시켜요!'],
-           ['battle', '연습-481', 1, 6],
-           ['set', 'arcCh01ValveDone', 1],
-           ['if', 'chMid_ch01', [['chresume', 'ch01', 'after_map']]]]]] },
+          [['if', '!card:sp-omega|!card:sp-tanv',
+            [['msg', '오르페이아|worry', '주인님, 감압 수차의 이중 술식 장벽을 깨려면 각속도(ω = 2πN/60)와 원주 속도(v = rω) 카드가 둘 다 필요해요! 바로 왼편의 『폭주 수차 회전계 · 각속도 각인석』에서 먼저 새기고 오세요!']],
+            [['msg', '오르페이아|serious', '주인님, 이 철문 안쪽 감압 수차 축이 과충전 마력으로 폭주하고 있어요! 방금 새긴 각속도(ω = 2πN/60)와 원주 속도(v = rω) 술식으로 수차 핵을 진정시켜요!'],
+             ['battle', '연습-481', 1, 6],
+             ['set', 'arcCh01ValveDone', 1],
+             ['if', 'chMid_ch01', [['chresume', 'ch01', 'after_map']]]]]]]] },
       door('pipe', 29.6, '배수관 지름길', ['arcadia-river', 44.2, 7, 'left'], {
         cond: 'power:torque', lock: '배수관 반대편에서 대형 녹슨 밸브가 길을 막고 있다. 외곽 강변 쪽에서 비틀림 토크로 열어야 한다.' }),
       chest('c-channel', 23.2, null, [['item', 'c_gasket'], ['money', 85]]),   // 부력(힘 8)

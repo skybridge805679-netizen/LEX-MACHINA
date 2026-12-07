@@ -121,8 +121,9 @@ function start(k,opts={}){return new Promise(done=>{
 // 설명은 같은 종류마다 처음 TIP_N번만 길게 — 그 뒤엔 짧은 한 줄(기록 records.tips, 2026.12.03)
 const TIP_N=3;
 function tip(kind,full,short){const R=records.tips||(records.tips={}),n=R[kind]||0;if(W.arena)return full;R[kind]=n+1;save();return n<TIP_N?full:short;}
-function opening(){const t=B.info.tier,a=W.allies[0];
+function opening(){const t=B.info.tier,a=W.allies[0],g=RPG.state?.();
  if(B.info.locked)return `술식 장벽이 너무 단단해요. 마도서에 장벽을 깰 카드가 없어요 (${missing(B.k).map(id=>cardBy(id)?.name||id).join(', ')}). 그 개념을 배운 뒤에 다시 와요.`;
+ if(g?.storyMode&&!W.arena&&!W.duel&&t==='mob'&&!(g.flags?.tutChantMusul)){g.flags.tutChantMusul=1;return '첫 실전 조율이에요! 새긴 공식 카드로 차근차근 식을 조립하려면 【✦ 영창】, 계산기로 답을 바로 꽂으려면 주인님의 【✧ 무술(無術)】을 쓰세요!';}
  if(W.duel?.multi)return tip('duelm',`율령의 부위 ${W.foes.length}곳에 술식이 둘려 있어요. ← →로 겨눌 부위를 바꿔요 — 부위를 깨면 다음 술식이 다시 둘리고, 전부 깨면 핵이 드러나요.`,'부위를 골라 겨눠요!');
  if(W.foes.length>1)return tip('group',`${W.foes.length}마리 무리예요! 같은 속성 율령으로 첫 시도에 맞히면 WEAK — 쓰러뜨리고 한 번 더. 전부 쓰러뜨리면 총공격이에요.`,`${W.foes.length}마리 무리예요!`);
  if(t==='boss'){const n=B.phases.filter(x=>x.type==='spell'||x.type==='ox'||x.step).length,sp=B.phases.some(x=>x.type==='spell'),st=B.phases.filter(x=>x.step).length;
@@ -164,6 +165,7 @@ function endAction(kind,o={}){if(!W)return;const a=W.actor;
  duelAdvance();
  if(W.foes.every(f=>f.dead))return victory();
  if(o.more&&!a.ko){W.more=true;W.chain++;if(hasRelic('r_capacitor'))W.focus=(W.focus||0)+1;const f=W.foes[W.target];if(f.dead)W.target=W.foes.findIndex(x=>!x.dead);B=W.foes[W.target].pb;B.state='cmd';B.sel=0;draw();
+  const g=RPG.state?.();if(g?.storyMode&&!W.arena&&!(g.flags?.tutKnockdown)){g.flags.tutKnockdown=1;return say(`WEAK 적중으로 마물의 마력 고리가 풀려 『넉다운』됐어요! ${a.name}이(가) 한 번 더 행동하고, 적 전원이 쓰러지면 【✦ 총공격】을 터뜨릴 수 있어요!`,'hit');}
   return say(`추가 행동! ${W.chain>1?`CHAIN ${W.chain} — `:''}${a.name}, 한 번 더요${allDown()?' — 전부 쓰러졌어요, 【총공격】!':''}`,'hit');}
  a.ct+=K.turn/a.spd*(WEIGHT[kind]||1)*(W.speedUp||1)*(1-(a.hasteNext||0));a.hasteNext=0;W.speedUp=1;W.more=false;W.chain=0;B.state='busy';draw();setTimeout(()=>nextTurn(),350);}
 const allDown=()=>W.foes.filter(f=>!f.dead).every(f=>f.down);
@@ -597,7 +599,7 @@ function hit(t,list){
  if(B.spec?.card?.compound||kind==='write'){const fp=W.allies.reduce((s,x)=>s+(!x.ko?x.bf?.forgePow||0:0),0);if(fp)rmul*=1+fp;}
  if(weak){const fuA=W.allies.find(x=>x!==a&&!x.ko&&x.bf?.followUp);if(fuA){rmul*=1+fuA.bf.followUp;W.log.push({t:`코옵 추격 — ${fuA.name}!`,c:'ok'});}}
  // 상철의 무술이 들어가면 공명 충전(율령이 함께 있을 때) — 다음 율령 차례에 술식공명
- const charged=unl('musul')&&direct&&a.id==='sangcheol'&&!W.reso&&W.allies.some(x=>x.id!=='sangcheol'&&!x.ko)&&W.foes.some(x=>!x.dead&&(x!==f||!last||f.hp-1>0));if(charged){W.reso=1;W.log.push({t:'공명 충전 — 율령이 술식공명을 쏠 수 있다',c:'ok'});}
+ const charged=unl('musul')&&direct&&a.id==='sangcheol'&&!W.reso&&W.allies.some(x=>x.id!=='sangcheol'&&!x.ko)&&W.foes.some(x=>!x.dead&&(x!==f||!last||f.hp-1>0));if(charged){W.reso=1;W.log.push({t:'공명 충전 — 율령이 술식공명을 쏠 수 있다',c:'ok'});const g=RPG.state?.();if(g?.storyMode&&!W.arena&&!(g.flags?.tutReso)){g.flags.tutReso=1;t+=' — 주인님의 【무술】 파동으로 『공명(共鳴)』이 충전됐어요! 다음 동료 차례에 필살기 【✧ 술식공명】을 쏠 수 있어요!';}}
  const use=B.spec?.card?.id?cardUse(B.spec.card.id):1;   // 같은 공식을 많이 쓸수록 숙달(최대 +30%)
  const cb=W.allies.reduce((s,x)=>s+(!x.ko?x.bf?.critBonus||0:0),0),cp=W.allies.reduce((s,x)=>s+(!x.ko?x.bf?.chainPow||0:0),0);
  const critMul=crit?K.crit*(hasRelic('r_vernier')?1.15:1)*(hasAlly('c13')?1.1:1)*(1+cb)*(first&&/^(torsion|shaft|gear|belt-chain|power|friction-drive)$/.test(cid)&&pickFu('c05','c19')?1.2:1):1;
@@ -1023,6 +1025,7 @@ function victory(opts={}){
  if(!W.arena){const S=g.stats||(g.stats={});const up=(k,n=1)=>S[k]=(S[k]||0)+n;if(W.foes.every(f=>f.first))up('calc');if(W.allies.every(a=>a.hp===a.maxHp))up('prec');if(W.foes.some(f=>f.info.tier==='boss')||W.duel)up('nerve');}
  // 애널라이저 재화: 잡몹(보스·결전 제외)마다 그 개념 조각 1개, 첫 시도면 1개 더
  const drops={};if(!W.arena&&!W.duel&&unl('analyzer')&&typeof Hints!=='undefined')for(const f of W.foes)if(f.info.tier!=='boss'&&f.info.tier!=='named'&&f.info.concept){const n=f.first?2:1;Hints.give(f.info.concept,n,g);drops[f.info.concept]=(drops[f.info.concept]||0)+n;}
+ if(Object.keys(drops).length&&g?.storyMode&&!W.arena&&!(g.flags?.tutAnalyzer)){g.flags.tutAnalyzer=1;W.events.push({t:'skill',msg:'결정 조각 첫 획득 — 만물상에서 상대 술식 구조와 약점을 비추는 일회용 『⌬ 애널라이저』로 맞출 수 있어요.'});}
  if(!W.arena){g.money=(g.money||0)+money;
   for(const id of Object.keys(g.party.members)){const m=g.party.members[id],inBattle=W.allies.find(a=>a.id===id);
    if(inBattle)m.hp=inBattle.ko?1:inBattle.hp;const lv0=m.lv,exp0=m.exp,gx=inBattle&&!inBattle.ko?exp:Math.round(exp*(pfx.benchExp||.5)),up=Party.gain(m,gx);if(up){lvUps.push(`${Party.def(id).name} Lv ${m.lv}`);if(inBattle)lvIds.push(id);}
